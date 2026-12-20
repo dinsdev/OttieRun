@@ -131,3 +131,23 @@ The [posing guide](reviews/ottie-rig.md) covers the rig at `f4e865e`, the [six p
 Both [verification passes](reviews/ottie-rig.md#verify-the-rig) succeeded with automatic scripts disabled. Checked the saved file directly and ran the extended sweep on the byte-identical draft, Git blob `17a0b6b6327d34a10f965c0f4feb983d35860a56`. Each skinning method passed 101 range samples and all 265 changing frames. In the planted poses, sole drift peaked at 0.000091 mm. The largest anchor error was 0.000191 mm. The original Blender model and USDZ are unchanged. The pose assets leave the timeline free for production.
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 2](PHASES.md#ottie-in-motion). Start with the saved rig. Recheck [the source](reviews/phase-1.md#verification) and rig before adding animation. Test a single in-place run against moving ground in profile, then check heel visibility and tail swing at chase size. Record contact frames, frame rate and stride length before tackling the remaining actions. Only the Storybook v2 design has Din's approval. No Unity export, device measurements or remote push.
+
+## 2026-12-20 | In-place run in progress
+
+Din requested animation starting with the in-place run. Work from the saved rig at `f4e865e` and preserve both inputs. Test a separate action at 60 fps so the short stance at the proposed 8 m/s has multiple samples. Check the planted sole against moving ground, inspect clearance and the repeated seam, then compare the profile and small chase view. Leave the other actions for the next step.
+
+### Run action and three-quarter preview
+
+Rechecked the source, USDZ and both rig passes in Blender 5.2.2. The neutral and rig Git blobs still match the [rig handoff](#2026-12-20--rig-ready-for-dins-review). Saved [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) separately to keep those baselines intact. The early heel recovery folded the haunch under the tail. Pitched the hips, widened the returning foot arc and delayed the sweep. A fresh review flagged pose switches. Keyed the unused control values once and tested Run after Slide, Reach and Blink.
+
+The [run checker](../Art/Tools/check_ottie_run.py) passed on the draft and the byte-identical saved file with scripts disabled. The [preview](../Art/Review/Ottie/Run.mp4) decodes to 240 frames at 60 fps. One stride covers 3.2 m in 0.4 s. Frames 1 through 4 and 13 through 16 are the left and right stances. Peak sole height error was 0.1379 mm. Each stance accumulated 0.2022 mm of slip over 400 mm. No measured seam error. Both skinning methods passed at quarter frames.
+
+**Resume** with the profile and chase renders. From the project root, use the following commands for a new draft, saved action checks and all three shots. Keep the draft separate from subsequent edits.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+A=Art/Characters/Ottie-Animation.blend
+"$B" --factory-startup --disable-autoexec -b Art/Characters/Ottie-Rig.blend --python-exit-code 1 -P Art/Tools/build_ottie_run.py
+"$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/check_ottie_run.py
+"$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_run.py
+```

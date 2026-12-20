@@ -7,7 +7,8 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [Reference study](RESEARCH.md) and [plan](PLAN.md) | Yes | No | Documents only | Links, structure and arithmetic | Pending |
 | [1. Ottie design and Blender model](PHASES.md#phase-1) | Yes | No | [Textured Blender model, USDZ, four-view render sheet and turntable](reviews/phase-1.md) | Mesh and groom attachment, maps, ground contact, frame clearance, orbit, USDZ reimport and video | Storybook v2 design only |
 | [1. Ottie rig and skinning](PHASES.md#ottie-in-motion) | Yes | No | [Rigged character](../Art/Characters/Ottie-Rig.blend), [movement preview](../Art/Review/Ottie/Rig-range.mp4) and [posing guide](reviews/ottie-rig.md) | [Neutral match, IK and FK, keying, contacts, expressions, groom and frame sweeps](reviews/ottie-rig.md#verify-the-rig) | Pending |
-| [1. Ottie animation](PHASES.md#ottie-in-motion) | Yes | No | No | No | Pending |
+| [1. In-place run](PHASES.md#ottie-in-motion) | Yes | Profile and chase review | [Blender action](../Art/Characters/Ottie-Animation.blend) and [run loop](../Art/Review/Ottie/Run.mp4) | Seam, foot plants, skin, coat, glasses and heel sightlines | Pending |
+| [1. Remaining Ottie actions](PHASES.md#ottie-in-motion) | Yes | No | No | No | Pending |
 | [2. Forest design and Blender world](PHASES.md#phase-2) | Yes | No | No | No | Pending |
 | [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | No | No | Pending |
 | [4. Endless chase](PHASES.md#phase-4) | Yes | No | No | No | Pending |
@@ -16,4 +17,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Ready for Din's review**. Try the [three posing checks](reviews/ottie-rig.md#try-three-moves) and inspect the [six poses](../Art/Review/Ottie/Rig-poses.png). The [textured model](reviews/phase-1.md#orbit-the-model) at `569d55c` remains the neutral reference.
 
-**Next**. Resume `Build Phase 1` at [step 2](PHASES.md#ottie-in-motion). Test the in-place run against moving ground, review both heels and the tail from behind, and record the stride length, frame rate and contacts.
+**Next**. Finish the side and chase review of the in-place run. Keep the remaining actions in [step 3](PHASES.md#ottie-in-motion) for later.
