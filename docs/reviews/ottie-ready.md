@@ -1,14 +1,14 @@
 # Ottie | Idle and Ready
 
-Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The first 4.4 seconds are Idle. Ready takes the next 3.6 seconds. The camera cuts closer when Ottie reaches for his glasses, follows him around the shoulder and ends behind him.
+[Watch the eight-second preview](../../Art/Review/Ottie/Idle-Ready.mp4) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The first 4.4 seconds are Idle. Ready takes the next 3.6 seconds. The camera cuts closer when Ottie reaches for his glasses, follows him around the shoulder and ends behind him.
 
 ![Ottie breathing, pushing up the frames with both paws and winking over his shoulder](../../Art/Review/Ottie/Idle-Ready.png)
 
 ## Watch three details
 
-1. **A small distraction.** At scene frame 149 his eyes have already moved. His ear flicks and his head follows. Watch the tail tip ease to a stop after the shoulders. The breaths differ slightly in height and length.
-2. **Both paws on the glasses.** The left paw arrives three frames before the right. At 324 both mittens have reached the temples. Watch him dip, squeeze his eyes closed and lift the glasses 8.6 mm at 336. The left paw comes away first.
-3. **A look back.** His ears prick up before the turn. Compare the grin at 427 with the wink at 444. His raised paw settles against his belly as he turns back toward the trail. Both feet stay where they started.
+1. **2.07 s | A small distraction.** At scene frame 149 his eyes have already moved. His ear flicks and his head follows. Watch the tail tip ease to a stop after the shoulders. The breaths differ slightly in height and length.
+2. **5.18 s | Both paws on the glasses.** The left paw arrives three frames before the right. At 324 both mittens have reached the temples. Watch him dip, squeeze his eyes closed and lift the glasses 8.6 mm at 336. The left paw comes away first.
+3. **6.98 s | A look back.** His ears prick up before the turn. Compare the grin at 427 with the wink at 444. His raised paw settles against his belly as he turns back toward the trail. Both feet stay where they started.
 
 ## Play and edit
 
@@ -46,6 +46,7 @@ The [action checker](../../Art/Tools/check_ottie_ready.py) compares the strips t
 | Paws and frames | At 101 instants during the shared grip, the nearest sampled temple points stayed within 0.65 mm of the mittens. The rims cleared the eyes and lids. |
 | Coat and framing | All 405,399 strands were present on every new frame. The largest measured anchor error was below 0.001 mm. The moving shot kept at least 6% mesh clearance on the sides and top. The lower edge intentionally crops the opening close-up. |
 | Original motion | All 197 curves and 1,311 Run keys, including their handles, matched the previous animation file. Rebuilding from the separate rig reproduced the three character actions and both camera actions. |
+| Motion preview | All 480 decoded frames matched the expected render order. Each timestamp advanced by 1/60 s. There were no duplicate frames. The cut into the close-up lands at 4.4 s. |
 
 ## Rebuild a draft
 
@@ -71,4 +72,23 @@ do
   "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_ready.py -- story "$frame" "$frame" || break
 done
 ffmpeg -v error -y -i "$W/story/0025.png" -i "$W/story/0346.png" -i "$W/story/0444.png" -filter_complex "[0:v][1:v][2:v]hstack=inputs=3,scale=2304:768:flags=lanczos" -frames:v 1 -compression_level 9 -pred mixed "Art/Review/Ottie/Idle-Ready.png"
+```
+
+## Reproduce the motion preview
+
+Run from the repository root. The same renderer writes one full cycle of Idle and one pass of Ready. To resume partway through, add the first and last scene frames after the shot name. For example, `-- story 289 504` renders just Ready.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+A=Art/Characters/Ottie-Animation.blend
+"$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_ready.py -- story
+```
+
+Encode with FFmpeg. Keep the sRGB transfer curve of the rendered PNGs. Check for 480 frames at 60 fps, 1200 by 1200 pixels and a duration of eight seconds.
+
+```sh
+W=.work/ready
+V=Art/Review/Ottie
+ffmpeg -v error -nostdin -y -framerate 60 -start_number 25 -i "$W/story/%04d.png" -frames:v 480 -vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709" -c:v libx264 -threads 3 -preset slow -crf 15 -color_primaries bt709 -colorspace bt709 -color_trc iec61966-2-1 -movflags +faststart -an "$V/Idle-Ready.mp4"
+ffprobe -v error -count_frames -show_entries stream=width,height,r_frame_rate,nb_read_frames,duration,color_transfer "$V/Idle-Ready.mp4"
 ```

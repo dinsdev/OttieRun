@@ -175,3 +175,11 @@ A side-by-side inspection caught Run's repeated endpoint on the first Idle frame
 Blender 5.2.2 opened the file with automatic scripts disabled. Verified playback across the loop and the switch into and out of strip editing. Material Preview skipped frames during rendering. The [checks](reviews/ottie-ready.md#verification) cover both skinning methods, the full coat and all 504 frames against the individual actions. Compared the twelve original actions, including the Run key coordinates and handles, to the saved source at `85012fb`. Rebuilding the [two drafts](reviews/ottie-ready.md#rebuild-a-draft) also reproduced all 16 actions, including two camera actions. The neutral source, separate rig and USDZ are unchanged.
 
 **Resume** with the motion previews. Use [the renderer](../Art/Tools/render_ottie_ready.py) in separate background sessions for `story`, `profile` and `chase`. Pass a first and last scene frame after the shot name to resume a partial render. The [stills commands](reviews/ottie-ready.md#reproduce-the-stills) show the invocation. Use frames 25 through 504 at 60 fps for each view. Render one angle at a time to limit memory use. Inspect the videos and verify the frame order before handoff. Leave acceptance to Din.
+
+### Idle and Ready | Motion preview
+
+Saved the actions and pose sheet at `b3c5de7`. The [eight-second movie](../Art/Review/Ottie/Idle-Ready.mp4) shows the two breaths, glasses lift, turn and wink. Checked the Idle seam separately before joining the shots. At 4.4 s the camera cuts to the close-up. It then travels around Ottie and leaves him facing the trail. The review camera cuts back to the front on replay.
+
+The [render and encode commands](reviews/ottie-ready.md#reproduce-the-motion-preview) keep the sRGB transfer curve used by the PNGs. Decoded all 480 frames of the 1200 by 1200 movie and checked every presentation timestamp. Each frame matched its own Cycles image more closely than either neighbor at 176 pixels in grayscale. The largest root mean square error was below 0.5 levels out of 255. Inspected the blink, glance, grip, turn, grin and release in the renders and movie.
+
+**Resume** with `profile` and `chase` at frames 25 through 504. Check both halves of the fixed-camera comparison and record the handoff. Din has the movie and Blender file for review.
