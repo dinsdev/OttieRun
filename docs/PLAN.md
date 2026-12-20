@@ -2,6 +2,13 @@
 
 The [product brief](PRD.md) records Din's choices. The numbers below are starting values for testing. They are independent of the reference game's internals.
 
+## Order of work
+
+1. [Design and model Ottie](PHASES.md#phase-1) in a dedicated conversation. Review the finished character from every side, including a small rear view against a plain background.
+2. [Build the forest](PHASES.md#phase-2) in a second conversation. Use the measured character to judge scale and the three-lane sightlines in Blender. Review the connected trail before starting gameplay.
+3. [Prototype movement](PHASES.md#phase-3) in Unity, then [build the endless loop](PHASES.md#phase-4). Use the prototype to test reaction times and clearances. Keep the art modular so individual hazards can be resized without rebuilding the grove.
+4. [Model Luna and animate both characters](PHASES.md#phase-5), then [integrate the forest and verify on iPhone](PHASES.md#phase-6).
+
 ## Opening sequence
 
 Open on Ottie steadying the big glasses with both paws. Luna crouches for a friendly pounce. On tap Ottie pivots into a short sprint and the view settles behind the swinging tail. Settle the camera and make the first tree readable by 1.5 seconds. Skip the close-up on retry.
@@ -37,18 +44,28 @@ For each entry lane, evaluate each row with the actual movement durations, remai
 
 ## Art direction for Blender
 
-**Ottie.** Generate one simplified turnaround from the [supplied portrait](../../image-assets/ottie/IMG_2310.JPG) before modeling. Show matching front, side, back, rear three-quarter running pose and a small chase-camera preview. Preserve the circular black frames, cream muzzle, two teeth, little rounded ears, warm coat and dark paws. Replace hair strands with a few cheek and crown tufts. Let the glasses arms peek beyond the cheek outline. Keep the heavy tapered tail clear of the feet. Use the grin in the opening and a surprised blink at the tag.
+### Ottie
 
-**Luna.** Contrast Ottie's upright bounce with a long, low feline bound. Use blue-black planes, a lighter ear edge and a curved tail to separate the panther from shaded ground. A paw to the shoulder ends the chase. Keep the pose playful. When close, show just enough head and shoulders to signal risk without covering Ottie's feet.
+Explore simplified looks from the [supplied portrait](../../image-assets/ottie/IMG_2310.JPG) with Din. Use the selected character sheet to build a complete, unrigged model in `Art/Characters/Ottie.blend`. Keep a relaxed upright pose with space between the paws and the belly. Review the finished materials and textures in matching front, side, back and three-quarter stills.
 
-**Grove.** Use oversized bell-shaped mushroom caps outside the path as the scale cue. Thick roots high overhead frame a long, bright opening. Only low horizontal branches have a hanging leaf fringe. Paint moss in cool masses against warm ground. Put grass and the strongest bark detail at the margins. Test a shadowed root tunnel and a sunlit clearing with identical hazards. Use painted gradients, simple lighting and a small grounded shadow. Omit particle systems and animated light effects.
+Preserve the circular black frames, cream muzzle, two teeth, little rounded ears, warm coat and dark paws. Replace hair strands with a few cheek and crown tufts. Let the glasses arms peek beyond the cheek outline. Keep the heavy tapered tail clear of the feet. Record the model's dimensions in meters. Treat the back as a design choice to review with Din.
 
-**Animation.** Test one in-place stride in Unity before finishing either rig. Match foot travel to speed. Lean into a lane change, delay the tail, tuck the paws over a log and flatten into a feet-first slide. Add landing compression without scaling the glasses. Blend the stumble over locomotion. Keep the camera steady during impacts and clear of the next decision. Use only short local sound cues for steps, contact and Luna approaching if available. Gameplay must be readable on mute.
+### Grove
+
+Build `Art/World/Grove.blend` around a linked, static Ottie. Start with the proposed two meters between lane centers and twelve meters of clear sight. Lay out a sunlit glade, a root tunnel and a second clearing using interchangeable sections. Keep obstacles separate from the ground so they can be rearranged. Store the portrait camera and measured join points alongside the meshes.
+
+Use oversized bell-shaped mushroom caps outside the path as the scale cue. Thick roots high overhead frame a long, bright opening. Only low horizontal branches have a hanging leaf fringe. Paint moss in cool masses against warm ground. Put grass and the strongest bark detail at the margins. Test a shadowed root tunnel and a sunlit clearing with identical hazards. Use painted gradients, simple lighting and a small grounded shadow. Omit particle systems and animated light effects.
+
+### Luna and motion
+
+In Phase 5, model Luna in `Art/Characters/Luna.blend` and rig both characters. Contrast Ottie's upright bounce with a long, low feline bound. Use blue-black planes, a lighter ear edge and a curved tail to separate the panther from shaded ground. A paw to the shoulder ends the chase. Keep the pose playful. When close, show just enough head and shoulders to signal risk without covering Ottie's feet.
+
+Use Ottie's grin in the opening and a surprised blink at the tag. Test one in-place stride in Unity before finishing either rig. Match foot travel to speed. Lean into a lane change, delay the tail, tuck the paws over a log and flatten into a feet-first slide. Add landing compression without scaling the glasses. Blend the stumble over locomotion. Keep the camera steady during impacts and clear of the next decision. Use only short local sound cues for steps, contact and Luna approaching if available. Gameplay must be readable on mute.
 
 ## Toolchain and verification
 
 - Use the installed [Unity 6.7 LTS](https://unity.com/blog/unity-6.7-lts-is-now-available), [6000.7.1f1](https://unity.com/releases/editor/whats-new/6000.7.1f1), with iOS support, Universal 3D and C#. Keep the Editor version and package lock under version control. Use the Input System and Unity Test Framework. Start with a small follow camera and local storage for the best distance. No service dependencies.
-- Start with installed [Blender 5.2.2 LTS](https://www.blender.org/releases/5-2/) to keep the first export reproducible. It is an earlier patch in the supported series. Keep editable scenes outside Unity. Export [FBX](https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/asset-types/assets-supported-types) with baked clips, one explicit root per actor and external textures. Use [Generic rigs](https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/asset-types/models/importing/fbximporter-rig) for the custom tails and silhouettes. Check scale, orientation, looping and materials after import.
+- Start with installed [Blender 5.2.2 LTS](https://www.blender.org/releases/5-2/) to keep the first export reproducible. It is an earlier patch in the supported series. Keep editable scenes outside Unity. During integration, export [FBX](https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/asset-types/assets-supported-types) with baked clips, one explicit root per actor and external textures. Use [Generic rigs](https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/asset-types/models/importing/fbximporter-rig) for the custom tails and silhouettes. Check scale, orientation, looping and materials after import.
 - Generate a [local Xcode project](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/iphone/ios-building-and-delivering/build-process). Xcode 27.0 is installed. Verify signing and access to a physical iPhone during the build. Record the device and iOS version. Simulation can catch framing problems. Touch latency, sustained frame timing and heat require hardware.
 - [Profile URP on device](https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/in-urp/understand-performance/understand-performance). Target 60 fps, about 16.7 ms per frame. Log median and 95th percentile frame intervals after warm-up and compare minutes two and ten. Check pool sizes, memory, late frames at section joins, crashes and console errors. Reduce distant foliage and overdraw first if needed.
 

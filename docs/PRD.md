@@ -19,6 +19,10 @@ Keep speed and challenge steady. Save powerups, special actions, difficulty prog
 | Gait | Upright, short springy steps with a swinging tail. Keep the round glasses, warm brown coat, cream cheeks and toothy grin. |
 | Forest | Sunlit storybook grove with honey-colored paths, giant mushrooms and arching roots. |
 
+## Art reviews before gameplay
+
+Din wants two dedicated conversations before game development. [Phase 1](PHASES.md#phase-1) covers Ottie's design, editable Blender model, materials, textures and still renders. [Phase 2](PHASES.md#phase-2) covers the 3D forest, including reusable scenery, obstacles and a connected trail at Ottie's scale. Review each in Blender before moving on. [Phase 3](PHASES.md#phase-3) starts the Unity prototype. Luna, rigging and animation come later.
+
 ## A first run
 
 The following defaults flesh out the interview choices. Start on iPhone in portrait, use three lanes and score by distance.

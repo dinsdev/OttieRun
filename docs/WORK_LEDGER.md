@@ -12,4 +12,16 @@
 
 The planning checks passed across six documents. They resolved 59 local references (37 section targets), checked 20 web link formats, parsed three shell examples with `zsh -n`, confirmed five phase entries and all four interview answers, and matched the portrait checksum. The example yields 12 meters of sight distance, 16 meters between rows and six seconds from the first to the fourth row. These are arithmetic checks only. Use `git diff --cached --check` before committing. Record runtime evidence under the owning phase once it exists.
 
-**Next command** is `Build Phase 1`. Start at [the concept brief](PHASES.md#phase-1) with the [art direction](PLAN.md#art-direction-for-blender). Produce the simplified Ottie sheet, Luna study and phone chase frame. Stop before the Unity prototype. No phase has been accepted.
+The original planning checkpoint was `f9e6b48`. The following revision supersedes its phase assignments.
+
+## 2026-12-20 | Separate Blender conversations
+
+Din asked to finish Ottie's design and model in one conversation and the 3D world in another before starting game development. This update changes the plan only. No build phase has begun or been accepted.
+
+- [Phase 1](PHASES.md#phase-1) now delivers the finished, editable Ottie model with materials, textures and stills. His measurements give the environment a consistent scale.
+- [Phase 2](PHASES.md#phase-2) now delivers a modeled grove with reusable sections, obstacles and a connected trail. Preview it with the Phase 1 model linked read-only. Static views can expose scale and visibility problems. Movement checks remain open until Unity.
+- The old Phases 2 through 5 move to 3 through 6. Phase 5 takes Luna's design and modeling, both rigs and animation. Phase 6 integrates the existing grove and verifies the iPhone build. Gameplay decisions and the MVP scope are unchanged.
+
+Verified the six phase assignments, prerequisites, review paths and task entries. Checked local links, section targets, shell syntax and the original portrait checksum. Compared the gameplay rules and acceptance checks against `f9e6b48`. No models or game builds were created or tested in this revision.
+
+**Resume in a new conversation** with `Build Phase 1`. Check the [canonical portrait](../../image-assets/ottie/IMG_2310.JPG), read [Ottie's brief](PLAN.md#ottie) and explore the simplified design with Din. Deliver `Art/Characters/Ottie.blend`, the character sheet, still renders and measurements. Stop for review. In a separate conversation, `Build Phase 2` starts the [forest](PLAN.md#grove). Unity begins with `Build Phase 3`.
