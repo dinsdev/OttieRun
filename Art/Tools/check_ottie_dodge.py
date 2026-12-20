@@ -21,6 +21,7 @@ from build_ottie_dodge import (
     TRACK,
     curves,
 )
+from build_ottie_jump import isolate_dodge
 from build_ottie_run import CAMERAS
 from check_ottie import check
 from check_ottie_ready import state
@@ -126,24 +127,29 @@ def playback(rig, body):
         anim.action = None
     anim.use_nla = True
     sample(START)
-    edit_strips(rig, saved)
+    edit_strips(
+        rig,
+        saved,
+        TRACK,
+        [(name, start, (9, 12, 18, 24)) for name, start, _, _ in STEPS],
+    )
     print(
         f"120 frames and loop key, max control or matrix delta {worst:.8f}", flush=True
     )
     return rest
 
 
-def edit_strips(rig, saved):
+def edit_strips(rig, saved, track_name, events):
     """Check push, flight, landing and follow-through in the saved NLA editor."""
     scene = bpy.context.scene
     screen = bpy.data.screens["Animation"]
     editor = next(a for a in screen.areas if a.type == "NLA_EDITOR")
     region = next(r for r in editor.regions if r.type == "WINDOW")
     anim = rig.animation_data
-    track = anim.nla_tracks[TRACK]
+    track = anim.nla_tracks[track_name]
     with bpy.context.temp_override(screen=screen, area=editor, region=region):
-        for name, start, _, _ in STEPS:
-            sample(start + 9)
+        for name, start, offsets in events:
+            sample(start + offsets[0])
             anim.nla_tracks.active = track
             for strip in track.strips:
                 strip.select = strip.name == name
@@ -156,30 +162,28 @@ def edit_strips(rig, saved):
                 check(
                     anim.action == (bpy.data.actions[name] if editing else None), name
                 )
-                for t in (9, 12, 18, 24):
+                for t in offsets:
                     sample(start + t)
                     delta = np.abs(state(rig) - saved[start + t]).max()
                     check(
                         delta < 1e-5,
                         f"{name} shifted at {start + t}, editing={editing}",
                     )
-    sample(START)
+    sample(min(saved))
 
 
-def support(rig, body, rest):
+def support(rig, body, rest, marks, zero, strikes):
     """Evaluate the same vertex over each interval of a rolling contact."""
-    marks = bpy.data.objects[GROUND]
-    for j in range(10):
-        sign, side = SIDES[1 - j % 2]
+    for start, side in strikes:
+        sign = 1 if side == "L" else -1
         sole = (rest[:, 0] * sign > 0.04) & (rest[:, 2] < 0.055)
         foot = rig.pose.bones["Foot IK." + side]
-        start = START + j * 12
         path = []
         for i in range(25):
             t = start + i / 8
             sample(t)
             belt = marks.matrix_world.translation.copy()
-            check(abs(belt.y - 8 * (t - START) / 60) < 2e-6, f"Speed at {t}")
+            check(abs(belt.y - 8 * (t - zero) / 60) < 2e-6, f"Speed at {t}")
             if i == 0:
                 origin = foot.head - belt
             error = (foot.head - belt - origin).length
@@ -196,15 +200,15 @@ def support(rig, body, rest):
         check(gap < 0.00015 and slip < 0.0003, f"Planted sole {start}")
 
 
-def motion(rig, body, rest):
+def motion(rig, body, rest, first, count, strikes):
     pose = rig.pose.bones
     soles = {side: (s * rest[:, 0] > 0.04) & (rest[:, 2] < 0.115) for s, side in SIDES}
     arm = (np.abs(rest[:, 0]) > 0.207) & (rest[:, 2] > 0.26)
     for linear in (False, True):
         body.modifiers[0].use_deform_preserve_volume = not linear
         error = 0
-        for q in range(480):
-            f = START + q / 4
+        for q in range(count * 4):
+            f = first + q / 4
             sample(f)
             g = geometry(body)
             label = f"Frame {f:g}, linear={linear}"
@@ -229,7 +233,7 @@ def motion(rig, body, rest):
                         for i in (1, 2, 3)
                     ),
                 )
-                stance = (f - START - (12 if side == "L" else 0)) % 24 <= 3
+                stance = any(foot == side and t <= f <= t + 3 for t, foot in strikes)
                 check(
                     abs(z) < 0.00015 if stance else z > 0.00015,
                     f"{label} {side} height {z}",
@@ -237,7 +241,7 @@ def motion(rig, body, rest):
             if q % 4 == 0:
                 contacts(label, g, extreme=not linear)
         print(
-            f"Linear={linear}, 480 samples, max ankle error {error * 1e3:.6f} mm",
+            f"Linear={linear}, {count * 4} samples, max ankle error {error * 1e3:.6f} mm",
             flush=True,
         )
     body.modifiers[0].use_deform_preserve_volume = True
@@ -330,13 +334,15 @@ def wide_framing():
 
 
 def main():
+    isolate_dodge()
     check(bpy.app.background, "Use a fresh Blender session")
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]
     structure(rig)
     rest = playback(rig, body)
     travel(rig)
-    support(rig, body, rest)
-    motion(rig, body, rest)
+    strikes = [(START + j * 12, "RL"[j % 2]) for j in range(10)]
+    support(rig, body, rest, bpy.data.objects[GROUND], START, strikes)
+    motion(rig, body, rest, START, 120, strikes)
     appearance(body, rest)
     wide_framing()
     print("Dodge checks passed")

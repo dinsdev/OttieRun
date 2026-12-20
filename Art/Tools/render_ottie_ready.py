@@ -11,6 +11,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
 from build_ottie_dodge import isolate_ready
+from build_ottie_jump import isolate_dodge
 from build_ottie_ready import CAMERAS, END, FPS, START, WORK
 from build_ottie_run import CAMERAS as RUN_CAMERAS
 from render_ottie_rig import render, studio
@@ -46,6 +47,7 @@ def morning(azimuth):
 
 
 def main():
+    isolate_dodge()
     isolate_ready()
     scene = bpy.context.scene
     if not bpy.app.background or (

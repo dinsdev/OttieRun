@@ -14,7 +14,7 @@ Use the [synchronized side and rear views](../../Art/Review/Ottie/Idle-Ready-vie
 
 ## Play and edit
 
-Set **Start** and **End** in the Timeline, jump to the first frame of the range and press Space. Use 25 through 504 for the whole sequence. Restore 506 through 625 for the [dodge loop](ottie-dodge.md). Material Preview can drop frames to stay on time. F12 renders the full coat with the saved studio lighting.
+Set **Start** and **End** in the Timeline, jump to the first frame of the range and press Space. Use 25 through 504 for the whole sequence. Use 506 through 625 for the [dodge loop](ottie-dodge.md) and 627 through 732 for [Jump and Landing](ottie-jump.md). Material Preview can drop frames to stay on time. F12 renders the full coat with the saved studio lighting.
 
 | Clip | Scene frames | Local playback | Duration at 60 fps |
 | --- | --- | --- | --- |

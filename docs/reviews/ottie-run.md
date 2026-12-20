@@ -1,6 +1,6 @@
 # Ottie's in-place run
 
-[Watch the run](../../Art/Review/Ottie/Run.mp4) for ten strides or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend). Set the Timeline's preview **Start** to 1 and **End** to 24. Jump to frame 1 and press Space. Use 25 through 504 for [Idle and Ready](ottie-ready.md) or restore 506 through 625 for the [dodge loop](ottie-dodge.md). The neutral [model](phase-1.md) and [posing rig](ottie-rig.md) stay separate.
+[Watch the run](../../Art/Review/Ottie/Run.mp4) for ten strides or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend). Set the Timeline's preview **Start** to 1 and **End** to 24. Jump to frame 1 and press Space. Use 25 through 504 for [Idle and Ready](ottie-ready.md) or set 506 through 625 for the [dodge loop](ottie-dodge.md). Use 627 through 732 for [Jump and Landing](ottie-jump.md). The neutral [model](phase-1.md) and [posing rig](ottie-rig.md) stay separate.
 
 ## What to look for
 

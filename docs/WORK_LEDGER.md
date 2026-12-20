@@ -231,3 +231,19 @@ The [actions](reviews/ottie-dodge.md#play-and-edit) are at `ce8dc10`, the [rear 
 Verified all 600 presentation times and source poses. At 352 by 176 pixels the largest root mean square error was below 0.836 grayscale levels out of 255. At 384 by 192 pixels the center of the silhouette crossed the middle of the shot once in each direction in every pass. The [saved animation](../Art/Characters/Ottie-Animation.blend) matched the rendered draft byte for byte. The complete [dodge checks](reviews/ottie-dodge.md#verification) passed again with strip editing enabled in the test. Re-rendered frames 288 and 289 through the [Idle and Ready renderer](reviews/ottie-ready.md#reproduce-the-motion-preview) and compared the camera cut with the existing movie. Both frames matched within 0.69 grayscale levels at 176 pixels square.
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then start jump and landing from the saved animation. Preserve frames 1 through 625 and the closing keys, including frame 626. The 0.20 s lane crossing sits inside a 0.60 s action. Swipe timing, entry on either foot and reversals still need Unity tests. No acceptance recorded and no remote push.
+
+## 2026-12-20 | Jump and landing in progress
+
+Din requested jump and landing. Start from `83bdb6f` with the [saved animation](../Art/Characters/Ottie-Animation.blend), Git blob `d41b199735e5d7b6947598d2d1081dae1dd0f98e`. Preserve the earlier actions and timeline through the closing key at 626. Keep the model, USDZ and posing rig unchanged. Leave slide and later actions for separate work.
+
+**Resume** with the [Phase 1 checks](PHASES.md#ottie-in-motion). Build under `.work/jump/`. Check the tuck, heel catch, compression and transition back to Run against moving ground. Verify the coat, glasses and tail from the side and behind.
+
+### Jump and landing | Blender checkpoint
+
+Rechecked the neutral model, USDZ, rig, reel, Run, Idle, Ready and both dodges. The [animation](../Art/Characters/Ottie-Animation.blend) opens on the 106-frame loop at 627. The right toes push off at 660. The left heel lands at 703 and the hips sink 6.9 cm. The 43 intervals in the air approximate the [proposed 0.72 seconds](PLAN.md#controls-before-animation). The 42 cm bar is a Studio reference. Leave the forest and gameplay measurements for later phases.
+
+The first draft pinched the skin at both ankles and missed the leading heel target by 1.4 mm before contact. Lowered the folded feet during compression and shortened the reach. Raised the tail through the tuck to expose both heels in the rear view. Retimed the six joints to bring the tail tip back into the running swing without a snap. Switched to Ottie's left side for the landing study.
+
+Blender 5.2.2 LTS passed the [jump checks](reviews/ottie-jump.md#verification) with automatic scripts disabled. Both skinning methods passed 424 samples. The 19 original actions matched the source keys and handles. Controls and deform matrices matched exactly across the first 626 frames and all camera assignments agreed. [Rebuilding from the separate rig](reviews/ottie-jump.md#rebuild-a-draft) reproduced all 21 actions. Ruff 0.17.0 passed.
+
+**Resume** with the [render commands](reviews/ottie-jump.md#render-the-views). The draft and saved animation share Git blob `702ef31d1dd91f843a88b643ea99c4ef820fdd5d`. Finish the four clip checks on the saved file and the two full-speed and slow-motion movies. Verify every decoded pose before handoff. Leave acceptance to Din.

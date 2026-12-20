@@ -2,7 +2,9 @@
 
 20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
-[Watch the left and right dodges](../../Art/Review/Ottie/Dodge.mp4) from behind and in front. Follow the outside push, inside catch and tail swing at [full and quarter speed](../../Art/Review/Ottie/Dodge-contacts.mp4). Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space to [play the loop](ottie-dodge.md#play-and-edit).
+Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for [Jump and Landing](ottie-jump.md). The right toes push off at 660. The left heel lands at 703 and the knees take the weight.
+
+[Watch the left and right dodges](../../Art/Review/Ottie/Dodge.mp4) from behind and in front. Follow the outside push, inside catch and tail swing at [full and quarter speed](../../Art/Review/Ottie/Dodge-contacts.mp4). Set the preview to 506 through 625 to [play the loop](ottie-dodge.md#play-and-edit).
 
 Watch [Idle and Ready](../../Art/Review/Ottie/Idle-Ready.mp4) or set the preview to 25 through 504. Compare the [two-paw reach and wink](../../Art/Review/Ottie/Idle-Ready.png) with the [fixed side and rear views](../../Art/Review/Ottie/Idle-Ready-views.mp4). The [review guide](ottie-ready.md) gives the clip ranges and loop points.
 
@@ -118,4 +120,4 @@ Check the upper left first. At 96 pixels per pose the original tail hides the le
 
 ## Next review
 
-Review [the dodges](ottie-dodge.md) before the [remaining actions](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.
+Review [Jump and Landing](ottie-jump.md) before the [remaining actions](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.

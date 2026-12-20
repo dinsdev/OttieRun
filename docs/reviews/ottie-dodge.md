@@ -2,7 +2,7 @@
 
 [Watch both lane changes](../../Art/Review/Ottie/Dodge.mp4). The first two seconds show the full-speed run from behind. From 2 to 6 seconds, watch his eyes lead the turn from the front. Ottie's left appears on your right in this shot. From 6 to 10 seconds, follow the tail from behind. Both replays use half-speed motion with an extra pose rendered between each pair of frames.
 
-Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. Ottie starts on the right of the rear view, pushes off his right foot, lands on his left, then cuts back. The loop takes two seconds at 60 fps. In the rear view, Ottie's left is screen left.
+Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and set the preview to **506 through 625**. Jump to 506 and press Space. Ottie starts on the right of the rear view, pushes off his right foot, lands on his left, then cuts back. The loop takes two seconds at 60 fps. In the rear view, Ottie's left is screen left.
 
 [Watch the side and rear views together](../../Art/Review/Ottie/Dodge-contacts.mp4). Both cameras stay with Ottie so you can follow his feet. The orange marks on the left move with the ground. The first two seconds play at full speed. The next eight replay the same poses at quarter speed. Look for the heel catches at 4.4 and 8.4 seconds.
 
@@ -28,7 +28,7 @@ Set the Timeline preview to **506 through 625** for the whole loop. The two acti
 | 584 to 619 | Dodge Right | 1 to 36 | 19 to 7 |
 | 620 to 625 | Run | 7 to 12 | 7 to 13 |
 
-Local frame 37 matches the next Run pose and velocity. The preview excludes the repeated endpoint at scene frame 626. Keep the extra leg extension and jaw keys outside the action range. They preserve the shape of the original curves at the cuts. Earlier ranges remain [Run](ottie-run.md) at 1 to 24, [Idle](ottie-ready.md) at 25 to 288 and Ready at 289 to 504. Frame 505 holds Ready's closing key.
+Local frame 37 matches the next Run pose and velocity. The preview excludes the repeated endpoint at scene frame 626. Keep the extra leg extension and jaw keys outside the action range. They preserve the shape of the original curves at the cuts. Earlier ranges remain [Run](ottie-run.md) at 1 to 24, [Idle](ottie-ready.md) at 25 to 288 and Ready at 289 to 504. Frame 505 holds Ready's closing key. Use 627 through 732 for [Jump and Landing](ottie-jump.md).
 
 ### Timing for integration
 
