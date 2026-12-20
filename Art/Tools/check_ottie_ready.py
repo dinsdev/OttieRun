@@ -9,6 +9,7 @@ import numpy as np
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
+from build_ottie_dodge import isolate_ready
 from build_ottie_ready import CAMERAS, END, FPS, FRAMES, GRIP, IDLE, READY, START, TRACK
 from build_ottie_run import CAMERAS as RUN_CAMERAS
 from check_ottie import check
@@ -283,6 +284,7 @@ def appearance(rig):
 
 def main():
     check(bpy.app.background, "Run in a fresh background session")
+    isolate_ready()
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]
     structure(rig)
     rest = playback(rig, body)

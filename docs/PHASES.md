@@ -15,7 +15,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ## Phase 1
 
-**Build Phase 1** is entirely about Ottie. Start with the [canonical portrait](RESEARCH.md#source-portrait), [likeness notes](RESEARCH.md#otties-likeness) and [Ottie brief](PLAN.md#ottie). Use Blender for the editable model. Leave the environment, Luna and Unity for later phases. Review the [in-place run](reviews/ottie-run.md) and [Idle and Ready](reviews/ottie-ready.md) when continuing step 3 of [Ottie in motion](#ottie-in-motion).
+**Build Phase 1** is entirely about Ottie. Start with the [canonical portrait](RESEARCH.md#source-portrait), [likeness notes](RESEARCH.md#otties-likeness) and [Ottie brief](PLAN.md#ottie). Use Blender for the editable model. Leave the environment, Luna and Unity for later phases. Review the [in-place run](reviews/ottie-run.md), [Idle and Ready](reviews/ottie-ready.md) and [left and right dodges](reviews/ottie-dodge.md) when continuing step 3 of [Ottie in motion](#ottie-in-motion).
 
 1. Generate simplified design options from the portrait. Compare the face, glasses, proportions, coat and rear silhouette with Din. Refine the chosen direction before detailed modeling. Save the reference path, prompts and selected views in `Art/Concept/Ottie/`.
 2. Make a consistent front, side, back and three-quarter sheet. Model the complete character in a neutral pose. Shape the face, paws, tail and frames as editable geometry. Finish the materials, UVs and textures. Leave joints and the tail base easy to deform later.
@@ -27,7 +27,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ### Ottie in motion
 
-Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Preserve the [unkeyed rig](../Art/Characters/Ottie-Rig.blend) and [neutral model](../Art/Characters/Ottie.blend). Rerun the [source checks](reviews/phase-1.md#verification), [rig checks](reviews/ottie-rig.md#verify-the-rig), [run checks](reviews/ottie-run.md#reproduce-the-review) and [Idle and Ready checks](reviews/ottie-ready.md#verification) before adding actions. Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
+Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Preserve the [unkeyed rig](../Art/Characters/Ottie-Rig.blend) and [neutral model](../Art/Characters/Ottie.blend). Rerun the [source checks](reviews/phase-1.md#verification), [rig checks](reviews/ottie-rig.md#verify-the-rig), [run checks](reviews/ottie-run.md#reproduce-the-review), [Idle and Ready checks](reviews/ottie-ready.md#verification) and [dodge checks](reviews/ottie-dodge.md#verification) before adding actions. Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
 
 1. Rig and skin a separate copy in `Art/Characters/Ottie-Rig.blend`. Test the shoulders, hips, paws, spine, tail and face in extreme poses. Check the [groom](reviews/phase-1.md#how-the-coat-works) follows the skin and the rigid glasses clear the eyes.
 2. Start with an in-place run cycle. Check planted feet against moving ground from the side. Review the tail swing and heel visibility in the small rear view. Record stride length, frame rate and contact frames.
@@ -114,7 +114,7 @@ Open each saved Blender source for inspection when its phase produces it and aga
 open -a Blender Art/Characters/Ottie.blend
 # Inspect the rig once saved
 open -a Blender Art/Characters/Ottie-Rig.blend
-# Play Idle and Ready or set the preview to 1 through 24 for Run
+# Play the dodges at 506 through 625, Idle and Ready at 25 through 504 or Run at 1 through 24
 open -a Blender Art/Characters/Ottie-Animation.blend
 # Inspect the grove after Phase 2
 open -a Blender Art/World/Grove.blend

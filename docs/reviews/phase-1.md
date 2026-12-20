@@ -2,7 +2,9 @@
 
 20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
-Watch [Idle and Ready](../../Art/Review/Ottie/Idle-Ready.mp4) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. Compare the [two-paw reach and wink](../../Art/Review/Ottie/Idle-Ready.png) with the [fixed side and rear views](../../Art/Review/Ottie/Idle-Ready-views.mp4). The [review guide](ottie-ready.md) gives the clip ranges and loop points.
+Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for the [left and right dodges](ottie-dodge.md). Follow the outside push, inside catch and tail swing.
+
+Watch [Idle and Ready](../../Art/Review/Ottie/Idle-Ready.mp4) or set the preview to 25 through 504. Compare the [two-paw reach and wink](../../Art/Review/Ottie/Idle-Ready.png) with the [fixed side and rear views](../../Art/Review/Ottie/Idle-Ready-views.mp4). The [review guide](ottie-ready.md) gives the clip ranges and loop points.
 
 Play the [in-place run](../../Art/Review/Ottie/Run.mp4). The [run review](ottie-run.md) records the timing and compares the [side and chase views](../../Art/Review/Ottie/Run-contacts.mp4).
 
@@ -116,4 +118,4 @@ Check the upper left first. At 96 pixels per pose the original tail hides the le
 
 ## Next review
 
-Review [Idle and Ready](ottie-ready.md) before the [remaining actions](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.
+Review [the dodges](ottie-dodge.md) before the [remaining actions](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.

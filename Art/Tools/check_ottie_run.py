@@ -164,6 +164,20 @@ def motion(rig, body, rest):
     body.modifiers[0].use_deform_preserve_volume = True
 
 
+def heel_visibility(body, rest, sign, direction):
+    # Cast from the chase camera toward samples on the loaded heel.
+    # Identify the first surface hit by its position on the neutral coat.
+    heel = (sign * rest[:, 0] > 0.05) & (rest[:, 2] < 0.06) & (rest[:, 1] > 0)
+    points, faces, tree = geometry(body)
+    hits = [
+        tree.ray_cast(Vector(p) + 2 * direction, -direction)[2] for p in points[heel]
+    ]
+    indices = [i for i in hits if i is not None]
+    first = rest[faces[indices]].mean(axis=1)
+    seen = (sign * first[:, 0] > 0.04) & (first[:, 2] < 0.071) & (first[:, 1] > -0.014)
+    return seen.sum() / len(hits)
+
+
 def appearance(rig, body, rest):
     """Check the render groom, framing and rear line of sight at playback frames."""
     show_groom()
@@ -185,21 +199,8 @@ def appearance(rig, body, rest):
             margin[name] = min(margin[name], 0.5 - np.abs(uv).max())
         if frame not in (1, 2, 3, 4, 13, 14, 15, 16):
             continue
-        # Cast from the chase camera toward samples on the loaded heel.
-        # Identify the first surface hit by its position on the neutral coat.
         sign = 1 if frame < 13 else -1
-        heel = (sign * rest[:, 0] > 0.05) & (rest[:, 2] < 0.06) & (rest[:, 1] > 0)
-        points, faces, tree = geometry(body)
-        hits = [
-            tree.ray_cast(Vector(p) + 2 * direction, -direction)[2]
-            for p in points[heel]
-        ]
-        indices = [i for i in hits if i is not None]
-        first = rest[faces[indices]].mean(axis=1)
-        seen = (
-            (sign * first[:, 0] > 0.04) & (first[:, 2] < 0.071) & (first[:, 1] > -0.014)
-        )
-        visible.append(seen.sum() / len(hits))
+        visible.append(heel_visibility(body, rest, sign, direction))
     print(f"Groom max anchor error {anchor * 1000:.6f} mm")
     print("Minimum mesh margins", {k: f"{v:.2%}" for k, v in margin.items()})
     print(

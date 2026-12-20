@@ -1,6 +1,6 @@
 # Ottie | Idle and Ready
 
-[Watch the eight-second preview](../../Art/Review/Ottie/Idle-Ready.mp4) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The first 4.4 seconds are Idle. Ready takes the next 3.6 seconds. The camera cuts closer when Ottie reaches for his glasses, follows him around the shoulder and ends behind him.
+[Watch the eight-second preview](../../Art/Review/Ottie/Idle-Ready.mp4) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and set the preview to 25 through 504. Jump to 25 and press Space. The first 4.4 seconds are Idle. Ready takes the next 3.6 seconds. The camera cuts closer when Ottie reaches for his glasses, follows him around the shoulder and ends behind him.
 
 Use the [synchronized side and rear views](../../Art/Review/Ottie/Idle-Ready-views.mp4) to follow the movement without a camera cut. On the left, watch his chest rise under the chin as he breathes. On the right, the tail sweeps across the top of one heel during the turn. Both heels stay visible at the floor.
 
@@ -14,7 +14,7 @@ Use the [synchronized side and rear views](../../Art/Review/Ottie/Idle-Ready-vie
 
 ## Play and edit
 
-Set **Start** and **End** in the Timeline, jump to the first frame of the range and press Space. Restore 25 through 504 for the whole preview. Material Preview can drop frames to stay on time. F12 renders the full coat with the saved studio lighting.
+Set **Start** and **End** in the Timeline, jump to the first frame of the range and press Space. Use 25 through 504 for the whole sequence. Restore 506 through 625 for the [dodge loop](ottie-dodge.md). Material Preview can drop frames to stay on time. F12 renders the full coat with the saved studio lighting.
 
 | Clip | Scene frames | Local playback | Duration at 60 fps |
 | --- | --- | --- | --- |

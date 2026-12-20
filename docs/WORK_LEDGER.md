@@ -193,3 +193,19 @@ Each half of the comparison matched all 480 expected frames, with a maximum root
 Ran the [Run renderer](reviews/ottie-run.md#reproduce-the-review) on the combined file. Compared all 24 fresh poses per angle at 176 pixels in grayscale against the existing movies. All 240 frames of the three-quarter view and all 408 frames on each side of the contact movie matched the intended pose, including the slow holds. The existing movies and character sources stayed unchanged. Ruff 0.17.0 passed for the tools.
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion) after Din's review. Address feedback first, then work on the left and right dodges. Start with [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Keep Run at 1 through 24, Idle at 25 through 288 and Ready at 289 through 504. Preserve the loop keys outside playback. The tap, sprint transition, Luna, game camera and device tests remain for the later phases. No acceptance recorded and no remote push.
+
+## 2026-12-20 | Left and right dodges in progress
+
+Din requested both dodges. Start at `588f51f` with [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend), Git blob `808685fb314834eece58fff15de8532f2327cd05`. Keep the existing three clips, the neutral model and the separate rig intact. Work in `.work/dodge/`. Leave the other actions for later.
+
+**Resume** with the [source](reviews/phase-1.md#verification), [rig](reviews/ottie-rig.md#verify-the-rig), [Run](reviews/ottie-run.md#verification) and [Idle and Ready](reviews/ottie-ready.md#verification) checks. Fit a shoulder-led bank and delayed tail to each outside push and inside catch. Test both feet against forward and sideways travel, the transitions to and from Run and the side and rear views.
+
+### Dodge actions | Blender checkpoint
+
+Rechecked the original model, USDZ, both rig passes, Run and Idle and Ready before adding actions. The [combined file](../Art/Characters/Ottie-Animation.blend) now opens at frame 506. Play through 625 for a complete loop. [Dodge Left and Dodge Right](reviews/ottie-dodge.md#play-and-edit) each span 36 frames with 12 intervals of lateral travel inside the gesture. Both rejoin Run on the opposite foot. The toes and heel compensate for the moving ground while Root stays fixed. Keep the controller timing independent of the follow-through.
+
+The first draft overextended the trailing ankle, folded the skin behind it and pinched the tail base. Shortened the lateral reach, opened the ankle angle and shifted the tail bend toward the tip. A second pass delayed the deepest crouch until after contact. The weakest heel sightline improved from 29.3% to 47.6% with the original camera. Compared the two rear silhouettes, the profile and the face in Cycles.
+
+Blender 5.2.2 passed the [dodge checks](reviews/ottie-dodge.md#verification) with scripts disabled on the saved file. Both skinning methods passed 480 samples each. The worst accumulated slip was 0.204 mm per stance. Entering and leaving strip editing preserved the sampled poses. All 16 pre-existing actions matched the original keys, handles and ranges. [Rebuilding from the separate rig](reviews/ottie-dodge.md#rebuild-a-draft) reproduced all 19 actions, including the lane ruler. The neutral model, USDZ and posing rig are unchanged. Ruff 0.17.0 passed.
+
+**Resume** with the [four review views](reviews/ottie-dodge.md#render-the-views). The first renders use the verified draft, byte-identical to the saved animation at Git blob `d41b199735e5d7b6947598d2d1081dae1dd0f98e`. Finish the Run and Idle and Ready regression passes, compare the decoded videos with their source frames and leave acceptance to Din.
