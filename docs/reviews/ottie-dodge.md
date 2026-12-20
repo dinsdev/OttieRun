@@ -1,5 +1,7 @@
 # Ottie | Left and right dodges
 
+[Watch both lane changes](../../Art/Review/Ottie/Dodge.mp4). The first two seconds show the full-speed run from behind. From 2 to 6 seconds, watch his eyes lead the turn from the front. Ottie's left appears on your right in this shot. From 6 to 10 seconds, follow the tail from behind. Both replays use half-speed motion with an extra pose rendered between each pair of frames.
+
 Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. Ottie starts on the right of the rear view, pushes off his right foot, lands on his left, then cuts back. The loop takes two seconds at 60 fps. In the rear view, Ottie's left is screen left.
 
 [Watch the side and rear views together](../../Art/Review/Ottie/Dodge-contacts.mp4). Both cameras stay with Ottie so you can follow his feet. The orange marks on the left move with the ground. The first two seconds play at full speed. The next eight replay the same poses at quarter speed. Look for the heel catches at 4.4 and 8.4 seconds.
@@ -68,7 +70,10 @@ The [dodge checker](../../Art/Tools/check_ottie_dodge.py) compares the timeline 
 | Rear view | At 14 degrees above horizontal, 47.6% to 100% of sampled sightlines reached the loaded heel on the mesh before hair. Both catches cleared the 40% threshold used for Run. |
 | Framing | The saved square view cleared the mesh by at least 5.9% of the frame. The wide rear and front shots cleared it by at least 7.7% and 9.0% respectively at half-frame intervals. |
 
-The [contact movie](../../Art/Review/Ottie/Dodge-contacts.mp4) decoded to 600 frames at 60 fps. Each half matched its intended source pose, including each four-frame hold. The largest root mean square error at 176 pixels square was below 0.88 grayscale levels out of 255.
+Both movies decoded to 600 frames with the expected presentation times at 60 fps. Each decoded frame matched its intended pose more closely than either neighboring source pose.
+
+- In the [lane changes](../../Art/Review/Ottie/Dodge.mp4), the largest root mean square error at 352 by 176 pixels was below 0.84 grayscale levels out of 255. At 192 pixels high, Ottie's silhouette crossed the center once per dodge in all three shots.
+- In the [contact movie](../../Art/Review/Ottie/Dodge-contacts.mp4), each half matched the source sequence, including the four-frame holds. The largest root mean square error at 176 pixels square was below 0.88 grayscale levels out of 255.
 
 ## Rebuild a draft
 
@@ -116,4 +121,17 @@ ffmpeg -nostdin -v error -y -framerate 60 -start_number 1 -i "$W/profile/%04d.pn
   -filter_complex "[0:v][1:v]hstack,scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,loop=loop=1:size=120:start=0,settb=expr=1/60,setpts='if(lt(N,120),N,120+4*(N-120))',tpad=stop_mode=clone:stop=4,fps=60,trim=end_frame=600,setparams=range=limited:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709" \
   -c:v libx264 -threads 3 -preset slow -crf 15 -color_primaries bt709 -colorspace bt709 -color_trc iec61966-2-1 -movflags +faststart -an "$V/Dodge-contacts.mp4"
 ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames,avg_frame_rate,duration,color_transfer "$V/Dodge-contacts.mp4"
+```
+
+## Encode the lane changes
+
+The rear camera holds both lanes in view. Use alternate rear images for the two seconds at full speed. Then use every image from the front and rear for four seconds each at half speed. Check for ten seconds at 60 fps, 1920 by 960 pixels.
+
+```sh
+W=.work/dodge
+V=Art/Review/Ottie
+ffmpeg -nostdin -v error -y -framerate 60 -start_number 1 -i "$W/lanes/%04d.png" -framerate 60 -start_number 1 -i "$W/front/%04d.png" \
+  -filter_complex "[0:v]split[real][slow];[real]select='not(mod(n,2))',setpts=N/(60*TB)[live];[live][1:v][slow]concat=n=3:v=1:a=0,fps=60,scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709" \
+  -c:v libx264 -threads 3 -preset slow -crf 15 -color_primaries bt709 -colorspace bt709 -color_trc iec61966-2-1 -movflags +faststart -an "$V/Dodge.mp4"
+ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames,avg_frame_rate,duration,color_transfer "$V/Dodge.mp4"
 ```
