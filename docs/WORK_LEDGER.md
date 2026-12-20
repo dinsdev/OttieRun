@@ -253,3 +253,9 @@ Blender 5.2.2 LTS passed the [jump checks](reviews/ottie-jump.md#verification) w
 All four [clip checks](reviews/ottie-jump.md#verification) passed on the saved animation from `f51a77b`. The [apex still](../Art/Review/Ottie/Jump.png) is the 1280 by 1280 Cycles output from scene frame 681.5. The toes, raised tail, eyes and both glasses rims stay in frame. Verified the copy against `.work/jump/leap/0110.png`.
 
 **Resume** with the [four views](reviews/ottie-jump.md#render-the-views). Finish the full-speed and half-speed replay, then the synchronized full-speed and quarter-speed views and the side and rear pose comparison. Check the decoded frames against the renders.
+
+### Jump and landing | Short loop
+
+Added a [small repeating preview](../Art/Review/Ottie/Jump-loop.webp) so the complete jump plays in the README. The [replay script](reviews/ottie-jump.md#make-and-check-the-replays) reproduced the WebP byte for byte from the 212 three-quarter renders. Checked all 53 decoded poses and their timestamps at 30 fps. A deliberate one-frame shift in a short test sequence failed the ordering check as intended. Both movie layouts passed short encoding tests.
+
+**Resume** with the full front renders. Make and check `Jump.mp4` using `jump`, then `Jump-contacts.mp4` and `Jump-poses.png` using `contacts` after both remaining views finish. Recheck the earlier preview renderers on the new animation.

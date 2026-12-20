@@ -10,6 +10,8 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for [Jump and Landing](docs/reviews/ottie-jump.md). Ottie pushes off his right toes, [tucks his paws over a practice bar](Art/Review/Ottie/Jump.png) and lands on his left heel.
 
+![Ottie jumps the bar and returns to his running stride](Art/Review/Ottie/Jump-loop.webp)
+
 [Watch Ottie dodge left and right](Art/Review/Ottie/Dodge.mp4). He glances into the next lane, pushes off the outside foot and lands on the opposite heel. Follow the tail through the landing in the [side and rear replay](Art/Review/Ottie/Dodge-contacts.mp4). Set the Blender preview to frames 506 through 625 for [both dodges](docs/reviews/ottie-dodge.md).
 
 ![Six views of the left dodge above six views of the right](Art/Review/Ottie/Dodge-chase.png)
