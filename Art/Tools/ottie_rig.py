@@ -1,0 +1,396 @@
+"""Ottie's skeleton. Measurements are in meters, in the neutral object's space.
+
+Controls and solver bones branch off the same ground root as the DEF chain.
+Only that root and its DEF descendants need baking for a future game export.
+"""
+
+import itertools
+from math import atan2
+
+import bpy
+from mathutils import Vector
+
+SIDES = ((1, "L"), (-1, "R"))
+RIG = "Ottie | Rig"
+COAT = "Ottie | continuous coat"
+# Centerlines measured from the relaxed shoulder and haunch loops.
+LEG = (
+    (0.116, 0.006, 0.241),
+    (0.124, -0.042, 0.151),
+    (0.131, 0.003, 0.059),
+    (0.134, -0.101, 0.0),
+    (0.134, -0.176, 0.0),
+)
+ARM = (
+    (0.144, 0.004, 0.546),
+    (0.235, -0.008, 0.464),
+    (0.276, -0.044, 0.38),
+    (0.260, -0.050, 0.314),
+)
+TAIL = (
+    (0, 0.178, 0.27),
+    (0.017, 0.299, 0.232),
+    (0.098, 0.427, 0.214),
+    (0.235, 0.523, 0.23),
+    (0.395, 0.575, 0.278),
+    (0.49, 0.622, 0.292),
+    (0.572, 0.684, 0.274),
+)
+
+
+def mirror(point, sign):
+    x, y, z = point
+    return Vector((x * sign, y, z))
+
+
+def prop(pose, name, description, default=0.0, low=0.0, high=1.0):
+    pose[name] = float(default)
+    pose.id_properties_ui(name).update(
+        min=low, max=high, default=default, description=description
+    )
+
+
+def drive(owner, prop_name, rig, expression, variables, index=-1):
+    """Only simple Blender expressions. No registered functions or auto-run."""
+    driver = owner.driver_add(prop_name, index).driver
+    driver.type = "SCRIPTED"
+    for name, (bone, path) in variables.items():
+        var = driver.variables.new()
+        var.name = name
+        var.type = "SINGLE_PROP"
+        target = var.targets[0]
+        target.id = rig
+        target.data_path = rig.pose.bones[bone].path_from_id() + path
+    driver.expression = expression
+
+
+def skeleton():
+    data = bpy.data.armatures.new(RIG)
+    rig = bpy.data.objects.new(RIG, data)
+    bpy.data.collections["Ottie"].objects.link(rig)
+    for obj in bpy.context.selected_objects:
+        obj.select_set(False)
+    rig.select_set(True)
+    bpy.context.view_layer.objects.active = rig
+    rig.show_in_front = True
+    data.display_type = "STICK"
+    data.show_names = False
+    for label in (
+        "Body",
+        "Arms",
+        "Legs",
+        "Tail",
+        "Face",
+        "Details",
+        "Arm IK",
+        "Leg FK",
+        "Deform",
+        "Mechanism",
+    ):
+        data.collections.new(label)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = data.edit_bones
+    channels = {}
+    copies = []
+    limbs = []
+    sweep = []
+    lengths = {}
+
+    def bone(
+        name,
+        start,
+        parent,
+        group,
+        end=None,
+        *,
+        roll=None,
+        move=False,
+        turn=True,
+        connect=False,
+    ):
+        b = bones.new(name)
+        b.head = start
+        b.tail = Vector(start) + Vector((0, 0.06, 0)) if end is None else end
+        b.use_deform = name == "Root" or name.startswith("DEF-")
+        if parent:
+            b.parent = bones[parent]
+            b.use_connect = connect
+        if roll is not None:
+            b.align_roll(roll)
+        data.collections[group].assign(b)
+        channels[name] = (move, turn)
+        return name
+
+    def deform(name, parent, src=None):
+        src = src or name
+        source = bones[src]
+        dest = bone("DEF-" + name, source.head, parent, "Deform", source.tail)
+        bones[dest].roll = source.roll
+        copies.append((dest, src))
+        return dest
+
+    root = bone("Root", (0, 0, 0), None, "Body", move=True)
+    body = bone("Body", (0, 0.006, 0.252), root, "Body", move=True)
+    hips = bone("Hips", (0, 0.006, 0.252), body, "Body")
+    spine = bone("Spine", (0, 0.004, 0.326), body, "Body", (0, 0.004, 0.45))
+    chest = bone("Chest", (0, 0.004, 0.45), spine, "Body", (0, 0.004, 0.575))
+    neck = bone("Neck", (0, 0.004, 0.575), chest, "Body", (0, 0.004, 0.660))
+    head = bone("Head", (0, 0.004, 0.66), neck, "Body", (0, 0.004, 0.985))
+    pelvis = deform(hips, root)
+    # A separate upper body pivot keeps chest arcs independent of hip counter-rotation.
+    back = deform(spine, pelvis)
+    ribs = deform(chest, back)
+    skull = deform(head, deform(neck, ribs))
+    bone("Face", (0, -0.393, 0.914), head, "Face", move=(True, False, True), turn=False)
+    frames = bone(
+        "Glasses", (0, 0.03, 0.834), head, "Face", move=(False, False, True), turn=False
+    )
+    deform(frames, skull)
+    deform(bone("Crest", (0, 0, 1.018), head, "Details"), skull)
+
+    def limb(sign, side, arm):
+        chain = ARM if arm else LEG
+        points = [mirror(p, sign) for p in chain]
+        a, b, c, d = points[:4]
+        axis = (c - a).normalized()
+        bend = (b - a) - axis * (b - a).dot(axis)
+        roll = bend.cross(axis).normalized()
+        end = "." + side
+        if arm:
+            group, optional = "Arms", "Arm IK"
+            labels = ("Arm", "Forearm", "Paw")
+            base = bone("Shoulder" + end, a, chest, group, move=True)
+            parent = deform(base, ribs)
+            pole = bone(
+                "Elbow" + end,
+                b + bend.normalized() * 0.275,
+                chest,
+                optional,
+                move=True,
+                turn=False,
+            )
+            goal = bone("Paw IK" + end, c, root, optional, d, roll=roll, move=True)
+        else:
+            group, optional = "Leg FK", "Legs"
+            labels = ("Thigh", "Shin", "Foot")
+            base, parent = hips, pelvis
+            pivot = bone(
+                "Foot IK" + end, (sign * 0.134, 0, 0), root, optional, move=True
+            )
+            heel = bone(
+                "Heel" + end,
+                (sign * 0.134, 0.085, 0),
+                pivot,
+                optional,
+                turn=(True, False, False),
+            )
+            ball = bone(
+                "Roll" + end,
+                (sign * 0.134, -0.101, 0),
+                heel,
+                optional,
+                turn=(True, False, False),
+            )
+            goal = bone("MCH-Ankle" + end, c, ball, "Mechanism", d, roll=roll)
+            pole = bone(
+                "Knee" + end,
+                b + bend.normalized() * 0.30,
+                root,
+                optional,
+                move=True,
+                turn=False,
+            )
+
+        fk_parent = ik_parent = base
+        for i, label in enumerate(labels):
+            name = label + end
+            p, q = points[i : i + 2]
+            fk = bone(name, p, fk_parent, group, q, roll=roll, connect=i > 0)
+            if i < 2:
+                ik = bone(
+                    "MCH-" + name,
+                    p,
+                    ik_parent,
+                    "Mechanism",
+                    q,
+                    roll=roll,
+                    connect=i > 0,
+                )
+                ik_parent = ik
+            else:
+                ik = goal
+            dest = bone(
+                "DEF-" + name, p, parent, "Deform", q, roll=roll, connect=arm and i > 0
+            )
+            if not arm:
+                # Lengthen the solver and the FK guides along local Y only.
+                # Translate the matching deform pivots along the parent axis
+                # so the feet and the export chain inherit no scale or shear.
+                if i:
+                    bones[fk].inherit_scale = "NONE"
+                    bones[dest].use_local_location = False
+                    lengths[dest] = bones[parent].length
+                if i < 2:
+                    bones[ik].inherit_scale = "NONE"
+                    lengths[fk] = lengths[ik] = 0.0
+            parent, fk_parent = dest, fk
+            limbs.append(
+                (
+                    dest,
+                    fk,
+                    ik,
+                    "Paw IK" + end if arm else "Foot IK" + end,
+                    goal if i == 1 else None,
+                    pole,
+                )
+            )
+        if arm:
+            # Attach the thumb to the blended wrist so it works in either mode.
+            thumb = bone(
+                "Thumb" + end,
+                mirror((0.276, -0.056, 0.392), sign),
+                parent,
+                "Details",
+                mirror((0.246, -0.082, 0.342), sign),
+            )
+            deform(thumb, parent)
+        else:
+            # Toe rotation is independent of the heel lift. IK rolls over a planted ball.
+            toe = bone("Toes" + end, d, heel, optional, points[4], roll=(0, 0, 1))
+            toe_fk = bone(
+                "Toes FK" + end,
+                d,
+                fk_parent,
+                group,
+                points[4],
+                roll=(0, 0, 1),
+                connect=True,
+            )
+            dest = bone(
+                "DEF-Toes" + end,
+                d,
+                parent,
+                "Deform",
+                points[4],
+                roll=(0, 0, 1),
+                connect=True,
+            )
+            limbs.append((dest, toe_fk, toe, "Foot IK" + end, None, pole))
+
+    for sign, side in SIDES:
+        for arm in (True, False):
+            limb(sign, side, arm)
+        for label, start, group in (
+            ("Ear", (0.212, 0.05, 0.916), "Details"),
+            ("Brow", (0.116, -0.188, 1.004), "Face"),
+            ("Eye", (0.108, -0.165, 0.872), "Mechanism"),
+        ):
+            name = label + "." + side
+            ctrl = bone(
+                ("MCH-" if label == "Eye" else "") + name,
+                mirror(start, sign),
+                head,
+                group,
+                mirror(start, sign) + Vector((-0.033 * sign, 0.06, -0.042))
+                if label == "Brow"
+                else None,
+                roll=(0, 0, 1) if label == "Brow" else None,
+                move=(True, False, True) if label == "Brow" else False,
+                turn=(False, True, False) if label == "Brow" else True,
+            )
+            deform(name, skull, ctrl)
+
+    # Match the sculpted off-center curl exactly. The additive yaw per link
+    # straightens at 0.5 and reflects at 1 without flipping the whole pelvis.
+    tail = bone("Tail", TAIL[0], hips, "Tail")
+    parent, yaw = pelvis, 0
+    for i, (p, q) in enumerate(itertools.pairwise(TAIL), 1):
+        link = bone(f"MCH-Fan {i}", p, tail, "Mechanism")
+        angle = atan2(q[0] - p[0], q[1] - p[1])
+        sweep.append((link, 2 * (angle - yaw)))
+        yaw = angle
+        tail = bone(f"Tail {i:02d}", p, link, "Tail", q, roll=(0, 0, 1))
+        parent = deform(tail, parent)
+
+    bpy.ops.object.mode_set(mode="POSE")
+    pose = rig.pose.bones
+    for name, (move, turn) in channels.items():
+        pb = pose[name]
+        pb.rotation_mode = (
+            "QUATERNION"
+            if name.startswith(("Arm.", "Forearm.", "Paw.", "Paw IK."))
+            else "XYZ"
+        )
+        pb.lock_scale = (True, True, True)
+        for field, flags in (("lock_location", move), ("lock_rotation", turn)):
+            flags = flags if isinstance(flags, tuple) else (flags,) * 3
+            setattr(pb, field, tuple(not x for x in flags))
+        pb.bone.hide_select = name.startswith(("DEF-", "MCH-"))
+
+    def constraint(dest, src, kind, title):
+        con = pose[dest].constraints.new(kind)
+        con.name = title
+        con.target = rig
+        con.subtarget = src
+        if kind != "IK":
+            con.owner_space = con.target_space = "POSE"
+        return con
+
+    for dest, src in copies:
+        constraint(dest, src, "COPY_TRANSFORMS", "Follow " + src)
+    for sign, side in SIDES:
+        prop(
+            pose[body],
+            "Paw IK." + side,
+            "0 for free arm swing, 1 for paw target and elbow pole",
+        )
+        prop(
+            pose[body],
+            "Foot IK." + side,
+            "1 for planted foot, 0 for free leg swing",
+            1.0,
+        )
+        prop(
+            pose[body],
+            "Extension." + side,
+            "Optional extra stride length on this leg, up to 30 percent",
+            high=0.30,
+        )
+    for name, length in lengths.items():
+        source = {"ext": (body, f'["Extension.{name[-1]}"]')}
+        if length:
+            drive(pose[name], "location", rig, f"{length:.10f}*ext", source, 1)
+        else:
+            drive(pose[name], "scale", rig, "1 + ext", source, 1)
+    for dest, fk, ik, switch, goal, pole in limbs:
+        if goal:
+            solve = constraint(ik, goal, "IK", "Two joints | no stretch")
+            solve.pole_target, solve.pole_subtarget = rig, pole
+            solve.chain_count = 2
+            solve.use_stretch = False
+            solve.iterations = 128
+        constraint(dest, fk, "COPY_ROTATION", "Free swing")
+        blend = constraint(dest, ik, "COPY_ROTATION", "Target")
+        drive(blend, "influence", rig, "mix", {"mix": (body, f'["{switch}"]')})
+    prop(
+        pose["Tail"],
+        "Sweep",
+        "0 for the sculpted curve, 0.5 for straight back, 1 for the reflected curve",
+    )
+    for name, fraction in sweep:
+        drive(
+            pose[name],
+            "rotation_euler",
+            rig,
+            f"{fraction:.10f}*arc",
+            {"arc": ("Tail", '["Sweep"]')},
+            2,
+        )
+    for group in ("Arm IK", "Leg FK", "Deform", "Mechanism", "Details", "Face"):
+        data.collections[group].is_visible = False
+    data.collections.active = data.collections["Body"]
+    data.bones.active = data.bones[body]
+    bpy.ops.pose.select_all(action="DESELECT")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.context.view_layer.update()
+    return rig

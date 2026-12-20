@@ -81,3 +81,27 @@ A clean rebuild reproduced the mesh coordinates, UVs, strand positions, radii, t
 Din wants to finish Ottie first and will start a fresh conversation. This supersedes the earlier handoff to Phase 2. The [build guide](PHASES.md#ottie-in-motion) keeps the phase numbers stable and moves Ottie's Blender rig, skinning and actions into Phase 1. Phase 5 still covers Luna and Unity integration. This handoff changes documentation only. No rigging or animation has started.
 
 **Resume with `Build Phase 1`** at [Ottie in motion](PHASES.md#ottie-in-motion). Recheck the [textured model](reviews/phase-1.md#verification) from `569d55c` and preserve it as the neutral source. Rig a copy, check fur deformation and glasses clearance, then test a run cycle from the side and behind before the remaining actions. The current turntable moves the camera only. Review the finished character with Din before the grove.
+
+## 2026-12-20 | Phase 1 rig in progress
+
+Din requested the rig so movement can follow later. Work covers the armature, skin, groom attachment, pose controls and deformation tests in a separate `Art/Characters/Ottie-Rig.blend`. Keep the production actions for the animation step. Blender 5.2.2 reopened the neutral source and passed the [model checks](reviews/phase-1.md#verification) for 74 meshes, 405,399 strands and 70 frame and eye pairs. The source Git blob is `d3adfb70df127c784e5f946deb416f06e83cf25d`.
+
+**Resume** from the original [model](../Art/Characters/Ottie.blend). Fit the joints to its shared limb and tail loops. Check the neutral silhouette, planted soles, paw reach, gaze, rigid frames and full coat through representative poses. Leave the character in neutral for animation.
+
+## 2026-12-20 | Joint fit and motion tests
+
+The [builder](../Art/Tools/build_ottie_rig.py) fits an armature to the approved mesh in a separate working file. The [skin](../Art/Tools/ottie_skin.py) follows the five existing branches across the 1,484-point body cage. Widened the shoulder and haunch transitions to clear folds in the stride and tuck. The arm span falls short of the temples at rest. Mobile shoulders let both paws reach the glasses, then follow the 6 mm lift. Corrected two underside UV caps in the copy because raising the heels revealed orange texture padding.
+
+The original high-resolution coat moved at rest in a test with Blender's standard surface deformation. The [groom binding](../Art/Tools/ottie_fur_binding.py) instead follows each root's subdivided triangle and rotates its original strand with the surface. The closed eyelids and inner smile sit inside the head at rest. Neither the model source nor its 23 packed maps changed.
+
+Ran the draft build and [checks](../Art/Tools/check_ottie_rig.py) with Blender 5.2.2 from the repository root.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/build_ottie_rig.py
+"$B" --factory-startup -b .work/rig/draft.blend --python-exit-code 1 -P Art/Tools/check_ottie_rig.py
+```
+
+Both skinning methods passed 101 samples each. The checker measured less than 0.001 mm of planted sole drift, 0.647 mm from each mitten to the frame, and less than 0.001 mm of root error on the two flexing surfaces. The 27 gaze and blink combinations passed. All 116 rigged mesh and hair objects followed the ground control. Ruff 0.17.0 passed.
+
+**Resume** from the draft command above. Add visible animator handles, a rest pose and the range samples to the pose shelf. Reopen and test the separate animation file, inspect its renders and document the controls before starting production motion.
