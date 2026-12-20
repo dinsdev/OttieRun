@@ -47,3 +47,13 @@ Din approved Storybook v2, specifically the glasses, and requested one neutral f
 Checked all four views visually. Verify size with `sips -g pixelWidth -g pixelHeight Art/Concept/Ottie/05-storybook-v2-turnaround.png`. In each 627 pixel square, a read-only pixel scan found the bottom of the brown silhouette between rows 597 and 599, counting from zero. Heights varied from 582 to 588 pixels. These are approximate guides for alignment.
 
 **Resume Build Phase 1** at the [Blender blockout](reviews/phase-1.md#neutral-turnaround). Keep the v2 frames and the low lifted tail. The sheet is generated reference art. No model, renders or measurements yet. Phase acceptance remains open.
+
+## 2026-12-20 | Editable Ottie and 360 degree review
+
+Din approved the turnaround and requested a Blender model that rotates all the way around. Built [Ottie.blend](../Art/Characters/Ottie.blend) locally with Blender 5.2.2 using the v2 sheet. Chose one continuous torso, limbs and tail, separate face and frame meshes, and four packed UV textures. The character is unrigged. Only the orbit camera moves. The [review](reviews/phase-1.md) records dimensions, renders, differences and [reproduction commands](reviews/phase-1.md#reproduce-the-review).
+
+The first geometry pass exposed a fold in the shoulder loops. Corrected their ordering, smoothed the joints and adjusted the rims to clear the muzzle and nose. Reopened the file and ran the [mesh and orbit checks](reviews/phase-1.md#verification). Both feet meet Z = 0. All 64 parts turned together. All 70 glasses and eye pairs cleared. The 192 pixel chase view shows some heel overlap with the tail at 16 degrees. Check that in motion later.
+
+Inspected seven Cycles stills and sampled the [120-frame turntable](../Art/Review/Ottie/Turntable.mp4) across the full circle. The [USDZ](../Art/Characters/Ottie.usdz) passed strict validation and displayed with materials in Finder. Automated Quick Look dragging was unavailable. Blender verified the actual rotation. No Unity, rigging, forest, device work or publication.
+
+**Resume** with Din's review of the [model](reviews/phase-1.md#orbit-the-model). Phase acceptance is pending. For changes, continue `Build Phase 1`. After approval, `Build Phase 2` in a separate conversation uses the [measurements](reviews/phase-1.md#measurements-for-the-grove) and links the Ottie collection.

@@ -1,0 +1,6 @@
+# Blender's local backups and render scratch files
+*.blend[0-9]*
+*.blend@
+.work/
+__pycache__/
+.DS_Store
