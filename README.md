@@ -10,6 +10,8 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space. Ottie [dodges left and right](docs/reviews/ottie-dodge.md), then runs straight into the next loop. Watch the shoulders lead and the tail follow the landing.
 
+![Six views of the left dodge above six views of the right](Art/Review/Ottie/Dodge-chase.png)
+
 [Watch Idle and Ready](Art/Review/Ottie/Idle-Ready.mp4). Ottie flicks an ear, nudges his glasses up and winks over his shoulder. Follow the tail in the [side and rear views](Art/Review/Ottie/Idle-Ready-views.mp4). Set the Blender preview to frames 25 through 504 to play [both actions](docs/reviews/ottie-ready.md).
 
 ![Ottie at rest, adjusting his glasses and looking back](Art/Review/Ottie/Idle-Ready.png)

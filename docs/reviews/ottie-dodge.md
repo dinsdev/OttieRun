@@ -2,6 +2,10 @@
 
 Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. Ottie starts on the right of the rear view, pushes off his right foot, lands on his left, then cuts back. The loop takes two seconds at 60 fps. In the rear view, Ottie's left is screen left.
 
+![Left dodge above right dodge, six rear views per direction](../../Art/Review/Ottie/Dodge-chase.png)
+
+Each view is 192 pixels square. Read left to right for the outside heel, toe push, flight, inside heel, weight transfer and tail swing. The top row shows frames 530, 533, 536, 542, 544 and 548. The bottom row shows the same moments 60 frames later.
+
 ## Three details to watch
 
 1. **Look and push.** Stop at 530 or 590. His eyes have already moved toward the gap. The outside heel touches down and the shoulders tip into the turn. Follow the same foot to 533 or 593 as he rolls onto the toes.
@@ -85,4 +89,14 @@ for shot in chase profile lanes front
 do
   "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_dodge.py -- "$shot" || break
 done
+```
+
+Make the rear comparison from the chase renders.
+
+```sh
+W=.work/dodge
+V=Art/Review/Ottie
+ffmpeg -v error -nostdin -y -framerate 60 -start_number 1 -i "$W/chase/%04d.png" \
+  -vf "select='eq(mod(n,60),24)+eq(mod(n,60),27)+eq(mod(n,60),30)+eq(mod(n,60),36)+eq(mod(n,60),38)+eq(mod(n,60),42)',scale=192:192:flags=lanczos,tile=6x2" \
+  -frames:v 1 -compression_level 9 -pred mixed "$V/Dodge-chase.png"
 ```

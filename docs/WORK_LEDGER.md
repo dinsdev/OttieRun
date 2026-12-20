@@ -209,3 +209,9 @@ The first draft overextended the trailing ankle, folded the skin behind it and p
 Blender 5.2.2 passed the [dodge checks](reviews/ottie-dodge.md#verification) with scripts disabled on the saved file. Both skinning methods passed 480 samples each. The worst accumulated slip was 0.204 mm per stance. Entering and leaving strip editing preserved the sampled poses. All 16 pre-existing actions matched the original keys, handles and ranges. [Rebuilding from the separate rig](reviews/ottie-dodge.md#rebuild-a-draft) reproduced all 19 actions, including the lane ruler. The neutral model, USDZ and posing rig are unchanged. Ruff 0.17.0 passed.
 
 **Resume** with the [four review views](reviews/ottie-dodge.md#render-the-views). The first renders use the verified draft, byte-identical to the saved animation at Git blob `d41b199735e5d7b6947598d2d1081dae1dd0f98e`. Finish the Run and Idle and Ready regression passes, compare the decoded videos with their source frames and leave acceptance to Din.
+
+### Dodge actions | Rear silhouette
+
+The [editable actions](reviews/ottie-dodge.md) are at `ce8dc10`. Inspected all 36 rear poses per direction and made a [twelve-pose comparison](../Art/Review/Ottie/Dodge-chase.png) from the chase camera. The two rows show matching beats. The tail lags the change of lane and clears the planted heel. Both sets of six poses reproduce identically from the [render commands](reviews/ottie-dodge.md#render-the-views) and the complete 120-frame rear sequence.
+
+**Resume** with the side camera, the comparison movie and the wide shots. The original [Run checks](reviews/ottie-run.md#verification) also passed on the combined file. The first 504 frames matched the Run, Idle and Ready actions in isolation. Complete the remaining Idle and Ready checks before handoff.
