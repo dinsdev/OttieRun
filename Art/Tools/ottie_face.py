@@ -234,7 +234,7 @@ def expressions(rig):
                 obj,
                 "Settle",
                 [v.co + Vector((0, 0.012, 0)) for v in obj.data.vertices],
-                "min(1,both+single)**2",
+                "min(1,both+single)*min(1,both+single)",
                 {"both": ("Face", '["Blink"]'), "single": ("Face", f'["Wink.{side}"]')},
             )
     mouth(rig, face)

@@ -14,9 +14,11 @@ ROOT = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 
 from ottie_face import expressions
-from ottie_poses import test_pose
+from ottie_poses import make_library, test_pose
 from ottie_rig import skeleton
 from ottie_skin import bind_character
+from ottie_widgets import prepare_workspace, widgets
+from render_ottie_rig import thumbnails
 
 WORK = ROOT / ".work/rig"
 SOURCE = ROOT / "Art/Characters/Ottie.blend"
@@ -38,6 +40,7 @@ def build():
     rig = skeleton()
     bind_character(rig)
     expressions(rig)
+    widgets(rig)
     test_pose(rig, "Rest")
     # Leave the studio cameras and lights, with no legacy orbit on the timeline.
     orbit = bpy.data.objects["Studio orbit"]
@@ -46,6 +49,9 @@ def build():
     bpy.data.actions.remove(action)
     scene.frame_set(1)
     scene.render.filepath = "//../../.work/rig/render/"
+    thumbnails(rig, WORK / "thumbnails")
+    make_library(rig, WORK / "thumbnails")
+    prepare_workspace(rig)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(dest), compress=True)
 

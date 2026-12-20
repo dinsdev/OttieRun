@@ -105,3 +105,11 @@ B=/Applications/Blender.app/Contents/MacOS/Blender
 Both skinning methods passed 101 samples each. The checker measured less than 0.001 mm of planted sole drift, 0.647 mm from each mitten to the frame, and less than 0.001 mm of root error on the two flexing surfaces. The 27 gaze and blink combinations passed. All 116 rigged mesh and hair objects followed the ground control. Ruff 0.17.0 passed.
 
 **Resume** from the draft command above. Add visible animator handles, a rest pose and the range samples to the pose shelf. Reopen and test the separate animation file, inspect its renders and document the controls before starting production motion.
+
+## 2026-12-20 | Pose controls and saved library
+
+Built on `2d6c245`. Shaped and colored 53 handles. The foot adjustment and individual tail joints share the same rig but can stay out of view until needed. The master tail handle follows the tip while its rotation still pivots at the rump. The mode switches on Body now hide the inactive handles on each side. The [builder](../Art/Tools/build_ottie_rig.py) renders its own thumbnails and embeds eleven native pose assets, including neutral. The tilt around the rounded heel uses the measured sole profile. The heel, roll and toe tests kept both soles within 0.137 mm of the ground over 39 samples.
+
+Repeated the [draft commands](#2026-12-20--joint-fit-and-motion-tests), with automatic script execution disabled on reload. The selected-pose experiment exposed a tail property changing type at full sweep. Kept it floating point and checked all 110 joint matrices and custom properties after applying every asset over a different pose. Checked the Pose Mode workspace and thumbnails in a new Blender window. A custom-property reset and initial movement review remain to be documented.
+
+**Resume** with the final movement review, shoulder and leg silhouettes, visible pose shelf and controls guide. Rebuild the separate animation source, check it from disk and produce the review reel. Production actions remain pending.

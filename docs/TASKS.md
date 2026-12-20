@@ -6,7 +6,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | --- | --- | --- | --- | --- | --- |
 | [Reference study](RESEARCH.md) and [plan](PLAN.md) | Yes | No | Documents only | Links, structure and arithmetic | Pending |
 | [1. Ottie design and Blender model](PHASES.md#phase-1) | Yes | No | [Textured Blender model, USDZ, four-view render sheet and turntable](reviews/phase-1.md) | Mesh and groom attachment, maps, ground contact, frame clearance, orbit, USDZ reimport and video | Storybook v2 design only |
-| [1. Ottie rig and skinning](PHASES.md#ottie-in-motion) | Yes | Yes | [Rig builder](../Art/Tools/build_ottie_rig.py) and [range checks](../Art/Tools/check_ottie_rig.py) | Neutral comparison, contact, pose extremes, facial clearance, groom | Pending |
+| [1. Ottie rig and skinning](PHASES.md#ottie-in-motion) | Yes | Yes | [Rig and pose library builder](../Art/Tools/build_ottie_rig.py) | [Neutral comparison, controls, pose assets, contact, facial clearance and groom](../Art/Tools/check_ottie_rig.py) | Pending |
 | [1. Ottie animation](PHASES.md#ottie-in-motion) | Yes | No | No | No | Pending |
 | [2. Forest design and Blender world](PHASES.md#phase-2) | Yes | No | No | No | Pending |
 | [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | No | No | Pending |

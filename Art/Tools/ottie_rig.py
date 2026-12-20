@@ -5,7 +5,7 @@ Only that root and its DEF descendants need baking for a future game export.
 """
 
 import itertools
-from math import atan2
+from math import atan2, radians
 
 import bpy
 from mathutils import Vector
@@ -64,6 +64,40 @@ def drive(owner, prop_name, rig, expression, variables, index=-1):
     driver.expression = expression
 
 
+def foot_rock(rig, side):
+    """Heel strike and push-off pivots, separate from free ankle rotation."""
+    heel = "Heel." + side
+    for name, start, stop in ((heel, -23, 0), ("Roll." + side, 0, 40)):
+        limit = rig.pose.bones[name].constraints.new("LIMIT_ROTATION")
+        limit.name = "Ground pivot"
+        limit.owner_space = "LOCAL"
+        limit.use_transform_limit = True
+        limit.use_limit_x = True
+        limit.min_x, limit.max_x = radians(start), radians(stop)
+    # Rolling a rounded heel about a fixed point briefly raises the whole
+    # sole. Compensate along the foot normal with the support envelope of
+    # the subdivided rear profile (offset from pivot and height in mm).
+    profile = (
+        (39, 0),
+        (30, 0.0052),
+        (19.36, 0.0417),
+        (11.53, 0.1406),
+        (5.55, 0.3333),
+        (0.987, 0.6667),
+        (-2.43, 1.25),
+        (-4.92, 2.208),
+    )
+    lines = ",".join(f"{dy}*tan(x)-{z}" for dy, z in profile)
+    drive(
+        rig.pose.bones["MCH-Sole." + side],
+        "location",
+        rig,
+        f".001*cos(x)*min(0,max(-.85,{lines}))",
+        {"x": (heel, ".rotation_euler[0]")},
+        2,
+    )
+
+
 def skeleton():
     data = bpy.data.armatures.new(RIG)
     rig = bpy.data.objects.new(RIG, data)
@@ -79,11 +113,10 @@ def skeleton():
         "Body",
         "Arms",
         "Legs",
-        "Tail",
         "Face",
+        "Foot roll",
+        "Tail joints",
         "Details",
-        "Arm IK",
-        "Leg FK",
         "Deform",
         "Mechanism",
     ):
@@ -157,7 +190,7 @@ def skeleton():
         roll = bend.cross(axis).normalized()
         end = "." + side
         if arm:
-            group, optional = "Arms", "Arm IK"
+            group = "Arms"
             labels = ("Arm", "Forearm", "Paw")
             base = bone("Shoulder" + end, a, chest, group, move=True)
             parent = deform(base, ribs)
@@ -165,30 +198,29 @@ def skeleton():
                 "Elbow" + end,
                 b + bend.normalized() * 0.275,
                 chest,
-                optional,
+                group,
                 move=True,
                 turn=False,
             )
-            goal = bone("Paw IK" + end, c, root, optional, d, roll=roll, move=True)
+            goal = bone("Paw IK" + end, c, root, group, d, roll=roll, move=True)
         else:
-            group, optional = "Leg FK", "Legs"
+            group = "Legs"
             labels = ("Thigh", "Shin", "Foot")
             base, parent = hips, pelvis
-            pivot = bone(
-                "Foot IK" + end, (sign * 0.134, 0, 0), root, optional, move=True
-            )
+            pivot = bone("Foot IK" + end, (sign * 0.134, 0, 0), root, group, move=True)
             heel = bone(
                 "Heel" + end,
                 (sign * 0.134, 0.085, 0),
                 pivot,
-                optional,
+                "Foot roll",
                 turn=(True, False, False),
             )
+            sole = bone("MCH-Sole" + end, bones[heel].head, pivot, "Mechanism")
             ball = bone(
                 "Roll" + end,
                 (sign * 0.134, -0.101, 0),
-                heel,
-                optional,
+                sole,
+                "Foot roll",
                 turn=(True, False, False),
             )
             goal = bone("MCH-Ankle" + end, c, ball, "Mechanism", d, roll=roll)
@@ -196,7 +228,7 @@ def skeleton():
                 "Knee" + end,
                 b + bend.normalized() * 0.30,
                 root,
-                optional,
+                group,
                 move=True,
                 turn=False,
             )
@@ -256,7 +288,7 @@ def skeleton():
             deform(thumb, parent)
         else:
             # Toe rotation is independent of the heel lift. IK rolls over a planted ball.
-            toe = bone("Toes" + end, d, heel, optional, points[4], roll=(0, 0, 1))
+            toe = bone("Toes" + end, d, sole, "Foot roll", points[4], roll=(0, 0, 1))
             toe_fk = bone(
                 "Toes FK" + end,
                 d,
@@ -302,14 +334,14 @@ def skeleton():
 
     # Match the sculpted off-center curl exactly. The additive yaw per link
     # straightens at 0.5 and reflects at 1 without flipping the whole pelvis.
-    tail = bone("Tail", TAIL[0], hips, "Tail")
+    tail = bone("Tail", TAIL[0], hips, "Body")
     parent, yaw = pelvis, 0
     for i, (p, q) in enumerate(itertools.pairwise(TAIL), 1):
         link = bone(f"MCH-Fan {i}", p, tail, "Mechanism")
         angle = atan2(q[0] - p[0], q[1] - p[1])
         sweep.append((link, 2 * (angle - yaw)))
         yaw = angle
-        tail = bone(f"Tail {i:02d}", p, link, "Tail", q, roll=(0, 0, 1))
+        tail = bone(f"Tail {i:02d}", p, link, "Tail joints", q, roll=(0, 0, 1))
         parent = deform(tail, parent)
 
     bpy.ops.object.mode_set(mode="POSE")
@@ -339,6 +371,10 @@ def skeleton():
     for dest, src in copies:
         constraint(dest, src, "COPY_TRANSFORMS", "Follow " + src)
     for sign, side in SIDES:
+        foot_rock(rig, side)
+        constraint(
+            "MCH-Sole." + side, "Heel." + side, "COPY_ROTATION", "Follow heel pivot"
+        )
         prop(
             pose[body],
             "Paw IK." + side,
@@ -386,7 +422,7 @@ def skeleton():
             {"arc": ("Tail", '["Sweep"]')},
             2,
         )
-    for group in ("Arm IK", "Leg FK", "Deform", "Mechanism", "Details", "Face"):
+    for group in ("Foot roll", "Tail joints", "Deform", "Mechanism", "Details", "Face"):
         data.collections[group].is_visible = False
     data.collections.active = data.collections["Body"]
     data.bones.active = data.bones[body]

@@ -65,7 +65,7 @@ def test_pose(rig, name, amount=1.0):
         rot("Foot." + side, foot - shin)
 
     def tail(arc, lift, bend=0):
-        pose["Tail"]["Sweep"] = arc
+        pose["Tail"]["Sweep"] = float(arc)
         rot("Tail", lift)
         for i, f in enumerate((0, 0.3, 0.65, 0.3, -0.35, -0.67), 1):
             rot(f"Tail {i:02d}", bend * f)
@@ -237,3 +237,61 @@ def test_pose(rig, name, amount=1.0):
         pose["Root"].location.z = arc * amount**2 * (1 - amount)
     rig.update_tag()
     bpy.context.view_layer.update()
+
+
+def make_library(rig, previews):
+    """Native, single-frame pose assets with no assigned action on the rig."""
+    from bpy_extras.anim_utils import action_ensure_channelbag_for_slot
+
+    summary = {
+        "Rest": "Reset all controls and properties to the neutral sculpt.",
+        "Reach": "Lift the glasses 6 mm with both paws at the temples.",
+        "Look back": "Turn from the hips up with the feet planted.",
+        "Push": "Raise the left heel while the ball and toes stay down.",
+        "Stride": "Long airborne extension and opposing arm swing. Both legs in FK.",
+        "Tuck": "Draw both knees up and spread the arms. Both legs in FK.",
+        "Plant": "Drop the center of mass over two planted soles.",
+        "Bank": "Shift weight left while the tail balances to the right.",
+        "Slide": "Lean back over the haunches with the heels forward. Both legs in FK.",
+        "Wink": "Lift a paw, cock the head and close the left eye.",
+        "Blink": "Close both eyelids, settle the ears and soften the mouth.",
+    }
+    for i, name in enumerate(POSES):
+        test_pose(rig, name)
+        action = bpy.data.actions.new(f"{i:02d} {name}")
+        slot = action.slots.new(rig.id_type, rig.name)
+        bag = action_ensure_channelbag_for_slot(action, slot)
+
+        def sample(pb, path, index, value, bag=bag):
+            curve = bag.fcurves.new(
+                pb.path_from_id() + path, index=index, group_name=pb.name
+            )
+            curve.keyframe_points.insert(1, value)
+            curve.update()
+
+        for pb in controls(rig):
+            for j, v in enumerate(pb.location):
+                if not pb.lock_location[j]:
+                    sample(pb, ".location", j, v)
+            if pb.rotation_mode == "QUATERNION":
+                for j, v in enumerate(pb.rotation_quaternion):
+                    sample(pb, ".rotation_quaternion", j, v)
+            else:
+                for j, v in enumerate(pb.rotation_euler):
+                    if not pb.lock_rotation[j]:
+                        sample(pb, ".rotation_euler", j, v)
+            for key, v in pb.items():
+                sample(pb, f'["{key}"]', 0, v)
+        action.asset_mark()
+        action.use_fake_user = True
+        action.asset_data.description = (
+            summary[name] + " Deselect all bones to apply the full pose."
+        )
+        action.asset_data.tags.new("Ottie")
+        with bpy.context.temp_override(id=action):
+            result = bpy.ops.ed.lib_id_load_custom_preview(
+                filepath=str(previews / (name + ".png"))
+            )
+        if "FINISHED" not in result:
+            raise RuntimeError("Could not embed preview " + name)
+    test_pose(rig, "Rest")

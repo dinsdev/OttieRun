@@ -14,7 +14,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 from check_ottie import check, check_maps, inspect
 from ottie_fur_binding import arr
-from ottie_poses import POSES, move, test_pose
+from ottie_poses import POSES, controls, move, test_pose
 from ottie_rig import COAT, RIG
 
 NEUTRAL = TOOLS.parent / "Characters/Ottie.blend"
@@ -367,11 +367,122 @@ def control_checks(rig):
         )
 
 
+def library_checks(rig):
+    """Compare every embedded pose with its source, including hidden controls."""
+    check(rig.mode == "POSE" and bpy.context.object == rig, "Start in Pose Mode")
+    check(not rig.animation_data.action, "Unexpected animation on the timeline")
+    check(not any(b.select for b in rig.pose.bones), "Deselect all controls at startup")
+    check(
+        next(
+            a.spaces.active for a in bpy.context.screen.areas if a.type == "VIEW_3D"
+        ).show_region_asset_shelf,
+        "Missing pose shelf",
+    )
+    layer = bpy.context.view_layer.layer_collection.children["Ottie"].children["Groom"]
+    check(
+        layer.hide_viewport and not layer.collection.hide_render,
+        "Groom display defaults",
+    )
+    buttons = controls(rig)
+    for pb in buttons:
+        shape = pb.custom_shape
+        check(
+            shape
+            and len(shape.data.edges)
+            and shape.hide_render
+            and not shape.users_collection,
+            pb.name,
+        )
+    for datablock in (rig, *bpy.data.shape_keys):
+        for fcurve in datablock.animation_data.drivers:
+            check(
+                fcurve.driver.is_valid
+                and fcurve.driver.is_simple_expression
+                and fcurve.is_valid,
+                fcurve.data_path,
+            )
+
+    def state():
+        bones = np.array([b.matrix.copy() for b in rig.pose.bones])
+        properties = [v for pb in buttons for v in pb.values()]
+        return bones, np.array(properties)
+
+    def apply(label):
+        action = bpy.data.actions[label]
+        check(
+            action.asset_data and tuple(action.preview.image_size) == (256, 256),
+            "Preview " + label,
+        )
+        check(len(action.slots) == 1 and tuple(action.frame_range) == (1, 1), label)
+        rig.pose.apply_pose_from_action(action, evaluation_time=1.0)
+        rig.update_tag()
+        bpy.context.view_layer.update()
+
+    for i, name in enumerate(POSES):
+        test_pose(rig, name)
+        expected, props = state()
+        test_pose(rig, POSES[(i + 4) % len(POSES)])
+        label = f"{i:02d} {name}"
+        apply(label)
+        check(
+            rig.pose.bones["Foot IK.L"].hide == (name in ("Slide", "Stride", "Tuck")),
+            "IK display " + name,
+        )
+        check(
+            rig.pose.bones["Thigh.L"].hide != rig.pose.bones["Foot IK.L"].hide,
+            "FK display " + name,
+        )
+        joints, loaded = state()
+        check(np.max(np.abs(joints - expected)) < 1.0e-5, label + " transforms")
+        check(np.max(np.abs(loaded - props)) < 1.0e-6, label + " properties")
+    apply("00 Rest")
+    for side in "LR":
+        rig.pose.bones["Body"]["Paw IK." + side] = 1.0
+        rig.update_tag()
+        bpy.context.view_layer.update()
+        check(
+            rig.pose.bones["Arm." + side].hide
+            and not rig.pose.bones["Paw IK." + side].hide,
+            "Paw display " + side,
+        )
+    apply("00 Rest")
+    print(
+        f"{len(buttons)} selectable controls, {len(POSES)} pose assets and automatic IK / FK visibility passed"
+    )
+
+
+def rock_checks(rig):
+    body = bpy.data.objects[COAT]
+    worst = 0.0
+    for origin, angle in (("Heel", -23), ("Roll", 40), ("Toes", 35)):
+        test_pose(rig, "Rest")
+        for theta in np.linspace(0, angle, 13):
+            for side in "LR":
+                pb = rig.pose.bones[origin + "." + side]
+                pb.rotation_euler.x = radians(theta)
+            bpy.context.view_layer.update()
+            geo = geometry(body)
+            check_self(f"{origin} {theta:g}", geo)
+            for sign in (-1, 1):
+                one = geo[0][sign * geo[0][:, 0] > 0.05]
+                gap = abs(one[:, 2].min())
+                worst = max(worst, gap)
+                check(gap < 0.00015, f"{origin} ground contact {theta:g} {gap}")
+            if theta == angle:
+                contacts(origin, geo)
+    print(
+        f"39 paired foot pivot samples | maximum distance from floor {1000 * worst:.4f} mm"
+    )
+    test_pose(rig, "Rest")
+
+
 def main():
     check(
         bpy.app.background and RIG in bpy.data.objects,
         "Use the saved rig in background",
     )
+    library_checks(bpy.data.objects[RIG])
+    rock_checks(bpy.data.objects[RIG])
     reference = compare_source()
     rig = bpy.data.objects[RIG]
     structure(rig)

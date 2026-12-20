@@ -48,7 +48,9 @@ def leg(x, y, z, side, falloff):
     thigh = (1 - ankle) * (1 - knee) * hip
     shin = (1 - ankle) * knee
     foot = ankle
-    toes = foot * ramp(-y, 0.065, 0.135) * (1 - ramp(z, 0.035, 0.08))
+    # Tighten the transition at the ball on the sole. Soften the instep.
+    band = 0.012 + 0.023 * ramp(z, 0.002, 0.045)
+    toes = foot * ramp(-y, 0.101 - band, 0.101 + band) * (1 - ramp(z, 0.035, 0.08))
     if x < 0.00001:
         # Share the central crotch without assigning every leg bone twice.
         key = "Thigh" if z > 0.16 else "Shin"
