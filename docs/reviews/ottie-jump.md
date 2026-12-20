@@ -1,6 +1,8 @@
 # Ottie | Jump and landing
 
-[Watch the short loop](../../Art/Review/Ottie/Jump-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The Blender preview loops from frame **627 through 732** at 60 fps. Ottie takes a running step onto his right foot, springs over the green practice bar and lands on his left heel.
+[Watch the jump and landing](../../Art/Review/Ottie/Jump.mp4). First Ottie clears the practice bar at full speed. The half-speed front view starts at 1.77 seconds. Watch his eyes drop to the landing spot and his left heel touch down at 4.30 seconds. The three-quarter view returns at 5.30 seconds for the final half-speed pass.
+
+[Watch the short loop](../../Art/Review/Ottie/Jump-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The Blender preview loops from frame **627 through 732** at 60 fps.
 
 ![Ottie tucks both feet above the green practice bar at frame 681.5](../../Art/Review/Ottie/Jump.png)
 
@@ -60,6 +62,7 @@ The [jump checker](../../Art/Tools/check_ottie_jump.py) compares both new action
 | Coat and glasses | All 405,399 strands followed the moving surfaces on every playback frame. The largest measured hair anchor error stayed below 0.001 mm. Both rims stayed attached and clear of the eyes and lids. |
 | Earlier work | All 19 earlier actions matched the input, including key coordinates and handles. Controls, deform matrices and camera assignments matched across frames 1 through 626. Rebuilding from the separate rig reproduced all 21 actions. |
 | Short loop | The 480 by 480 WebP plays 53 poses at 30 fps in 1,767 ms. Each pose matched the intended three-quarter render. |
+| Jump movie | All 530 timestamps at 60 fps and both cuts matched. The 1280 by 1280 movie uses 106 frames at full speed, then 212 per half-speed view. Peak luminance error measured 0.575 out of 255 RMS at 192 pixels. |
 
 ## Rebuild a draft
 

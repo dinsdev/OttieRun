@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for [Jump and Landing](docs/reviews/ottie-jump.md). Ottie pushes off his right toes, [tucks his paws over a practice bar](Art/Review/Ottie/Jump.png) and lands on his left heel.
+[Watch Ottie jump and land](Art/Review/Ottie/Jump.mp4) at full and half speed. He pushes off his right toes, [tucks his paws over a practice bar](Art/Review/Ottie/Jump.png) and lands on his left heel. Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space to play [both actions](docs/reviews/ottie-jump.md).
 
 ![Ottie jumps the bar and returns to his running stride](Art/Review/Ottie/Jump-loop.webp)
 

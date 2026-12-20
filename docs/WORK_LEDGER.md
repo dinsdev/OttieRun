@@ -259,3 +259,9 @@ All four [clip checks](reviews/ottie-jump.md#verification) passed on the saved a
 Added a [small repeating preview](../Art/Review/Ottie/Jump-loop.webp) so the complete jump plays in the README. The [replay script](reviews/ottie-jump.md#make-and-check-the-replays) reproduced the WebP byte for byte from the 212 three-quarter renders. Checked all 53 decoded poses and their timestamps at 30 fps. A deliberate one-frame shift in a short test sequence failed the ordering check as intended. Both movie layouts passed short encoding tests.
 
 **Resume** with the full front renders. Make and check `Jump.mp4` using `jump`, then `Jump-contacts.mp4` and `Jump-poses.png` using `contacts` after both remaining views finish. Recheck the earlier preview renderers on the new animation.
+
+### Jump and landing | Motion preview
+
+Made the [full-speed jump and half-speed replays](../Art/Review/Ottie/Jump.mp4) from 212 new three-quarter renders and 212 front renders. Each replay uses fresh half-frame poses. The [movie check](reviews/ottie-jump.md#make-and-check-the-replays) matched every decoded pose to its source and all 530 timestamps to 60 fps. Inspected both cuts, the tuck, heel strike, compression, rebound and closing stride. The left heel touches down at 4.30 seconds from the front and 7.83 seconds in the final three-quarter replay.
+
+**Resume** with the 424 profile and 424 chase renders. Make the [side and rear review](reviews/ottie-jump.md#make-and-check-the-replays) using `contacts`. Verify the earlier preview renderers and leave acceptance to Din.
