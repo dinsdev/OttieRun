@@ -247,3 +247,9 @@ The first draft pinched the skin at both ankles and missed the leading heel targ
 Blender 5.2.2 LTS passed the [jump checks](reviews/ottie-jump.md#verification) with automatic scripts disabled. Both skinning methods passed 424 samples. The 19 original actions matched the source keys and handles. Controls and deform matrices matched exactly across the first 626 frames and all camera assignments agreed. [Rebuilding from the separate rig](reviews/ottie-jump.md#rebuild-a-draft) reproduced all 21 actions. Ruff 0.17.0 passed.
 
 **Resume** with the [render commands](reviews/ottie-jump.md#render-the-views). The draft and saved animation share Git blob `702ef31d1dd91f843a88b643ea99c4ef820fdd5d`. Finish the four clip checks on the saved file and the two full-speed and slow-motion movies. Verify every decoded pose before handoff. Leave acceptance to Din.
+
+### Jump and landing | Apex
+
+All four [clip checks](reviews/ottie-jump.md#verification) passed on the saved animation from `f51a77b`. The [apex still](../Art/Review/Ottie/Jump.png) is the 1280 by 1280 Cycles output from scene frame 681.5. The toes, raised tail, eyes and both glasses rims stay in frame. Verified the copy against `.work/jump/leap/0110.png`.
+
+**Resume** with the [four views](reviews/ottie-jump.md#render-the-views). Finish the full-speed and half-speed replay, then the synchronized full-speed and quarter-speed views and the side and rear pose comparison. Check the decoded frames against the renders.

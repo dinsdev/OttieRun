@@ -2,6 +2,8 @@
 
 Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The preview loops from frame **627 through 732** at 60 fps. Ottie takes a running step onto his right foot, springs over the green practice bar and lands on his left heel.
 
+![Ottie tucks both feet above the green practice bar at frame 681.5](../../Art/Review/Ottie/Jump.png)
+
 ## Watch the jump
 
 1. **Push.** Scrub from 657 to 660. The right paw rolls from heel to toes. The left knee comes up first and the right arm swings forward.
@@ -85,3 +87,5 @@ do
   "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_jump.py -- "$shot" || break
 done
 ```
+
+The [apex still](../../Art/Review/Ottie/Jump.png) is the three-quarter render at 681.5. Copy `.work/jump/leap/0110.png` to `Art/Review/Ottie/Jump.png`.
