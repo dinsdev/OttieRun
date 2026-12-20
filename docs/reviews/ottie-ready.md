@@ -2,6 +2,8 @@
 
 [Watch the eight-second preview](../../Art/Review/Ottie/Idle-Ready.mp4) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The first 4.4 seconds are Idle. Ready takes the next 3.6 seconds. The camera cuts closer when Ottie reaches for his glasses, follows him around the shoulder and ends behind him.
 
+Use the [synchronized side and rear views](../../Art/Review/Ottie/Idle-Ready-views.mp4) to follow the movement without a camera cut. On the left, watch his chest rise under the chin as he breathes. On the right, the tail sweeps across the top of one heel during the turn. Both heels stay visible at the floor.
+
 ![Ottie breathing, pushing up the frames with both paws and winking over his shoulder](../../Art/Review/Ottie/Idle-Ready.png)
 
 ## Watch three details
@@ -47,6 +49,7 @@ The [action checker](../../Art/Tools/check_ottie_ready.py) compares the strips t
 | Coat and framing | All 405,399 strands were present on every new frame. The largest measured anchor error was below 0.001 mm. The moving shot kept at least 6% mesh clearance on the sides and top. The lower edge intentionally crops the opening close-up. |
 | Original motion | All 197 curves and 1,311 Run keys, including their handles, matched the previous animation file. Rebuilding from the separate rig reproduced the three character actions and both camera actions. |
 | Motion preview | All 480 decoded frames matched the expected render order. Each timestamp advanced by 1/60 s. There were no duplicate frames. The cut into the close-up lands at 4.4 s. |
+| Fixed views | Each half matched all 480 source frames in order. The sampled lower edges of the feet stayed within one pixel of their original height in the renders and the movie. Both rear foot silhouettes remained distinct at the floor. |
 
 ## Rebuild a draft
 
@@ -91,4 +94,21 @@ W=.work/ready
 V=Art/Review/Ottie
 ffmpeg -v error -nostdin -y -framerate 60 -start_number 25 -i "$W/story/%04d.png" -frames:v 480 -vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709" -c:v libx264 -threads 3 -preset slow -crf 15 -color_primaries bt709 -colorspace bt709 -color_trc iec61966-2-1 -movflags +faststart -an "$V/Idle-Ready.mp4"
 ffprobe -v error -count_frames -show_entries stream=width,height,r_frame_rate,nb_read_frames,duration,color_transfer "$V/Idle-Ready.mp4"
+```
+
+## Reproduce the fixed views
+
+Render one angle at a time. The two fixed cameras use the same framing as the run comparison. Both use the neutral studio lights and 16 Cycles samples per frame. The side view goes on the left, the chase view on the right. Check for 480 frames at 60 fps, 1152 by 576 pixels and a duration of eight seconds.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+A=Art/Characters/Ottie-Animation.blend
+W=.work/ready
+V=Art/Review/Ottie
+for shot in profile chase
+do
+  "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_ready.py -- "$shot" || break
+done
+ffmpeg -v error -nostdin -y -framerate 60 -start_number 25 -i "$W/profile/%04d.png" -framerate 60 -start_number 25 -i "$W/chase/%04d.png" -filter_complex "[0:v][1:v]hstack=inputs=2,scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709" -frames:v 480 -c:v libx264 -threads 3 -preset slow -crf 15 -color_primaries bt709 -colorspace bt709 -color_trc iec61966-2-1 -movflags +faststart -an "$V/Idle-Ready-views.mp4"
+ffprobe -v error -count_frames -show_entries stream=width,height,r_frame_rate,nb_read_frames,duration,color_transfer "$V/Idle-Ready-views.mp4"
 ```

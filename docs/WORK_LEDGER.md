@@ -183,3 +183,13 @@ Saved the actions and pose sheet at `b3c5de7`. The [eight-second movie](../Art/R
 The [render and encode commands](reviews/ottie-ready.md#reproduce-the-motion-preview) keep the sRGB transfer curve used by the PNGs. Decoded all 480 frames of the 1200 by 1200 movie and checked every presentation timestamp. Each frame matched its own Cycles image more closely than either neighbor at 176 pixels in grayscale. The largest root mean square error was below 0.5 levels out of 255. Inspected the blink, glance, grip, turn, grin and release in the renders and movie.
 
 **Resume** with `profile` and `chase` at frames 25 through 504. Check both halves of the fixed-camera comparison and record the handoff. Din has the movie and Blender file for review.
+
+## 2026-12-20 | Idle and Ready review
+
+The [moving shot](../Art/Review/Ottie/Idle-Ready.mp4) is at `9282123`. The [fixed views](../Art/Review/Ottie/Idle-Ready-views.mp4) show the same eight seconds from the side and behind. The feet stay down while the shoulders turn. The tail crosses part of one heel in projection. The lower edges of both heels remain visible at the floor. The [review guide](reviews/ottie-ready.md) gives the times to watch, Blender ranges, checks and [fixed camera commands](reviews/ottie-ready.md#reproduce-the-fixed-views).
+
+Each half of the comparison matched all 480 expected frames, with a maximum root mean square error below 0.7 grayscale levels out of 255 at 176 pixels. Checked the ground contact silhouettes in the original PNGs and the decoded 1152 by 576 movie. At a grayscale threshold of 143, the last dark pixel in three sample columns per heel varied by at most one row. Row 482 of the rear view showed two distinct feet on every frame. The side view showed one continuous footprint at row 498.
+
+Ran the [Run renderer](reviews/ottie-run.md#reproduce-the-review) on the combined file. Compared all 24 fresh poses per angle at 176 pixels in grayscale against the existing movies. All 240 frames of the three-quarter view and all 408 frames on each side of the contact movie matched the intended pose, including the slow holds. The existing movies and character sources stayed unchanged. Ruff 0.17.0 passed for the tools.
+
+**Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion) after Din's review. Address feedback first, then work on the left and right dodges. Start with [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Keep Run at 1 through 24, Idle at 25 through 288 and Ready at 289 through 504. Preserve the loop keys outside playback. The tap, sprint transition, Luna, game camera and device tests remain for the later phases. No acceptance recorded and no remote push.
