@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space. Ottie [dodges left and right](docs/reviews/ottie-dodge.md), then runs straight into the next loop. Watch the shoulders lead and the tail follow the landing.
+Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space. Ottie [dodges left and right](docs/reviews/ottie-dodge.md), then runs straight into the next loop. Watch the shoulders lead and the tail follow the landing in the [side and rear replay](Art/Review/Ottie/Dodge-contacts.mp4).
 
 ![Six views of the left dodge above six views of the right](Art/Review/Ottie/Dodge-chase.png)
 

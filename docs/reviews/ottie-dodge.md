@@ -2,6 +2,8 @@
 
 Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. Ottie starts on the right of the rear view, pushes off his right foot, lands on his left, then cuts back. The loop takes two seconds at 60 fps. In the rear view, Ottie's left is screen left.
 
+[Watch the side and rear views together](../../Art/Review/Ottie/Dodge-contacts.mp4). Both cameras stay with Ottie so you can follow his feet. The orange marks on the left move with the ground. The first two seconds play at full speed. The next eight replay the same poses at quarter speed. Look for the heel catches at 4.4 and 8.4 seconds.
+
 ![Left dodge above right dodge, six rear views per direction](../../Art/Review/Ottie/Dodge-chase.png)
 
 Each view is 192 pixels square. Read left to right for the outside heel, toe push, flight, inside heel, weight transfer and tail swing. The top row shows frames 530, 533, 536, 542, 544 and 548. The bottom row shows the same moments 60 frames later.
@@ -66,6 +68,8 @@ The [dodge checker](../../Art/Tools/check_ottie_dodge.py) compares the timeline 
 | Rear view | At 14 degrees above horizontal, 47.6% to 100% of sampled sightlines reached the loaded heel on the mesh before hair. Both catches cleared the 40% threshold used for Run. |
 | Framing | The saved square view cleared the mesh by at least 5.9% of the frame. The wide rear and front shots cleared it by at least 7.7% and 9.0% respectively at half-frame intervals. |
 
+The [contact movie](../../Art/Review/Ottie/Dodge-contacts.mp4) decoded to 600 frames at 60 fps. Each half matched its intended source pose, including each four-frame hold. The largest root mean square error at 176 pixels square was below 0.88 grayscale levels out of 255.
+
 ## Rebuild a draft
 
 The [builder](../../Art/Tools/build_ottie_dodge.py) needs Run, Idle and Ready without the dodges. These commands recreate that input from [Ottie-Rig.blend](../../Art/Characters/Ottie-Rig.blend), then write both new actions to `.work/dodge/animation.blend`. They replace the ignored drafts and omit subsequent hand edits. They leave the saved character files alone.
@@ -99,4 +103,17 @@ V=Art/Review/Ottie
 ffmpeg -v error -nostdin -y -framerate 60 -start_number 1 -i "$W/chase/%04d.png" \
   -vf "select='eq(mod(n,60),24)+eq(mod(n,60),27)+eq(mod(n,60),30)+eq(mod(n,60),36)+eq(mod(n,60),38)+eq(mod(n,60),42)',scale=192:192:flags=lanczos,tile=6x2" \
   -frames:v 1 -compression_level 9 -pred mixed "$V/Dodge-chase.png"
+```
+
+## Encode the contact review
+
+Use FFmpeg to play the poses once at full speed and hold each source frame for four frames on the replay. Preserve the sRGB transfer curve of the PNGs. Check for ten seconds at 60 fps, 1600 by 800 pixels.
+
+```sh
+W=.work/dodge
+V=Art/Review/Ottie
+ffmpeg -nostdin -v error -y -framerate 60 -start_number 1 -i "$W/profile/%04d.png" -framerate 60 -start_number 1 -i "$W/chase/%04d.png" \
+  -filter_complex "[0:v][1:v]hstack,scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,loop=loop=1:size=120:start=0,settb=expr=1/60,setpts='if(lt(N,120),N,120+4*(N-120))',tpad=stop_mode=clone:stop=4,fps=60,trim=end_frame=600,setparams=range=limited:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709" \
+  -c:v libx264 -threads 3 -preset slow -crf 15 -color_primaries bt709 -colorspace bt709 -color_trc iec61966-2-1 -movflags +faststart -an "$V/Dodge-contacts.mp4"
+ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames,avg_frame_rate,duration,color_transfer "$V/Dodge-contacts.mp4"
 ```

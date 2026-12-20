@@ -215,3 +215,11 @@ Blender 5.2.2 passed the [dodge checks](reviews/ottie-dodge.md#verification) wit
 The [editable actions](reviews/ottie-dodge.md) are at `ce8dc10`. Inspected all 36 rear poses per direction and made a [twelve-pose comparison](../Art/Review/Ottie/Dodge-chase.png) from the chase camera. The two rows show matching beats. The tail lags the change of lane and clears the planted heel. Both sets of six poses reproduce identically from the [render commands](reviews/ottie-dodge.md#render-the-views) and the complete 120-frame rear sequence.
 
 **Resume** with the side camera, the comparison movie and the wide shots. The original [Run checks](reviews/ottie-run.md#verification) also passed on the combined file. The first 504 frames matched the Run, Idle and Ready actions in isolation. Complete the remaining Idle and Ready checks before handoff.
+
+### Dodge actions | Contact review
+
+The [rear comparison](../Art/Review/Ottie/Dodge-chase.png) is at `f5aa712`. Reopened the saved animation and passed the [Run](reviews/ottie-run.md#verification), [Idle and Ready](reviews/ottie-ready.md#verification) and [dodge](reviews/ottie-dodge.md#verification) checks. Extra coverage for entering and leaving strip editing also passed. The original clips retained their playback, contacts, glasses clearance, hair attachment and camera margins.
+
+Inspected every profile pose of both dodges. Encoded the [synchronized side and rear movie](../Art/Review/Ottie/Dodge-contacts.mp4). The first encode lost its color tags. Setting the transfer, primaries and range at the end of the [filter chain](reviews/ottie-dodge.md#encode-the-contact-review) preserved them. Verified all 600 presentation times and compared each half with its expected Cycles source at 176 pixels square in grayscale. The largest root mean square error was 0.877 levels out of 255. Every decoded frame matched its intended pose more closely than either neighbor, including the four-frame holds.
+
+**Resume** with the [lanes and front renders](reviews/ottie-dodge.md#render-the-views) at 240 images each. Show full-speed travel from behind, then both angles with the half-frame poses. Verify the replay order and leave acceptance to Din.
