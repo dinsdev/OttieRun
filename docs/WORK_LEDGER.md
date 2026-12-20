@@ -25,3 +25,11 @@ Din asked to finish Ottie's design and model in one conversation and the 3D worl
 Verified the six phase assignments, prerequisites, review paths and task entries. Checked local links, section targets, shell syntax and the original portrait checksum. Compared the gameplay rules and acceptance checks against `f9e6b48`. No models or game builds were created or tested in this revision.
 
 **Resume in a new conversation** with `Build Phase 1`. Check the [canonical portrait](RESEARCH.md#source-portrait), read [Ottie's brief](PLAN.md#ottie) and explore the simplified design with Din. Deliver `Art/Characters/Ottie.blend`, the character sheet, still renders and measurements. Stop for review. In a separate conversation, `Build Phase 2` starts the [forest](PLAN.md#grove). Unity begins with `Build Phase 3`.
+
+## 2026-12-20 | Phase 1 concept review
+
+Din asked to start with three 2x2 sheets showing rear idle, run, trip and look back. Used the original portrait and the built-in imagegen tool for [Storybook, Button and Skipper](reviews/phase-1.md). The [prompt set](../Art/Concept/Ottie/prompts.md) records the source path and checksum. The backs are inferred. No direction has been chosen or accepted.
+
+Checked the portrait with `shasum -a 256 ../image-assets/ottie/IMG_2310.JPG` and the three 1254 by 1254 PNGs with `file Art/Concept/Ottie/*.png`. Inspected all twelve poses and compared rear silhouettes using `qlmanage -t -s 192 -o "$(mktemp -d)" Art/Concept/Ottie/*.png`. Storybook's low tail hides a foot. Button's hinges and cheek patches stay visible at small size. These are still concepts. No Blender scene or device test yet.
+
+**Resume Build Phase 1** with Din's direction choice. Refine the face and rear silhouette, then draw the neutral turnaround before modeling. Continue the [review](reviews/phase-1.md) with the editable source, stills and measurements.

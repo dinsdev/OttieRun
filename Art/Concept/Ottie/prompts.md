@@ -1,0 +1,44 @@
+# Ottie pose sheet prompts
+
+The [Phase 1 review](../../../docs/reviews/phase-1.md) compares these three independent generations. Each used the built-in imagegen tool with an opaque background and one [original portrait](../../../docs/RESEARCH.md#source-portrait) as the identity reference. The portrait stays outside this repository.
+
+- Path from the repository root `../image-assets/ottie/IMG_2310.JPG`
+- SHA-256 `16f1b50e2f9582dd2677e7d0626a8771325a270ddc7770cc1acde79d44685d16`
+
+To repeat a direction, attach the portrait and concatenate the opening, one direction and the pose instructions in that order, separated by blank lines. New generations will vary.
+
+## Opening
+
+```text
+Use case: stylized-concept
+Use the supplied portrait as Ottie's identity reference. Design a simplified 3D game model of this little otter for a portrait iPhone runner in a sunlit storybook grove. Make ONE square 2x2 character pose sheet with exactly four full body Blender-style beauty renders of the SAME character. The silhouette matters most from behind.
+```
+
+## [Storybook](01-storybook.png)
+
+```text
+Direction: A gentle, tactile storybook sculpture, closest to the reference. Keep his broad softly flattened head about 45% of his height, low little cupped ears, full sweeping cheeks and pear-shaped warm walnut body, soft oat-colored belly and coffee paws. Eyes have luminous amber irises, white sclera and deep curved brows. A sweet, curious, slightly bookish little athlete. Transform the fur into silky matte, smoothly sculpted masses with a few chunky overlapping locks sweeping out of the cheeks and a short windswept crown tuft. Subtle hand-painted color gradients from dark spine to warm sides and a softly lighter nape. The muscular tail sweeps low in one generous relaxed curve. Rich animation feature maquette, soft golden rim light and diffuse studio key on a warm pale limestone background.
+```
+
+## [Button](02-button.png)
+
+```text
+Direction: Extra compact, graphic, mischievous little designer toy, like a premium matte vinyl figurine sculpted from beautifully smooth, absolutely simple solids. Super-deformed proportions. Head is a huge wide mochi shape, a little over half his height. Tiny round ear buttons set wide, ONE small curl on his crown, tiny bean body, little paddle feet with exaggerated dark soles. A graphic buttercream double-lobed cheek patch wraps around to form two pale commas below his ears visible from behind. Dark cocoa brown coat, honey belly, espresso mitts. Very bold thick, shiny black circular spectacles with chunky hinges. Dark glossy wide eyes with warm brown rims and bright pinpoints. A fat tapered otter tail making an upward hook off to one side. Big clean playful silhouettes and absolutely no tiny details. Softbox lighting, luminous pale mint studio background, tactile matte surfaces with only eyes, nose and glasses glossy.
+```
+
+## [Skipper](03-skipper.png)
+
+```text
+Direction: A fleet, rakish young trail runner in a hand-carved storybook world. Stylized low-poly Blender art direction with beautifully designed broad bevels and visible chiseled planes in the anatomy, hand-painted blocks of color, crisp warm sunlight. Distinctive wedge cheeks with two sharp tufts each, a swept-back three-point forelock and cocked dark eyebrows. A rangy upright otter, broad head only 37% of total height, sleek torso, muscular haunches and longer expressive legs, paddle feet and athletic arms. Bright cinnamon chestnut coat with a dark umber tapered mantle down the spine into a long thick flowing rudder tail. Ivory cheek flashes, chocolate paws and soles. Rich hazel eyes with white sclera. Precise polished circular frames stand out against the faceted forms. Pale powder blue gray background. Charming, bold and sculptural. Deliberate geometry, no noisy random triangles.
+```
+
+## Pose instructions
+
+```text
+Lock Ottie's identity across all four panels. Keep his small rounded ears, warm brown coat, cream cheeks and belly, dark paws, wide dark nose, TWO small adjacent upper front teeth in his grin, large black ROUND eyeglasses with clear lenses. The black temple arms go to the ears and peek out from behind. One solid heavy tapered otter tail attached low, visibly clear of the feet. No individual hairs or whisker strands, no clothing or accessories except spectacles.
+Arrange four equal square quadrants with clean breathing room. Consistent scale and materials, seamless studio floor with soft contact shadows. One complete, uncropped figure per quadrant, including tail, feet, ears and glasses. No labels, type, props, scenery, borders, FX, or other characters.
+TOP LEFT: IDLE from directly BEHIND and very slightly above. Standing relaxed on two feet, back square to the viewer, face fully hidden. Separate ears, arms, feet and tail in silhouette.
+TOP RIGHT: RUNNING to screen right in side three-quarter view. Upright springy sprint, pumping bent arms, one knee high and opposite foot kicking back, happy determined grin, tail streaming behind.
+BOTTOM LEFT: TRIPPING to the right. His toe has caught the ground. He's pitching face-first almost horizontally DOWN, nose just above the floor, both arms flung forward to catch himself, hips high, one leg flailing up behind. Wide startled eyes and little open O mouth. Playful split second before impact, glasses still on.
+BOTTOM RIGHT: LOOKING BACK, a cheeky glance right at us over his shoulder. Feet and hips facing away, visible back and tail, shoulders turned partway, head turned back to reveal both round lenses, eye contact and his big open two-toothed smile. Natural twist.
+```

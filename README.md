@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-This is a scratch repository for design notes and the MVP plan. The first two phases focus on modeling Ottie and the forest in Blender. Unity development starts in Phase 3. There are no game assets or playable builds here yet.
+Phase 1 is exploring [three designs for Ottie](docs/reviews/phase-1.md). The first two phases focus on modeling Ottie and the forest in Blender. Unity development starts in Phase 3. There is no playable build yet.
 
 ## Project notes
 
