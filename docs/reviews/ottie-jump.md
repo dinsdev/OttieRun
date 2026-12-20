@@ -2,6 +2,8 @@
 
 [Watch the jump and landing](../../Art/Review/Ottie/Jump.mp4). First Ottie clears the practice bar at full speed. The half-speed front view starts at 1.77 seconds. Watch his eyes drop to the landing spot and his left heel touch down at 4.30 seconds. The three-quarter view returns at 5.30 seconds for the final half-speed pass.
 
+[Compare the side and rear views](../../Art/Review/Ottie/Jump-contacts.mp4). The cameras stay with Ottie. The orange marks on the left move with the ground. After one pass at full speed, the replay slows to quarter speed. Watch the right toes lift at 3.97 seconds, both heels clear the tail at 5.40 and the left heel land at 6.83.
+
 [Watch the short loop](../../Art/Review/Ottie/Jump-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The Blender preview loops from frame **627 through 732** at 60 fps.
 
 ![Ottie tucks both feet above the green practice bar at frame 681.5](../../Art/Review/Ottie/Jump.png)
@@ -11,6 +13,10 @@
 1. **Push.** Scrub from 657 to 660. The right paw rolls from heel to toes. The left knee comes up first and the right arm swings forward.
 2. **Tuck.** Pause at 681 or 682. Ottie brings both knees up, draws his paws in and looks down through the frames. The tail lifts to show both feet from behind. The top of the arc lies halfway between the two frames.
 3. **Landing.** Step from 703 to 705. The heel touches first. The hips drop about 7 cm as the ears tip and the eyes narrow. Follow the tip of the tail through the rebound and the next right step at 715.
+
+![Eight views from the side above the same eight views from behind](../../Art/Review/Ottie/Jump-poses.png)
+
+Read each row from left to right at frames 657, 660, 669, 681.5, 695, 703, 705 and 710. Each view is 192 pixels square. The last three columns show how the heel catch turns into a running step.
 
 ## Play and edit
 
@@ -52,7 +58,7 @@ done
 
 The [jump checker](../../Art/Tools/check_ottie_jump.py) compares both new actions with the combined timeline, checks the cuts against Run and samples the loaded foot as support rolls from heel to toe. It uses the [same contact and deformation checks as the dodges](../../Art/Tools/check_ottie_dodge.py).
 
-| Check | Observed in Blender |
+| Check | Observed result |
 | --- | --- |
 | Playback | All 106 frames and the closing key matched the isolated actions after applying different library poses. Position and slope matched at all three cuts. Switching into and out of strip editing preserved the sampled poses. |
 | Motion | Preserve Volume and linear skinning each passed 424 quarter-frame samples. Both ankles met their targets within 0.001 mm. Root stayed fixed and the body cleared its self-intersection checks. |
@@ -62,7 +68,8 @@ The [jump checker](../../Art/Tools/check_ottie_jump.py) compares both new action
 | Coat and glasses | All 405,399 strands followed the moving surfaces on every playback frame. The largest measured hair anchor error stayed below 0.001 mm. Both rims stayed attached and clear of the eyes and lids. |
 | Earlier work | All 19 earlier actions matched the input, including key coordinates and handles. Controls, deform matrices and camera assignments matched across frames 1 through 626. Rebuilding from the separate rig reproduced all 21 actions. |
 | Short loop | The 480 by 480 WebP plays 53 poses at 30 fps in 1,767 ms. Each pose matched the intended three-quarter render. |
-| Jump movie | All 530 timestamps at 60 fps and both cuts matched. The 1280 by 1280 movie uses 106 frames at full speed, then 212 per half-speed view. Peak luminance error measured 0.575 out of 255 RMS at 192 pixels. |
+| Jump movie | All 530 timestamps at 60 fps and both cuts matched. The 1280 by 1280 movie uses 106 frames at full speed, then 212 per half-speed view. |
+| Side and rear | Both halves of the 1792 by 896 replay matched at all 530 timestamps. The first 106 frames play at full speed and the next 424 at quarter speed. All 16 images on the pose sheet matched the intended views and moments. |
 
 ## Rebuild a draft
 

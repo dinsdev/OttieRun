@@ -265,3 +265,13 @@ Added a [small repeating preview](../Art/Review/Ottie/Jump-loop.webp) so the com
 Made the [full-speed jump and half-speed replays](../Art/Review/Ottie/Jump.mp4) from 212 new three-quarter renders and 212 front renders. Each replay uses fresh half-frame poses. The [movie check](reviews/ottie-jump.md#make-and-check-the-replays) matched every decoded pose to its source and all 530 timestamps to 60 fps. Inspected both cuts, the tuck, heel strike, compression, rebound and closing stride. The left heel touches down at 4.30 seconds from the front and 7.83 seconds in the final three-quarter replay.
 
 **Resume** with the 424 profile and 424 chase renders. Make the [side and rear review](reviews/ottie-jump.md#make-and-check-the-replays) using `contacts`. Verify the earlier preview renderers and leave acceptance to Din.
+
+## 2026-12-20 | Jump and landing review and handoff
+
+The [editable actions](reviews/ottie-jump.md#play-and-edit) are at `f51a77b`, the [apex](../Art/Review/Ottie/Jump.png) at `331d032`, the [loop](../Art/Review/Ottie/Jump-loop.webp) at `dd11489` and the [jump movie](../Art/Review/Ottie/Jump.mp4) at `4b898a6`. Made the [side and rear replay](../Art/Review/Ottie/Jump-contacts.mp4) from 424 renders per camera. The [eight poses](../Art/Review/Ottie/Jump-poses.png) show both heels below the tail at the apex and the change in height from left heel contact to compression.
+
+The [replay checks](reviews/ottie-jump.md#make-and-check-the-replays) matched all 530 timestamps and the source poses in each movie, including both halves of the contact replay. At 192 pixels square per view the largest root mean square error was 0.575 grayscale levels out of 255. All 16 images on the pose sheet matched the selected source frames. The centers of the orange marks in the side renders stayed within 0.1 pixel of the 8 m/s path at 13 samples per stance. Inspected the coat, glasses, tail, foot roll and return to Run.
+
+Re-rendered scene frames 288 and 289 with the [Idle and Ready renderer](reviews/ottie-ready.md#reproduce-the-motion-preview) and chase outputs 36 and 37 with the [dodge renderer](reviews/ottie-dodge.md). All four matched the earlier movies within 0.64 grayscale levels RMS at 192 pixels. The [animation](../Art/Characters/Ottie-Animation.blend) and rendered draft matched byte for byte. The neutral model, USDZ and separate rig remain unchanged.
+
+**Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then work on the feet-first slide. Preserve the actions through 732 and the closing key at 733. The jump uses 0.717 seconds in the air. Check log clearance, swipe response, steering and entry from either foot in Unity later. Din's acceptance is pending. No push.

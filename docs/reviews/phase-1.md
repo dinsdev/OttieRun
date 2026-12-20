@@ -2,7 +2,7 @@
 
 20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
-[Watch the jump and landing](../../Art/Review/Ottie/Jump.mp4) at full and half speed or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for [both actions](ottie-jump.md). The right toes push off at 660. The left heel lands at 703 and the knees take the weight.
+[Watch the jump and landing](../../Art/Review/Ottie/Jump.mp4) at full and half speed or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for [both actions](ottie-jump.md). The right toes push off at 660. The left heel lands at 703 and the knees take the weight. Compare [eight poses](../../Art/Review/Ottie/Jump-poses.png) with the [side and rear replay](../../Art/Review/Ottie/Jump-contacts.mp4).
 
 [Watch the left and right dodges](../../Art/Review/Ottie/Dodge.mp4) from behind and in front. Follow the outside push, inside catch and tail swing at [full and quarter speed](../../Art/Review/Ottie/Dodge-contacts.mp4). Set the preview to 506 through 625 to [play the loop](ottie-dodge.md#play-and-edit).
 
