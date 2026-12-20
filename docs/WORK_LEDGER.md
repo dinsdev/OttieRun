@@ -57,3 +57,11 @@ The first geometry pass exposed a fold in the shoulder loops. Corrected their or
 Inspected seven Cycles stills and sampled the [120-frame turntable](../Art/Review/Ottie/Turntable.mp4) across the full circle. The [USDZ](../Art/Characters/Ottie.usdz) passed strict validation and displayed with materials in Finder. Automated Quick Look dragging was unavailable. Blender verified the actual rotation. No Unity, rigging, forest, device work or publication.
 
 **Resume** with Din's review of the [model](reviews/phase-1.md#orbit-the-model). Phase acceptance is pending. For changes, continue `Build Phase 1`. After approval, `Build Phase 2` in a separate conversation uses the [measurements](reviews/phase-1.md#measurements-for-the-grove) and links the Ottie collection.
+
+## 2026-12-20 | Phase 1 coat study
+
+Din liked the model and requested fur closer to the reference. Kept the approved frames, stance and raised tail from `e7a1499`. The [imagegen prompt](../Art/Concept/Ottie/prompts.md#coat-grain) records the source for a grayscale swatch. Bake its strokes into UV color and normal maps for the portable model. Keep the individual Blender hairs separate for close renders. Retain the planned tuft and texture approach for game use.
+
+The first test overexposed the crest and cheeks. Finer hairs, warmer cream, reshaped crown tips and tapered neck tufts brought the silhouette closer to the [turnaround](reviews/phase-1.md#neutral-turnaround). Sampled strand clearance detected four touches at the face. Trimming between control points cleared those contacts. The draft passed the mesh and rotation checks with 74 meshes and 36 editable sets of curves.
+
+**Resume Build Phase 1** with the rear coat, Blender viewport and portable shading comparison. Rebuild the saved model and review files after that pass. Acceptance remains with Din.
