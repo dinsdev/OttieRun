@@ -1,6 +1,6 @@
 # Ottie pose sheet prompts
 
-The [Phase 1 review](../../../docs/reviews/phase-1.md) compares the three original directions and a Storybook revision. Each original direction used the built-in imagegen tool with an opaque background and one [original portrait](../../../docs/RESEARCH.md#source-portrait) as the identity reference. The portrait stays outside this repository.
+The [Phase 1 review](../../../docs/reviews/phase-1.md) includes the [neutral turnaround](#neutral-turnaround), the three original directions and a Storybook revision. Each original direction used the built-in imagegen tool with an opaque background and one [original portrait](../../../docs/RESEARCH.md#source-portrait) as the identity reference. The portrait stays outside this repository.
 
 - Path from the repository root `../image-assets/ottie/IMG_2310.JPG`
 - SHA-256 `16f1b50e2f9582dd2677e7d0626a8771325a270ddc7770cc1acde79d44685d16`
@@ -55,4 +55,32 @@ Edit image 1 (warm golden Storybook otter) in place for a direct before/after co
 2. Lift the original heavy tapered otter tail slightly off the floor. Especially in TOP LEFT rear idle and BOTTOM RIGHT look back, keep the tail sweeping out toward screen LEFT, with the underside held about one paw height above the ground in a low, soft, nearly horizontal curve. Show BOTH feet fully standing on the floor below the tail, with clear space under the tip. Preserve its size, fur, weight, low attachment and taper. In the running and tripping poses keep the existing airborne tail action with a subtle lift to the tip. Avoid a high curl.
 
 Lock everything else to image 1. Same head and body proportions, same layered crown tufts, cheek fur, warm walnut coat, paws, lighting, warm peach studio background, and Blender-style finish. Keep the exact original composition, cameras, scales and action in all four cells. Top left relaxed upright from directly behind, top right happy springy stride to the right, bottom left startled forward trip with both paws out, bottom right grinning back over his shoulder showing both teeth. Keep the entire figure and tail inside each quadrant. No letters, borders, labels, comparison insets or new objects.
+```
+
+## Neutral turnaround
+
+Din chose [Storybook v2](04-storybook-v2.png) and approved the glasses. Use that sheet as the sole input to the built-in imagegen tool with an opaque background.
+
+```text
+Use case: identity-preserve
+Create ONE square 2x2 full-body character turnaround sheet for a Blender modeler using the supplied Storybook v2 image as the exact approved character design. Show this specific little otter, Ottie, as if the same 3D sculpt in a single relaxed neutral pose were rotated on a turntable beneath a fixed level orthographic camera. Replace the action shots with these four angle studies. Reproduce the shape, proportions and finish in the reference with great fidelity.
+
+TOP LEFT: straight-on front, perfectly centered and symmetrical shoulders, both full round lenses visible, feet evenly planted.
+TOP RIGHT: strict 90 degree side profile facing screen RIGHT, one eye visible, read the projection of the muzzle, the depth of the glasses and their black arm to the ear, and the entire thick tail extending behind him to the left.
+BOTTOM LEFT: exact 180 degree straight back, like the reference's upper left, head fully away, two little rounded ears with the black temple arms peeking beside them. Low tail sweeping toward screen left, raised enough to see both heels.
+BOTTOM RIGHT: classic front three-quarter view, rotated 45 degrees toward screen LEFT, both eyes visible, chest and belly in view. Head, body and feet all rotated together.
+
+Neutral stance for all four: upright, level head, gaze straight ahead relative to the face, soft relaxed eyebrows and a tiny friendly closed smile with the two familiar small upper incisors peeking out. Arms relaxed down and slightly out from the sides in a very low A pose, with a little visible air between each paw and the belly. Small dark paws relaxed. Both feet flat, hip width apart, equal weight. Tail rooted at midline low on the rump, heavy soft taper, curves gently to the animal's own left, lifted just clear of the ground. Same pose throughout. No movement or head twist.
+
+Preserve EXACTLY the reference's chunky shiny black circular spectacles with thick rims, substantial hinges and clear lenses, warm amber eyes with white sclera, dark nose, broad fluffy cream cheek tufts, small rounded ears, layered swept crown, cream throat and belly, warm walnut sculpted fur, deep brown paws, round haunches and short legs. Keep the appealing head-to-body ratio of the reference's standing view.
+
+Production-quality crisp 3D render. Four equal square cells with identical figure heights from tuft to sole, matched eye lines and ground lines within each row, no perspective or camera tilt. Frame every figure completely including the tail with a little padding on every edge. Plain pale warm gray background, even neutral diffuse studio lighting for material and form, faint contact shadows right under the feet. No scenery, platform, lines, text, labels, borders or watermark.
+```
+
+The first pass drew the front and back tails toward the same edge of the page. The [saved turnaround](05-storybook-v2-turnaround.png) uses this correction with the first pass as its sole input. The three-quarter view faces screen right in the result.
+
+```text
+Use case: precise-object-edit
+Make a single surgical correction to this exact square 2x2 otter turnaround sheet for a 3D modeler. In the TOP LEFT FRONT VIEW ONLY, mirror the character in place around his vertical body center, so that his thick brown tail sticks out into the blank space on the viewer's RIGHT of his hip. The free tail tip in that cell must point RIGHT toward the middle of the page. The empty area to the viewer's LEFT of his hip must be plain studio background. Keep the front character's head and feet centered at their existing position. The front view's crown sweep should also reverse to be consistent with the back view. Keep the height, width, feet, glasses, smile, colors, studio light and framing identical.
+Keep the other THREE cells EXACTLY UNCHANGED. In particular the rear view at bottom left still has its tail extending LEFT, so the front and back tails point in opposite screen directions as they should in a physical turnaround. Leave the side and three-quarter views on the right untouched. No text, dividers, or new details. Output the full square sheet with all four complete figures just as supplied.
 ```

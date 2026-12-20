@@ -39,3 +39,11 @@ Checked the portrait with `shasum -a 256 ../image-assets/ottie/IMG_2310.JPG` and
 Din chose Storybook to explore thicker glasses and a slightly lifted tail. Edited the first sheet with Button as the glasses reference. Saved the [revised grid](../Art/Concept/Ottie/04-storybook-v2.png) and [edit prompt](../Art/Concept/Ottie/prompts.md#storybook-revision). The three original sheets are unchanged.
 
 Compared the four poses at full size and with `qlmanage -t -s 192 -o "$(mktemp -d)" Art/Concept/Ottie/{01-storybook,04-storybook-v2}.png`. The lifted tail exposes both feet and the wider frames remain visible from behind. Resume `Build Phase 1` with Din's [side-by-side review](reviews/phase-1.md#storybook-comparison) before the turnaround. Acceptance remains open.
+
+## 2026-12-20 | Neutral turnaround
+
+Din approved Storybook v2, specifically the glasses, and requested one neutral four-view reference for Blender. Used [v2](../Art/Concept/Ottie/04-storybook-v2.png) with the [turnaround prompts](../Art/Concept/Ottie/prompts.md#neutral-turnaround). Corrected the front view so the tail and crown sweep reverse on the page between front and back. Saved the [final sheet](../Art/Concept/Ottie/05-storybook-v2-turnaround.png) and preserved the action sheets.
+
+Checked all four views visually. Verify size with `sips -g pixelWidth -g pixelHeight Art/Concept/Ottie/05-storybook-v2-turnaround.png`. In each 627 pixel square, a read-only pixel scan found the bottom of the brown silhouette between rows 597 and 599, counting from zero. Heights varied from 582 to 588 pixels. These are approximate guides for alignment.
+
+**Resume Build Phase 1** at the [Blender blockout](reviews/phase-1.md#neutral-turnaround). Keep the v2 frames and the low lifted tail. The sheet is generated reference art. No model, renders or measurements yet. Phase acceptance remains open.

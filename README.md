@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-Phase 1 is exploring [three designs for Ottie](docs/reviews/phase-1.md). The first two phases focus on modeling Ottie and the forest in Blender. Unity development starts in Phase 3. There is no playable build yet.
+Din chose Storybook v2 for Ottie. The [four-view reference sheet](docs/reviews/phase-1.md) guides the Phase 1 Blender model. The forest follows in Phase 2 and Unity development starts in Phase 3. There is no playable build yet.
 
 ## Project notes
 
