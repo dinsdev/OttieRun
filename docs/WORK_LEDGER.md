@@ -151,3 +151,11 @@ A=Art/Characters/Ottie-Animation.blend
 "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/check_ottie_run.py
 "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_run.py
 ```
+
+## 2026-12-20 | Run review and handoff
+
+The [action and first video](reviews/ottie-run.md) are at `66daf94`. The [side and rear comparison](../Art/Review/Ottie/Run-contacts.mp4) follows the same stride at full and quarter speed. The [six chase samples](../Art/Review/Ottie/Run-chase.png) use 192 pixels per view. Lowered the chase camera from 16 to 14 degrees to show the feet under the tail. Checked all 24 frames in each view. The forward heel briefly hides behind the body in flight. Both landings remain visible. The [review commands](reviews/ottie-run.md#reproduce-the-review) reproduce the checks, renders and encodes.
+
+Reopened the animation file in a separate Blender window and checked the opening frame and timeline. Material Preview crossed the loop seven times in three seconds and visited all 24 frames across those loops. It skipped frames even with rendering stopped. Use the videos for timing. Decoded both movies and matched downsampled grayscale frames against the Cycles sources. All 240 frames of the run and all 408 frames on each side of the comparison matched the expected pose order, including the four-frame holds in slow motion. Ruff 0.17.0 passed for all three new tools. The two original Blender sources and USDZ are unchanged.
+
+**Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion) after Din's run review. Start from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) and preserve Run at 60 fps. Address feedback first, then animate idle and the ready look back with the glasses adjustment. Other actions, forest, Unity and device tests remain pending. Only Din accepts the result. No remote push.

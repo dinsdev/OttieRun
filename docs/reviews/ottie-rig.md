@@ -1,6 +1,6 @@
 # Posing Ottie in Blender
 
-Open [Ottie-Rig.blend](../../Art/Characters/Ottie-Rig.blend) with its saved layout. It opens in Pose Mode at frame 1 with no action on the timeline. The [9.75-second reel](../../Art/Review/Ottie/Rig-range.mp4) shows the look back, glasses adjustment, push-off, stride, tuck, landing and rear bank. Try the slide, wink and blink on the shelf. The run cycle and gameplay actions come [next](../PHASES.md#ottie-in-motion).
+Open [Ottie-Rig.blend](../../Art/Characters/Ottie-Rig.blend) with its saved layout. It opens in Pose Mode at frame 1 with no action on the timeline. The [9.75-second reel](../../Art/Review/Ottie/Rig-range.mp4) shows the look back, glasses adjustment, push-off, stride, tuck, landing and rear bank. Try the slide, wink and blink on the shelf. The [in-place run](ottie-run.md) lives in [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend).
 
 ![Ottie lifting his glasses, turning back, extending into a stride, tucking his knees, banking away from camera and sliding on his haunches](../../Art/Review/Ottie/Rig-poses.png)
 
@@ -44,7 +44,7 @@ The eleven shelf poses already match both modes. After posing by hand, moving th
 - **Knee ease** on the foot target softens the last part of a stretch. Matching a nearly straight knee can set it to 0. Restore it to 1 when you want that softness back.
 - **Upper twist** and **Lower twist** on the IK targets roll the segments without moving the bend point.
 
-Save a working copy before keying animation. Start a new action at 24 fps. In the Timeline's **Keying** popover choose **Ottie | Whole pose** to capture the control transforms and sliders together. **Footwork**, **Tail** and **Expression** are narrower sets. Key both sides of a mode change explicitly. Insert keys before scrubbing the timeline to keep a hand pose.
+Save a working copy before keying animation. The posing file uses 24 fps. Keep the animation file at 60 fps to preserve the run timing. In the Timeline's **Keying** popover choose **Ottie | Whole pose** to capture the control transforms and sliders together. **Footwork**, **Tail** and **Expression** are narrower sets. Key both sides of a mode change explicitly. Insert keys before scrubbing the timeline to keep a hand pose.
 
 ## Skin and fur
 
@@ -76,7 +76,7 @@ R=Art/Characters/Ottie-Rig.blend
 | Movement | Each skinning method passed 101 range samples and 265 changing frames of the longer study. The continuous body cleared the self-intersection checks. The full study has 329 frames including holds. |
 | Fur | All 116 meshes and hair objects followed Root. The measured anchor error on the flexing coat and face stayed below 0.001 mm in the library poses. |
 
-These tests cover the sampled moves. Inspect the heels, tail, silhouette and glasses again when timing the in-place run against moving ground.
+These tests cover the sampled moves. See the [run review](ottie-run.md#verification) for the checks on the animated stride over moving ground.
 
 ## Rebuild the review
 

@@ -2,7 +2,9 @@
 
 20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
-For movement, open the [separate rig](../../Art/Characters/Ottie-Rig.blend). The [posing guide](ottie-rig.md) covers the controls and [range tests](../../Art/Review/Ottie/Rig-range.mp4). The [pose sheet](../../Art/Review/Ottie/Rig-poses.png) shows the glasses reach, look back, stride, tuck, bank and slide. The in-place run and the other gameplay actions are still to come.
+Play the [in-place run](../../Art/Review/Ottie/Run.mp4) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend). The [run review](ottie-run.md) records the timing and compares the [side and chase views](../../Art/Review/Ottie/Run-contacts.mp4).
+
+For posing, open the [separate rig](../../Art/Characters/Ottie-Rig.blend). The [posing guide](ottie-rig.md) covers the controls and [range tests](../../Art/Review/Ottie/Rig-range.mp4). The [pose sheet](../../Art/Review/Ottie/Rig-poses.png) shows the glasses reach, look back, stride, tuck, bank and slide.
 
 ## Orbit the model
 
@@ -22,7 +24,7 @@ Open the [four-view render sheet](../../Art/Review/Ottie/Turnaround.png) beside 
 
 1. Compare the [face detail](../../Art/Review/Ottie/Face%20detail.png) with the [sheet](#neutral-turnaround). The thick frames wrap around the cheeks. The rims have open centers to keep the eyes clear. The resting smile shows both incisors.
 2. Follow the feet, crown and tail through the turn. The limbs and tail share one mesh with the torso. Toggle the eye next to `Groom` in Blender's Outliner to compare the fine strands with the underlying painted coat. The nose, paw tips and frames stay smooth. The paws have separate thumbs and a mitten shape.
-3. Check the small view below. The portrait left the back and tail open to interpretation. At 16 degrees above horizontal the lifted tail crosses part of one heel in projection. Both heels show from the lower rear camera. Recheck during the [Phase 1 run cycle](../PHASES.md#ottie-in-motion).
+3. Check the small view below. The portrait left the back and tail open to interpretation. At 16 degrees above horizontal the lifted tail crosses part of one heel in projection. Both heels show from the lower rear camera. Compare the [moving heels at 14 degrees](ottie-run.md).
 
 ![192 pixel chase camera test](../../Art/Review/Ottie/Chase.png)
 
@@ -112,4 +114,4 @@ Check the upper left first. At 96 pixels per pose the original tail hides the le
 
 ## Next review
 
-Next, [rig, skin and animate Ottie](../PHASES.md#ottie-in-motion) in a separate Blender file. Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.
+Review [the run](ottie-run.md) before the [remaining actions](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.

@@ -8,11 +8,13 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
+Watch [Ottie's in-place run](Art/Review/Ottie/Run.mp4) or [compare the side and chase views](Art/Review/Ottie/Run-contacts.mp4) at full and quarter speed. Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space to play the 24-frame loop. The [run notes](docs/reviews/ottie-run.md) cover the footfalls and tail swing.
+
 Open [Ottie's rig in Blender](Art/Characters/Ottie-Rig.blend) to try the eleven poses along the bottom of the viewport. [Watch the range tests](Art/Review/Ottie/Rig-range.mp4), [compare six poses](Art/Review/Ottie/Rig-poses.png) or [see how to pose him](docs/reviews/ottie-rig.md).
 
 The [neutral model](Art/Characters/Ottie.blend) remains the reference for the coat and proportions. [Rotate Ottie in Quick Look](Art/Characters/Ottie.usdz), [watch the turntable](Art/Review/Ottie/Turntable.mp4) or [compare the model with the character sheet](docs/reviews/phase-1.md).
 
-Next comes the [in-place run cycle](docs/PHASES.md#ottie-in-motion). The forest follows in Phase 2 and Unity development starts in Phase 3. There is no playable build yet.
+The [remaining Ottie actions](docs/PHASES.md#ottie-in-motion) come next. The forest follows in Phase 2 and Unity development starts in Phase 3. There is no playable build yet.
 
 ## Project notes
 
