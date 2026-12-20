@@ -2,6 +2,8 @@
 
 20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
+For movement, open the [separate rig](../../Art/Characters/Ottie-Rig.blend). The [posing guide](ottie-rig.md) covers the controls and [range tests](../../Art/Review/Ottie/Rig-range.mp4). The [pose sheet](../../Art/Review/Ottie/Rig-poses.png) shows the glasses reach, look back, stride, tuck, bank and slide. The in-place run and the other gameplay actions are still to come.
+
 ## Orbit the model
 
 - **Mac**. Select [Ottie.usdz](../../Art/Characters/Ottie.usdz) in Finder, press Space and drag across the preview. The USDZ has one subdivision level, color and normal maps, and 47,794 thin triangles sampled from the longer hairs.
@@ -30,7 +32,7 @@ The [swatch](../../Art/Textures/Ottie/Coat-grain.png) came from imagegen using t
 
 Din asked for a softer coat after the first sculpt. The [planned sculpted tufts](../PLAN.md#ottie) and packed maps still work alone. Blender adds 405,399 editable hair curves on 36 surfaces for close viewing. The [original portrait](../RESEARCH.md#source-portrait) has longer whiskers. The model keeps the v2 freckles and shorter muzzle fur. Its back and tail follow the v2 sheet.
 
-The groom follows its parent parts in this static pose. Hide it for a lighter viewport. Use the textured meshes as the starting point for rigging. The Blender groom and the Quick Look triangles have no deformation setup or mobile performance measurements.
+The groom follows its parent parts in this static pose. Hide it for a lighter viewport. The [animation copy](ottie-rig.md#skin-and-fur) binds the full coat to the posed character. Quick Look still shows the neutral character. Mobile performance remains unmeasured.
 
 ### Measurements for the grove
 
@@ -80,7 +82,7 @@ ffmpeg -y -hide_banner -loglevel error -framerate 24 -start_number 1 -i .work/or
 
 ![Ottie facing front and in profile above the back and front three-quarter views](../../Art/Concept/Ottie/05-storybook-v2-turnaround.png)
 
-The [1254 × 1254 reference](../../Art/Concept/Ottie/05-storybook-v2-turnaround.png) has four 627 × 627 views. For the Blender blockout, align the feet first, then compare the glasses and crown. Use the back view for the tail attachment and the profile for the muzzle and frame depth.
+The [1254 × 1254 reference](../../Art/Concept/Ottie/05-storybook-v2-turnaround.png) has four 627 × 627 views. Align the feet first, then compare the glasses and crown. Use the back view for the tail attachment and the profile for the muzzle and frame depth.
 
 | Position | View | Detail to check |
 | --- | --- | --- |
@@ -89,7 +91,7 @@ The [1254 × 1254 reference](../../Art/Concept/Ottie/05-storybook-v2-turnaround.
 | Bottom left | Back | The tail sweeps to Ottie's left and both heels show. |
 | Bottom right | Front three-quarter | Check the cheek volume and the bridge of the glasses together. |
 
-The [generated reference](../../Art/Concept/Ottie/prompts.md#neutral-turnaround) gives approximate proportions. The model will establish exact dimensions. Ottie's tail points right on the page in the front view and left in the back view.
+The [generated reference](../../Art/Concept/Ottie/prompts.md#neutral-turnaround) gives approximate proportions. Use the [measured model](#measurements-for-the-grove) for dimensions. Ottie's tail points right on the page in the front view and left in the back view.
 
 ## Storybook comparison
 
