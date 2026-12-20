@@ -1,6 +1,6 @@
 # Ottie's in-place run
 
-[Watch the run](../../Art/Review/Ottie/Run.mp4) for ten strides or press Space in [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend). The file opens on frame 9 with the **Run** action assigned. The neutral [model](phase-1.md) and [posing rig](ottie-rig.md) stay separate.
+[Watch the run](../../Art/Review/Ottie/Run.mp4) for ten strides or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend). Set the Timeline's preview **Start** to 1 and **End** to 24. Jump to frame 1 and press Space. Restore 25 through 504 for [Idle and Ready](ottie-ready.md). The neutral [model](phase-1.md) and [posing rig](ottie-rig.md) stay separate.
 
 ## What to look for
 
@@ -24,9 +24,9 @@ The [proposed speed](../PLAN.md#controls-before-animation) is 8 m/s. A 0.4-secon
 | 4 | 16 | Last toe contact |
 | 5 to 12 | 17 to 24 | Both feet airborne after push-off |
 
-- Play **1 through 24**. The key at **25** matches 1 in value and slope. Exclude it when repeating. The three-quarter video starts on frame 9. The comparison starts on frame 1.
+- Play **1 through 24**. In the Run action, the key at **25** matches 1 in value and slope. Exclude it when repeating. On the combined timeline, Idle takes over at scene frame 25. The three-quarter video starts on frame 9. The comparison starts on frame 1.
 - Press `Shift Option Z` for handles. Use **Body** to change the 8.3 cm bounce, **Foot IK** for the paw paths, and the **Foot roll** collection for heel and ball pivots. **Tail** controls sweep. Six individual joints shape the follow-through. Keep **Root** fixed. See the [posing guide](ottie-rig.md#find-a-control).
-- In **Studio**, enable the eye and render visibility for **Run | Ground marks** to inspect the moving ruler. Choose **Run | Profile** as the scene camera and press F12. The marks travel along +Y. Keep them out of character exports. Use **Run | Chase** for the rear view.
+- In **Studio**, enable the eye and render visibility for **Run | Ground marks** to inspect the moving ruler. The marks travel along +Y. Keep them out of character exports. Timeline markers control the shot when scrubbing. The [renderer](#reproduce-the-review) clears those bindings in memory to use **Run | Profile** and **Run | Chase**.
 - If the trial speed changes, multiply playback rate by the new speed divided by 8 to keep the same stride length. Retest against the new ground speed. Keep the scene at 60 fps when adding actions.
 
 ## Verification
@@ -43,7 +43,7 @@ Blender 5.2.2 LTS reopened the file with automatic scripts disabled. The [checke
 
 ## Reproduce the review
 
-Run from the project root. The [builder](../../Art/Tools/build_ottie_run.py) writes a new draft to `.work/run/animation.blend` from the posing rig. It does not include later manual edits. To check and render the draft, substitute that path for `A`. The [renderer](../../Art/Tools/render_ottie_run.py) uses 28 Cycles samples per frame and writes 24 PNGs per angle.
+Run from the project root. The [builder](../../Art/Tools/build_ottie_run.py) writes a Run-only draft to `.work/run/animation.blend` from the posing rig. It excludes later edits. To check and render the draft, substitute that path for `A`. The checker and [renderer](../../Art/Tools/render_ottie_run.py) can also isolate Run from the combined file without saving changes. The renderer uses 28 Cycles samples per frame and writes 24 PNGs per angle.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender

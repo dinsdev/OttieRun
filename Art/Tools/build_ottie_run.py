@@ -236,6 +236,33 @@ BELT = "Run | Ground marks"
 CAMERAS = ("Run | Three quarter", "Run | Profile", "Run | Chase")
 
 
+def isolate_run():
+    """Let the original tests and renderer read Run from a multi-clip draft."""
+    if not bpy.app.background:
+        raise ValueError("Isolate the stride only in a temporary background session.")
+    anim = bpy.data.objects[RIG].animation_data
+    if not anim.nla_tracks:
+        return  # Original Run-only file.
+    strip = anim.nla_tracks["Run"].strips["Run"]
+    if (
+        strip.action != bpy.data.actions["Run"]
+        or (strip.frame_start, strip.frame_end) != (1, FRAMES + 1)
+        or (strip.action_frame_start, strip.action_frame_end) != (1, FRAMES + 1)
+        or strip.scale != 1
+        or strip.repeat != 1
+    ):
+        raise ValueError("The saved Run strip has changed.")
+    anim.use_nla = False
+    anim.action = strip.action
+    anim.action_slot = strip.action_slot
+    scene = bpy.context.scene
+    scene.use_preview_range = False
+    scene.frame_start, scene.frame_end = 1, FRAMES
+    # A bound marker would override the profile and chase cameras when seeking.
+    scene.timeline_markers.clear()
+    scene.frame_set(1)
+
+
 def ground():
     """One ochre dash at each footfall. Only the profile proof needs the marks."""
     vertices, faces, colors = [], [], []

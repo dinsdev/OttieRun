@@ -8,11 +8,12 @@ import bpy
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-from build_ottie_run import BELT, CAMERAS, FPS, FRAMES, RIG, WORK
+from build_ottie_run import BELT, CAMERAS, FPS, FRAMES, RIG, WORK, isolate_run
 from render_ottie_rig import render, studio
 
 
 def main():
+    isolate_run()
     scene = bpy.context.scene
     if (
         not bpy.app.background

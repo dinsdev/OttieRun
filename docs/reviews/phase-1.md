@@ -2,7 +2,9 @@
 
 20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
-Play the [in-place run](../../Art/Review/Ottie/Run.mp4) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend). The [run review](ottie-run.md) records the timing and compares the [side and chase views](../../Art/Review/Ottie/Run-contacts.mp4).
+Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space to play [Idle and Ready](ottie-ready.md). Check the [two-paw reach and wink](../../Art/Review/Ottie/Idle-Ready.png) against the [Storybook comparison](#storybook-comparison).
+
+Play the [in-place run](../../Art/Review/Ottie/Run.mp4). The [run review](ottie-run.md) records the timing and compares the [side and chase views](../../Art/Review/Ottie/Run-contacts.mp4).
 
 For posing, open the [separate rig](../../Art/Characters/Ottie-Rig.blend). The [posing guide](ottie-rig.md) covers the controls and [range tests](../../Art/Review/Ottie/Rig-range.mp4). The [pose sheet](../../Art/Review/Ottie/Rig-poses.png) shows the glasses reach, look back, stride, tuck, bank and slide.
 
@@ -114,4 +116,4 @@ Check the upper left first. At 96 pixels per pose the original tail hides the le
 
 ## Next review
 
-Review [the run](ottie-run.md) before the [remaining actions](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.
+Review [Idle and Ready](ottie-ready.md) before the [remaining actions](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.

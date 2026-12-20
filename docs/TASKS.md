@@ -8,6 +8,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [1. Ottie design and Blender model](PHASES.md#phase-1) | Yes | No | [Textured Blender model, USDZ, four-view render sheet and turntable](reviews/phase-1.md) | Mesh and groom attachment, maps, ground contact, frame clearance, orbit, USDZ reimport and video | Storybook v2 design only |
 | [1. Ottie rig and skinning](PHASES.md#ottie-in-motion) | Yes | No | [Rigged character](../Art/Characters/Ottie-Rig.blend), [movement preview](../Art/Review/Ottie/Rig-range.mp4) and [posing guide](reviews/ottie-rig.md) | [Neutral match, IK and FK, keying, contacts, expressions, groom and frame sweeps](reviews/ottie-rig.md#verify-the-rig) | Pending |
 | [1. In-place run](PHASES.md#ottie-in-motion) | Yes | No | [Blender action](../Art/Characters/Ottie-Animation.blend), [loop](../Art/Review/Ottie/Run.mp4) and [contact review](reviews/ottie-run.md) | [Seam, foot plants, skin, coat, glasses and heel sightlines](reviews/ottie-run.md#verification) | Pending |
+| [1. Idle and Ready](PHASES.md#ottie-in-motion) | Yes | Yes | [Blender actions](../Art/Characters/Ottie-Animation.blend) and [three poses](../Art/Review/Ottie/Idle-Ready.png) | [Playback, seams, planted feet, paw contact, glasses, coat and cameras](reviews/ottie-ready.md#verification) | Pending |
 | [1. Remaining Ottie actions](PHASES.md#ottie-in-motion) | Yes | No | No | No | Pending |
 | [2. Forest design and Blender world](PHASES.md#phase-2) | Yes | No | No | No | Pending |
 | [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | No | No | Pending |
@@ -15,6 +16,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [5. Luna and Unity character integration](PHASES.md#phase-5) | Yes | No | No | No | Pending |
 | [6. Grove integration and iPhone verification](PHASES.md#phase-6) | Yes | No | No | No | Pending |
 
-**Ready for Din's review**. Watch the [in-place loop](../Art/Review/Ottie/Run.mp4) and compare [both landings](../Art/Review/Ottie/Run-contacts.mp4). The [posing checks](reviews/ottie-rig.md#try-three-moves) and [neutral model](reviews/phase-1.md#orbit-the-model) remain available.
+**Ready for Din's review**. Play [Idle and Ready](reviews/ottie-ready.md) in Blender. Review [the running stride](reviews/ottie-run.md), [posing rig](reviews/ottie-rig.md#try-three-moves) and [neutral model](reviews/phase-1.md#orbit-the-model) separately.
 
-**Next**. Resume `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Address any run feedback, then start [step 3](PHASES.md#ottie-in-motion) with idle and the ready gesture. Preserve Run at 60 fps.
+**In progress**. Render and check the 60 fps previews of Idle and Ready, including the fixed side and rear angles. Stop for Din's review before the [remaining actions](PHASES.md#ottie-in-motion).

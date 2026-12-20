@@ -159,3 +159,19 @@ The [action and first video](reviews/ottie-run.md) are at `66daf94`. The [side a
 Reopened the animation file in a separate Blender window and checked the opening frame and timeline. Material Preview crossed the loop seven times in three seconds and visited all 24 frames across those loops. It skipped frames even with rendering stopped. Use the videos for timing. Decoded both movies and matched downsampled grayscale frames against the Cycles sources. All 240 frames of the run and all 408 frames on each side of the comparison matched the expected pose order, including the four-frame holds in slow motion. Ruff 0.17.0 passed for all three new tools. The two original Blender sources and USDZ are unchanged.
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion) after Din's run review. Start from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) and preserve Run at 60 fps. Address feedback first, then animate idle and the ready look back with the glasses adjustment. Other actions, forest, Unity and device tests remain pending. Only Din accepts the result. No remote push.
+
+## 2026-12-20 | Idle and Ready in progress
+
+Din liked the movement and requested Idle and Ready. Start at `85012fb` with the [animation file](../Art/Characters/Ottie-Animation.blend), Git blob `c303085d8dde18820db64011c162c2b723ada143`. Keep the run, neutral model and posing rig intact. Give Idle a breathing loop and Ready a two-paw glasses adjustment, a look back and a grin. Check both actions in Blender, including contacts, expression, coat and framing, and make previews. Leave dodges and other actions for later.
+
+**Resume** from the existing [run handoff](#2026-12-20--run-review-and-handoff). Draft new work under `.work/ready/` before updating the animation file.
+
+### Idle and Ready | Blender checkpoint
+
+Rechecked the [neutral model and USDZ](reviews/phase-1.md#verification), [both rig passes](reviews/ottie-rig.md#verify-the-rig) and the [run](reviews/ottie-run.md#verification) before animating. The new [actions](../Art/Characters/Ottie-Animation.blend) share the pose and velocity at the cut. Both feet stay down. The left paw comes in three frames early and leaves three frames early. The glasses reach 8.6 mm above rest. Ottie notices something over his right shoulder, grins and winks.
+
+A side-by-side inspection caught Run's repeated endpoint on the first Idle frame. A separate lower track keeps all 24 running frames and lets Idle take over cleanly on frame 25. The first camera test flipped Ottie across the screen mid-turn. Replaced the cut with an orbit, increased tail clearance and let the raised paw settle during the grin. The [sheet](../Art/Review/Ottie/Idle-Ready.png) compares scene frames 25, 346 and 444.
+
+Blender 5.2.2 opened the file with automatic scripts disabled. Verified playback across the loop and the switch into and out of strip editing. Material Preview skipped frames during rendering. The [checks](reviews/ottie-ready.md#verification) cover both skinning methods, the full coat and all 504 frames against the individual actions. Compared the twelve original actions, including the Run key coordinates and handles, to the saved source at `85012fb`. Rebuilding the [two drafts](reviews/ottie-ready.md#rebuild-a-draft) also reproduced all 16 actions, including two camera actions. The neutral source, separate rig and USDZ are unchanged.
+
+**Resume** with the motion previews. Use [the renderer](../Art/Tools/render_ottie_ready.py) in separate background sessions for `story`, `profile` and `chase`. Pass a first and last scene frame after the shot name to resume a partial render. The [stills commands](reviews/ottie-ready.md#reproduce-the-stills) show the invocation. Use frames 25 through 504 at 60 fps for each view. Render one angle at a time to limit memory use. Inspect the videos and verify the frame order before handoff. Leave acceptance to Din.

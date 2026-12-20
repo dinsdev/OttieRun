@@ -11,7 +11,7 @@ from mathutils import Vector
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-from build_ottie_run import BELT, CAMERAS
+from build_ottie_run import BELT, CAMERAS, isolate_run
 from check_ottie import check
 from check_ottie_rig import (
     HEAD,
@@ -213,6 +213,7 @@ def appearance(rig, body, rest):
 
 def main():
     check(bpy.app.background, "Check in a fresh background session")
+    isolate_run()
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]
     rest = loop(rig, body)
     structure(rig)

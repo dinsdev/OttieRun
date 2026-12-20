@@ -8,7 +8,11 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-Watch [Ottie's in-place run](Art/Review/Ottie/Run.mp4) or [compare the side and chase views](Art/Review/Ottie/Run-contacts.mp4) at full and quarter speed. Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space to play the 24-frame loop. The [run notes](docs/reviews/ottie-run.md) cover the footfalls and tail swing.
+Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space to play [Idle and Ready](docs/reviews/ottie-ready.md). Ottie flicks an ear, nudges his glasses up and winks over his shoulder.
+
+![Ottie at rest, adjusting his glasses and looking back](Art/Review/Ottie/Idle-Ready.png)
+
+Watch [Ottie's in-place run](Art/Review/Ottie/Run.mp4) or [compare the side and chase views](Art/Review/Ottie/Run-contacts.mp4) at full and quarter speed. Set the Blender preview to frames 1 through 24 for the [running stride](docs/reviews/ottie-run.md).
 
 Open [Ottie's rig in Blender](Art/Characters/Ottie-Rig.blend) to try the eleven poses along the bottom of the viewport. [Watch the range tests](Art/Review/Ottie/Rig-range.mp4), [compare six poses](Art/Review/Ottie/Rig-poses.png) or [see how to pose him](docs/reviews/ottie-rig.md).
 
