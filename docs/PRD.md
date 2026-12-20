@@ -21,7 +21,7 @@ Keep speed and challenge steady. Save powerups, special actions, difficulty prog
 
 ## Art reviews before gameplay
 
-Din wants two dedicated conversations before game development. [Phase 1](PHASES.md#phase-1) covers Ottie's design, editable Blender model, materials, textures and still renders. [Phase 2](PHASES.md#phase-2) covers the 3D forest, including reusable scenery, obstacles and a connected trail at Ottie's scale. Review each in Blender before moving on. [Phase 3](PHASES.md#phase-3) starts the Unity prototype. Luna, rigging and animation come later.
+Din wants to finish Ottie in Blender before starting the forest. [Phase 1](PHASES.md#phase-1) covers his design, editable model, materials, textures, still renders, rig, skinning and animation. [Phase 2](PHASES.md#phase-2) covers the 3D forest, including reusable scenery, obstacles and a connected trail at Ottie's scale. Review each in Blender before moving on. [Phase 3](PHASES.md#phase-3) starts the Unity prototype. Luna and Unity animation integration come in [Phase 5](PHASES.md#phase-5).
 
 ## A first run
 

@@ -4,10 +4,10 @@ The [product brief](PRD.md) records Din's choices. The numbers below are startin
 
 ## Order of work
 
-1. [Design and model Ottie](PHASES.md#phase-1) in a dedicated conversation. Review the finished character from every side, including a small rear view against a plain background.
-2. [Build the forest](PHASES.md#phase-2) in a second conversation. Use the measured character to judge scale and the three-lane sightlines in Blender. Review the connected trail before starting gameplay.
+1. [Finish Ottie in Blender](PHASES.md#phase-1). Review the neutral model from every side, then rig, skin and animate him. Check the movement from the side and at gameplay size from behind.
+2. [Build the forest](PHASES.md#phase-2) in a separate conversation. Use the measured character to judge scale and the three-lane sightlines in Blender. Review the connected trail before starting gameplay.
 3. [Prototype movement](PHASES.md#phase-3) in Unity, then [build the endless loop](PHASES.md#phase-4). Use the prototype to test reaction times and clearances. Keep the art modular so individual hazards can be resized without rebuilding the grove.
-4. [Model Luna and animate both characters](PHASES.md#phase-5), then [integrate the forest and verify on iPhone](PHASES.md#phase-6).
+4. [Finish Luna and integrate both characters in Unity](PHASES.md#phase-5), then [integrate the forest and verify on iPhone](PHASES.md#phase-6).
 
 ## Opening sequence
 
@@ -48,7 +48,9 @@ For each entry lane, evaluate each row with the actual movement durations, remai
 
 Explore simplified looks from the [supplied portrait](RESEARCH.md#source-portrait) with Din. Use the selected character sheet to build a complete, unrigged model in `Art/Characters/Ottie.blend`. Keep a relaxed upright pose with space between the paws and the belly. Review the finished materials and textures in matching front, side, back and three-quarter stills.
 
-Preserve the circular black frames, cream muzzle, two teeth, little rounded ears, warm coat and dark paws. Replace hair strands with a few cheek and crown tufts. Let the glasses arms peek beyond the cheek outline. Keep the heavy tapered tail clear of the feet. Record the model's dimensions in meters. Treat the back as a design choice to review with Din.
+Preserve the circular black frames, cream muzzle, two teeth, little rounded ears, warm coat and dark paws. Keep the cheek and crown tufts. Check the fine Blender groom and the lighter textured mesh separately in motion. Let the glasses arms peek beyond the cheek outline. Keep the heavy tapered tail clear of the feet. Record the model's dimensions in meters. Treat the back as a design choice to review with Din.
+
+Preserve the neutral model as the scale reference. In a separate working copy, [rig and animate Ottie](PHASES.md#ottie-in-motion). Test an in-place stride over moving ground in Blender using the [proposed timings](#controls-before-animation). Record stride length and clip durations so we can retime them after playtesting.
 
 ### Grove
 
@@ -58,9 +60,9 @@ Use oversized bell-shaped mushroom caps outside the path as the scale cue. Thick
 
 ### Luna and motion
 
-In Phase 5, model Luna in `Art/Characters/Luna.blend` and rig both characters. Contrast Ottie's upright bounce with a long, low feline bound. Use blue-black planes, a lighter ear edge and a curved tail to separate the panther from shaded ground. A paw to the shoulder ends the chase. Keep the pose playful. When close, show just enough head and shoulders to signal risk without covering Ottie's feet.
+In Phase 5, model Luna in `Art/Characters/Luna.blend` and rig her. Use Ottie's Phase 1 rig and actions. Contrast Ottie's upright bounce with a long, low feline bound. Use blue-black planes, a lighter ear edge and a curved tail to separate the panther from shaded ground. A paw to the shoulder ends the chase. Keep the pose playful. When close, show just enough head and shoulders to signal risk without covering Ottie's feet.
 
-Use Ottie's grin in the opening and a surprised blink at the tag. Test one in-place stride in Unity before finishing either rig. Match foot travel to speed. Lean into a lane change, delay the tail, tuck the paws over a log and flatten into a feet-first slide. Add landing compression without scaling the glasses. Blend the stumble over locomotion. Keep the camera steady during impacts and clear of the next decision. Use only short local sound cues for steps, contact and Luna approaching if available. Gameplay must be readable on mute.
+Use Ottie's grin in the opening and a surprised blink at the tag. Check one in-place stride per character in Unity before integrating the other clips. Match foot travel to speed. Lean into a lane change, delay the tail, tuck the paws over a log and flatten into a feet-first slide. Add landing compression without scaling the glasses. Blend the stumble over locomotion. Keep the camera steady during impacts and clear of the next decision. Use only short local sound cues for steps, contact and Luna approaching if available. Gameplay must be readable on mute.
 
 ## Toolchain and verification
 

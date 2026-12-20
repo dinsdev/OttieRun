@@ -2,11 +2,11 @@
 
 | Command | Assignment | Review deliverable | Prerequisites |
 | --- | --- | --- | --- |
-| [Build Phase 1](#phase-1) | Design and model Ottie in Blender | Finished `Ottie.blend`, character sheet and renders | [Brief](PRD.md), [portrait](RESEARCH.md#source-portrait) |
+| [Build Phase 1](#phase-1) | Model, rig and animate Ottie in Blender | Neutral model, character sheet, rigged copy and motion previews | [Brief](PRD.md), [portrait](RESEARCH.md#source-portrait) |
 | [Build Phase 2](#phase-2) | Design and model the forest in Blender | Editable `Grove.blend`, modular scenery, obstacles and trail views | [Phase 1](#phase-1) model and scale |
 | [Build Phase 3](#phase-3) | Prototype movement in Unity | Playable obstacle sequence and input tests | [Phase 1](#phase-1) scale, [Phase 2](#phase-2) dimensions and framing |
 | [Build Phase 4](#phase-4) | Complete the endless game loop | Repeatable runs, chase, scoring and retry | [Phase 3](#phase-3) controller and hazards |
-| [Build Phase 5](#phase-5) | Model Luna, rig and animate both characters | Blender rigs, Unity clips and motion review | [Phase 1](#phase-1) Ottie, [Phase 4](#phase-4) timing |
+| [Build Phase 5](#phase-5) | Model, rig and animate Luna, then integrate both characters | Blender rigs, Unity clips and motion review | [Phase 1](#phase-1) Ottie, [Phase 4](#phase-4) timing |
 | [Build Phase 6](#phase-6) | Integrate the grove and verify on iPhone | Local iPhone build, video and device report | [Phase 2](#phase-2) grove, [Phase 4](#phase-4) loop, [Phase 5](#phase-5) actors |
 
 Run one requested phase at a time. Give Phases 1 and 2 separate conversations. Stop after each for Din's review. Unity work begins in Phase 3.
@@ -15,7 +15,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ## Phase 1
 
-**Build Phase 1** is entirely about Ottie. Start with the [canonical portrait](RESEARCH.md#source-portrait), [likeness notes](RESEARCH.md#otties-likeness) and [Ottie brief](PLAN.md#ottie). Use Blender for the editable model. Leave the environment, Luna, rigging, animation and Unity for later conversations.
+**Build Phase 1** is entirely about Ottie. Start with the [canonical portrait](RESEARCH.md#source-portrait), [likeness notes](RESEARCH.md#otties-likeness) and [Ottie brief](PLAN.md#ottie). Use Blender for the editable model. Leave the environment, Luna and Unity for later phases. Resume from the [textured model](reviews/phase-1.md) at [Ottie in motion](#ottie-in-motion).
 
 1. Generate simplified design options from the portrait. Compare the face, glasses, proportions, coat and rear silhouette with Din. Refine the chosen direction before detailed modeling. Save the reference path, prompts and selected views in `Art/Concept/Ottie/`.
 2. Make a consistent front, side, back and three-quarter sheet. Model the complete character in a neutral pose. Shape the face, paws, tail and frames as editable geometry. Finish the materials, UVs and textures. Leave joints and the tail base easy to deform later.
@@ -23,7 +23,19 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 **Review** the editable `Art/Characters/Ottie.blend`, sheet and renders together in `docs/reviews/phase-1.md`. Point out any departures from the portrait, especially the inferred back view.
 
-**Finish when** the saved file reopens with all textures, renders match the sheet, both feet meet the ground and the glasses sit cleanly without intersecting the eyes. Inspect the mesh and materials from all sides. Check that the ears, frames and tail remain recognizable in the small rear view. Hand the model and renders to Din for review and stop.
+**Model checks**. Confirm the saved file reopens with all textures, renders match the sheet, both feet meet the ground and the glasses sit cleanly without intersecting the eyes. Inspect the mesh and materials from all sides. Check that the ears, frames and tail remain recognizable in the small rear view. Keep the neutral file and renders available for comparison.
+
+### Ottie in motion
+
+Continue `Build Phase 1` from the [neutral Blender file](../Art/Characters/Ottie.blend). Rerun the [source checks](reviews/phase-1.md#verification). Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
+
+1. Rig and skin a separate copy in `Art/Characters/Ottie-Rig.blend`. Test the shoulders, hips, paws, spine, tail and face in extreme poses. Check the [groom](reviews/phase-1.md#how-the-coat-works) follows the skin and the rigid glasses clear the eyes.
+2. Start with an in-place run cycle. Check planted feet against moving ground from the side. Review the tail swing and heel visibility in the small rear view. Record stride length, frame rate and contact frames.
+3. Save named Blender actions for idle, ready with a look back and glasses adjustment, run, left and right dodges, jump and landing, slide, trip and recovery, and the tag reaction. Keep gameplay timing adjustable for later Unity tests.
+
+**Review** the rigged file and motion previews alongside the neutral model in [the Phase 1 review](reviews/phase-1.md). Record clip ranges, loop points and reproduction steps.
+
+**Finish when** the rigged copy reopens with its textures and actions, all actions play, idle and run loops close cleanly, and planted feet hold contact. Inspect the coat, glasses and tail throughout the actions from the side and rear. Confirm the neutral source is unchanged. Stop for Din's review before the forest.
 
 ## Phase 2
 
@@ -63,10 +75,10 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ## Phase 5
 
-**Build Phase 5** uses [Phase 1](#phase-1) `Art/Characters/Ottie.blend`, the [Luna and animation brief](PLAN.md#luna-and-motion) and [Phase 4](#phase-4) speed and chase timings.
+**Build Phase 5** uses [Phase 1](#ottie-in-motion) `Art/Characters/Ottie-Rig.blend`, the [Luna and animation brief](PLAN.md#luna-and-motion) and [Phase 4](#phase-4) speed and chase timings.
 
-- Design Luna in profile and from behind, then model and texture her in `Art/Characters/Luna.blend`. Rig both characters using the existing Ottie mesh. Preserve the Phase 1 source and likeness. Test one in-place stride on each Generic rig before completing clips. Inspect the contact foot and shadow at running speed in Unity.
-- Finish Ottie's ready, run, dodge, jump, slide, stumble and tag reactions. Give Luna a crouch, bound and tag. Integrate and compare the same input trace before and after the swap.
+- Design Luna in profile and from behind, then model and texture her in `Art/Characters/Luna.blend`. Rig Luna and use Ottie's existing rig and actions. Preserve both Phase 1 sources. Test one in-place stride on each Generic rig before importing the remaining clips. Inspect the contact foot and shadow at running speed in Unity.
+- Match Ottie's clips to the tested gameplay timings. Give Luna a crouch, bound and tag. Integrate and compare the same input trace before and after the swap.
 
 **Review** the rigs in `Art/Characters/`, exports in `Game/Assets/Characters/` and motion captures in `docs/reviews/phase-5.md`.
 
@@ -86,7 +98,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ## Checks
 
-Run these checks from the repository root when resuming. The art files and Unity project are future outputs. Only run the commands for inputs that should already exist.
+Run these checks from the repository root when resuming. Use the commands for inputs that should already exist.
 
 ```sh
 git status --short --branch
@@ -100,6 +112,8 @@ Open each saved Blender source for inspection when its phase produces it and aga
 ```sh
 # Inspect Ottie after Phase 1
 open -a Blender Art/Characters/Ottie.blend
+# Inspect the rig once saved
+open -a Blender Art/Characters/Ottie-Rig.blend
 # Inspect the grove after Phase 2
 open -a Blender Art/World/Grove.blend
 # Inspect Luna after Phase 5

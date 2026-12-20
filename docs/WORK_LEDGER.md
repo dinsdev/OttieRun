@@ -75,3 +75,9 @@ Reopened the scene, tested keyboard orbit in Material Preview and inspected the 
 A clean rebuild reproduced the mesh coordinates, UVs, strand positions, radii, tints and packed images. The final package passed strict ARKit validation, displayed in Quick Look and reimported with 25 textures. All 47,794 portable tips touched the surface. Finder did not accept automated dragging. Tested rotation in Blender and checked additional angles with Apple's USD renderer. The groom is static. Rig deformation and phone performance remain untested. No later phase or remote push.
 
 **Resume** with Din's [Phase 1 review](reviews/phase-1.md#orbit-the-model). Only the design is approved. Use `Build Phase 1` for further changes. After acceptance, `Build Phase 2` in a separate conversation links the character at the [updated scale](reviews/phase-1.md#measurements-for-the-grove).
+
+## 2026-12-20 | Finish Ottie before the grove
+
+Din wants to finish Ottie first and will start a fresh conversation. This supersedes the earlier handoff to Phase 2. The [build guide](PHASES.md#ottie-in-motion) keeps the phase numbers stable and moves Ottie's Blender rig, skinning and actions into Phase 1. Phase 5 still covers Luna and Unity integration. This handoff changes documentation only. No rigging or animation has started.
+
+**Resume with `Build Phase 1`** at [Ottie in motion](PHASES.md#ottie-in-motion). Recheck the [textured model](reviews/phase-1.md#verification) from `569d55c` and preserve it as the neutral source. Rig a copy, check fur deformation and glasses clearance, then test a run cycle from the side and behind before the remaining actions. The current turntable moves the camera only. Review the finished character with Din before the grove.

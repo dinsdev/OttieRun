@@ -20,7 +20,7 @@ Open the [four-view render sheet](../../Art/Review/Ottie/Turnaround.png) beside 
 
 1. Compare the [face detail](../../Art/Review/Ottie/Face%20detail.png) with the [sheet](#neutral-turnaround). The thick frames wrap around the cheeks. The rims have open centers to keep the eyes clear. The resting smile shows both incisors.
 2. Follow the feet, crown and tail through the turn. The limbs and tail share one mesh with the torso. Toggle the eye next to `Groom` in Blender's Outliner to compare the fine strands with the underlying painted coat. The nose, paw tips and frames stay smooth. The paws have separate thumbs and a mitten shape.
-3. Check the small view below. The portrait left the back and tail open to interpretation. At 16 degrees above horizontal the lifted tail crosses part of one heel in projection. Both heels show from the lower rear camera. Recheck during the running stride in Phase 5.
+3. Check the small view below. The portrait left the back and tail open to interpretation. At 16 degrees above horizontal the lifted tail crosses part of one heel in projection. Both heels show from the lower rear camera. Recheck during the [Phase 1 run cycle](../PHASES.md#ottie-in-motion).
 
 ![192 pixel chase camera test](../../Art/Review/Ottie/Chase.png)
 
@@ -110,4 +110,4 @@ Check the upper left first. At 96 pixels per pose the original tail hides the le
 
 ## Next review
 
-Review the sculpt and silhouette with Din. The [forest](../PHASES.md#phase-2) comes in a separate conversation. Rigging and character animation belong to [Phase 5](../PHASES.md#phase-5).
+Next, [rig, skin and animate Ottie](../PHASES.md#ottie-in-motion) in a separate Blender file. Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.
