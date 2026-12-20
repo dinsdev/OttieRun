@@ -1,12 +1,14 @@
 # Phase 1 | Ottie in Blender
 
-20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) is ready for review.
+20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
 ## Orbit the model
 
-- **Mac**. Select [Ottie.usdz](../../Art/Characters/Ottie.usdz) in Finder, press Space and drag across the preview. The USDZ uses one subdivision level for quicker viewing.
-- **Blender**. Open [Ottie.blend](../../Art/Characters/Ottie.blend) and drag the colored navigation gizmo in the top right of the viewport. To turn the character in place, select `Turn Ottie`, press `R` then `Z`, and move the pointer. Escape cancels the transform.
-- **Video**. [Watch the five-second turntable](../../Art/Review/Ottie/Turntable.mp4) or open the [studio portrait](../../Art/Review/Ottie/Portrait.png). The camera circles a stationary character.
+- **Mac**. Select [Ottie.usdz](../../Art/Characters/Ottie.usdz) in Finder, press Space and drag across the preview. The USDZ has one subdivision level, color and normal maps, and 47,794 thin triangles sampled from the longer hairs.
+- **Blender**. Open [Ottie.blend](../../Art/Characters/Ottie.blend) and drag the colored navigation gizmo in the top right of the viewport. To turn the character in place, select `Turn Ottie`, press `R` then `Z`, and move the pointer. Escape cancels the transform. Numpad 4 and 6 orbit in steps. The saved file opens in Material Preview. Press F12 for the Cycles studio lighting.
+- **Video**. [Watch the five-second turntable](../../Art/Review/Ottie/Turntable.mp4) or open the [studio portrait](../../Art/Review/Ottie/Portrait.png). The camera circles a stationary character. The [warm portrait](../../Art/Review/Ottie/Sunset.png) shows the fine hairs against a darker background.
+
+Open the [four-view render sheet](../../Art/Review/Ottie/Turnaround.png) beside the [approved reference](../../Art/Concept/Ottie/05-storybook-v2-turnaround.png).
 
 | Front | Profile |
 | --- | --- |
@@ -17,18 +19,27 @@
 ### What to inspect
 
 1. Compare the [face detail](../../Art/Review/Ottie/Face%20detail.png) with the [sheet](#neutral-turnaround). The thick frames wrap around the cheeks. The rims have open centers to keep the eyes clear. The resting smile shows both incisors.
-2. Follow the feet, crown and tail through the turn. The limbs and tail share one mesh with the torso. Sculpted locks and painted streaks simplify the [portrait's](../RESEARCH.md#source-portrait) fine fur. The paws have separate thumbs and a mitten shape.
+2. Follow the feet, crown and tail through the turn. The limbs and tail share one mesh with the torso. Toggle the eye next to `Groom` in Blender's Outliner to compare the fine strands with the underlying painted coat. The nose, paw tips and frames stay smooth. The paws have separate thumbs and a mitten shape.
 3. Check the small view below. The portrait left the back and tail open to interpretation. At 16 degrees above horizontal the lifted tail crosses part of one heel in projection. Both heels show from the lower rear camera. Recheck during the running stride in Phase 5.
 
 ![192 pixel chase camera test](../../Art/Review/Ottie/Chase.png)
 
+### How the coat works
+
+The [swatch](../../Art/Textures/Ottie/Coat-grain.png) came from imagegen using the [v2 action sheet and recorded prompt](../../Art/Concept/Ottie/prompts.md#coat-grain). The [coat builder](../../Art/Tools/ottie_coat.py) uses it to lay down color and tangent-space normals along the face, limbs, bib and tail. The [groom builder](../../Art/Tools/ottie_groom.py) samples the subdivided surfaces and their UVs. Short hairs fan out from the nose. Longer hairs point down the shoulders and along the tail.
+
+Din asked for a softer coat after the first sculpt. The [planned sculpted tufts](../PLAN.md#ottie) and packed maps still work alone. Blender adds 405,399 editable hair curves on 36 surfaces for close viewing. The [original portrait](../RESEARCH.md#source-portrait) has longer whiskers. The model keeps the v2 freckles and shorter muzzle fur. Its back and tail follow the v2 sheet.
+
+The groom follows its parent parts in this static pose. Hide it for a lighter viewport. Use the textured meshes as the starting point for rigging. The Blender groom and the Quick Look triangles have no deformation setup or mobile performance measurements.
+
 ### Measurements for the grove
 
-Link only the `Ottie` collection. Keep `Studio` separate. One Blender unit equals one meter. The chosen scale uses 500 drawing units per meter. These measurements include the crown and tail with subdivision enabled.
+Link only the `Ottie` collection. Keep `Studio` separate. One Blender unit equals one meter. The chosen scale uses 500 drawing units per meter. The mesh measurements include the crown and tail with subdivision enabled. The fur envelope allows for strand thickness and interpolation between points.
 
 | Property | Value |
 | --- | --- |
-| Height | 1.171 m |
+| Mesh height | 1.174 m |
+| Conservative size including hairs | 0.917 m wide, 1.048 m deep, 1.195 m tall |
 | Width including tail | 0.888 m, from X = −0.312 to +0.576 m |
 | Depth including tail | 1.031 m, from Y = −0.342 to +0.690 m |
 | Feet | Soles at Z = 0, centered approximately at X = ±0.134 m |
@@ -36,28 +47,32 @@ Link only the `Ottie` collection. Keep `Studio` separate. One Blender unit equal
 
 ### Verification
 
-Blender 5.2.2 reopened the file with four packed textures. The 64 editable meshes have 11,416 base polygons and 325,616 triangles after subdivision. Mobile optimization, rigging and in-game performance remain untested.
+Blender 5.2.2 reopened the file with 23 packed textures. The 74 editable meshes have 11,892 base polygons and 342,128 triangles after subdivision.
 
-The [checker](../../Art/Tools/check_ottie.py) verified closed surfaces, winding, UV data, attachment and contact. It found no self-intersections or collisions across 70 frame and eye pairs. Both rims join their respective temple and the bridge. All parts rotated together in 15 degree steps. The minimum border in the 120 orbit frames was 6.5 percent.
+A clean rebuild produced the same geometry, UVs, groom data and packed images. The [checker](../../Art/Tools/check_ottie.py) verified closed surfaces, winding, UV data, attachment and contact. It found no self-intersections or collisions across 70 frame and eye pairs. Both rims join their respective temple and the bridge. The checker tested every strand root against its own mesh and checked taper, tint and UVs. All 110 mesh and groom objects rotated together in 15 degree steps. The 120 orbit frames have a conservative margin of at least 4.6 percent.
 
-The USDZ passed strict ARKit validation and opened in Finder Quick Look. The automated pointer could not drag inside the preview. Rotation was tested in Blender.
+The USDZ passed strict ARKit validation and opened with its coat in Finder Quick Look. Blender reimported all 25 maps, including two color tables for the tapered tips. Every tip touched a mesh and cleared the frames, eyes and details of the smile. The automated pointer could not drag the Quick Look window. Keyboard orbiting worked in Blender.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
 "$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/check_ottie.py
 usdchecker --arkit --strict Art/Characters/Ottie.usdz
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/check_ottie.py -- usdz
 ffprobe -v error -show_entries stream=width,height,nb_frames,duration,avg_frame_rate Art/Review/Ottie/Turntable.mp4
 ```
 
 ### Reproduce the review
 
-Run from the repository root. The [builder](../../Art/Tools/build_ottie.py) writes a separate copy to `.work/draft.blend` with the `draft` argument. Omitting it replaces the working model and any later manual edits. The [export](../../Art/Tools/export_ottie.py) and [render](../../Art/Tools/render_ottie.py) commands regenerate the review files from the saved source. Cycles uses 40 samples for stills and 10 for the turntable.
+Run from the repository root. The [builder](../../Art/Tools/build_ottie.py) writes a separate copy to `.work/draft.blend` with the `draft` argument. Omitting it replaces the working model and any later manual edits. The [export](../../Art/Tools/export_ottie.py) and [render](../../Art/Tools/render_ottie.py) commands regenerate the review files from the saved source. Cycles uses 56 samples for the neutral stills, 64 for the warm portrait and 24 per frame for the turntable. The example preserves the saved source. To regenerate that file from scratch, remove `-- draft` from the build command after saving any edits elsewhere.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_ottie.py -- draft
 "$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/export_ottie.py
-"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- Portrait Front Profile Rear 'Three quarter' 'Face detail' Chase spin
+"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- Portrait Front Profile Rear 'Three quarter' 'Face detail' Chase
+"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- Sunset
+"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- spin
+ffmpeg -y -hide_banner -loglevel error -i Art/Review/Ottie/Front.png -i Art/Review/Ottie/Profile.png -i Art/Review/Ottie/Rear.png -i "Art/Review/Ottie/Three quarter.png" -filter_complex "[0:v][1:v]hstack=2[top];[2:v][3:v]hstack=2[bottom];[top][bottom]vstack=2,scale=2048:2048:flags=lanczos" -frames:v 1 Art/Review/Ottie/Turnaround.png
 ffmpeg -y -hide_banner -loglevel error -framerate 24 -start_number 1 -i .work/orbit/%04d.png -frames:v 120 -an -c:v libx264 -crf 16 -vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p" -color_primaries bt709 -colorspace bt709 -color_trc bt709 -movflags +faststart Art/Review/Ottie/Turntable.mp4
 ```
 
