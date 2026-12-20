@@ -27,9 +27,13 @@ Three other portrait galleries help isolate what the path needs. [Temple Run](ht
 
 Use real volume where silhouettes change. Model the roll of a cut log, the arch of a root, the curve of a cheek and the rim of an ear. Paint bark bands, growth rings, coarse leaf clusters and fur color changes. Save the finest contrast for the next decision. A bush that looks harmless at the verge should never become dangerous simply because it moved one meter.
 
+## Source portrait
+
+The original Ottie portrait is a separate design reference. It lives at `../image-assets/ottie/IMG_2310.JPG` relative to the repository root and is omitted from this public repository. Phase 1 needs the original image for comparison.
+
 ## Ottie's likeness
 
-The supplied [canonical portrait](../../image-assets/ottie/IMG_2310.JPG) has a broad head, small rounded ears, big dark circular frames, warm eyes, cream cheeks and belly, two front teeth, tiny dark paws and a heavy tapering tail. The light catches individual hairs. At runner size those hairs contribute much less than the outline.
+The canonical portrait shows Ottie with a broad head, small rounded ears, big dark circular frames, warm eyes, cream cheeks and belly, two front teeth, tiny dark paws and a heavy tapering tail. The light catches individual hairs. At runner size those hairs contribute much less than the outline.
 
 For the later Blender brief, replace strands with a few sculpted tufts and painted color breaks. Keep the eyes and smile expressive for close views. Check the back first at actual game size, then the front, profile and three-quarter views for consistency. The rear shape is a design inference from a single front view. The picture does not settle the gait.
 

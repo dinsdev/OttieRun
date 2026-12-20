@@ -2,7 +2,7 @@
 
 | Command | Assignment | Review deliverable | Prerequisites |
 | --- | --- | --- | --- |
-| [Build Phase 1](#phase-1) | Design and model Ottie in Blender | Finished `Ottie.blend`, character sheet and renders | [Brief](PRD.md), [portrait](../../image-assets/ottie/IMG_2310.JPG) |
+| [Build Phase 1](#phase-1) | Design and model Ottie in Blender | Finished `Ottie.blend`, character sheet and renders | [Brief](PRD.md), [portrait](RESEARCH.md#source-portrait) |
 | [Build Phase 2](#phase-2) | Design and model the forest in Blender | Editable `Grove.blend`, modular scenery, obstacles and trail views | [Phase 1](#phase-1) model and scale |
 | [Build Phase 3](#phase-3) | Prototype movement in Unity | Playable obstacle sequence and input tests | [Phase 1](#phase-1) scale, [Phase 2](#phase-2) dimensions and framing |
 | [Build Phase 4](#phase-4) | Complete the endless game loop | Repeatable runs, chase, scoring and retry | [Phase 3](#phase-3) controller and hazards |
@@ -15,7 +15,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ## Phase 1
 
-**Build Phase 1** is entirely about Ottie. Start with the [canonical portrait](../../image-assets/ottie/IMG_2310.JPG), [likeness notes](RESEARCH.md#otties-likeness) and [Ottie brief](PLAN.md#ottie). Use Blender for the editable model. Leave the environment, Luna, rigging, animation and Unity for later conversations.
+**Build Phase 1** is entirely about Ottie. Start with the [canonical portrait](RESEARCH.md#source-portrait), [likeness notes](RESEARCH.md#otties-likeness) and [Ottie brief](PLAN.md#ottie). Use Blender for the editable model. Leave the environment, Luna, rigging, animation and Unity for later conversations.
 
 1. Generate simplified design options from the portrait. Compare the face, glasses, proportions, coat and rear silhouette with Din. Refine the chosen direction before detailed modeling. Save the reference path, prompts and selected views in `Art/Concept/Ottie/`.
 2. Make a consistent front, side, back and three-quarter sheet. Model the complete character in a neutral pose. Shape the face, paws, tail and frames as editable geometry. Finish the materials, UVs and textures. Leave joints and the tail base easy to deform later.

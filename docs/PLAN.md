@@ -46,7 +46,7 @@ For each entry lane, evaluate each row with the actual movement durations, remai
 
 ### Ottie
 
-Explore simplified looks from the [supplied portrait](../../image-assets/ottie/IMG_2310.JPG) with Din. Use the selected character sheet to build a complete, unrigged model in `Art/Characters/Ottie.blend`. Keep a relaxed upright pose with space between the paws and the belly. Review the finished materials and textures in matching front, side, back and three-quarter stills.
+Explore simplified looks from the [supplied portrait](RESEARCH.md#source-portrait) with Din. Use the selected character sheet to build a complete, unrigged model in `Art/Characters/Ottie.blend`. Keep a relaxed upright pose with space between the paws and the belly. Review the finished materials and textures in matching front, side, back and three-quarter stills.
 
 Preserve the circular black frames, cream muzzle, two teeth, little rounded ears, warm coat and dark paws. Replace hair strands with a few cheek and crown tufts. Let the glasses arms peek beyond the cheek outline. Keep the heavy tapered tail clear of the feet. Record the model's dimensions in meters. Treat the back as a design choice to review with Din.
 

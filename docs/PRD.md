@@ -6,7 +6,7 @@ MVP plan for review, 20 December 2026. Din owns acceptance.
 
 ## Scope from Din
 
-An original 3D endless runner for iOS, made in Unity with Blender characters. Simplify [canonical Ottie](../../image-assets/ottie/IMG_2310.JPG) for a small moving figure. Use [the reference study](RESEARCH.md) for movement and art principles. Luna is a black panther inspired by Din's cat.
+An original 3D endless runner for iOS, made in Unity with Blender characters. Simplify [Ottie's original design](RESEARCH.md#otties-likeness) for a small moving figure. Use [the reference study](RESEARCH.md) for movement and art principles. Luna is a black panther inspired by Din's cat.
 
 Keep speed and challenge steady. Save powerups, special actions, difficulty progression, special effects, TestFlight and distribution for later. The plan also leaves out pickups, currency, upgrades, missions, accounts, online services and additional biomes to isolate the running game.
 

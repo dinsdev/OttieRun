@@ -12,6 +12,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [5. Luna model, rigging and animation](PHASES.md#phase-5) | Yes | No | No | No | Pending |
 | [6. Grove integration and iPhone verification](PHASES.md#phase-6) | Yes | No | No | No | Pending |
 
-**Next conversation** starts with `Build Phase 1`. Use the [original portrait](../../image-assets/ottie/IMG_2310.JPG) and [latest handoff](WORK_LEDGER.md). Review `Art/Characters/Ottie.blend`, the design sheet and still renders. Stop there.
+**Next conversation** starts with `Build Phase 1`. Use the [original portrait](RESEARCH.md#source-portrait) and [latest handoff](WORK_LEDGER.md). Review `Art/Characters/Ottie.blend`, the design sheet and still renders. Stop there.
 
 **Following conversation** starts with `Build Phase 2`. Review `Art/World/Grove.blend` at Ottie's scale. The first Unity work is Phase 3. Timing, obstacle clearances in motion and frame rate remain untested.
