@@ -14,7 +14,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 from check_ottie import check, check_maps, inspect
 from ottie_fur_binding import arr
-from ottie_poses import POSES, controls, move, test_pose
+from ottie_poses import POSES, controls, move, prepare_pose, test_pose
 from ottie_rig import COAT, RIG
 
 NEUTRAL = TOOLS.parent / "Characters/Ottie.blend"
@@ -370,6 +370,11 @@ def control_checks(rig):
 def library_checks(rig):
     """Compare every embedded pose with its source, including hidden controls."""
     check(rig.mode == "POSE" and bpy.context.object == rig, "Start in Pose Mode")
+    for workspace in ("Layout", "Animation", "Scripting"):
+        check(
+            bpy.data.workspaces[workspace].object_mode == "POSE",
+            workspace + " must keep Pose Mode",
+        )
     check(not rig.animation_data.action, "Unexpected animation on the timeline")
     check(not any(b.select for b in rig.pose.bones), "Deselect all controls at startup")
     check(
@@ -382,6 +387,16 @@ def library_checks(rig):
     check(
         layer.hide_viewport and not layer.collection.hide_render,
         "Groom display defaults",
+    )
+    text = bpy.data.texts["Match limb.py"]
+    check(
+        text.as_string() == (TOOLS / "ottie_match.py").read_text()
+        and not text.use_module,
+        "Match helper differs or auto-runs",
+    )
+    check(
+        "00 Rest" in bpy.data.texts["Ottie | Start here.txt"].as_string(),
+        "In-file help",
     )
     buttons = controls(rig)
     for pb in buttons:
@@ -419,7 +434,7 @@ def library_checks(rig):
         bpy.context.view_layer.update()
 
     for i, name in enumerate(POSES):
-        test_pose(rig, name)
+        prepare_pose(rig, name)
         expected, props = state()
         test_pose(rig, POSES[(i + 4) % len(POSES)])
         label = f"{i:02d} {name}"
@@ -451,6 +466,36 @@ def library_checks(rig):
     )
 
 
+def reach_checks(rig):
+    """Check the soft transition to a longer reach, and its explicit opt-out."""
+    pose = rig.pose.bones
+    test_pose(rig, "Rest")
+    body = bpy.data.objects[COAT]
+    neutral = positions(body)
+    sole = neutral[:, 2] < 1e-7
+    peak = 0.0
+    for height in np.linspace(0, 0.08, 41):
+        move(pose["Body"], (0, 0, height))
+        bpy.context.view_layer.update()
+        geo = geometry(body)
+        check_self(f"Reach at {height} m", geo)
+        peak = max(peak, max_length(geo[0][sole] - neutral[sole]))
+        for side in "LR":
+            check(1.0 <= pose["Thigh." + side].scale.y < 1.301, "Automatic reach limit")
+    check(peak < 1.0e-5, f"Foot contact on rise {peak}")
+    pose["Body"]["Auto reach"] = 0.0
+    move(pose["Body"], (0, 0, 0.03))
+    rig.update_tag()
+    bpy.context.view_layer.update()
+    for side in "LR":
+        check(pose["Thigh." + side].scale.y == 1.0, "Free thigh")
+        check(pose["DEF-Foot." + side].head.z > 0.065, "Unconstrained foot")
+    print(
+        f"41 body lifts | maximum sole drift {peak * 1.0e3:.6f} mm with automatic reach"
+    )
+    test_pose(rig, "Rest")
+
+
 def rock_checks(rig):
     body = bpy.data.objects[COAT]
     worst = 0.0
@@ -476,13 +521,259 @@ def rock_checks(rig):
     test_pose(rig, "Rest")
 
 
+def matched_checks(rig):
+    """Stored poses should hold when switching. Manually matched limbs too."""
+    from ottie_match import switch
+
+    def state():
+        return np.array([b.matrix.copy() for b in rig.pose.bones if b.bone.use_deform])
+
+    body = rig.pose.bones["Body"]
+    worst = 0.0
+    for i, name in enumerate(POSES):
+        test_pose(rig, name)
+        reference = state()
+        action = bpy.data.actions[f"{i:02d} {name}"]
+        rig.pose.apply_pose_from_action(action, evaluation_time=1.0)
+        rig.update_tag()
+        bpy.context.view_layer.update()
+        check(
+            np.max(np.abs(state() - reference)) < 1e-5,
+            "Asset changed visible joints " + name,
+        )
+        for _ in range(2):
+            for side in "LR":
+                for target in ("Foot IK.", "Paw IK."):
+                    key = target + side
+                    body[key] = 1.0 - body[key]
+                    rig.update_tag()
+                    bpy.context.view_layer.update()
+                    worst = max(worst, float(np.max(np.abs(state() - reference))))
+                    check(worst < 1e-5, f"Preset switch {name} {key} {worst}")
+        test_pose(rig, name)
+        for _ in range(2):
+            for control in ("Thigh.R", "Thigh.L", "Arm.L", "Arm.R"):
+                switch(rig, control)
+                worst = max(worst, float(np.max(np.abs(state() - reference))))
+                check(worst < 1e-5, f"Manual match {name} {control} {worst}")
+        for pb in rig.pose.bones:
+            pb.select = False
+    test_pose(rig, "Rest")
+    print(
+        f"88 preset and 88 manual IK / FK changes | maximum matrix difference {worst:.8f}"
+    )
+
+    # Additional off-library checks. Aim a nearly straight leg with a moving
+    # root, then round-trip through a foot rock and a rotated paw target.
+    from mathutils import Matrix
+    from ottie_poses import turn
+
+    pose = rig.pose.bones
+    for angle in (-70, -60, -55, -54, -50, -40, -30):
+        test_pose(rig, "Rest")
+        pose["Root"].rotation_euler.z = radians(24)
+        pose["Body"]["Foot IK.L"] = 0.0
+        turn(pose["Shin.L"], Matrix.Rotation(radians(angle), 3, "X"))
+        rig.update_tag()
+        bpy.context.view_layer.update()
+        reference = state()
+        switch(rig, "Shin.L")
+        check(pose["Foot IK.L"]["Knee ease"] == 0.0, "Straight knee match")
+        check(np.max(np.abs(state() - reference)) < 5e-5, f"Straight knee {angle}")
+    for control in ("Roll.R", "Paw IK.L"):
+        test_pose(rig, "Rest")
+        pose["Roll.R"].rotation_euler.x = radians(25)
+        pose["Body"]["Paw IK.L"] = 1.0
+        move(pose["Paw IK.L"], (-0.032, -0.084, 0.109))
+        pose["Paw IK.L"]["Upper twist"] = 0.3
+        turn(pose["Paw IK.L"], Matrix.Rotation(0.2, 3, "X"))
+        rig.update_tag()
+        bpy.context.view_layer.update()
+        reference = state()
+        for _ in range(2):
+            switch(rig, control)
+            check(
+                np.max(np.abs(state() - reference)) < 1.0e-5,
+                "Off-library match " + control,
+            )
+    for pb in pose:
+        pb.select = False
+    test_pose(rig, "Rest")
+    print("Near-straight knees, rolled foot and rotated paw match passed")
+
+
+def keying_checks(rig):
+    """Key, scrub and inspect new actions in memory only. No writes to disk."""
+    from bpy_extras.anim_utils import action_get_channelbag_for_slot
+
+    scene = bpy.context.scene
+    check(
+        scene.keying_sets.active is None
+        and not scene.tool_settings.use_keyframe_insert_auto,
+        "Keying defaults",
+    )
+    area = next(a for a in bpy.context.screen.areas if a.type == "VIEW_3D")
+    region = next(r for r in area.regions if r.type == "WINDOW")
+    sets = list(scene.keying_sets)
+    check(len(sets) == 4, "Expected four custom keying sets")
+    for ks in sets:
+        test_pose(rig, "Rest")
+        with bpy.context.temp_override(area=area, region=region):
+            for frame, name in (
+                (1, "Rest"),
+                (13, "Wink"),
+                (25, "Stride"),
+                (37, "Rest"),
+            ):
+                scene.frame_set(frame)
+                test_pose(rig, name)
+                result = bpy.ops.anim.keyframe_insert_by_name(type=ks.bl_idname)
+                check("FINISHED" in result, "Failed to key " + ks.bl_label)
+        action = rig.animation_data.action
+        bag = action_get_channelbag_for_slot(action, rig.animation_data.action_slot)
+        check(len(bag.fcurves) == len(ks.paths), ks.bl_label)
+        for fc in bag.fcurves:
+            check(
+                len(fc.keyframe_points) == 4
+                and "DEF-" not in fc.data_path
+                and "MCH-" not in fc.data_path,
+                fc.data_path,
+            )
+        for frame in (1, 7, 13, 19, 25, 31, 37):
+            scene.frame_set(frame)
+            if ks.bl_idname in ("OttieFace", "OttieAll"):
+                if frame in (1, 13, 25, 37):
+                    check(
+                        abs(rig.pose.bones["Face"]["Wink.L"] - float(frame == 13))
+                        < 1.0e-5,
+                        "Wink key",
+                    )
+                if frame == 7:
+                    check(
+                        0.1 < rig.pose.bones["Face"]["Wink.L"] < 0.9,
+                        "Blink interpolation",
+                    )
+            if ks.bl_idname in ("OttieFeet", "OttieAll") and frame in (13, 25, 37):
+                check(
+                    rig.pose.bones["Thigh.L"].hide == (frame != 25),
+                    "Keyed IK visibility",
+                )
+            if ks.bl_idname in ("OttieTail", "OttieAll") and frame == 25:
+                check(abs(rig.pose.bones["Tail"]["Sweep"] - 0.085) < 1e-5, "Tail key")
+        print(f"{ks.bl_label} | keyed and scrubbed {len(ks.paths)} channels")
+        rig.animation_data.action = None
+        bpy.data.actions.remove(action)
+    scene.frame_set(1)
+    test_pose(rig, "Rest")
+
+
+def frame_margin(xyz):
+    cam = bpy.context.scene.camera
+    m = np.asarray(cam.matrix_world.inverted())
+    uv = (xyz @ m[:2, :3].T + m[:2, 3]) / cam.data.ortho_scale
+    return 0.5 - np.max(np.abs(uv))
+
+
+def reel_checks(rig):
+    """Check the exact control samples and framing used for the review."""
+    from render_ottie_rig import SHOTS, frame_shot, sweep, vertices
+
+    body = bpy.data.objects[COAT]
+    test_pose(rig, "Rest")
+    rest = positions(body)
+    margin = 1.0
+    for name in POSES:
+        test_pose(rig, name)
+        margin = min(margin, frame_margin(vertices()))
+    check(margin > 0.04, f"Default studio framing {margin}")
+    print(f"F12 mesh margin across library {margin:.1%}")
+    margin = 1.0
+    for linear in (False, True):
+        body.modifiers[0].use_deform_preserve_volume = not linear
+        count = sampled = 0
+        for angles, probes in SHOTS:
+            if not linear:
+                frame_shot(angles, probes)
+            previous = None
+            for name, amount in sweep(probes):
+                count += 1
+                if (name, amount) == previous:
+                    continue
+                previous = (name, amount)
+                sampled += 1
+                test_pose(rig, name, amount)
+                g = geometry(body)
+                label = f"Review {count} | {name}"
+                check_self(label, g)
+                contacts(label, g)
+                if linear:
+                    floor = min(
+                        positions(o)[:, 2].min()
+                        for o in bpy.data.collections["Coat and paws"].objects
+                    )
+                else:
+                    xyz = vertices()
+                    floor = xyz[:, 2].min()
+                    # Upper body close-ups intentionally crop the limbs.
+                    if name in ("Reach", "Wink", "Blink"):
+                        xyz = np.concatenate(
+                            [
+                                positions(o)
+                                for group in (
+                                    "Face",
+                                    "Glasses",
+                                    "Eyes",
+                                    "Crown and cheeks",
+                                )
+                                for o in bpy.data.collections[group].objects
+                            ]
+                        )
+                    margin = min(margin, frame_margin(xyz))
+                    check(margin > 0.025, f"{label} crop {margin}")
+                check(floor > -0.00015, f"{label} floor {floor}")
+                # The neckline is designed to meet the skull. No other
+                # point of the body or tail should enter the head.
+                head = geometry(bpy.data.objects[HEAD])[2]
+                neck = g[2].overlap(head)
+                check(
+                    neck and rest[g[1][np.asarray(neck)[:, 0]], 2].min() > 0.51,
+                    label + " head contact",
+                )
+                if name in ("Reach", "Stride", "Wink", "Tuck", "Slide"):
+                    hands = [
+                        g[2],
+                        *(geometry(bpy.data.objects["Thumb." + s])[2] for s in "LR"),
+                    ]
+                    for collection in ("Glasses", "Eyes"):
+                        for part in bpy.data.collections[collection].objects:
+                            tree = geometry(part)[2]
+                            check(
+                                not any(a.overlap(tree) for a in hands),
+                                label + " hand vs " + part.name,
+                            )
+            print(f"Through {count} | {probes[-1][0]}", flush=True)
+        print(f"Linear={linear} | {count} frames including holds, {sampled} evaluated")
+    print(f"Studio review mesh margin {margin:.1%}")
+
+
 def main():
     check(
         bpy.app.background and RIG in bpy.data.objects,
         "Use the saved rig in background",
     )
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if args == ["reel"]:
+        reel_checks(bpy.data.objects[RIG])
+        return
+    if args:
+        raise ValueError(
+            "Use no arguments for rig checks or -- reel for review frame checks."
+        )
     library_checks(bpy.data.objects[RIG])
+    matched_checks(bpy.data.objects[RIG])
+    keying_checks(bpy.data.objects[RIG])
     rock_checks(bpy.data.objects[RIG])
+    reach_checks(bpy.data.objects[RIG])
     reference = compare_source()
     rig = bpy.data.objects[RIG]
     structure(rig)

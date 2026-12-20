@@ -227,8 +227,79 @@ def widgets(rig):
     bpy.context.view_layer.update()
 
 
+GUIDE = """OTTIE   /   POSING IN BLENDER
+
+Start in Layout. The bottom shelf holds individual test poses.
+Right-click 00 Rest and choose Deselect Pose Bones, then click a
+thumbnail to pose the whole character. The first one resets everything.
+With bones selected, only those controls take the pose.
+
+Gold moves the center of the body. Cyan is Ottie's left, coral his right.
+Root is the ground outline. Body is the angular ring at the waist.
+Move Body with G Z to bend the legs above the feet. Rotate Hips and
+Chest separately. R turns the head arch. Use R twice for trackball.
+
+N opens the sidebar. Under Item, expand Properties for the active bone.
+Body holds the IK sliders. At 0 rotate the joints individually. At 1
+move a target, then its elbow or knee diamond. Auto reach keeps the
+feet planted within a 30 percent leg extension. Set it to 0 for fixed
+lengths. Each Extension value adds reach to that leg independently.
+On either Foot IK, Knee ease softens the end of the stride. The match
+tool turns that setting down for a nearly straight leg. The IK targets
+also have Upper twist and Lower twist for roll along each limb.
+
+The green diamond beyond the tail tip pivots at the rump. Its Sweep
+straightens at 0.5 and mirrors the original curve at 1. The armature
+properties on the right contain optional Bone Collections.
+    Tail joints    Six extra bends along the tail.
+    Foot roll      Heel X down to -23 degrees. Roll X up to 40.
+                   Toes turn separately. Use these in foot IK.
+    Details        Ears, crown and thumbs.
+    Face           Move the eye handle in local X and Z for gaze.
+                   Its sliders drive Blink, each Wink, Open and Smile.
+                   Lift Glasses in local Z up to 9 mm. Adjust each brow.
+
+The two modes match at the saved poses. After posing by hand, select
+the limb to change. In this Text Editor choose Match limb.py, then
+press Alt P over its source. This optional tool matches and switches
+one limb without inserting keys. Use a fully on or off IK slider first.
+It never runs on open. The handles and poses work without any script.
+
+Use the Keying popover in the Timeline. Choose Ottie | Whole pose
+to include IK and expression properties. Footwork, Tail and
+Expression are narrower sets. No action is assigned at startup.
+Start a new action for production work. Keep a separate copy of this rig.
+
+Shift Option Z toggles overlays. F12 renders the studio with the full coat.
+The Groom eye under Ottie is off for posing. Keep Contour at level 2
+on the body and head. Rebind the fur if their topology changes.
+"""
+
+
+def include_notes():
+    from pathlib import Path
+
+    guide = bpy.data.texts.new("Ottie | Start here.txt")
+    guide.write(GUIDE)
+    guide.cursor_set(0)
+    helper = bpy.data.texts.new("Match limb.py")
+    helper.write(Path(__file__).with_name("ottie_match.py").read_text())
+    helper.cursor_set(0)
+    helper.use_module = False
+    for area in bpy.data.screens["Scripting"].areas:
+        if area.type == "TEXT_EDITOR":
+            sp = area.spaces.active
+            sp.text = guide
+            sp.show_line_numbers = False
+            sp.show_word_wrap = True
+            sp.top = 0
+    for name in ("Layout", "Scripting", "Animation"):
+        bpy.data.workspaces[name].object_mode = "POSE"
+
+
 def prepare_workspace(rig):
     """Keep the groom available to F12 without slowing down posing."""
+    include_notes()
     layer = bpy.context.view_layer
     layer.layer_collection.children["Ottie"].children["Groom"].hide_viewport = True
     for ob in bpy.context.selected_objects:

@@ -5,7 +5,7 @@ Only that root and its DEF descendants need baking for a future game export.
 """
 
 import itertools
-from math import atan2, radians
+from math import atan2, pi, radians
 
 import bpy
 from mathutils import Vector
@@ -62,6 +62,7 @@ def drive(owner, prop_name, rig, expression, variables, index=-1):
         target.id = rig
         target.data_path = rig.pose.bones[bone].path_from_id() + path
     driver.expression = expression
+    return driver
 
 
 def foot_rock(rig, side):
@@ -127,6 +128,7 @@ def skeleton():
     copies = []
     limbs = []
     sweep = []
+    twist = {}
     lengths = {}
 
     def bone(
@@ -224,6 +226,9 @@ def skeleton():
                 turn=(True, False, False),
             )
             goal = bone("MCH-Ankle" + end, c, ball, "Mechanism", d, roll=roll)
+            # This gauge is outside both solver chains. Reading its local Y
+            # scale measures reach even when the armature object is resized.
+            bone("MCH-Reach" + end, a, hips, "Mechanism", c)
             pole = bone(
                 "Knee" + end,
                 b + bend.normalized() * 0.30,
@@ -249,6 +254,11 @@ def skeleton():
                     connect=i > 0,
                 )
                 ik_parent = ik
+                # Apply axial roll after the pole solver. Rotating a solver
+                # link itself would move the elbow or knee off target.
+                offset = bone("MCH-Twist " + name, p, ik, "Mechanism", q, roll=roll)
+                bones[offset].inherit_scale = "NONE"
+                twist[ik] = (offset, "Upper twist" if i == 0 else "Lower twist")
             else:
                 ik = goal
             dest = bone(
@@ -260,7 +270,6 @@ def skeleton():
                 # so the feet and the export chain inherit no scale or shear.
                 if i:
                     bones[fk].inherit_scale = "NONE"
-                    bones[dest].use_local_location = False
                     lengths[dest] = bones[parent].length
                 if i < 2:
                     bones[ik].inherit_scale = "NONE"
@@ -370,7 +379,29 @@ def skeleton():
 
     for dest, src in copies:
         constraint(dest, src, "COPY_TRANSFORMS", "Follow " + src)
+    prop(
+        pose[body],
+        "Auto reach",
+        "Ease into extra length to keep planted feet in reach. Use 0 for fixed-length IK.",
+        1.0,
+    )
     for sign, side in SIDES:
+        gauge = constraint(
+            "MCH-Reach." + side,
+            "MCH-Ankle." + side,
+            "STRETCH_TO",
+            "Measure hip to ankle",
+        )
+        gauge.volume = "NO_VOLUME"
+        gauge.rest_length = sum(
+            (Vector(b) - Vector(a)).length for a, b in itertools.pairwise(LEG[:3])
+        )
+        prop(
+            pose["Foot IK." + side],
+            "Knee ease",
+            "Keep a little knee bend near full extension. Use 0 for a straight knee.",
+            1.0,
+        )
         foot_rock(rig, side)
         constraint(
             "MCH-Sole." + side, "Heel." + side, "COPY_ROTATION", "Follow heel pivot"
@@ -393,11 +424,36 @@ def skeleton():
             high=0.30,
         )
     for name, length in lengths.items():
-        source = {"ext": (body, f'["Extension.{name[-1]}"]')}
+        side = name[-1]
+        source = {
+            "ext": (body, f'["Extension.{side}"]'),
+            "plant": (body, f'["Foot IK.{side}"]'),
+            "auto": (body, '["Auto reach"]'),
+            "soft": ("Foot IK." + side, '["Knee ease"]'),
+        }
+        # Ease in over the last few millimeters to retain a little bend
+        # instead of snapping straight at full extension. Cap at 30 percent.
+        reach = "((d-.97)*(d-.97)*12.5 if .97<d<1.01 else d-.99)"
+        ext = f"max(ext,auto*plant*min(.30,soft*{reach}+(1-soft)*(d-1)))"
         if length:
-            drive(pose[name], "location", rig, f"{length:.10f}*ext", source, 1)
+            # Drive the whole length. Blender can round an animated location
+            # below 0.1 mm down to zero, disturbing a planted ankle.
+            con = constraint(
+                name, pose[name].parent.name, "LIMIT_DISTANCE", "Segment length"
+            )
+            con.limit_mode = "LIMITDIST_ONSURFACE"
+            con.distance = length
+            driver = drive(con, "distance", rig, f"{length:.10f}*(1+{ext})", source)
         else:
-            drive(pose[name], "scale", rig, "1 + ext", source, 1)
+            driver = drive(pose[name], "scale", rig, "1+" + ext, source, 1)
+        var = driver.variables.new()
+        var.name = "d"
+        var.type = "TRANSFORMS"
+        target = var.targets[0]
+        target.id = rig
+        target.bone_target = "MCH-Reach." + side
+        target.transform_type = "SCALE_Y"
+        target.transform_space = "LOCAL_SPACE"
     for dest, fk, ik, switch, goal, pole in limbs:
         if goal:
             solve = constraint(ik, goal, "IK", "Two joints | no stretch")
@@ -406,6 +462,24 @@ def skeleton():
             solve.use_stretch = False
             solve.iterations = 128
         constraint(dest, fk, "COPY_ROTATION", "Free swing")
+        if ik in twist:
+            ik, key = twist[ik]
+            prop(
+                pose[switch],
+                key,
+                "Axial roll after solving the joint",
+                low=-pi,
+                high=pi,
+            )
+            pose[switch].id_properties_ui(key).update(subtype="ANGLE")
+            drive(
+                pose[ik],
+                "rotation_euler",
+                rig,
+                "angle",
+                {"angle": (switch, f'["{key}"]')},
+                1,
+            )
         blend = constraint(dest, ik, "COPY_ROTATION", "Target")
         drive(blend, "influence", rig, "mix", {"mix": (body, f'["{switch}"]')})
     prop(

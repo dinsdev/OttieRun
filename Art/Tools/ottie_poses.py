@@ -6,6 +6,7 @@ from math import radians
 
 import bpy
 from mathutils import Euler, Matrix, Quaternion, Vector
+from ottie_match import match
 from ottie_rig import SIDES
 
 POSES = (
@@ -129,23 +130,29 @@ def test_pose(rig, name, amount=1.0):
         tail(0.17, 6)
         face(0, 0.04, 0.46, 0.04, brow=0.007)
     if name == "Stride":
-        offset("Body", z=0.095)
-        pose["Body"]["Extension.L"] = 0.27
-        pose["Body"]["Extension.R"] = 0.19
-        rot("Hips", z=-6)
-        rot("Spine", 10, 0, 8)
-        rot("Chest", 6, 0, 9)
-        rot("Head", -10, 4, -14)
-        leg("L", -57, -64, -40, -6)
-        leg("R", 40, 62, 82, 6)
-        rot("Arm.L", 57, -14, 4)
-        rot("Forearm.L", -22)
-        rot("Arm.R", -58, 12, 26)
-        rot("Forearm.R", -59)
-        rot("Paw.R", -13)
+        offset("Body", z=0.118)
+        pose["Body"]["Extension.L"] = 0.29
+        pose["Body"]["Extension.R"] = 0.29
+        rot("Hips", z=-22)
+        rot("Spine", 11, 0, 9)
+        rot("Chest", 8, 0, 11)
+        rot("Head", -16, 0, -8)
+        leg("L", -59, -48, -38, -7)
+        leg("R", 42, 62, 128, 7)
+        offset("Shoulder.L", 0.012, 0.024, 0.025)
+        rot("Arm.L", 79, -12, 1)
+        rot("Forearm.L", -61, 14, 19)
+        rot("Paw.L", -26, 8, 8)
+        offset("Shoulder.R", -0.019, -0.019, 0.018)
+        rot("Arm.R", -62, 18, 26)
+        rot("Forearm.R", -56, 0, -16)
+        rot("Paw.R", -26, 8, 7)
         rot("Crest", 5)
-        tail(0.12, 13, 5)
-        face(0.014, 0.015, 0.95, 0.76, brow=0.004)
+        pose["Tail"]["Sweep"] = 0.085
+        rot("Tail", 19, 0, -4)
+        for i, bend in enumerate((0, 6, 7, 0, -7, -10), 1):
+            rot(f"Tail {i:02d}", bend)
+        face(0.008, 0.012, 1, 0.96, brow=0.004)
     if name == "Bank":
         offset("Body", 0.035, 0, -0.031)
         rot("Spine", 8, 14, -7)
@@ -197,14 +204,19 @@ def test_pose(rig, name, amount=1.0):
         offset("Body", z=-0.07848)
         pose["Body"]["Extension.L"] = 0.25
         pose["Body"]["Extension.R"] = 0.25
-        rot("Spine", -26)
-        rot("Chest", -15)
-        rot("Head", 25)
+        rot("Spine", -38)
+        # Share the chin tuck between neck and head. This keeps the gaze
+        # forward without burying the lower cheek in the top of the bib.
+        rot("Chest", -28)
+        rot("Neck", 18)
+        rot("Head", 22, 0, -6)
         for sign, side in SIDES:
             leg(side, -84, -57, -71, -sign * 5)
-            rot("Arm." + side, 15, -sign * 30)
-        tail(0.88, 4, 7)
-        face(0.03, -0.036, -0.3, 0.24, brow=0.007)
+            rot("Arm." + side, 53, -sign * 29)
+            rot("Forearm." + side, -16)
+        tail(0.88, -1, 7)
+        rot("Tail", -1, 0, -4)
+        face(0.03, -0.061, -0.3, 0.42, brow=0.007)
 
     reach = min(1.0, amount / 0.85) if name == "Reach" else amount
     if reach < 1.0:
@@ -233,10 +245,76 @@ def test_pose(rig, name, amount=1.0):
     if name in ("Stride", "Slide"):
         # In the probe sweep, lift between poses so neither paw drags through
         # the floor as the sole rotates. The endpoints stay in place.
-        arc = 0.41 if name == "Slide" else 0.27
+        arc = 0.41 if name == "Slide" else 0.49
         pose["Root"].location.z = arc * amount**2 * (1 - amount)
     rig.update_tag()
     bpy.context.view_layer.update()
+
+
+def channels(pb):
+    """The unlocked, animator-owned values used by both assets and keying sets."""
+    for j, v in enumerate(pb.location):
+        if not pb.lock_location[j]:
+            yield ".location", j, v
+    if pb.rotation_mode == "QUATERNION":
+        for j, v in enumerate(pb.rotation_quaternion):
+            yield ".rotation_quaternion", j, v
+    else:
+        for j, v in enumerate(pb.rotation_euler):
+            if not pb.lock_rotation[j]:
+                yield ".rotation_euler", j, v
+    for key, v in pb.items():
+        yield f'["{key}"]', 0, v
+
+
+def keying_sets(rig):
+    """Optional native sets. Leave the animator's normal insert shortcut alone."""
+    scene = bpy.context.scene
+    for token, description in (
+        ("All", "Whole pose"),
+        ("Feet", "Footwork"),
+        ("Tail", "Tail"),
+        ("Face", "Expression"),
+    ):
+        keys = scene.keying_sets.new(
+            idname="Ottie" + token, name="Ottie | " + description
+        )
+        for pb in controls(rig):
+            group = pb.bone.collections[0].name
+            if (
+                token == "Face"
+                and group != "Face"
+                and not pb.name.startswith(("Ear.", "Crest"))
+            ):
+                continue
+            if token == "Tail" and not pb.name.startswith("Tail"):
+                continue
+            if (
+                token == "Feet"
+                and group not in ("Legs", "Foot roll")
+                and pb.name not in ("Body", "Hips")
+            ):
+                continue
+            for path, index, _ in channels(pb):
+                if token == "Feet" and "Paw IK." in path:
+                    continue
+                keys.paths.add(
+                    rig,
+                    pb.path_from_id() + path,
+                    index=index,
+                    group_method="NAMED",
+                    group_name=pb.name,
+                )
+    scene.keying_sets.active_index = -1
+    scene.tool_settings.use_keyframe_insert_auto = False
+
+
+def prepare_pose(rig, name):
+    test_pose(rig, name)
+    if name != "Rest":
+        for _, side in SIDES:
+            for arm in (True, False):
+                match(rig, arm, side)
 
 
 def make_library(rig, previews):
@@ -257,31 +335,18 @@ def make_library(rig, previews):
         "Blink": "Close both eyelids, settle the ears and soften the mouth.",
     }
     for i, name in enumerate(POSES):
-        test_pose(rig, name)
+        prepare_pose(rig, name)
         action = bpy.data.actions.new(f"{i:02d} {name}")
         slot = action.slots.new(rig.id_type, rig.name)
         bag = action_ensure_channelbag_for_slot(action, slot)
 
-        def sample(pb, path, index, value, bag=bag):
-            curve = bag.fcurves.new(
-                pb.path_from_id() + path, index=index, group_name=pb.name
-            )
-            curve.keyframe_points.insert(1, value)
-            curve.update()
-
         for pb in controls(rig):
-            for j, v in enumerate(pb.location):
-                if not pb.lock_location[j]:
-                    sample(pb, ".location", j, v)
-            if pb.rotation_mode == "QUATERNION":
-                for j, v in enumerate(pb.rotation_quaternion):
-                    sample(pb, ".rotation_quaternion", j, v)
-            else:
-                for j, v in enumerate(pb.rotation_euler):
-                    if not pb.lock_rotation[j]:
-                        sample(pb, ".rotation_euler", j, v)
-            for key, v in pb.items():
-                sample(pb, f'["{key}"]', 0, v)
+            for path, index, value in channels(pb):
+                curve = bag.fcurves.new(
+                    pb.path_from_id() + path, index=index, group_name=pb.name
+                )
+                curve.keyframe_points.insert(1, value)
+                curve.update()
         action.asset_mark()
         action.use_fake_user = True
         action.asset_data.description = (

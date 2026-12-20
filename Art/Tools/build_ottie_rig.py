@@ -14,7 +14,7 @@ ROOT = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 
 from ottie_face import expressions
-from ottie_poses import make_library, test_pose
+from ottie_poses import keying_sets, make_library, test_pose
 from ottie_rig import skeleton
 from ottie_skin import bind_character
 from ottie_widgets import prepare_workspace, widgets
@@ -48,9 +48,13 @@ def build():
     orbit.animation_data_clear()
     bpy.data.actions.remove(action)
     scene.frame_set(1)
+    # Keep the raised heels, tail and crest inside F12 even in the stride.
+    scene.camera.data.ortho_scale = 1.56
+    scene.camera.location.z += 0.046
     scene.render.filepath = "//../../.work/rig/render/"
     thumbnails(rig, WORK / "thumbnails")
     make_library(rig, WORK / "thumbnails")
+    keying_sets(rig)
     prepare_workspace(rig)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(dest), compress=True)

@@ -113,3 +113,13 @@ Built on `2d6c245`. Shaped and colored 53 handles. The foot adjustment and indiv
 Repeated the [draft commands](#2026-12-20--joint-fit-and-motion-tests), with automatic script execution disabled on reload. The selected-pose experiment exposed a tail property changing type at full sweep. Kept it floating point and checked all 110 joint matrices and custom properties after applying every asset over a different pose. Checked the Pose Mode workspace and thumbnails in a new Blender window. A custom-property reset and initial movement review remain to be documented.
 
 **Resume** with the final movement review, shoulder and leg silhouettes, visible pose shelf and controls guide. Rebuild the separate animation source, check it from disk and produce the review reel. Production actions remain pending.
+
+## 2026-12-20 | Saved animation rig and contact review
+
+Added the [rig](../Art/Characters/Ottie-Rig.blend), a [movement preview](../Art/Review/Ottie/Rig-range.mp4), matched IK and FK controls, soft leg extension, four keying sets and an optional [limb matcher](../Art/Tools/ottie_match.py). Kept the neutral source at Git blob `d3adfb70df127c784e5f946deb416f06e83cf25d`. The reference file and static USDZ passed their [original checks](reviews/phase-1.md#verification).
+
+The first full build passed the neutral, grooming, skinning and keying tests. The measured maximum joint matrix difference was 0.00000295 through 176 mode changes. In a separate Blender window, clicked Reach, Stride, Blink and Rest, lowered Body by 4 cm over the feet and ran the optional matcher from Scripting. The pose shelf returned to the original joint matrices. Tested 184 more switches outside the poses with less than 0.000036 change.
+
+The extra frame sweep detected chest contact in the slide at frame 271. Split the tuck between chest, neck and head and kept the viewing angle. Rebuilt with the [draft command](#2026-12-20--joint-fit-and-motion-tests). Copied that draft to the animation file, reopened it with automatic script execution disabled and checked all eleven assets, including the revised slide. The complete Preserve Volume pass covered 265 changing samples and 64 holds. Ruff 0.17.0 passed on the ten rig tools.
+
+**Resume** at the review checkpoint. Battery reached 4% during rendering. Stopped the long render after the bank. The 234-frame 1024 × 1024 preview ends on the bank hold at 24 fps and passed full decode. Recheck the revised file with `check_ottie_rig.py` and `check_ottie_rig.py -- reel` using the draft commands with `Art/Characters/Ottie-Rig.blend` as input. Finish the controls guide and sheet using the new slide. Production clips remain pending.

@@ -22,7 +22,7 @@ ANGLES = {
     "Reach": (-21, 6),
     "Look back": (147, 7),
     "Push": (38, 6),
-    "Stride": (-48, 6),
+    "Stride": (-61, 4),
     "Tuck": (18, 7),
     "Plant": (-17, 8),
     "Bank": (176, 13),
@@ -133,5 +133,89 @@ def thumbnails(rig, folder):
     test_pose(rig, "Rest")
 
 
+# One test per cut, or consecutive tests that meet at neutral. Each segment
+# is (pose, incoming frames, hold, release). All poses use the saved rig.
+SHOTS = (
+    ((151, 8), (("Look back", 28, 10, 0),)),
+    ((-18, 5), (("Reach", 26, 6, 17),)),
+    ((-73, 4), (("Push", 16, 6, 8),)),
+    ((-63, 4), (("Stride", 21, 10, 0),)),
+    ((15, 6), (("Tuck", 15, 5, 13), ("Plant", 8, 4, 11))),
+    ((179, 12), (("Bank", 24, 6, 17),)),
+    ((60, 4), (("Slide", 22, 8, 0),)),
+    ((4, 4), (("Blink", 5, 1, 5), ("Wink", 15, 8, 14))),
+)
+SHEET = ("Reach", "Look back", "Stride", "Tuck", "Bank", "Slide")
+
+
+def sweep(probes):
+    def ease(t):
+        return t * t * (3 - 2 * t)
+
+    for name, up, hold, down in probes:
+        for frame in range(up):
+            yield name, ease(frame / (up - 1))
+        for _ in range(hold):
+            yield name, 1.0
+        for frame in range(down):
+            yield name, ease((down - frame - 1) / down)
+
+
+def frame_shot(angles, probes):
+    rig = bpy.data.objects[RIG]
+    first = probes[0][0]
+    if first == "Blink":
+        detail(*angles, (0, -0.05, 0.869), 0.858)
+    elif first == "Reach":
+        detail(*angles, (0, -0.05, 0.78), 1.037)
+    else:
+        points = []
+        for name, *_ in probes:
+            for t in np.linspace(0, 1, 9):
+                test_pose(rig, name, float(t))
+                points.append(vertices())
+        camera(*angles, points, 1.14)
+    bpy.context.view_layer.update()
+
+
+def render_reel(folder, proof=False):
+    from shutil import copyfile
+
+    rig = bpy.data.objects[RIG]
+    folder.mkdir(exist_ok=True, parents=True)
+    index = 0
+    with studio(416 if proof else 1024, 8 if proof else 24):
+        for angles, probes in SHOTS:
+            frame_shot(angles, probes)
+            last = None
+            for frame, (name, amount) in enumerate(sweep(probes)):
+                if proof and frame % 5:
+                    continue
+                index += 1
+                current = folder / f"{index:04d}.png"
+                if (name, amount) == last:
+                    copyfile(folder / f"{index - 1:04d}.png", current)
+                else:
+                    test_pose(rig, name, amount)
+                    render(current)
+                last = name, amount
+    print(f"Wrote {index} frames to {folder}")
+
+
+def run():
+    if not bpy.app.background or RIG not in bpy.data.objects:
+        raise ValueError("Render from the rigged file in background.")
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if not args or any(a not in {"sheet", "proof", "reel"} for a in args):
+        raise ValueError("Use -- sheet, -- proof or -- reel.")
+    if "sheet" in args:
+        with studio(1024, 48):
+            for name in SHEET:
+                still(name, WORK / "sheet", True)
+    for name in ("proof", "reel"):
+        if name in args:
+            render_reel(WORK / name, proof=name == "proof")
+
+
 if __name__ == "__main__":
-    thumbnails(bpy.data.objects[RIG], WORK / "thumbnails")
+    run()
