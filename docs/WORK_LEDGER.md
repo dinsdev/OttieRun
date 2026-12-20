@@ -33,3 +33,9 @@ Din asked to start with three 2x2 sheets showing rear idle, run, trip and look b
 Checked the portrait with `shasum -a 256 ../image-assets/ottie/IMG_2310.JPG` and the three 1254 by 1254 PNGs with `file Art/Concept/Ottie/*.png`. Inspected all twelve poses and compared rear silhouettes using `qlmanage -t -s 192 -o "$(mktemp -d)" Art/Concept/Ottie/*.png`. Storybook's low tail hides a foot. Button's hinges and cheek patches stay visible at small size. These are still concepts. No Blender scene or device test yet.
 
 **Resume Build Phase 1** with Din's direction choice. Refine the face and rear silhouette, then draw the neutral turnaround before modeling. Continue the [review](reviews/phase-1.md) with the editable source, stills and measurements.
+
+## 2026-12-20 | Storybook refinement
+
+Din chose Storybook to explore thicker glasses and a slightly lifted tail. Edited the first sheet with Button as the glasses reference. Saved the [revised grid](../Art/Concept/Ottie/04-storybook-v2.png) and [edit prompt](../Art/Concept/Ottie/prompts.md#storybook-revision). The three original sheets are unchanged.
+
+Compared the four poses at full size and with `qlmanage -t -s 192 -o "$(mktemp -d)" Art/Concept/Ottie/{01-storybook,04-storybook-v2}.png`. The lifted tail exposes both feet and the wider frames remain visible from behind. Resume `Build Phase 1` with Din's [side-by-side review](reviews/phase-1.md#storybook-comparison) before the turnaround. Acceptance remains open.

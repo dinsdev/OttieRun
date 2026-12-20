@@ -1,6 +1,6 @@
 # Ottie pose sheet prompts
 
-The [Phase 1 review](../../../docs/reviews/phase-1.md) compares these three independent generations. Each used the built-in imagegen tool with an opaque background and one [original portrait](../../../docs/RESEARCH.md#source-portrait) as the identity reference. The portrait stays outside this repository.
+The [Phase 1 review](../../../docs/reviews/phase-1.md) compares the three original directions and a Storybook revision. Each original direction used the built-in imagegen tool with an opaque background and one [original portrait](../../../docs/RESEARCH.md#source-portrait) as the identity reference. The portrait stays outside this repository.
 
 - Path from the repository root `../image-assets/ottie/IMG_2310.JPG`
 - SHA-256 `16f1b50e2f9582dd2677e7d0626a8771325a270ddc7770cc1acde79d44685d16`
@@ -41,4 +41,18 @@ TOP LEFT: IDLE from directly BEHIND and very slightly above. Standing relaxed on
 TOP RIGHT: RUNNING to screen right in side three-quarter view. Upright springy sprint, pumping bent arms, one knee high and opposite foot kicking back, happy determined grin, tail streaming behind.
 BOTTOM LEFT: TRIPPING to the right. His toe has caught the ground. He's pitching face-first almost horizontally DOWN, nose just above the floor, both arms flung forward to catch himself, hips high, one leg flailing up behind. Wide startled eyes and little open O mouth. Playful split second before impact, glasses still on.
 BOTTOM RIGHT: LOOKING BACK, a cheeky glance right at us over his shoulder. Feet and hips facing away, visible back and tail, shoulders turned partway, head turned back to reveal both round lenses, eye contact and his big open two-toothed smile. Natural twist.
+```
+
+## [Storybook revision](04-storybook-v2.png)
+
+For this separate edit, supply [Storybook](01-storybook.png) first and [Button](02-button.png) second to the built-in imagegen tool. Use an opaque background and only the following prompt.
+
+```text
+Use case: precise-object-edit
+Edit image 1 (warm golden Storybook otter) in place for a direct before/after comparison. Image 2 (mint background Button) is a reference ONLY for the black spectacles. Return one square, full-bleed 2x2 grid of the same four Storybook poses as image 1. Preserve image 1 exactly except for two local changes.
+
+1. Fit this same furry otter with Button's noticeably thicker glossy black circular frames, chunky black hinges and wide black temple arms in every pose. Increase rim thickness about 65 percent relative to image 1. Keep the clear lens openings, amber eyes and expression of image 1. In the straight back view the two bold black temple pieces should peek out visibly and symmetrically by the ears, with the face still completely hidden.
+2. Lift the original heavy tapered otter tail slightly off the floor. Especially in TOP LEFT rear idle and BOTTOM RIGHT look back, keep the tail sweeping out toward screen LEFT, with the underside held about one paw height above the ground in a low, soft, nearly horizontal curve. Show BOTH feet fully standing on the floor below the tail, with clear space under the tip. Preserve its size, fur, weight, low attachment and taper. In the running and tripping poses keep the existing airborne tail action with a subtle lift to the tip. Avoid a high curl.
+
+Lock everything else to image 1. Same head and body proportions, same layered crown tufts, cheek fur, warm walnut coat, paws, lighting, warm peach studio background, and Blender-style finish. Keep the exact original composition, cameras, scales and action in all four cells. Top left relaxed upright from directly behind, top right happy springy stride to the right, bottom left startled forward trip with both paws out, bottom right grinning back over his shoulder showing both teeth. Keep the entire figure and tail inside each quadrant. No letters, borders, labels, comparison insets or new objects.
 ```
