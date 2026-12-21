@@ -371,3 +371,13 @@ Added a [quick review](reviews/ottie-trip.md#render-the-views) for testing chang
 The [first movie](../Art/Review/Ottie/Trip.mp4) and [side and rear replay](../Art/Review/Ottie/Trip-contacts.mp4) both passed all 480 timestamps at 60 fps. The slow portions hold each rendered pose for two or four frames. All 16 tiles of the [pose sheet](../Art/Review/Ottie/Trip-poses.png) matched. The largest movie error across the four views was 0.918 grayscale levels RMS out of 255 at 192 pixels square.
 
 **Resume** with the full [render and replay checks](reviews/ottie-trip.md#render-the-views) without `--quick`. Check the earlier animation scripts on the saved file and compare sample renders with the prior movies before handoff.
+
+### Trip | Coat clearance
+
+The four native views are at `d875de4`. In a fresh session, checked the saved Layout and Animation cameras, the two editable strips, the embedded guide and all ten new markers. The bar was visible at the snag and absent in the older previews. Swapping the two frames at the snag in memory made the replay comparison fail at the expected index.
+
+A box around the strands included empty space near the low bar. Projecting each strand along its own radial direction separated it from the cylinder. The [trip checker](../Art/Tools/check_ottie_trip.py) now bounds the curved handles and thickness. Raising the bar by 8 mm in memory triggered a failure at 866.875. The saved animation is unchanged.
+
+The full [trip check](reviews/ottie-trip.md#verification) passed on [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). The smallest lower bound on strand clearance was 5.695 mm at 866.875 across 177 samples. A denser check between 866 and 867 at 32 samples per frame found a lower bound of 5.584 mm at 866.90625. The largest hair anchor error through the preview was 0.000223 mm.
+
+**Resume** with the earlier clip checks and render comparisons. Full resolution output is under `.work/trip/`. Use [the renderer](reviews/ottie-trip.md#render-the-views) without `--quick` to resume a partial shot. Check and replace the preview movies only after the corresponding renders are complete.

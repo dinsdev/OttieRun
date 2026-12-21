@@ -115,7 +115,8 @@ open -a Blender Art/Characters/Ottie.blend
 # Inspect the rig once saved
 open -a Blender Art/Characters/Ottie-Rig.blend
 # Play Trip and Recovery at 831 through 926 or Slide at 734 through 829
-# Play the dodges at 506 through 625, Idle and Ready at 25 through 504 or Run at 1 through 24
+# Play Jump and Landing at 627 through 732 or the dodges at 506 through 625
+# Play Idle and Ready at 25 through 504 or Run at 1 through 24
 open -a Blender Art/Characters/Ottie-Animation.blend
 # Inspect the grove after Phase 2
 open -a Blender Art/World/Grove.blend
