@@ -4,7 +4,7 @@
 
 [Compare the side and rear views](../../Art/Review/Ottie/Trip-contacts.mp4). At 1.60 seconds the replay switches to quarter speed. Watch the left toes at 3.87 seconds, the right heel at 4.53 and the left heel at 5.00. From behind, follow the tail as it swings against the lean. The orange marks in the side view move with the ground. The normal left step returns at 7.60 seconds.
 
-[Watch the short loop](../../Art/Review/Ottie/Trip-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The preview loops **831 through 926** at 60 fps. Watch for two right footfalls in a row. The left toes catch the green bar between them.
+[Watch the short loop](../../Art/Review/Ottie/Trip-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and set the Timeline preview to **831 through 926**. Jump to 831 and press Space for the loop at 60 fps. Watch for two right footfalls in a row. The left toes catch the green bar between them.
 
 ## What to watch
 

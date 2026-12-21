@@ -59,10 +59,12 @@ def endpoints(action, duration, paths):
 
 
 def state(rig):
+    """Capture bone controls and scalar properties keyed on the rig itself."""
     return np.concatenate(
         [
             deform_matrices(rig).ravel(),
             [v for b in controls(rig) for _, _, v in channels(b)],
+            [v for v in rig.values() if isinstance(v, (float, int))],
         ]
     )
 
@@ -156,6 +158,11 @@ def playback(rig, body):
 
 def grip(t, g, rest):
     """Measure both temples in world space, also during release."""
+    return paw_gaps(t, g, rest, "LR" if GRIP[0] <= t <= GRIP[1] else "")
+
+
+def paw_gaps(t, g, rest, holding):
+    """Check both paws for clipping and measure each intended grip."""
     gaps = []
     for sign, side in ((1, "L"), (-1, "R")):
         pts, _, temple = geometry(bpy.data.objects["Temple." + side])
@@ -168,7 +175,7 @@ def grip(t, g, rest):
                 not g[2].overlap(surface) and not thumb.overlap(surface),
                 f"{name} clips paw {side} at {t}",
             )
-        if GRIP[0] <= t <= GRIP[1]:
+        if side in holding:
             _, _, i, distance = min(
                 (g[2].find_nearest(p) for p in pts), key=lambda hit: hit[3]
             )

@@ -8,7 +8,11 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-[Watch Ottie trip and recover](Art/Review/Ottie/Trip.mp4). He clips the low bar with his left toes, throws out both paws and [reaches for the ground](Art/Review/Ottie/Trip.png) with the same right foot he just pushed off. Follow the scramble in the [side and rear replay](Art/Review/Ottie/Trip-contacts.mp4). Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [loop](docs/reviews/ottie-trip.md).
+Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [tag reaction](docs/reviews/ottie-tag.md). A tap on the shoulder stops Ottie in his tracks. He looks back, grins and pushes his glasses up with one paw.
+
+![Ottie startles, brakes and straightens his glasses](Art/Review/Ottie/Tag-loop.webp)
+
+[Watch Ottie trip and recover](Art/Review/Ottie/Trip.mp4). He clips the low bar with his left toes, throws out both paws and [reaches for the ground](Art/Review/Ottie/Trip.png) with the same right foot he just pushed off. Follow the scramble in the [side and rear replay](Art/Review/Ottie/Trip-contacts.mp4). Set the Blender preview to frames 831 through 926 for the [loop](docs/reviews/ottie-trip.md).
 
 ![Ottie misses a step, catches himself and scrambles back into a run](Art/Review/Ottie/Trip-loop.webp)
 
@@ -34,7 +38,7 @@ Open [Ottie's rig in Blender](Art/Characters/Ottie-Rig.blend) to try the eleven 
 
 The [neutral model](Art/Characters/Ottie.blend) remains the reference for the coat and proportions. [Rotate Ottie in Quick Look](Art/Characters/Ottie.usdz), [watch the turntable](Art/Review/Ottie/Turntable.mp4) or [compare the model with the character sheet](docs/reviews/phase-1.md).
 
-The [tag reaction](docs/PHASES.md#ottie-in-motion) is the last action planned for Phase 1. The forest follows in Phase 2 and Unity development starts in Phase 3. There is no playable build yet.
+The [Phase 1 guide](docs/reviews/phase-1.md#motion-previews) lists all eleven Blender actions. The forest follows in Phase 2 and Unity development starts in Phase 3. There is no playable build yet.
 
 ## Project notes
 

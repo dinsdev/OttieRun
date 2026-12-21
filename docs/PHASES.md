@@ -15,7 +15,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ## Phase 1
 
-**Build Phase 1** is entirely about Ottie. Start with the [canonical portrait](RESEARCH.md#source-portrait), [likeness notes](RESEARCH.md#otties-likeness) and [Ottie brief](PLAN.md#ottie). Use Blender for the editable model. Leave the environment, Luna and Unity for later phases. Review the [in-place run](reviews/ottie-run.md), [Idle and Ready](reviews/ottie-ready.md), [left and right dodges](reviews/ottie-dodge.md), [Jump and Landing](reviews/ottie-jump.md), the [feet-first slide](reviews/ottie-slide.md) and [Trip and Recovery](reviews/ottie-trip.md) when continuing step 3 of [Ottie in motion](#ottie-in-motion).
+**Build Phase 1** is entirely about Ottie. Start with the [canonical portrait](RESEARCH.md#source-portrait), [likeness notes](RESEARCH.md#otties-likeness) and [Ottie brief](PLAN.md#ottie). Use Blender for the editable model. Leave the environment, Luna and Unity for later phases. The [playback guide](reviews/phase-1.md#motion-previews) lists all eleven actions, from the in-place run through the tag reaction.
 
 1. Generate simplified design options from the portrait. Compare the face, glasses, proportions, coat and rear silhouette with Din. Refine the chosen direction before detailed modeling. Save the reference path, prompts and selected views in `Art/Concept/Ottie/`.
 2. Make a consistent front, side, back and three-quarter sheet. Model the complete character in a neutral pose. Shape the face, paws, tail and frames as editable geometry. Finish the materials, UVs and textures. Leave joints and the tail base easy to deform later.
@@ -27,7 +27,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ### Ottie in motion
 
-Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Preserve the [unkeyed rig](../Art/Characters/Ottie-Rig.blend) and [neutral model](../Art/Characters/Ottie.blend). Rerun the [source checks](reviews/phase-1.md#verification), [rig checks](reviews/ottie-rig.md#verify-the-rig), [run checks](reviews/ottie-run.md#reproduce-the-review), [Idle and Ready checks](reviews/ottie-ready.md#verification), [dodge checks](reviews/ottie-dodge.md#verification), [jump checks](reviews/ottie-jump.md#verification), [slide checks](reviews/ottie-slide.md#verification) and [trip checks](reviews/ottie-trip.md#verification) before adding actions. Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
+Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Preserve the [unkeyed rig](../Art/Characters/Ottie-Rig.blend) and [neutral model](../Art/Characters/Ottie.blend). Rerun the [source checks](reviews/phase-1.md#verification), [rig checks](reviews/ottie-rig.md#verify-the-rig) and [all seven motion checks](reviews/ottie-tag.md#verification) before editing actions. Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
 
 1. Rig and skin a separate copy in `Art/Characters/Ottie-Rig.blend`. Test the shoulders, hips, paws, spine, tail and face in extreme poses. Check the [groom](reviews/phase-1.md#how-the-coat-works) follows the skin and the rigid glasses clear the eyes.
 2. Start with an in-place run cycle. Check planted feet against moving ground from the side. Review the tail swing and heel visibility in the small rear view. Record stride length, frame rate and contact frames.
@@ -75,7 +75,7 @@ Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-An
 
 ## Phase 5
 
-**Build Phase 5** uses [Phase 1](#ottie-in-motion) `Art/Characters/Ottie-Rig.blend`, the [Luna and animation brief](PLAN.md#luna-and-motion) and [Phase 4](#phase-4) speed and chase timings.
+**Build Phase 5** uses the Phase 1 [posing rig](../Art/Characters/Ottie-Rig.blend) and [animation copy](../Art/Characters/Ottie-Animation.blend), the [Luna and animation brief](PLAN.md#luna-and-motion) and [Phase 4](#phase-4) speed and chase timings. See the [Tag handoff](reviews/ottie-tag.md#timing-for-integration) for the shoulder target and facial shapes.
 
 - Design Luna in profile and from behind, then model and texture her in `Art/Characters/Luna.blend`. Rig Luna and use Ottie's existing rig and actions. Preserve both Phase 1 sources. Test one in-place stride on each Generic rig before importing the remaining clips. Inspect the contact foot and shadow at running speed in Unity.
 - Match Ottie's clips to the tested gameplay timings. Give Luna a crouch, bound and tag. Integrate and compare the same input trace before and after the swap.
@@ -114,6 +114,7 @@ Open each saved Blender source for inspection when its phase produces it and aga
 open -a Blender Art/Characters/Ottie.blend
 # Inspect the rig once saved
 open -a Blender Art/Characters/Ottie-Rig.blend
+# Press Space for the Tag preview at 928 through 1107
 # Play Trip and Recovery at 831 through 926 or Slide at 734 through 829
 # Play Jump and Landing at 627 through 732 or the dodges at 506 through 625
 # Play Idle and Ready at 25 through 504 or Run at 1 through 24

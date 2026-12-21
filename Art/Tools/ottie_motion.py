@@ -44,17 +44,18 @@ class RunTransition:
         for i in range(len(value)):
             self.key(name, prop, i, [(t, r[i]) for t, r in rotations])
 
-    def foot(self, side, strikes, air, *, glide=None, heights=None):
+    def foot(self, side, strikes, air, *, glide=None, heights=None, ground_speeds=None):
         """Roll on the ground at belt speed and key the ankle during flight.
 
         Air rows give time, outward spread, ankle Y and Z in mm, total pitch
         and remaining toe roll in degrees. An optional height in meters raises
-        the whole path during a jump. Glide supplies the slide's heel poses.
+        the whole path during a jump. Glide supplies other ground poses,
+        with optional Y speeds in meters per frame for a braking step.
         """
         sign = 1 if side == "L" else -1
         ankle, ball = Vector(LEG[2]), Vector(LEG[3])
         path = dict(glide or {})
-        speeds = {}
+        speeds = dict(ground_speeds or {})
         for start in strikes:
             for j, heel, roll in ((0, -14, 0), (1, 0, 0), (2, 0, 9), (3, 0, 34)):
                 path[start + j] = (

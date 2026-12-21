@@ -1,4 +1,4 @@
-"""Checks shared by actions that leave and rejoin the running stride."""
+"""Checks shared by actions that start from the running stride."""
 
 from itertools import pairwise
 
@@ -29,7 +29,7 @@ def seam(left, right):
         check(abs(before - after) < 1e-5, f"{label} tangent {before} to {after}")
 
 
-def playback(rig, body, track_name, camera, segments):
+def playback(rig, body, track_name, camera, segments, *, loop=True, properties=()):
     """Compare every preview frame to its action, including both sides of cuts.
 
     Each segment gives the action name, scene start and exclusive stop,
@@ -59,11 +59,18 @@ def playback(rig, body, track_name, camera, segments):
         check(left[2] == right[1], "Gap between strips")
         seam(bpy.data.actions[left[0]], bpy.data.actions[right[0]])
     run = bpy.data.actions["Run"]
-    for name, start, end, _, _, _ in segments[1:-1]:
+    expected = {(c.data_path, c.array_index) for c in curves(run)}
+    expected.update((f'["{key}"]', 0) for key in properties)
+    actions = segments[1:-1] if loop else segments[1:]
+    for name, start, end, _, _, _ in actions:
         a = bpy.data.actions[name]
         last = end - start + 1
         check(not a.use_cyclic and tuple(a.frame_range) == (1, last), name + " range")
-        check(len(curves(a)) == len(curves(run)), name + " channels")
+        check(
+            len(curves(a)) == len(expected)
+            and {(c.data_path, c.array_index) for c in curves(a)} == expected,
+            name + " channels",
+        )
         for c in curves(a):
             check(
                 c.is_valid
@@ -77,7 +84,14 @@ def playback(rig, body, track_name, camera, segments):
         sample(f)
         saved[f] = state(rig)
         check(scene.camera.name == camera, f"Camera at {f}")
-    check(np.max(np.abs(saved[first] - saved[stop])) < 1e-5, "Closing pose")
+    if loop:
+        check(np.max(np.abs(saved[first] - saved[stop])) < 1e-5, "Closing pose")
+    else:
+        for c in curves(bpy.data.actions[segments[-1][0]]):
+            p = c.keyframe_points[-1]
+            check(
+                abs(p.handle_left.y - p.co.y) < 1e-6, "Moving end pose " + c.data_path
+            )
     anim.use_nla = False
     test_pose(rig, "Rest")
     rest = positions(body)

@@ -76,10 +76,11 @@ def pixels(image, rows, cols):
 class Replay:
     """One real-time pass, followed by four times its length in replays."""
 
-    def __init__(self, name, hero, start, end, keys):
+    def __init__(self, name, hero, start, end, keys, *, webp_all_keyframes=False):
         self.name = name
         self.hero = hero
         self.quick = False
+        self.webp_all_keyframes = webp_all_keyframes
         self.work = Path(__file__).resolve().parents[2] / ".work" / name.lower()
         self.out = self.work / "review"
         self.live = end + 1 - start
@@ -173,17 +174,12 @@ class Replay:
                 + ["-vf", vf, "-fps_mode", "passthrough", f"{folder}/%04d.png"],
                 check=True,
             )
-            cmd = [
-                "img2webp",
-                "-loop",
-                "0",
-                "-sharp_yuv",
-                "-lossy",
-                "-q",
-                "91",
-                "-m",
-                "6",
-            ]
+            cmd = ["img2webp", "-loop", "0"]
+            if self.webp_all_keyframes:
+                # An orbit changes the light across the whole backdrop. Reusing
+                # patches from earlier frames leaves the old gradient behind.
+                cmd.extend(["-kmin", "0", "-kmax", "1"])
+            cmd.extend(["-sharp_yuv", "-lossy", "-q", "91", "-m", "6"])
             for i, (start, end) in enumerate(pairwise(times), 1):
                 cmd.extend(["-d", str(end - start), f"{folder}/{i:04d}.png"])
             subprocess.run(cmd + ["-o", movie], check=True)
