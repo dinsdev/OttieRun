@@ -651,3 +651,11 @@ The clearance, ground contact and rebuild checks passed. Checksums of all four f
 Found while comparing soles: the approved feet have a jagged brown patch in the middle of each sole, where the texture closes. Left as is because the model is approved.
 
 **Resume** with Din's review of the study. Rig, skin and actions are untouched. Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
+
+## 2026-12-21 | Ottie film character study, full body
+
+Din approved the study's direction and asked to continue. Added the left hind paw, both hands, a thicker neck and layered fur to the same [study](reviews/ottie-film-study.md). Both new soles replace the patchy texture noted above. The approved model still has it.
+
+Rejected two drafts. Thin fingers looked unsettling, so the hands are chubby. Flattening the nape tufts removed the approved cream V, so it returned as a fur marking. The checks passed, two builds matched and the four approved character files are unchanged.
+
+**Resume** with Din's review of the full body and the decision to replace the approved Ottie. Replacing him reopens the Phase 1 rig, skinning and all eleven actions. Test a lighter coat on an iPhone before relying on this fur in the game. Phase 2B still awaits its own review.

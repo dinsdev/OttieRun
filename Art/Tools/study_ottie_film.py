@@ -1,4 +1,4 @@
-"""Film character study: eyes, nose, whiskers and Ottie's right hind paw.
+"""Film character study: face, paws, neck and layered fur.
 
 Run on the approved Ottie.blend. `build` saves a separate copy and never writes
 to the source. `render` draws the open file, so the same cameras and lights
@@ -15,10 +15,20 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 from ottie_coat import mix, packed_image, rgb, soft
-from ottie_groom import SCATTER_TINT, attach, grow, normalize, protection, roots
+from ottie_groom import (
+    SCATTER_TINT,
+    array,
+    attach,
+    comb,
+    grow,
+    normalize,
+    protection,
+    roots,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "Art" / "Characters" / "Ottie.blend"
@@ -27,9 +37,6 @@ UNIT = 500  # Drawing units per meter, as in build_ottie.py.
 SIDES = ((-1, "R"), (1, "L"))
 BALL = np.array([54.0, -94.0, 436.0])
 RADII = np.array([36.0, 29.0, 31.0])
-# The tail hides the left paw from the chase camera, so rebuild the right one.
-PAW, PAW_SIDE = -1, "R"
-MIRROR = np.array([PAW, 1, 1])
 IRIS = np.array([50.5, 435.0])
 IRIS_R = 20.0
 
@@ -648,19 +655,63 @@ def extract(field, low, high, step):
     return pts, faces
 
 
-def paw():
-    # Tuck the approved foot inside the new one. Its fur gives way at the ankle.
+DIGITS = [
+    # Three fingers and a thumb, hanging with the palm toward the thigh.
+    ((136, -38, 174), (138, -42, 165), (134.5, -43.5, 159)),
+    ((138, -26, 173), (140.5, -26.5, 162), (136.5, -27, 155)),
+    ((136, -14, 174), (138, -10.5, 165), (134.5, -9.5, 159)),
+    ((130, -38, 188), (124.5, -46, 182), (121, -48.5, 176)),
+]
+
+
+def hand_field(p):
+    d = capsule(p, (128, -14, 214), (135, -24, 188), 20.5, 17.5)
+    d = smin(d, ellipsoid(p, (135, -26, 182), (17, 21.5, 18)), 9)
+    digits = None
+    for i, (base, knuckle, tip) in enumerate(DIGITS):
+        slim = 0.8 if i == 3 else 0
+        t = smin(
+            capsule(p, base, knuckle, 10.5 - slim, 10.2 - slim),
+            capsule(p, knuckle, tip, 10.2 - slim, 9.6 - slim),
+            3,
+        )
+        digits = t if digits is None else smin(digits, t, 1.8)
+    return smin(d, digits, 6)
+
+
+def vertex_uv(data):
+    uv = np.zeros((len(data.vertices), 2), np.float32)
+    loops = array(data.loops, "vertex_index", 1, np.int32)[:, 0]
+    uv[loops] = array(data.uv_layers.active.uv, "vector", 2)
+    return uv
+
+
+def on_arm(uv):
+    return (uv[:, 0] > 0.47) & (uv[:, 1] > 0.285) & (uv[:, 1] < 0.52)
+
+
+def tuck_limbs():
+    """Hide the approved feet and mittens inside the new paws."""
     body = bpy.data.objects["Ottie | continuous coat"]
     offset = np.array(body.location)
-    for v in body.data.vertices:
-        x, y, z = (np.array(v.co) + offset) * UNIT * MIRROR
-        if x > 4 and y < 80 and z < 50:
+    arm = on_arm(vertex_uv(body.data))
+    for v, is_arm in zip(body.data.vertices, arm):
+        p = (np.array(v.co) + offset) * UNIT
+        flip = np.array([1 if p[0] > 0 else -1, 1, 1])
+        x, y, z = p * flip
+        if is_arm and z < 200:
+            k = 1 - 0.5 * float(soft(202, 184, z))
+            q = np.array([134 + (x - 134) * k, -25 + (y + 25) * k, max(z, 172)])
+        elif not is_arm and x > 4 and y < 80 and z < 50:
             k = 1 - 0.42 * float(soft(50, 34, z))
-            q = np.array([62 + (x - 62) * k, 0 + y * k, 9 + z * 0.82])
-            v.co = q * MIRROR / UNIT - offset
-    for i in (1, 2, 3):
-        bpy.data.objects.remove(bpy.data.objects[f"Toe {i}.{PAW_SIDE}"])
+            q = np.array([62 + (x - 62) * k, y * k, 9 + z * 0.82])
+        else:
+            continue
+        v.co = q * flip / UNIT - offset
 
+
+def paws():
+    tuck_limbs()
     skin = surface("Mocha | film paw", "56301f", Roughness=0.62, Subsurface_Weight=0.06)
     pad = pebbled(
         surface(
@@ -678,33 +729,69 @@ def paw():
         "Horn | claws", "3a2620", Roughness=0.3, Coat_Weight=0.25, Coat_Roughness=0.2
     )
     group = "Coat and paws"
+    shapes = {
+        "Film foot": (
+            *extract(foot_field, (10, -118, -4), (130, 62, 74), 1.3),
+            skin,
+        ),
+        "Ball pad": (
+            *extract(big_pad_field, (24, -72, -3), (110, -16, 14), 0.9),
+            pad,
+        ),
+        "Film hand": (
+            *extract(hand_field, (100, -64, 130), (164, 14, 240), 1.2),
+            skin,
+        ),
+    }
 
-    def sculpt(name, field, low, high, step, mat):
-        points, faces = extract(field, low, high, step)
-        return mesh(f"{name}.{PAW_SIDE}", points * MIRROR, faces, mat, group)
+    def blob(name, center, radii, step=0.8):
+        center, radii = np.array(center, float), np.array(radii, float)
+        margin = radii + 3
+        shapes[name] = (
+            *extract(
+                lambda p: ellipsoid(p, center, radii),
+                center - margin,
+                center + margin,
+                step,
+            ),
+            pad,
+        )
 
-    foot = sculpt("Film paw", foot_field, (10, -118, -4), (130, 62, 74), 1.3, skin)
-    sculpt("Ball pad", big_pad_field, (24, -72, -3), (110, -16, 14), 0.9, pad)
+    claws = {}
+    t = np.linspace(0, 1, 9)
     for i, (_, _, (x, y, _)) in enumerate(TOES):
-
-        def toe_pad(p, x=x, y=y):
-            return ellipsoid(p, (x, y + 5.5, 3.6), (7.4, 8.4, 3.5))
-
-        low, high = (x - 11, y - 8, -3), (x + 11, y + 18, 10)
-        sculpt(f"Toe pad {i + 1}", toe_pad, low, high, 0.8, pad)
+        blob(f"Toe pad {i + 1}", (x, y + 5.5, 3.6), (7.4, 8.4, 3.5))
         lean = (x - 67) / 260
-        t = np.linspace(0, 1, 9)
         path = np.column_stack(
             (x + lean * 14 * t, y - 8.5 - 8 * t, 18 + 0.8 * t - 5.5 * t**2)
         )
-        tube(
-            f"Claw {i + 1}.{PAW_SIDE}",
-            path * MIRROR,
-            2.35 * np.sqrt(1 - 0.93 * t**2.6),
-            horn,
-            group,
-        )
-    return foot
+        claws[f"Claw {i + 1}"] = (path, 2.35)
+    blob("Palm pad", (119.8, -27, 181), (4, 11, 9))
+    for i, (_, knuckle, tip) in enumerate(DIGITS):
+        name = "Thumb" if i == 3 else f"Finger {i + 1}"
+        aim = np.array(tip, float) - knuckle
+        aim /= np.linalg.norm(aim)
+        blob(f"{name} pad", np.array(tip) + [-7.4, 0, 0.5], (3, 5.4, 5.6), 0.6)
+        # Nails leave the back of each fingertip and curl toward the palm.
+        start = np.array(tip) + aim * 6.8 + [3.4, 0, 0]
+        path = start + aim * (5.0 * t)[:, None] - np.outer(2.6 * t**2, [1, 0, 0])
+        claws[f"{name} claw"] = (path, 1.6)
+    feet, hands = [], []
+    for s, side in SIDES:
+        flip = np.array([s, 1, 1])
+        for i in (1, 2, 3):
+            bpy.data.objects.remove(bpy.data.objects[f"Toe {i}.{side}"])
+        bpy.data.objects.remove(bpy.data.objects[f"Thumb.{side}"])
+        for name, (points, faces, mat) in shapes.items():
+            obj = mesh(f"{name}.{side}", points * flip, faces, mat, group)
+            if name == "Film foot":
+                feet.append(obj)
+            elif name == "Film hand":
+                hands.append(obj)
+        for name, (path, r) in claws.items():
+            radius = r * np.sqrt(1 - 0.93 * t**2.6)
+            tube(f"{name}.{side}", path * flip, radius, horn, group)
+    return feet, hands
 
 
 # Fur for the new surfaces
@@ -719,7 +806,7 @@ def cull(name, keep):
 
 
 def curve_points(obj):
-    """Root to tip points per curve. Every approved strand has four."""
+    """Root to tip points per curve. Every coat strand has four."""
     raw = np.empty(len(obj.data.points) * 3, np.float32)
     obj.data.position_data.foreach_get("vector", raw)
     world = np.array(obj.matrix_world)
@@ -728,23 +815,40 @@ def curve_points(obj):
     ) * UNIT
 
 
+def set_points(obj, strands):
+    world = np.array(obj.matrix_world)
+    local = (strands.reshape(-1, 3) / UNIT - world[:3, 3]) @ world[:3, :3]
+    # Steps of 4 micrometers compress far better and stay invisible.
+    local = np.round(local * 2**18) / 2**18
+    obj.data.position_data.foreach_set("vector", local.astype(np.float32).ravel())
+
+
+def curve_uv(obj):
+    return array(obj.data.attributes["surface_uv_coordinate"].data, "vector", 2)
+
+
+def tints(obj):
+    return array(obj.data.attributes["Tint"].data, "color", 4)
+
+
+def nearest(points, queries):
+    tree = KDTree(len(points))
+    for i, p in enumerate(points):
+        tree.insert(p, i)
+    tree.balance()
+    return np.array([tree.find(p)[1] for p in queries])
+
+
 def clump(strands, size, amount, rng):
     """Draw nearby tips together into the small damp points an otter's coat makes."""
     anchor = strands[:, 0]
     picks = anchor[rng.choice(len(anchor), max(1, int(len(anchor) / size)), False)]
-    from mathutils.kdtree import KDTree
-
-    tree = KDTree(len(picks))
-    for i, p in enumerate(picks):
-        tree.insert(p, i)
-    tree.balance()
-    owner = np.array([tree.find(p)[1] for p in anchor])
-    pull = picks[owner] - anchor
+    pull = picks[nearest(picks, anchor)] - anchor
     t = np.linspace(0, 1, strands.shape[1])[None, :, None] ** 1.4
     return strands + pull[:, None] * t * amount
 
 
-def new_fur(obj, density, length, flow, tint, mat, clear, rng):
+def new_fur(obj, density, length, flow, tint, mat, clear, rng, bunch=0.42):
     graph = bpy.context.evaluated_depsgraph_get()
     root, n, uv, _ = roots(obj, graph, rng, density)
     size = length(root, n)
@@ -752,7 +856,7 @@ def new_fur(obj, density, length, flow, tint, mat, clear, rng):
     tangent = normalize(tangent - np.sum(tangent * n, axis=1, keepdims=True) * n)
     strands, radii, value = grow(root, n, tangent, size, 60, rng)
     keep = (size > 0.8) & (strands[:, :, 2].min(axis=1) > 0.5)
-    strands, radii = clump(strands[keep], 9, 0.42, rng), radii[keep]
+    strands, radii = clump(strands[keep], 9, bunch, rng), radii[keep]
     color = tint(root[keep]) * value[keep, None] * SCATTER_TINT
     ok = clear(strands)
     if not ok.any():
@@ -770,20 +874,241 @@ def new_fur(obj, density, length, flow, tint, mat, clear, rng):
     return int(ok.sum())
 
 
-def coat(lids, foot):
+def layer(obj, zone, density, mat, clear, rng, *, size, width, shade, spread=0.0):
+    """Add one more kind of hair along the approved comb."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    root, n, uv, flow = roots(obj, graph, rng, density)
+    old = bpy.data.objects["Fur | " + obj.name.split(" | ")[0]]
+    tangent, length, curvature = comb(zone, root, n, uv, flow)
+    length = size(length, uv)
+    if spread:
+        tangent = normalize(
+            tangent + spread * rng.standard_normal(root.shape) + 0.1 * n
+        )
+    strands, radii, value = grow(root, n, tangent, length, curvature, rng)
+    keep = (length > 1.2) & (strands[:, :, 2].min(axis=1) > 0.6)
+    keep[keep] = clear(strands[keep])
+    if zone == "body":
+        keep &= ~replaced(root, uv)
+    source = nearest(curve_points(old)[:, 0], root[keep])
+    color = shade(tints(old)[source, :3]) * value[keep, None]
+    attach(
+        obj,
+        bpy.data.collections["Groom"],
+        mat,
+        strands[keep],
+        radii[keep] * width,
+        np.clip(color, 0, 0.98),
+        uv[keep],
+        n[keep],
+    )
+    return int(keep.sum())
+
+
+def replaced(p, uv):
+    """Coat that belonged to the approved feet and mittens."""
+    foot = (np.abs(p[:, 0]) > 4) & (p[:, 1] < 80) & (p[:, 2] < 45)
+    return foot | (on_arm(uv) & (p[:, 2] < 198))
+
+
+def thicken(p):
+    """Widen the neck into the head. Fades out over the shoulders."""
+    axis = np.array([0, 3])
+    out = p[..., :2] - axis
+    r = np.linalg.norm(out, axis=-1, keepdims=True)
+    z = p[..., 2:]
+    push = 19 * soft(232, 306, z) * soft(128, 74, r)
+    q = p.copy()
+    q[..., :2] += out / np.maximum(r, 1) * push
+    return q
+
+
+def sink(p):
+    out = p[..., :2] - np.array([0, -10])
+    q = p.copy()
+    drop = 13 * soft(368, 335, p[..., 2:])
+    q[..., :2] -= out / np.linalg.norm(out, axis=-1, keepdims=True) * drop
+    return q
+
+
+def neck():
+    body = bpy.data.objects["Ottie | continuous coat"]
+    offset = np.array(body.location) * UNIT
+    co = array(body.data.vertices, "co", 3) * UNIT + offset
+    co = (thicken(co) - offset) / UNIT
+    body.data.vertices.foreach_set("co", co.astype(np.float32).ravel())
+    body.data.update()
+    for obj in bpy.data.collections["Groom"].objects:
+        if obj.parent == body:
+            set_points(obj, thicken(curve_points(obj)))
+
+
+def soften_colors(rng):
+    """Trade tints between neighbors so markings meet hair by hair."""
+    coat = [
+        o
+        for o in bpy.data.collections["Groom"].objects
+        if o.parent.name.startswith(("Ottie", "Head", "Bib"))
+    ]
+    base = [o for o in coat if not o.name.endswith(tuple(f".{i:03}" for i in range(9)))]
+    points = np.concatenate([curve_points(o)[:, 0] for o in base])
+    color = np.concatenate([tints(o) for o in base])
+    tree = KDTree(len(points))
+    for i, p in enumerate(points):
+        tree.insert(p, i)
+    tree.balance()
+
+    def pick(root):
+        collar = soft(268, 306, root[:, 2]) * soft(366, 338, root[:, 2])
+        jitter = rng.standard_normal(root.shape) * 4.0
+        jitter[:, 2] += rng.standard_normal(len(root)) * 17 * collar
+        found = color[[tree.find(p)[1] for p in root + jitter], :3]
+        # The approved cream V at the nape is now a marking in the fur.
+        x, y, z = (root + 0.8 * rng.standard_normal(root.shape) * [4, 1, 5]).T
+        inside = soft(-5, 5, 58 * np.clip((z - 262) / 62, 0, 1) - np.abs(x))
+        inside *= soft(15, 40, y) * soft(258, 268, z) * soft(366, 350, z)
+        return mix(found, linear("df9a6b") * SCATTER_TINT, 0.88 * inside)
+
+    for obj in base:
+        mixed = tints(obj)
+        mixed[:, :3] = pick(curve_points(obj)[:, 0])
+        obj.data.attributes["Tint"].data.foreach_set("color", mixed.ravel())
+    return pick
+
+
+def coat(lids, feet, hands):
     rng = np.random.default_rng(2112)
+    groom = bpy.data.collections["Groom"].objects
     mat = bpy.data.objects["Fur | Ottie"].active_material
+    guard = mat.copy()
+    guard.name = "Guard hair"
+    gloss = next(q for q in guard.node_tree.nodes if q.type == "BSDF_HAIR_PRINCIPLED")
+    gloss.inputs["Roughness"].default_value = 0.3
+    gloss.inputs["Radial Roughness"].default_value = 0.4
     bpy.context.view_layer.update()
     graph = bpy.context.evaluated_depsgraph_get()
     groups = [bpy.data.collections[n].objects for n in ("Eyes", "Glasses")]
     hard = [o for g in groups for o in g if not o.name.startswith(("Upper", "Lower"))]
-    hard.append(bpy.data.objects["Nose"])
+    hard += [
+        o
+        for o in bpy.data.collections["Face"].objects
+        if o.name.startswith(("Nose", "Smile", "Incisor", "Follicle"))
+    ]
     clear = protection(graph, hard)
     for name in ("Fur | Head", "Fur | Muzzle.R", "Fur | Muzzle.L"):
         print("Culled", name, cull(name, clear(curve_points(bpy.data.objects[name]))))
-    body = curve_points(bpy.data.objects["Fur | Ottie"])[:, 0]
-    old = (PAW * body[:, 0] > 4) & (body[:, 1] < 80) & (body[:, 2] < 45)
-    print("Culled ankle", cull("Fur | Ottie", ~old))
+    body_fur = bpy.data.objects["Fur | Ottie"]
+    gone = replaced(curve_points(body_fur)[:, 0], curve_uv(body_fur))
+    print("Culled limbs", cull("Fur | Ottie", ~gone))
+
+    # Shorten the shins toward the paws, then gather every tip into clumps.
+    strands = curve_points(body_fur)
+    root = strands[:, :1]
+    shin = 0.42 + 0.58 * soft(44, 96, root[..., 2:])
+    shin = np.where(root[..., 1:2] < 80, shin, 1)
+    set_points(body_fur, root + (strands - root) * shin)
+    originals = [o for o in groom if o.data.curves]
+    for obj in originals:
+        zone = obj.parent.active_material.name.split(" | ")[-1]
+        if zone in ("body", "mask", "cheeks", "nape", "crown"):
+            set_points(obj, clump(curve_points(obj), 15, 0.36, rng))
+
+    # Pale underfur fills the gaps. Sparse dark guard hairs break the surface.
+    cream = linear("dba377")
+    for obj, zone in (
+        (body_fur.parent, "body"),
+        (bpy.data.objects["Head | face and nape"], "mask"),
+    ):
+        down = layer(
+            obj,
+            zone,
+            0.15,
+            mat,
+            clear,
+            rng,
+            size=lambda length, uv: 0.5 * length,
+            width=1.25,
+            shade=lambda c: np.maximum(c * 0.78 + cream * 0.2, c * 0.97),
+        )
+        long = layer(
+            obj,
+            zone,
+            0.05,
+            guard,
+            clear,
+            rng,
+            size=lambda length, uv: np.where(length > 6, 1.55 * length, 0),
+            width=0.95,
+            shade=lambda c: c * (0.6 + 0.36 * soft(0.16, 0.42, c[:, 1:2])),
+        )
+        print("Underfur and guard hairs", obj.name, down, long)
+
+    # Fray the crown, cheeks and nape so the locks stop reading as carved.
+    frayed = 0
+    for obj in originals:
+        zone = obj.parent.active_material.name.split(" | ")[-1]
+        if zone not in ("cheeks", "nape", "crown"):
+            continue
+        # Keep the swept crown crisp. Let the cheeks and nape feather out.
+        loose = zone != "crown"
+        reach = 16 if loose else 10
+        frayed += layer(
+            obj.parent,
+            zone,
+            0.4 if loose else 0.2,
+            mat,
+            clear,
+            rng,
+            size=lambda length, uv, k=reach: k * soft(0.28, 0.6, uv[:, 1]),
+            width=0.9,
+            shade=lambda c: c,
+            spread=0.2 if loose else 0.09,
+        )
+    print("Frayed lock hairs", frayed)
+
+    # Sink the nape tufts so their fur, not their edges, carries the pale V.
+    for obj in groom:
+        if not obj.parent.name.startswith("Bib"):
+            continue
+        set_points(obj, sink(curve_points(obj)))
+    for obj in bpy.data.objects:
+        if obj.type == "MESH" and obj.name.startswith("Bib"):
+            offset = np.array(obj.matrix_world.translation) * UNIT
+            for v in obj.data.vertices:
+                v.co = (sink(np.array(v.co) * UNIT + offset) - offset) / UNIT
+    neck()
+    pick = soften_colors(rng)
+
+    def collar_length(p, n):
+        rise = p[:, 2]
+        return 17 * soft(286, 312, rise) * soft(352, 338, rise)
+
+    def outward_down(p):
+        return np.column_stack(
+            (p[:, 0] * 0.006, (p[:, 1] - 3) * 0.006, -np.ones(len(p)))
+        )
+
+    def jaw_length(p, n):
+        # Leave the chin short beneath the smile.
+        back = soft(-62, -8, p[:, 1])
+        return 19 * back * soft(372, 348, p[:, 2])
+
+    for obj, length in (
+        (body_fur.parent, collar_length),
+        (bpy.data.objects["Head | face and nape"], jaw_length),
+    ):
+        count = new_fur(
+            obj,
+            0.75,
+            length,
+            outward_down,
+            lambda p: pick(p) / SCATTER_TINT,
+            mat,
+            clear,
+            rng,
+            0.3,
+        )
+        print("Collar hairs", obj.name, count)
 
     def lid_length(p, n):
         q = (p * [np.sign(p[:, 0].mean()), 1, 1] - BALL) / RADII
@@ -811,37 +1136,49 @@ def coat(lids, foot):
     claws = [
         o
         for o in bpy.data.collections["Coat and paws"].objects
-        if o.name.startswith(("Claw", "Toe pad", "Ball pad"))
+        if "law" in o.name or " pad" in o.name
     ]
     clear_paw = protection(graph, claws)
 
-    def paw_length(p, n):
+    def foot_length(p, n):
         top = soft(-0.55, -0.1, n[:, 2]) * soft(3, 8, p[:, 2])
         toe = soft(-52, -78, p[:, 1])
         return top * (6.2 - 3.0 * toe + 4.5 * soft(30, 48, p[:, 2]))
 
-    def paw_flow(p):
+    def foot_flow(p):
         # Forward over the toes, straight down around the heel.
         heel = soft(-5, 22, p[:, 1])
+        x = p[:, 0] - np.sign(p[:, 0]) * 67
+        return np.column_stack((x * 0.009, -1 + 0.85 * heel, -0.12 - 0.88 * heel))
+
+    def foot_tint(p):
+        top = soft(8, 50, p[:, 2]) * soft(-95, -20, p[:, 1])
+        return mix(linear("633524"), linear("8a482e"), top)
+
+    def hand_length(p, n):
+        palm = soft(0.35, 0.75, -n[:, 0] * np.sign(p[:, 0])) * soft(200, 190, p[:, 2])
+        return (2.7 + 5.5 * soft(172, 206, p[:, 2])) * (1 - palm)
+
+    def hand_flow(p):
         return np.column_stack(
-            ((p[:, 0] - PAW * 67) * 0.009, -1 + 0.85 * heel, -0.12 - 0.88 * heel)
+            (np.zeros(len(p)), np.full(len(p), -0.12), -np.ones(len(p)))
         )
 
-    count = new_fur(
-        foot,
-        2.1,
-        paw_length,
-        paw_flow,
-        lambda p: mix(
-            linear("633524"),
-            linear("8a482e"),
-            soft(8, 50, p[:, 2]) * soft(-95, -20, p[:, 1]),
-        ),
-        mat,
-        clear_paw,
-        rng,
-    )
-    print("Paw hairs", count)
+    def hand_tint(p):
+        return mix(linear("633524"), linear("85442d"), soft(158, 206, p[:, 2]))
+
+    for obj in feet:
+        count = new_fur(
+            obj, 1.7, foot_length, foot_flow, foot_tint, mat, clear_paw, rng
+        )
+        print("Foot hairs", obj.name, count)
+    for obj in hands:
+        count = new_fur(
+            obj, 1.7, hand_length, hand_flow, hand_tint, mat, clear_paw, rng
+        )
+        print("Hand hairs", obj.name, count)
+    for obj in groom:
+        set_points(obj, curve_points(obj))
 
 
 # Comparison views
@@ -854,6 +1191,9 @@ def cameras():
         ("Study eye", (0.30, -1, 0.06), (0.108, -0.22, 0.872), 0.17),
         ("Study nose", (0.55, -1, 0.02), (0.03, -0.27, 0.79), 0.24),
         ("Study paw", (-0.35, -1, 0.45), (-0.134, -0.05, 0.05), 0.42),
+        ("Study hand", (-0.5, -1, 0.1), (-0.27, -0.06, 0.36), 0.3),
+        ("Study neck", (1, 0.35, 0.05), (0, 0, 0.64), 0.62),
+        ("Study back", (0.35, 1, 0.12), (0, 0.05, 0.78), 0.95),
         ("Study sole", (-0.25, -0.55, -1), (-0.134, -0.05, 0.03), 0.36),
     ]:
         if name in bpy.data.objects:
@@ -926,10 +1266,13 @@ def check():
                 "Lower lid",
                 "Tear line",
                 "Nose",
-                "Film paw",
+                "Film",
                 "Ball pad",
                 "Toe pad",
                 "Claw",
+                "Palm pad",
+                "Finger",
+                "Thumb",
             )
         )
     ]
@@ -949,14 +1292,21 @@ def check():
         print(f"Cornea.{side} to frame: {gap / UNIT * 1000:.1f} mm")
         if trees[f"Iris.{side}"].overlap(trees[f"Cornea.{side}"]):
             failed.append(f"Iris.{side} pierces its cornea")
+    lowest = {}
     for name in trees:
-        if name.startswith(("Film paw", "Ball pad", "Toe pad", "Claw")):
+        if name.startswith(("Film foot", "Ball pad", "Toe pad", "Claw")):
             low = points(objects[name])[:, 2].min()
-            print(f"{name} lowest point: {low / UNIT * 1000:.2f} mm")
+            lowest[name] = low / UNIT * 1000
             if low < -0.05 or ("pad" in name and low > 0.5):
                 failed.append(f"{name} misses the ground")
-    right = points(objects["Film paw.R"])[:, 0].max()
-    left = points(objects["Toe 1.L"])[:, 0].min()
+    pads = [v for k, v in lowest.items() if "pad" in k]
+    print(f"Pads meet the floor from {min(pads):.2f} to {max(pads):.2f} mm")
+    trunk = world_tree("Ottie | continuous coat")
+    for name, tree in trees.items():
+        if name.startswith(("Palm", "Finger", "Thumb")) and tree.overlap(trunk):
+            failed.append(f"{name} touches the body")
+    right = points(objects["Film foot.R"])[:, 0].max()
+    left = points(objects["Film foot.L"])[:, 0].min()
     print(f"Gap between feet: {(left - right) / UNIT * 1000:.1f} mm")
     whisker = objects["Whiskers"]
     raw = np.empty(len(whisker.data.points) * 3, np.float32)
@@ -996,11 +1346,11 @@ def build():
     lids = eyes()
     nose()
     whiskers()
-    foot = paw()
-    coat(lids, foot)
+    feet, hands = paws()
+    coat(lids, feet, hands)
     cameras()
     bpy.context.scene.cycles.max_bounces = 8
-    bpy.context.scene["Study"] = "Film character | eyes, nose, whiskers, right hind paw"
+    bpy.context.scene["Study"] = "Film character | face, paws, neck and layered fur"
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(STUDY), compress=True)
 
