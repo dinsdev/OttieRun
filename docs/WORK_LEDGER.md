@@ -470,3 +470,16 @@ Din requested three [world directions](reviews/phase-2.md) while the Phase 1 mov
 Checked the two reference hashes with `shasum -a 256 Art/Review/Ottie/{Rear,Run-chase}.png`. All three 941 by 1672 PNGs matched the generated originals byte for byte. Compared the views at 324 by 576 in color and grayscale. Strawberry Glade gave Ottie the clearest outline. Repeat the comparison from the project root with `ffmpeg -hide_banner -loglevel error -xerror -i Art/Concept/Grove/01-strawberry-glade.png -i Art/Concept/Grove/02-root-cathedral.png -i Art/Concept/Grove/03-cloudtop-crossing.png -filter_complex 'hstack=inputs=3,scale=972:576:flags=lanczos,format=rgb24' -frames:v 1 .work/grove-review.png`. Switch to `format=gray` and a different output name for grayscale.
 
 **Resume Phase 2** with Din's choice. Expand that direction into matched glade and tunnel studies before detailing the [Blender world](PHASES.md#phase-2). No direction selected, scene built or obstacle visibility tested yet. The [Phase 1 video handoff](#tag--motion-review-in-progress) remains separate.
+
+## 2026-12-21 | Glade and tunnel transitions
+
+Din chose Strawberry Glade for the clearings and The Root Cathedral for the tunnels at `80af76f`. Used both selected images and Ottie's running poses for [three new views](reviews/phase-2.md#trail-transitions). Used each new view as an additional reference for the next one. The [prompts](../Art/Concept/Grove/prompts.md#transition-prompts) record the order and source hashes.
+
+All three PNGs matched the generated originals. The approach is 941 by 1672 pixels. The first arch and exit are 941 by 1671. Compared each at 324 by 576 in color and grayscale. The curled fern and red cap pass opposite edges of the camera. Ottie appears slightly larger at the exit and the lane seams lose contrast in bright sun. Repeat the comparison from the project root with the following command. Change `rgb24` to `gray` and use a new output name for grayscale.
+
+```sh
+mkdir -p .work
+ffmpeg -hide_banner -loglevel error -xerror -i Art/Concept/Grove/04-approach.png -i Art/Concept/Grove/05-first-arch.png -i Art/Concept/Grove/06-daylight.png -filter_complex '[0:v]scale=324:576,setsar=1[a];[1:v]scale=324:576,setsar=1[b];[2:v]scale=324:576,setsar=1[c];[a][b][c]hstack=inputs=3,format=rgb24' -frames:v 1 .work/grove-transitions.png
+```
+
+**Resume Phase 2** with Din's feedback on the transitions. The next [Blender blockout](PHASES.md#phase-2) should hold the camera and scale fixed and check all three lanes through the exit. Obstacle sightlines and the 3D joins remain untested. Phase 1 video work continues separately.

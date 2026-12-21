@@ -1,12 +1,23 @@
-# Phase 2 | Three directions for the grove
+# Phase 2 | From glade to tunnel and back
 
-21 December 2026. Choose the forest you want to run through. Each concept uses [Ottie's running pose](../../Art/Review/Ottie/Run-chase.png) with an open three-lane trail so you can compare the scenery from behind him.
+21 December 2026. Din chose **Strawberry Glade** for the clearings and **The Root Cathedral** for the tunnels. The honey trail stays continuous as the canopy closes overhead and opens again.
+
+## Trail transitions
+
+| [The approach](../../Art/Concept/Grove/04-approach.png) | [Under the first arch](../../Art/Concept/Grove/05-first-arch.png) | [Back into daylight](../../Art/Concept/Grove/06-daylight.png) |
+| --- | --- | --- |
+| ![Blue bells on the left and red caps on the right frame the entrance](../../Art/Concept/Grove/04-approach.png) | ![The same bells and last red cap pass the camera beneath the roots](../../Art/Concept/Grove/05-first-arch.png) | ![The last root frames red mushrooms and open sky beyond the shade](../../Art/Concept/Grove/06-daylight.png) |
+| Blue bells and a curled fern appear in the shade while Ottie is still in sunlight. | The fern moves to the left edge. A sliver of red cap remains on the right. Light ahead shows where the tunnel leads. | The next clearing comes into view before Ottie leaves the shade. Blue bells still line the right bank. |
+
+At phone width, follow the two lane seams through the patches of sunlight. Both remain visible near Ottie. They fade in the brightest part of the exit. Check that stretch with obstacles when testing sightlines in the [Blender blockout](../PHASES.md#phase-2).
+
+These [transition studies](../../Art/Concept/Grove/prompts.md#transition-prompts) use the previous view as a reference. The camera and Ottie's size vary a little. Use [his measured size](phase-1.md#measurements-for-the-grove) for layout.
+
+## Original directions
+
+The [initial concepts](../../Art/Concept/Grove/prompts.md) use [Ottie's running pose](../../Art/Review/Ottie/Run-chase.png) for comparison.
 
 | [1. Strawberry Glade](../../Art/Concept/Grove/01-strawberry-glade.png) | [2. The Root Cathedral](../../Art/Concept/Grove/02-root-cathedral.png) | [3. Cloudtop Crossing](../../Art/Concept/Grove/03-cloudtop-crossing.png) |
 | --- | --- | --- |
 | ![Ottie passes giant red mushrooms on a sunny trail](../../Art/Concept/Grove/01-strawberry-glade.png) | ![Mossy roots arch over the path to a bright clearing](../../Art/Concept/Grove/02-root-cathedral.png) | ![Ottie runs along a high root above the treetops](../../Art/Concept/Grove/03-cloudtop-crossing.png) |
 | The pale ground gives Ottie's tail and raised heel the clearest outline. Spotted caps make the grove feel enormous. | Each arch frames the next. The cool shade sets off the trail. The blue caps look more like flowers than mushrooms. | A single tree fills the skyline. The high trail takes the biggest step away from the [forest brief](../PLAN.md#grove). Its orange soil is close to Ottie's coat color. |
-
-Try each image at phone width. Look first for Ottie's tail and raised heel, then follow both seams to the distance. Can you pick out the three routes with a quick glance?
-
-These [generated stills](../../Art/Concept/Grove/prompts.md) vary in framing and scale. After Din picks a direction, develop its clearing and tunnel views together. The [Blender blockout](../PHASES.md#phase-2) will establish the camera, lane widths and obstacle sightlines using [Ottie's measured size](phase-1.md#measurements-for-the-grove).
