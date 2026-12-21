@@ -347,3 +347,11 @@ The [Idle and Ready](reviews/ottie-ready.md#verification), [dodge](reviews/ottie
 The [moving ruler](../Art/Tools/render_ottie_motion.py) now takes intermediate heel strikes so its orange marks can follow the irregular recovery. Compared the earlier Jump and Slide rulers in Blender. Both retained all 98 faces, vertices, material indices and sampled transforms. The nine new marks line up with frames 837, 849, 861, 875, 882, 890, 899, 909 and 921.
 
 **Resume** with the draft in `.work/trip/animation.blend`. The left toe grazes the bar at 865 and the right foot catches Ottie at 875. Check both skinning methods at the two quick knee bends and inspect the replays before handoff.
+
+### Trip | Editable actions
+
+Saved [Trip and Recovery](reviews/ottie-trip.md#play-and-edit) after Slide in [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). The new preview spans 831 through 926, with the closing pose at 927. The left toes graze the Studio bar at 865. A second right footfall at 875 makes the missed left step visible. Subsequent steps come 7, 8, 9, 10 and 12 frames apart. The normal stride resumes at 921. Keep the chase timer independent of this motion.
+
+The [trip checks](reviews/ottie-trip.md#verification) passed on the draft. Adjusted the ankle arcs to keep both skinning modes clear through the quick knee bends. All nine footfalls matched their orange marks within 0.002 mm. Moving the left target 3 mm in memory made the check fail at 882. The saved file matches the checked draft byte for byte. Compared with the input at `1a8db47`, all 22 earlier actions retained their keys, handles and ranges. The five earlier tracks, 33 markers, controls, deform matrices and cameras matched through 830. All five preview selections passed after reopening. The neutral model, USDZ and separate rig are unchanged.
+
+**Resume** with the [render and replay checks](reviews/ottie-trip.md#render-the-views). Compare the snag and catch in the side and rear views. Leave the tag reaction for the next request.

@@ -5,6 +5,7 @@ import build_ottie_dodge as dodge
 import build_ottie_jump as jump
 import build_ottie_ready as ready
 import build_ottie_slide as slide
+import build_ottie_trip as trip
 from ottie_rig import RIG
 
 PREVIEWS = {
@@ -12,6 +13,7 @@ PREVIEWS = {
     dodge.TRACK: (dodge.START, dodge.END, dodge.CAMERA),
     jump.TRACK: (jump.START, jump.END, jump.CAMERA),
     slide.TRACK: (slide.START, slide.END, slide.CAMERA),
+    trip.TRACK: (trip.START, trip.END, trip.CAMERA),
 }
 
 

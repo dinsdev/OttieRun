@@ -1,8 +1,10 @@
 # Phase 1 | Ottie in Blender
 
-20 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
+21 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
-[Watch the feet-first slide](../../Art/Review/Ottie/Slide.mp4) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for the [loop](ottie-slide.md). The left heel leads at 775. Both feet glide under the [green bar](../../Art/Review/Ottie/Slide.png). The right heel catches the ground at 812. Compare [eight poses](../../Art/Review/Ottie/Slide-poses.png) with the [side and rear replay](../../Art/Review/Ottie/Slide-contacts.mp4).
+Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for [Trip and Recovery](ottie-trip.md). The left toes clip the low bar at 865. The right heel lands again at 875. Look for the short steps that carry Ottie back into his stride by 921.
+
+[Watch the feet-first slide](../../Art/Review/Ottie/Slide.mp4) or set the preview to 734 through 829 for the [loop](ottie-slide.md). The left heel leads at 775. Both feet glide under the [green bar](../../Art/Review/Ottie/Slide.png). The right heel catches the ground at 812. Compare [eight poses](../../Art/Review/Ottie/Slide-poses.png) with the [side and rear replay](../../Art/Review/Ottie/Slide-contacts.mp4).
 
 [Watch the jump and landing](../../Art/Review/Ottie/Jump.mp4) at full and half speed or set the preview to 627 through 732 for [both actions](ottie-jump.md). The right toes push off at 660. The left heel lands at 703 and the knees take the weight. Compare [eight poses](../../Art/Review/Ottie/Jump-poses.png) with the [side and rear replay](../../Art/Review/Ottie/Jump-contacts.mp4).
 
@@ -122,4 +124,4 @@ Check the upper left first. At 96 pixels per pose the original tail hides the le
 
 ## Next review
 
-Review the [feet-first slide](ottie-slide.md) before [trip, recovery and the tag reaction](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.
+Review [Trip and Recovery](ottie-trip.md) before [the tag reaction](../PHASES.md#ottie-in-motion). Keep this neutral model for comparison and the [forest](../PHASES.md#phase-2) scale reference.

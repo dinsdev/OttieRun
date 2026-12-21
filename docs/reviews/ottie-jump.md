@@ -4,7 +4,7 @@
 
 [Compare the side and rear views](../../Art/Review/Ottie/Jump-contacts.mp4). The cameras stay with Ottie. The orange marks on the left move with the ground. After one pass at full speed, the replay slows to quarter speed. Watch the right toes lift at 3.97 seconds, both heels clear the tail at 5.40 and the left heel land at 6.83.
 
-[Watch the short loop](../../Art/Review/Ottie/Jump-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and set the Timeline preview to **627 through 732**. Jump to 627 and press Space for the loop at 60 fps. The file opens on the [slide](ottie-slide.md).
+[Watch the short loop](../../Art/Review/Ottie/Jump-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and set the Timeline preview to **627 through 732**. Jump to 627 and press Space for the loop at 60 fps.
 
 ![Ottie tucks both feet above the green practice bar at frame 681.5](../../Art/Review/Ottie/Jump.png)
 

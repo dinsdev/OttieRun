@@ -4,7 +4,7 @@
 
 [Compare the side and rear views](../../Art/Review/Ottie/Slide-contacts.mp4). The quarter-speed replay starts at 1.60 seconds. On the left, the orange marks travel with the ground at each running step. Watch the left heel start sliding at 4.33 and the right join at 4.67. At 6.80 the right heel catches the next orange mark. On the right, follow the swing of the tail through that step.
 
-[Watch the short loop](../../Art/Review/Ottie/Slide-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The Blender preview loops **734 through 829** at 60 fps. Ottie pushes off his right toes, leads with his left heel and leans back under the green bar. His right foot takes the first running step out.
+[Watch the short loop](../../Art/Review/Ottie/Slide-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and set the Timeline preview to **734 through 829**. Jump to 734 and press Space to loop at 60 fps. Ottie pushes off his right toes, leads with his left heel and leans back under the green bar. His right foot takes the first running step out.
 
 ![Ottie grins under the bar with both heels on the ground at frame 796](../../Art/Review/Ottie/Slide.png)
 
