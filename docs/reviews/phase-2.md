@@ -1,6 +1,18 @@
 # Phase 2 | From glade to tunnel and back
 
-21 December 2026. Din chose **Strawberry Glade** for the clearings and **The Root Cathedral** for the tunnels. The honey trail stays continuous as the canopy closes overhead and opens again.
+## Approved Blender references
+
+Din approved these five images on 21 December 2026. Follow them in trail order when building the grove. Keep the honey trail continuous as the canopy closes overhead and opens again.
+
+| Trail section | Approved reference |
+| --- | --- |
+| Open glade | [01 Strawberry Glade](../../Art/Concept/Grove/01-strawberry-glade.png) |
+| Tunnel entrance | [04 The approach](../../Art/Concept/Grove/04-approach.png) |
+| First steps into shade | [05 Under the first arch](../../Art/Concept/Grove/05-first-arch.png) |
+| Tunnel interior | [02 The Root Cathedral](../../Art/Concept/Grove/02-root-cathedral.png) |
+| Return to the glade | [06 Back into daylight](../../Art/Concept/Grove/06-daylight.png) |
+
+Cloudtop Crossing remains an unused concept. The Blender blockout still needs review.
 
 ## Trail transitions
 

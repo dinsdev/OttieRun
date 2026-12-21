@@ -39,7 +39,7 @@ Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-An
 
 ## Phase 2
 
-**Build Phase 2** is a separate Blender conversation for the world. Use [the grove brief](PLAN.md#grove), [path readability notes](RESEARCH.md#making-a-magical-place-legible), the Phase 1 measurements and `Art/Characters/Ottie.blend`. Link Ottie into a preview collection as a scale reference only. Keep the character source unchanged.
+**Build Phase 2** is a separate Blender conversation for the world. Use [Din's five approved Blender references](reviews/phase-2.md#approved-blender-references), [the grove brief](PLAN.md#grove), [path readability notes](RESEARCH.md#making-a-magical-place-legible), the Phase 1 measurements and `Art/Characters/Ottie.blend`. Link Ottie into a preview collection as a scale reference only. Keep the character source unchanged.
 
 1. Block out a three-lane trail at Ottie's scale. Compare open glade and shaded root tunnel compositions with Din from a portrait camera before detailing. Check the view from all three lanes.
 2. Model and texture reusable ground sections, trees, arching roots, mushrooms, bushes and background canopy. Make the standing trunk, fallen log and low branch independently placeable. Keep decorative foliage out of the playable corridor.

@@ -483,3 +483,9 @@ ffmpeg -hide_banner -loglevel error -xerror -i Art/Concept/Grove/04-approach.png
 ```
 
 **Resume Phase 2** with Din's feedback on the transitions. The next [Blender blockout](PHASES.md#phase-2) should hold the camera and scale fixed and check all three lanes through the exit. Obstacle sightlines and the 3D joins remain untested. Phase 1 video work continues separately.
+
+## 2026-12-21 | Blender references approved
+
+Din approved [the glade, tunnel and all three transition images](reviews/phase-2.md#approved-blender-references) for Blender and paused Phase 2. The five PNGs match `aec7f57`. Cloudtop Crossing stays outside the build.
+
+**Resume with `Build Phase 2`** at [step 1](PHASES.md#phase-2). Link the neutral Ottie for scale and block out the trail in reference order. Check all three lanes from the portrait camera, especially where the exit brightens. Review the blockout with Din before detailing.
