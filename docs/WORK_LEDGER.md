@@ -315,3 +315,13 @@ Made the [eight-second movie](../Art/Review/Ottie/Slide.mp4) from 192 three-quar
 The [movie checks](reviews/ottie-slide.md#make-and-check-the-replays) matched all 480 poses and timestamps at 60 fps. At 192 pixels square, the largest root mean square error was 0.646 grayscale levels out of 255. The copied file decoded without errors.
 
 **Resume** with the profile and chase renders. Check the orange marks against the 8 m/s ground speed, then run `review_ottie_slide.py contacts`. Compare the earlier renderers to their movies before handoff.
+
+## 2026-12-20 | Feet-first slide review and handoff
+
+The [editable action](reviews/ottie-slide.md#play-and-edit) is at `778763b`, the [loop](../Art/Review/Ottie/Slide-loop.webp) and [still](../Art/Review/Ottie/Slide.png) at `20c53e3` and the [movie](../Art/Review/Ottie/Slide.mp4) at `50901ad`. Made the [side and rear replay](../Art/Review/Ottie/Slide-contacts.mp4) from 384 renders per view. The [pose sheet](../Art/Review/Ottie/Slide-poses.png) shows the drop, heel glide, bar pass and right step out. The reclining body hides the soles from behind. Watch the glasses above the ears and the tail swing in that view.
+
+The [replay checks](reviews/ottie-slide.md#make-and-check-the-replays) matched all 480 timestamps in each movie and both views of all eight poses. The largest grayscale error in either movie was 0.682 levels RMS out of 255 at 192 pixels square per view. The orange mark centers in the side renders followed the projected 8 m/s path within 0.048 pixel across 65 samples. In the 192 pixel side replay, five to six rows of background separated Ottie from the bar throughout frames 791 to 798.
+
+Re-rendered [Idle and Ready](reviews/ottie-ready.md#reproduce-the-motion-preview) frames 288 and 289, [dodge](reviews/ottie-dodge.md) chase outputs 36 and 37, and [jump](reviews/ottie-jump.md#render-the-views) leap outputs 109 and 110 and profile outputs 305 and 306. All eight matched the earlier movies within 0.638 grayscale levels RMS at 192 pixels square. The saved animation matched the rendered draft byte for byte. The neutral model, USDZ and posing rig remain unchanged.
+
+**Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then work on trip and recovery before the tag reaction. Start from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend), preserve frames 1 through 829 and keep the closing pose at 830. The left heel glides for 0.617 s. The 0.43 s below the 98 cm Studio bar is a separate measurement. Test the actual branch, swipe window, entry on either foot and steering in Unity later. Din's acceptance is pending. No push.

@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-[Watch Ottie slide feet first](Art/Review/Ottie/Slide.mp4) at full and half speed. He leads with his left heel, leans back [under the practice bar](Art/Review/Ottie/Slide.png) and takes the first running step on his right. Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [slide loop](docs/reviews/ottie-slide.md).
+[Watch Ottie slide feet first](Art/Review/Ottie/Slide.mp4) at full and half speed. He leads with his left heel, leans back [under the practice bar](Art/Review/Ottie/Slide.png) and takes the first running step on his right. Follow his feet and tail in the [side and rear replay](Art/Review/Ottie/Slide-contacts.mp4). Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [slide loop](docs/reviews/ottie-slide.md).
 
 ![Ottie slides feet first under the bar and returns to his running stride](Art/Review/Ottie/Slide-loop.webp)
 
@@ -30,7 +30,7 @@ Open [Ottie's rig in Blender](Art/Characters/Ottie-Rig.blend) to try the eleven 
 
 The [neutral model](Art/Characters/Ottie.blend) remains the reference for the coat and proportions. [Rotate Ottie in Quick Look](Art/Characters/Ottie.usdz), [watch the turntable](Art/Review/Ottie/Turntable.mp4) or [compare the model with the character sheet](docs/reviews/phase-1.md).
 
-The [remaining Ottie actions](docs/PHASES.md#ottie-in-motion) come next. The forest follows in Phase 2 and Unity development starts in Phase 3. There is no playable build yet.
+[Trip and recovery, then the tag reaction](docs/PHASES.md#ottie-in-motion) come next. The forest follows in Phase 2 and Unity development starts in Phase 3. There is no playable build yet.
 
 ## Project notes
 

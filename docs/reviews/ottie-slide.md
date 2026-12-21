@@ -2,6 +2,8 @@
 
 [Watch the slide](../../Art/Review/Ottie/Slide.mp4) at full speed. The half-speed front view starts at 1.60 seconds. With the bar hidden, watch Ottie's expression change as his feet come forward. His right heel takes the first step at 4.20. The three-quarter view returns at 4.80 for the last half-speed pass. Pause at 6.87 to see the gap above the glasses.
 
+[Compare the side and rear views](../../Art/Review/Ottie/Slide-contacts.mp4). The quarter-speed replay starts at 1.60 seconds. On the left, the orange marks travel with the ground at each running step. Watch the left heel start sliding at 4.33 and the right join at 4.67. At 6.80 the right heel catches the next orange mark. On the right, follow the swing of the tail through that step.
+
 [Watch the short loop](../../Art/Review/Ottie/Slide-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The Blender preview loops **734 through 829** at 60 fps. Ottie pushes off his right toes, leads with his left heel and leans back under the green bar. His right foot takes the first running step out.
 
 ![Ottie grins under the bar with both heels on the ground at frame 796](../../Art/Review/Ottie/Slide.png)
@@ -11,6 +13,10 @@
 1. **Drop.** Step from 767 to 775. The right toes leave the ground and the left heel reaches forward. The right leg swings under the belly and joins the glide at 780.
 2. **Clearance.** Pause at 796. The chin tucks, both toes point up and the paws spread to balance the lean. From behind, look for the glasses above the ears and the sweep of the tail. The reclining body hides the soles from this angle.
 3. **Return to Run.** The right heel lifts after 806 and catches the ground at 812 as the left heel finishes sliding. Watch the right sole flatten, then roll onto the toes at 815. The left foot lands at 824.
+
+![Eight side views of Ottie's slide above the matching rear views](../../Art/Review/Ottie/Slide-poses.png)
+
+Read across at frames 767, 775, 780, 796, 806, 812, 815 and 820. Each view is 192 pixels square. Compare the height of the glasses in the fourth column with the first running step in the sixth.
 
 ## Play and edit
 
@@ -64,6 +70,9 @@ The [slide checker](../../Art/Tools/check_ottie_slide.py) measures sliding heels
 | Earlier animation | All 21 prior actions matched their source keys and handles. Controls, deform matrices and camera assignments matched across frames 1 through 733. A fresh build from the separate rig reproduced all 22 actions and the full timeline through 830. |
 | Short loop | All 48 poses in the 480 by 480 WebP matched their three-quarter renders and timestamps. The loop lasts 1,600 ms at 30 fps. |
 | Slide movie | All 480 poses and timestamps matched at 60 fps. The 1280 by 1280 movie has 96 frames at full speed followed by 192 frames per half-speed view. |
+| Side and rear | Both halves of the 1792 by 896 replay matched at all 480 timestamps. The first 96 frames play at full speed and the next 384 at quarter speed. All 16 images on the pose sheet matched the intended poses. |
+| Moving ground | In the 896 pixel side renders, the orange marks stayed within 0.048 pixel of their expected centers at 8 m/s, with 13 samples per running step. |
+| Small view | At 192 pixels square, five to six rows of background separated Ottie from the bar in the side replay at all 29 quarter-frame samples from 791 through 798. |
 
 ## Rebuild a draft
 
