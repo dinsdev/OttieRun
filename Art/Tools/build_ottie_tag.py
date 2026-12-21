@@ -98,6 +98,10 @@ def gasp(rig, action):
         (DURATION, 0),
     ]
     keyed(curve, [(t + 1, v) for t, v in keys], {1: 0, DURATION + 1: 0})
+    gasp_shapes(rig)
+
+
+def gasp_shapes(rig):
     for name in ("Smile.L", "Smile.R", "Inside smile", "Tongue"):
         obj = bpy.data.objects[name]
         shape = obj.shape_key_add(name="Gasp", from_mix=False)

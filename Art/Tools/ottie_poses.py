@@ -117,7 +117,9 @@ def test_pose(rig, name, amount=1.0):
         for sign, side in SIDES:
             # The FK rotations were matched from an outward-pole IK reach.
             # The last 6 mm carry both paws and the frames up together.
-            offset("Shoulder." + side, sign * 0.071, 0.031, 0.064)
+            # The film hands are fuller, so they meet the temples further out.
+            wide = 0.0095 if "Fingers." + side in pose else 0.0
+            offset("Shoulder." + side, sign * (0.071 + wide), 0.031, 0.064)
             for label, q in (
                 ("Arm", (0.309333, -0.571441 * sign, -0.741718 * sign, 0.166201)),
                 ("Forearm", (0.946298, 0, 0, 0.323294)),

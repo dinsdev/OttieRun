@@ -50,7 +50,8 @@ def bind(hair, mesh, nt):
     ).value = point_count
 
 
-def nodes():
+def nodes(rest_surface=False):
+    """Read the bound frame from stored attributes, or from a neutral surface."""
     nt = bpy.data.node_groups.new("Groom | Follow skin", "GeometryNodeTree")
     nt.is_modifier = True
     for name, kind, direction in (
@@ -58,6 +59,7 @@ def nodes():
         ("Surface", "Object", "INPUT"),
         ("Bind vertices", "Int", "INPUT"),
         ("Geometry", "Geometry", "OUTPUT"),
+        *([("Rest surface", "Object", "INPUT")] if rest_surface else []),
     ):
         nt.interface.new_socket(
             name=name, in_out=direction, socket_type="NodeSocket" + kind
@@ -96,7 +98,7 @@ def nodes():
     pos = new("GeometryNodeInputPosition", -1090, 650)[0]
     normal = new("GeometryNodeInputNormal", -1090, -370)[0]
 
-    def sample(field, y):
+    def sample(field, y, skin=skin):
         val, parts = [], []
         for j in range(3):
             level = y - 230 * j
@@ -132,13 +134,17 @@ def nodes():
     basis = new(
         "FunctionNodeAxesToRotation", 510, -160, n, vec("SUBTRACT", 290, 250, b, a)
     )[0]
-    original = new(
-        "FunctionNodeAxesToRotation",
-        280,
-        -700,
-        named("Coat Normal", 40, -630),
-        named("Rest tangent", 40, -820),
-    )[0]
+    if rest_surface:
+        still = new("GeometryNodeObjectInfo", -1470, -1500, group["Rest surface"])
+        still = still["Geometry"]
+        anchor, (p, q, _r) = sample(pos, -1500, still)
+        up, _ = sample(normal, -2300, still)
+        along = vec("SUBTRACT", 40, -1500, q, p)
+    else:
+        anchor = named("Rest anchor", 960, 290)
+        up = named("Coat Normal", 40, -630)
+        along = named("Rest tangent", 40, -820)
+    original = new("FunctionNodeAxesToRotation", 280, -700, up, along)[0]
     inv = new("FunctionNodeInvertRotation", 500, -610, original)[0]
     rot = new("FunctionNodeRotateRotation", 760, -260, inv, basis)[0]
     # Evaluate one rotation and one anchor per curve.
@@ -148,6 +154,7 @@ def nodes():
     for dtype, name, source in (
         ("VECTOR", "Anchor", pivot),
         ("ROTATION", "Frame", rot),
+        *([("VECTOR", "Rest", anchor)] if rest_surface else []),
     ):
         cap.capture_items.new(dtype, name)
         nt.links.new(source, cap.inputs[name])
@@ -158,7 +165,7 @@ def nodes():
         1190,
         370,
         new("GeometryNodeInputPosition", 960, 410)[0],
-        named("Rest anchor", 960, 290),
+        data["Rest"] if rest_surface else anchor,
     )
     tip = new("FunctionNodeRotateVector", 1420, 490, offset, data["Frame"])[0]
     placed = new(
