@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-The [Phase 2B ground and landscape](docs/reviews/phase-2.md#phase-2b--ground-and-landscape) are ready for Din's review. Open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale.
+The [Phase 2B ground and landscape](docs/reviews/phase-2.md#phase-2b--ground-and-landscape) are ready for Din's review. [Watch the eight-second pass](Art/Review/Grove/2B/Travel.mp4) or open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale.
 
 ![Five views of the painted trail from Strawberry Glade through Root Cathedral and back into daylight](Art/Review/Grove/2B/Ground.png)
 

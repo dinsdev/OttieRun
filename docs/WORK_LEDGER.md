@@ -631,3 +631,11 @@ The [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape) is availa
 B=/Applications/Blender.app/Contents/MacOS/Blender
 "$B" --factory-startup -b Art/World/Grove.blend --python-exit-code 1 -P Art/Tools/render_grove.py -- travel --frames 235 480
 ```
+
+## 2026-12-21 | Phase 2B ready for ground review
+
+Resumed after `afe47d4` and finished the [eight-second camera pass](../Art/Review/Grove/2B/Travel.mp4). Inspected the frames on either side of the pause, the three section changes during playback and the clearing at the end. The seam check passed through all 480 frames. FFmpeg 9.0.2 decoded 480 distinct full-resolution images. Every frame matched its own render more closely than either neighbor. All five portrait comparisons passed. The [results](reviews/phase-2.md#verification-for-2b) include the smallest measured difference at phone width.
+
+Repeated the [input checks](PHASES.md#grove-checks), neutral Ottie check, 2A media check and [saved scene and review checks](reviews/phase-2.md#reopen-and-reproduce-2b) in Blender 5.2.2 LTS. The character files, approved references and 2A media are unchanged. Ruff and formatting checks passed for 59 tools. Checked local links and shell examples. The [scene](../Art/World/Grove.blend) at `6c375cb` and [stills](../Art/Review/Grove/2B/) at `0bedc5d` are unchanged. The temporary renders are no longer needed.
+
+**Resume** with Din's [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape). Acceptance is pending. Use `Build Phase 2B` for revisions. After approval, use `Build Phase 2C` in a fresh chat for the [forest asset library](PHASES.md#phase-2c). Reopen the saved scene and repeat the 2B checks before placing scenery. Keep the 30 mm camera, three lane centers, 16 m ground sections and linked neutral Ottie. No 2C or Unity work started.

@@ -6,6 +6,8 @@
 
 ![Five views of the painted trail in sun, under the roots and at the exit](../../Art/Review/Grove/2B/Ground.png)
 
+[Watch the eight-second pass](../../Art/Review/Grove/2B/Travel.mp4). At 2, 4 and 6 seconds Ottie crosses a section boundary. Watch for a sideways shift in the two lines or a flash across the trail. The final two seconds take him out from under the roots.
+
 Open [Grove.blend](../../Art/World/Grove.blend) and scrub the five Timeline markers. Solid mode shows the vertex colors for playback. Press F12 for the textured surface in Cycles. The links below open the full 1080 × 1920 renders.
 
 | Camera stop | Frame | Ground to inspect |
@@ -54,6 +56,7 @@ The [scene check](../../Art/Tools/check_grove.py) runs the [ground checks](../..
 - The 31 stem bases sit in the banks. All 364 vertices around their bottom faces are at least 6.3 cm below the supporting surface. The 19 landmarks still clear each other and the six vaults. All 38,961 sightline rays passed from the three lanes.
 - The [media check](../../Art/Tools/review_grove_ground.py) compared each of the 12 rendered close-ups with its position on the plan. In each view both seams continue across all 480 rows. The average brightness change across the join was smaller than the median change between adjacent rows elsewhere in that view.
 - At 324 × 576, the check projected both seams onto 106 rows from 2 to 12 m ahead of Ottie. It compared the middle 6 cm with the average of the earth 10 to 21 cm to either side. In all seven portraits the cores were darker on every row. The smallest difference was 15.65 out of 255 in the glade and 17.32 across the three exit views.
+- The 720 × 1280 H.264 pass contains 480 distinct pictures at 60 fps. Every timestamp matched. At 108 × 192, each frame was closer to its source than either neighbor. The largest root mean square luma difference was 0.8097 out of 255 against the source frames and 1.3790 against the five portraits. At 324 × 576, both seams were darker on every sampled row in every frame. The smallest difference was 12.67 out of 255 at frame 7.
 
 In a separate Blender session I placed linked copies of each pair at Y = +16 and 0 m. The two edges coincided at all 99 vertices. I rendered each join looking down on a 9 × 3.75 m area at 576 × 240. Both seams continued across all 25 pairs, including the five cases where a piece repeats itself. I also checked the three exit views in grayscale at phone width.
 
@@ -61,12 +64,13 @@ In a separate Blender session I placed linked copies of each pair at Y = +16 and
 
 ### Reopen and reproduce 2B
 
-From the project root, run the [grove input checks](../PHASES.md#grove-checks) and then check the saved scene.
+From the project root, run the [grove input checks](../PHASES.md#grove-checks) and then check the saved scene and review. The checks use Blender 5.2.2 LTS, FFmpeg and ffprobe. They work without the temporary render files.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
 G=Art/World/Grove.blend
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_ground.py -- check
 ```
 
 For a clean rebuild, [restore the approved 2A file](#reopen-and-reproduce-2a) in scratch space first. The [ground builder](../../Art/Tools/build_grove_ground.py) reads that file and saves a separate draft. Continue manual edits in the working scene.
@@ -77,7 +81,7 @@ B=/Applications/Blender.app/Contents/MacOS/Blender
 "$B" --factory-startup -b .work/grove-2b/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
 ```
 
-To regenerate the [stills](../../Art/Review/Grove/2B/), use Blender 5.2.2 LTS with `ffmpeg` and `ffprobe` on the path. The [renderer](../../Art/Tools/render_grove_ground.py) takes the isolated landscape views at 32 samples and the seven portraits at 48 samples. The [review script](../../Art/Tools/review_grove_ground.py) writes to `.work/grove-2b/review/` and leaves the saved review untouched.
+To regenerate the [stills](../../Art/Review/Grove/2B/), run the [renderer](../../Art/Tools/render_grove_ground.py) in a fresh session for each pass. It takes the isolated landscape views at 32 samples and the seven portraits at 48 samples. The [review script](../../Art/Tools/review_grove_ground.py) writes to `.work/grove-2b/review/` and leaves the saved review untouched.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
@@ -85,6 +89,15 @@ G=Art/World/Grove.blend
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove_ground.py -- terrain
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove_ground.py -- portraits
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_ground.py -- stills
+```
+
+For the camera pass, keep the seven raw portraits from the previous step. The [travel renderer](../../Art/Tools/render_grove.py) uses the saved camera at 720 × 1280 with 24 samples per frame. To resume, append `--frames FIRST 480` to the render command, replacing `FIRST` with the first missing frame in `.work/grove-2b/travel/`. The second command requires all 480 images. It encodes the movie, checks the timing and compares each frame with its source.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove.py -- travel
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_ground.py -- travel
 ```
 
 ## Phase 2A | Blockout and camera
