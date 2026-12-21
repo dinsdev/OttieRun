@@ -620,3 +620,14 @@ Stills checkpoint `0bedc5d`. Exported the two Blender files, tools and 2B images
 In an unsaved session, rendered all [25 ordered pairs](reviews/phase-2.md#verification-for-2b) using linked copies. The change in brightness across the join stayed below the median change between rows for every pair. Checked the bottom rim of each tree trunk and both main feet of each arch with downward rays against the ground. All 1,152 rim vertices of the 72 trees were at least 98 cm below the surface. All 288 rim vertices at the 12 arch feet were at least 47 cm below. No changes to the 2A scenery.
 
 **Resume** at the [travel check](#phase-2b--ground-stills) after the render reaches frame 480. The saved ground and stills are ready for Din to review. Approval is pending.
+
+### Phase 2B | Camera pass checkpoint
+
+The [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape) is available at `1578c9c`. The extra camera pass paused for power after frame 234. All 234 numbered images in `.work/grove-2b/travel/` have complete PNG headers and end markers. The seam measurements passed through frame 231, including the approach to the 32 m join.
+
+**Resume** the existing render on external power. If that process has ended, start from disk with the command below. Then run the [travel check](#phase-2b--ground-stills). Keep the saved scene and review stills.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+"$B" --factory-startup -b Art/World/Grove.blend --python-exit-code 1 -P Art/Tools/render_grove.py -- travel --frames 235 480
+```
