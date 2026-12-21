@@ -1,0 +1,159 @@
+import MetalKit
+import SwiftUI
+
+func say(_ line: String) {
+    print(line)
+    fflush(stdout)
+}
+
+@MainActor @Observable
+final class Stage: NSObject, MTKViewDelegate {
+    let renderer: Renderer
+    var coat = Coat.hybrid12 { didSet { renderer.coat = coat; reset() } }
+    var shot = Shot.portrait { didSet { renderer.shot = shot; renderer.orbit = 0; renderer.zoom = 1; reset() } }
+    var reading = "Measuring"
+    @ObservationIgnored var soak: Double?
+    @ObservationIgnored private var intervals: [Double] = []
+    @ObservationIgnored private var gpu: [Double] = []
+    @ObservationIgnored private var last = 0.0
+    @ObservationIgnored private var skip = 20
+    @ObservationIgnored private let started = CACurrentMediaTime()
+    @ObservationIgnored private var minute = 0
+
+    init(_ renderer: Renderer) {
+        self.renderer = renderer
+    }
+
+    private func reset() {
+        intervals = []; gpu = []; skip = 20
+    }
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+
+    func draw(in view: MTKView) {
+        guard let drawable = view.currentDrawable, let commands = renderer.queue.makeCommandBuffer() else { return }
+        let now = CACurrentMediaTime()
+        renderer.encode(commands, to: drawable.texture, time: Float(now - started))
+        #if targetEnvironment(simulator)
+        presented(now)  // The simulator cannot report when a frame reached the screen.
+        #else
+        drawable.addPresentedHandler { @Sendable [weak self] shown in
+            let time = shown.presentedTime
+            Task { @MainActor in self?.presented(time) }
+        }
+        #endif
+        commands.addCompletedHandler { @Sendable [weak self] done in
+            let ms = (done.gpuEndTime - done.gpuStartTime) * 1000
+            Task { @MainActor in self?.gpu.append(ms) }
+        }
+        commands.present(drawable)
+        commands.commit()
+    }
+
+    private func presented(_ time: Double) {
+        defer { last = time }
+        if skip > 0 { skip -= 1; gpu = []; return }
+        guard time > 0, last > 0 else { return }
+        intervals.append((time - last) * 1000)
+        let window = soak == nil ? 120 : 1800
+        guard intervals.count >= window, !gpu.isEmpty else { return }
+        let i = intervals.sorted(), g = gpu.sorted()
+        let late = i.filter { $0 > 20 }.count
+        reading = String(format: "%.0f fps   GPU %.1f ms   late %d/%d", 1000 / i[i.count / 2], g[g.count / 2], late, i.count)
+        if let soak {
+            minute += 1
+            say(String(format: "SOAK %.1f min frame median %.2f p95 %.2f, late %d of %d, GPU median %.2f p95 %.2f, heat %d",
+                       (CACurrentMediaTime() - started) / 60, i[i.count / 2], i[i.count * 95 / 100], late, i.count,
+                       g[g.count / 2], g[g.count * 95 / 100], ProcessInfo.processInfo.thermalState.rawValue))
+            if CACurrentMediaTime() - started > soak * 60 { say("SOAK done") ; self.soak = nil }
+        }
+        intervals = []; gpu = []
+    }
+}
+
+struct Canvas: UIViewRepresentable {
+    let stage: Stage
+    func makeUIView(context: Context) -> MTKView {
+        let view = MTKView(frame: .zero, device: stage.renderer.device)
+        view.colorPixelFormat = Renderer.color
+        view.framebufferOnly = true
+        view.preferredFramesPerSecond = 60
+        view.delegate = stage
+        return view
+    }
+    func updateUIView(_ view: MTKView, context: Context) {}
+}
+
+struct StageView: View {
+    @Bindable var stage: Stage
+    @State private var start: Float = 0
+    @State private var pinch: Float = 1
+
+    var body: some View {
+        Canvas(stage: stage)
+            .ignoresSafeArea()
+            .gesture(DragGesture()
+                .onChanged { stage.renderer.orbit = start - Float($0.translation.width) / 120 }
+                .onEnded { _ in start = stage.renderer.orbit })
+            .simultaneousGesture(MagnifyGesture()
+                .onChanged { stage.renderer.zoom = min(4, max(0.6, pinch * Float($0.magnification))) }
+                .onEnded { _ in pinch = stage.renderer.zoom })
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 10) {
+                    Text(stage.reading).font(.footnote.monospacedDigit())
+                    Picker("Camera", selection: $stage.shot) {
+                        ForEach(Shot.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    Picker("Coat", selection: $stage.coat) {
+                        ForEach(Coat.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                .padding()
+                .background(.regularMaterial, in: .rect(cornerRadius: 20))
+                .padding(.horizontal)
+            }
+            .onChange(of: stage.shot) { start = 0; pinch = 1 }
+    }
+}
+
+@main
+struct OttiePhoneApp: App {
+    @State private var stage: Stage?
+    @State private var message = "Loading Ottie"
+    private let arguments = ProcessInfo.processInfo.arguments
+
+    var body: some Scene {
+        WindowGroup {
+            Group {
+                if let stage { StageView(stage: stage) } else { Text(message).padding() }
+            }
+            .task { await begin() }
+        }
+    }
+
+    private func begin() async {
+        UIApplication.shared.isIdleTimerDisabled = true
+        do {
+            let renderer = try Renderer()
+            if arguments.contains("bench") {
+                message = "Measuring. Keep the phone unlocked."
+                let screen = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen
+                let size = screen?.nativeBounds.size ?? CGSize(width: 1206, height: 2622)
+                try await Benchmark(renderer: renderer, size: size, say: say).run()
+                message = "Finished"
+            }
+            let stage = Stage(renderer)
+            if let i = arguments.firstIndex(of: "soak"), let minutes = Double(arguments[i + 1]) {
+                stage.soak = minutes
+                stage.shot = Shot(rawValue: arguments[i + 2]) ?? .chase
+                stage.coat = Coat(rawValue: arguments[i + 3]) ?? .hybrid12
+            }
+            self.stage = stage
+        } catch {
+            message = "\(error)"
+            say("FAILED \(error)")
+        }
+    }
+}
