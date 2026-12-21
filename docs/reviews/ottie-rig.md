@@ -58,7 +58,7 @@ The **Groom** eye under **Ottie** in the Outliner starts off to keep posing resp
 
 ## Verify the rig
 
-Use Blender 5.2.2 LTS from the repository root. These [checks](../../Art/Tools/check_ottie_rig.py) run in fresh background sessions and discard their test keys. The first compares the saved rest pose with [Ottie.blend](../../Art/Characters/Ottie.blend). The second evaluates the complete movement study, including the slide, blink and wink beyond the end of the published preview.
+Use Blender 5.2.2 LTS from the repository root. These [checks](../../Art/Tools/check_ottie_rig.py) run in fresh background sessions and discard their test keys. The first compares the saved rest pose with [Ottie-Storybook.blend](../../Art/Characters/Ottie-Storybook.blend). The second evaluates the complete movement study, including the slide, blink and wink beyond the end of the published preview.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
@@ -84,7 +84,7 @@ Use [the builder](../../Art/Tools/build_ottie_rig.py) to make a fresh draft from
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/build_ottie_rig.py
+"$B" --factory-startup -b Art/Characters/Ottie-Storybook.blend --python-exit-code 1 -P Art/Tools/build_ottie_rig.py
 ```
 
 The [review renderer](../../Art/Tools/render_ottie_rig.py) uses 48 Cycles samples per still and 24 per moving frame. Run with `-- proof` alone for a smaller sample of every shot. For the six stills and full sequence, run the commands below. The FFmpeg step cuts at the rear bank hold. Use 329 frames for the extended version.

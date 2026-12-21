@@ -60,6 +60,8 @@ The [scene check](../../Art/Tools/check_grove.py) runs the [ground checks](../..
 
 In a separate Blender session I placed linked copies of each pair at Y = +16 and 0 m. The two edges coincided at all 99 vertices. I rendered each join looking down on a 9 × 3.75 m area at 576 × 240. Both seams continued across all 25 pairs, including the five cases where a piece repeats itself. I also checked the three exit views in grayscale at phone width.
 
+**Ottie.** The scene links `Ottie.blend`, so it now shows the [film character](ottie-film.md). The saved 2A and 2B stills and movies were rendered with the Storybook model and were not rerendered. Counts of 23 maps, 74 meshes and 36 hair objects below describe that earlier link.
+
 **Limits.** The earth grain repeats every 16 m. The larger color patches and mounds vary by section. The alternating bank shapes beyond 64 m are easiest to spot from above. Scenery and lighting still use the 2A blockout. Ottie stands in his neutral pose with his tail over part of one heel. These are Blender renders. Device performance, obstacle recognition and lane changes still need gameplay tests.
 
 ### Reopen and reproduce 2B

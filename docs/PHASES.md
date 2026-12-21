@@ -32,7 +32,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ### Ottie in motion
 
-Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Preserve the [unkeyed rig](../Art/Characters/Ottie-Rig.blend) and [neutral model](../Art/Characters/Ottie.blend). Rerun the [source checks](reviews/phase-1.md#verification), [rig checks](reviews/ottie-rig.md#verify-the-rig) and [all seven motion checks](reviews/ottie-tag.md#verification) before editing actions. Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
+Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Preserve the [unkeyed rig](../Art/Characters/Ottie-Rig.blend) and the [Storybook model](../Art/Characters/Ottie-Storybook.blend) they were built from. The [default Ottie](reviews/ottie-film.md) is newer and has no rig yet. Rerun the [source checks](reviews/phase-1.md#verification), [rig checks](reviews/ottie-rig.md#verify-the-rig) and [all seven motion checks](reviews/ottie-tag.md#verification) before editing actions. Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
 
 1. Rig and skin a separate copy in `Art/Characters/Ottie-Rig.blend`. Test the shoulders, hips, paws, spine, tail and face in extreme poses. Check the [groom](reviews/phase-1.md#how-the-coat-works) follows the skin and the rigid glasses clear the eyes.
 2. Start with an in-place run cycle. Check planted feet against moving ground from the side. Review the tail swing and heel visibility in the small rear view. Record stride length, frame rate and contact frames.
@@ -50,7 +50,7 @@ Create `Art/World/Grove.blend` in 2A and continue from that editable scene in ea
 
 ### Phase 2A
 
-**Build Phase 2A | Blockout and camera.** Start from [neutral Ottie](../Art/Characters/Ottie.blend), [his measurements](reviews/phase-1.md#measurements-for-the-grove) and the [five approved views](reviews/phase-2.md#approved-blender-references). Link only the static `Ottie` collection for scale. Exclude `Studio`.
+**Build Phase 2A | Blockout and camera.** Start from [neutral Ottie](../Art/Characters/Ottie.blend), [his measurements](reviews/ottie-film.md#measurements) and the [five approved views](reviews/phase-2.md#approved-blender-references). Link only the static `Ottie` collection for scale. Exclude `Studio`.
 
 1. Lay out a straight 6 m trail with lane centers at X = −2, 0 and +2 m. Start with 64 m of travel and scenery beyond. Mark the five camera positions on that path.
 2. Block in the banks, mushroom groups, canopy and high roots with simple shapes and broad light and shade. Carry the same landmarks through the [transitions](reviews/phase-2.md#trail-transitions).
@@ -179,13 +179,13 @@ open -a Blender Art/Characters/Luna.blend
 
 ### Grove checks
 
-Run from the repository root. Verify the [approved inputs](reviews/phase-2.md#approved-blender-references) in trail order. For 2A, also run the [neutral Blender source check](reviews/phase-1.md#verification) with `Art/Tools/check_ottie.py`. The first 2A build creates the grove. On later runs, reopen the saved scene and repeat the previous milestone's checks from the [review](reviews/phase-2.md) before editing.
+Run from the repository root. Verify the [approved inputs](reviews/phase-2.md#approved-blender-references) in trail order. For 2A, also run the [neutral Blender source check](reviews/ottie-film.md#verification) with `Art/Tools/check_ottie.py`. The first 2A build creates the grove. On later runs, reopen the saved scene and repeat the previous milestone's checks from the [review](reviews/phase-2.md) before editing.
 
 ```sh
 (
   set -e
   test -r Art/Characters/Ottie.blend
-  git diff --exit-code 00283d7 -- Art/Characters/Ottie.blend
+  git diff --exit-code 593c38f -- Art/Characters/Ottie.blend
   for view in 01-strawberry-glade 04-approach 05-first-arch 02-root-cathedral 06-daylight
   do
     test -r "Art/Concept/Grove/$view.png"

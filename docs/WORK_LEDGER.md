@@ -642,7 +642,7 @@ Repeated the [input checks](PHASES.md#grove-checks), neutral Ottie check, 2A med
 
 ## 2026-12-21 | Ottie film character study ready for review
 
-Din asked how to make Ottie more realistic and chose the film character direction, keeping the approved proportions. This is a side study outside the numbered phases. Built the [study](reviews/ottie-film-study.md) in a separate [Blender file](../Art/Characters/Ottie-Film-Study.blend) with its own [script](../Art/Tools/study_ottie_film.py). It covers the eyes, nose, whiskers and right hind paw.
+Din asked how to make Ottie more realistic and chose the film character direction, keeping the approved proportions. This is a side study outside the numbered phases. Built the [study](reviews/ottie-film.md) in a separate [Blender file](../Art/Characters/Ottie.blend) with its own [script](../Art/Tools/build_ottie_film.py). It covers the eyes, nose, whiskers and right hind paw.
 
 Moved the paw from left to right because the tail hides the left one from the chase camera. Kept one painted catchlight per eye after the portrait looked dull without it. Used four toes to match the pads on the Storybook v2 sheet.
 
@@ -654,8 +654,18 @@ Found while comparing soles: the approved feet have a jagged brown patch in the 
 
 ## 2026-12-21 | Ottie film character study, full body
 
-Din approved the study's direction and asked to continue. Added the left hind paw, both hands, a thicker neck and layered fur to the same [study](reviews/ottie-film-study.md). Both new soles replace the patchy texture noted above. The approved model still has it.
+Din approved the study's direction and asked to continue. Added the left hind paw, both hands, a thicker neck and layered fur to the same [study](reviews/ottie-film.md). Both new soles replace the patchy texture noted above. The approved model still has it.
 
 Rejected two drafts. Thin fingers looked unsettling, so the hands are chubby. Flattening the nape tufts removed the approved cream V, so it returned as a fur marking. The checks passed, two builds matched and the four approved character files are unchanged.
 
 **Resume** with Din's review of the full body and the decision to replace the approved Ottie. Replacing him reopens the Phase 1 rig, skinning and all eleven actions. Test a lighter coat on an iPhone before relying on this fur in the game. Phase 2B still awaits its own review.
+
+## 2026-12-21 | Film character is the default Ottie
+
+Din approved the full body and asked to lock it in as the default. Committed at `593c38f`. The [film character](reviews/ottie-film.md) replaced `Ottie.blend` and `Ottie.usdz`. The original moved unchanged to [Ottie-Storybook.blend](../Art/Characters/Ottie-Storybook.blend). The scripts that build and check the original model and rig now use that name, so they cannot overwrite the default. Links in the two entries above follow the renamed files.
+
+Closed the open surfaces on the paws, nose, lids and eyes, seated every hair root and set the pads exactly on the floor. The [checks](reviews/ottie-film.md#verification) passed for the model, grove, USDZ, original model and rig. A first USDZ draft had blank white eyes because Blender exports clear shells as opaque. The export now leaves them out and the check requires a visible iris.
+
+The rig, skinning and eleven actions still show the Storybook Ottie. Saved grove images and movies do too. No iPhone test has been run.
+
+**Resume** with a lighter coat and eye shader test on an iPhone, then rebuild the rig and actions for the new body. Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).

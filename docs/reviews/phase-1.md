@@ -2,7 +2,9 @@
 
 **Din approved Phase 1 on 21 December 2026**, including the model, rig, skinning and all eleven actions.
 
-Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
+Later that day Din made the [film character](ottie-film.md) the default Ottie. This page records the original Storybook model, kept as [Ottie-Storybook.blend](../../Art/Characters/Ottie-Storybook.blend). The rig and all eleven actions still use it. `Ottie.blend` and `Ottie.usdz` now hold the film character.
+
+Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie-Storybook.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
 ## Motion previews
 
@@ -52,7 +54,7 @@ For posing, open the [separate rig](../../Art/Characters/Ottie-Rig.blend). The [
 ## Orbit the model
 
 - **Mac**. Select [Ottie.usdz](../../Art/Characters/Ottie.usdz) in Finder, press Space and drag across the preview. The USDZ has one subdivision level, color and normal maps, and 47,794 thin triangles sampled from the longer hairs.
-- **Blender**. Open [Ottie.blend](../../Art/Characters/Ottie.blend) and drag the colored navigation gizmo in the top right of the viewport. To turn the character in place, select `Turn Ottie`, press `R` then `Z`, and move the pointer. Escape cancels the transform. Numpad 4 and 6 orbit in steps. The saved file opens in Material Preview. Press F12 for the Cycles studio lighting.
+- **Blender**. Open [Ottie-Storybook.blend](../../Art/Characters/Ottie-Storybook.blend) and drag the colored navigation gizmo in the top right of the viewport. To turn the character in place, select `Turn Ottie`, press `R` then `Z`, and move the pointer. Escape cancels the transform. Numpad 4 and 6 orbit in steps. The saved file opens in Material Preview. Press F12 for the Cycles studio lighting.
 - **Video**. [Watch the five-second turntable](../../Art/Review/Ottie/Turntable.mp4) or open the [studio portrait](../../Art/Review/Ottie/Portrait.png). The camera circles a stationary character. The [warm portrait](../../Art/Review/Ottie/Sunset.png) shows the fine hairs against a darker background.
 
 Open the [four-view render sheet](../../Art/Review/Ottie/Turnaround.png) beside the [approved reference](../../Art/Concept/Ottie/05-storybook-v2-turnaround.png).
@@ -81,6 +83,8 @@ The groom follows its parent parts in this static pose. Hide it for a lighter vi
 
 ### Measurements for the grove
 
+These are the Storybook measurements. The grove now links the [film character](ottie-film.md#measurements), which shares his origin, axes and scale.
+
 Link only the `Ottie` collection. Keep `Studio` separate. One Blender unit equals one meter. The chosen scale uses 500 drawing units per meter. The mesh measurements include the crown and tail with subdivision enabled. The fur envelope allows for strand thickness and interpolation between points.
 
 | Property | Value |
@@ -98,27 +102,24 @@ Blender 5.2.2 reopened the file with 23 packed textures. The 74 editable meshes 
 
 A clean rebuild produced the same geometry, UVs, groom data and packed images. The [checker](../../Art/Tools/check_ottie.py) verified closed surfaces, winding, UV data, attachment and contact. It found no self-intersections or collisions across 70 frame and eye pairs. Both rims join their respective temple and the bridge. The checker tested every strand root against its own mesh and checked taper, tint and UVs. All 110 mesh and groom objects rotated together in 15 degree steps. The 120 orbit frames have a conservative margin of at least 4.6 percent.
 
-The USDZ passed strict ARKit validation and opened with its coat in Finder Quick Look. Blender reimported all 25 maps, including two color tables for the tapered tips. Every tip touched a mesh and cleared the frames, eyes and details of the smile. The automated pointer could not drag the Quick Look window. Keyboard orbiting worked in Blender.
+The original USDZ, in Git at `b008294`, passed strict ARKit validation and opened with its coat in Finder Quick Look. Blender reimported all 25 maps, including two color tables for the tapered tips. Every tip touched a mesh and cleared the frames, eyes and details of the smile. The automated pointer could not drag the Quick Look window. Keyboard orbiting worked in Blender.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/check_ottie.py
-usdchecker --arkit --strict Art/Characters/Ottie.usdz
-"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/check_ottie.py -- usdz
+"$B" --factory-startup -b Art/Characters/Ottie-Storybook.blend --python-exit-code 1 -P Art/Tools/check_ottie.py
 ffprobe -v error -show_entries stream=width,height,nb_frames,duration,avg_frame_rate Art/Review/Ottie/Turntable.mp4
 ```
 
 ### Reproduce the review
 
-Run from the repository root. The [builder](../../Art/Tools/build_ottie.py) writes a separate copy to `.work/draft.blend` with the `draft` argument. Omitting it replaces the working model and any later manual edits. The [export](../../Art/Tools/export_ottie.py) and [render](../../Art/Tools/render_ottie.py) commands regenerate the review files from the saved source. Cycles uses 56 samples for the neutral stills, 64 for the warm portrait and 24 per frame for the turntable. The example preserves the saved source. To regenerate that file from scratch, remove `-- draft` from the build command after saving any edits elsewhere.
+Run from the repository root. The [builder](../../Art/Tools/build_ottie.py) writes a separate copy to `.work/draft.blend` with the `draft` argument. Omitting it replaces the working model and any later manual edits. The [render](../../Art/Tools/render_ottie.py) commands regenerate the review files from the saved source. Cycles uses 56 samples for the neutral stills, 64 for the warm portrait and 24 per frame for the turntable. The example preserves the saved source. To regenerate that file from scratch, remove `-- draft` from the build command after saving any edits elsewhere.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_ottie.py -- draft
-"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/export_ottie.py
-"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- Portrait Front Profile Rear 'Three quarter' 'Face detail' Chase
-"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- Sunset
-"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- spin
+"$B" --factory-startup -b Art/Characters/Ottie-Storybook.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- Portrait Front Profile Rear 'Three quarter' 'Face detail' Chase
+"$B" --factory-startup -b Art/Characters/Ottie-Storybook.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- Sunset
+"$B" --factory-startup -b Art/Characters/Ottie-Storybook.blend --python-exit-code 1 -P Art/Tools/render_ottie.py -- spin
 ffmpeg -y -hide_banner -loglevel error -i Art/Review/Ottie/Front.png -i Art/Review/Ottie/Profile.png -i Art/Review/Ottie/Rear.png -i "Art/Review/Ottie/Three quarter.png" -filter_complex "[0:v][1:v]hstack=2[top];[2:v][3:v]hstack=2[bottom];[top][bottom]vstack=2,scale=2048:2048:flags=lanczos" -frames:v 1 Art/Review/Ottie/Turnaround.png
 ffmpeg -y -hide_banner -loglevel error -framerate 24 -start_number 1 -i .work/orbit/%04d.png -frames:v 120 -an -c:v libx264 -crf 16 -vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p" -color_primaries bt709 -colorspace bt709 -color_trc bt709 -movflags +faststart Art/Review/Ottie/Turntable.mp4
 ```
@@ -157,4 +158,4 @@ Check the upper left first. At 96 pixels per pose the original tail hides the le
 
 ## Handoff to the grove
 
-Use the [neutral model](../../Art/Characters/Ottie.blend) and [measurements](#measurements-for-the-grove) for the [Phase 2 blockout](../PHASES.md#phase-2). Link only the `Ottie` collection and leave the character source unchanged.
+Use the [neutral model](../../Art/Characters/Ottie-Storybook.blend) and [measurements](#measurements-for-the-grove) for the [Phase 2 blockout](../PHASES.md#phase-2). Link only the `Ottie` collection and leave the character source unchanged.
