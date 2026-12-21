@@ -11,7 +11,6 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
 from build_ottie_ready import END as READY_END
-from build_ottie_ready import START as READY_START
 from build_ottie_run import CAMERAS, FPS, FRAMES, SPEED, STRIKE
 from ottie_rig import LEG, RIG, SIDES
 
@@ -374,25 +373,6 @@ def dodge(rig, name, phase, sign):
     bank(c, sign)
     counterweight(c, sign)
     return c.action
-
-
-def isolate_ready():
-    """Restore the earlier preview in memory, keeping its strips and markers."""
-    scene = bpy.context.scene
-    if TRACK not in bpy.data.objects[RIG].animation_data.nla_tracks:
-        return
-    if (
-        not bpy.app.background
-        or not scene.use_preview_range
-        or (scene.frame_start, scene.frame_end) != (1, END)
-        or (scene.frame_preview_start, scene.frame_preview_end) != (START, END)
-        or scene.frame_current != START
-        or scene.camera.name != CAMERA
-    ):
-        raise ValueError("Open the saved Dodges preview in a fresh background session.")
-    scene.frame_preview_start = READY_START["Idle"]
-    scene.frame_preview_end = scene.frame_end = READY_END
-    scene.frame_set(READY_START["Idle"])
 
 
 def chalk(name, opacity):

@@ -21,9 +21,7 @@ from build_ottie_dodge import (
     TRACK,
     curves,
 )
-from build_ottie_jump import isolate_dodge
 from build_ottie_run import CAMERAS
-from build_ottie_slide import isolate_jump
 from check_ottie import check
 from check_ottie_ready import state
 from check_ottie_rig import (
@@ -38,6 +36,7 @@ from check_ottie_rig import (
 )
 from check_ottie_run import heel_visibility, sample
 from ottie_poses import prepare_pose, test_pose
+from ottie_preview import select_preview
 from ottie_rig import COAT, RIG, SIDES
 from render_ottie_dodge import wide
 from render_ottie_rig import studio, vertices
@@ -336,8 +335,7 @@ def wide_framing():
 
 
 def main():
-    isolate_jump()
-    isolate_dodge()
+    select_preview(TRACK)
     check(bpy.app.background, "Use a fresh Blender session")
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]
     structure(rig)

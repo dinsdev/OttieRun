@@ -12,7 +12,8 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [1. Left and right dodges](PHASES.md#ottie-in-motion) | Yes | No | [Blender actions](../Art/Characters/Ottie-Animation.blend), [lane changes](../Art/Review/Ottie/Dodge.mp4), [side and rear replay](../Art/Review/Ottie/Dodge-contacts.mp4), [rear comparison](../Art/Review/Ottie/Dodge-chase.png) and [playback guide](reviews/ottie-dodge.md) | [Run transitions, contacts, lane travel, skin, coat, glasses, framing and both videos](reviews/ottie-dodge.md#verification) | Pending |
 | [1. Jump and landing](PHASES.md#ottie-in-motion) | Yes | No | [Blender actions](../Art/Characters/Ottie-Animation.blend), [jump movie](../Art/Review/Ottie/Jump.mp4), [side and rear replay](../Art/Review/Ottie/Jump-contacts.mp4), [eight poses](../Art/Review/Ottie/Jump-poses.png), [loop](../Art/Review/Ottie/Jump-loop.webp), [apex still](../Art/Review/Ottie/Jump.png) and [playback guide](reviews/ottie-jump.md) | [Arc, contacts, transitions, skin, coat, glasses, bar clearance, framing, loop and both movies](reviews/ottie-jump.md#verification) | Pending |
 | [1. Feet-first slide](PHASES.md#ottie-in-motion) | Yes | No | [Blender action](../Art/Characters/Ottie-Animation.blend), [slide movie](../Art/Review/Ottie/Slide.mp4), [side and rear replay](../Art/Review/Ottie/Slide-contacts.mp4), [eight poses](../Art/Review/Ottie/Slide-poses.png), [loop](../Art/Review/Ottie/Slide-loop.webp), [still](../Art/Review/Ottie/Slide.png) and [playback guide](reviews/ottie-slide.md) | [Glide, running steps, transitions, skin, coat, glasses, clearance, framing, loop and both movies](reviews/ottie-slide.md#verification) | Pending |
-| [1. Trip and recovery, tag reaction](PHASES.md#ottie-in-motion) | Yes | No | No | No | Pending |
+| [1. Trip and recovery](PHASES.md#ottie-in-motion) | Yes | Yes | No | No | Pending |
+| [1. Tag reaction](PHASES.md#ottie-in-motion) | Yes | No | No | No | Pending |
 | [2. Forest design and Blender world](PHASES.md#phase-2) | Yes | No | No | No | Pending |
 | [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | No | No | Pending |
 | [4. Endless chase](PHASES.md#phase-4) | Yes | No | No | No | Pending |
@@ -23,4 +24,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Earlier reviews** include [Jump and Landing](reviews/ottie-jump.md), [both dodges](reviews/ottie-dodge.md), [Idle and Ready](reviews/ottie-ready.md), [the running stride](reviews/ottie-run.md), [posing rig](reviews/ottie-rig.md#try-three-moves) and [neutral model](reviews/phase-1.md#orbit-the-model).
 
-**Next**. Resume with `Build Phase 1` at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then animate trip and recovery before the tag reaction.
+**In progress**. `Build Phase 1` at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Animate trip and recovery. Leave the tag reaction for the next request.

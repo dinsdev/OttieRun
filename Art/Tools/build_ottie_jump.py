@@ -1,22 +1,19 @@
 """Add a running jump and a separate heel-first landing to Ottie's animation."""
 
 import sys
-from math import cos, radians, sin, tau
+from math import cos, sin, tau
 from pathlib import Path
 
 import bpy
-from mathutils import Euler, Vector
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
 from build_ottie_dodge import CAMERA as DODGE_CAMERA
 from build_ottie_dodge import END as DODGE_END
-from build_ottie_dodge import START as DODGE_START
 from build_ottie_run import FPS, FRAMES, SPEED
-from build_ottie_run import STRIKE as HEEL_Y
 from ottie_motion import RunTransition, review_camera, review_track, workspace
-from ottie_rig import LEG, RIG, SIDES
+from ottie_rig import RIG, SIDES
 
 WORK = TOOLS.parents[1] / ".work/jump"
 TRACK = "Jump + Landing"
@@ -153,18 +150,6 @@ def stride(c):
 
 def foot(c, side, targets):
     sign = 1 if side == "L" else -1
-    ankle, ball = Vector(LEG[2]), Vector(LEG[3])
-    start = TOUCH if side == "L" else 0
-    path = {}
-    for j, heel, roll in ((0, -14, 0), (1, 0, 0), (2, 0, 9), (3, 0, 34)):
-        path[start + j] = (
-            0,
-            HEEL_Y + j * SPEED / FPS,
-            0,
-            0,
-            radians(heel),
-            radians(roll),
-        )
     # Estimated height on the loading and recovery beats outside free flight.
     height = {
         -2: 0.020,
@@ -176,35 +161,8 @@ def foot(c, side, targets):
         49: -0.024,
         50: 0.008,
     }
-    for t, spread, y, z, angle, roll in targets:
-        pitch, roll = radians(angle), radians(roll)
-        # Invert both pivots to key the sole control from the ankle path.
-        delta = Euler((pitch - roll, 0, 0)).to_matrix() @ ball + Euler(
-            (pitch, 0, 0)
-        ).to_matrix() @ (ankle - ball)
-        h = lift(t) if PUSH <= t <= TOUCH else height[t]
-        path[t] = (
-            sign * spread / 1000,
-            y / 1000 - delta.y,
-            h + z / 1000 - delta.z,
-            pitch - roll,
-            0,
-            roll,
-        )
-    for i, (name, prop, axis) in enumerate(
-        (
-            ("Foot IK", ".location", 0),
-            ("Foot IK", ".location", 1),
-            ("Foot IK", ".location", 2),
-            ("Foot IK", ".rotation_euler", 0),
-            ("Heel", ".rotation_euler", 0),
-            ("Roll", ".rotation_euler", 0),
-        )
-    ):
-        speeds = {start + j: SPEED / FPS for j in range(4)} if i == 1 else {}
-        c.key(
-            name + "." + side, prop, axis, [(t, v[i]) for t, v in path.items()], speeds
-        )
+    height.update({t: lift(t) for t, *_ in targets if PUSH <= t <= TOUCH})
+    c.foot(side, (TOUCH if side == "L" else 0,), targets, heights=height)
     c.mm(
         "Knee." + side,
         0,
@@ -636,25 +594,6 @@ def setup(scene, rig, jump, landing):
     clearance()
     review_camera(scene, CAMERA, view("leap"), START, "Run up")
     workspace(scene, INTRO, (0, 0.19, 0.9))
-
-
-def isolate_dodge():
-    """Restore the earlier preview in memory while keeping all strips intact."""
-    scene = bpy.context.scene
-    if TRACK not in bpy.data.objects[RIG].animation_data.nla_tracks:
-        return
-    if (
-        not bpy.app.background
-        or not scene.use_preview_range
-        or (scene.frame_start, scene.frame_end) != (1, END)
-        or (scene.frame_preview_start, scene.frame_preview_end) != (START, END)
-        or scene.frame_current != START
-        or scene.camera.name != CAMERA
-    ):
-        raise ValueError("Use the saved jump preview in a fresh background session.")
-    scene.frame_preview_start = DODGE_START
-    scene.frame_preview_end = scene.frame_end = DODGE_END
-    scene.frame_set(DODGE_START)
 
 
 def build():

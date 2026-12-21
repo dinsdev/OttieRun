@@ -325,3 +325,17 @@ The [replay checks](reviews/ottie-slide.md#make-and-check-the-replays) matched a
 Re-rendered [Idle and Ready](reviews/ottie-ready.md#reproduce-the-motion-preview) frames 288 and 289, [dodge](reviews/ottie-dodge.md) chase outputs 36 and 37, and [jump](reviews/ottie-jump.md#render-the-views) leap outputs 109 and 110 and profile outputs 305 and 306. All eight matched the earlier movies within 0.638 grayscale levels RMS at 192 pixels square. The saved animation matched the rendered draft byte for byte. The neutral model, USDZ and posing rig remain unchanged.
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then work on trip and recovery before the tag reaction. Start from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend), preserve frames 1 through 829 and keep the closing pose at 830. The left heel glides for 0.617 s. The 0.43 s below the 98 cm Studio bar is a separate measurement. Test the actual branch, swipe window, entry on either foot and steering in Unity later. Din's acceptance is pending. No push.
+
+## 2026-12-21 | Trip and recovery in progress
+
+Din requested the trip and recovery in [Phase 1, step 3](PHASES.md#ottie-in-motion). Start from `1a8db47` and [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) at Git blob `171b50ba8bd82e433d02cae14384564c58256b9c`. Preserve frames 1 through 830, the neutral model, USDZ and separate rig. Leave the tag for a separate request.
+
+**Resume** with the prerequisite checks and the draft under `.work/trip/`. Test the trip, balance steps and return to Run over 8 m/s ground. Inspect the coat, frames, paws and tail in motion from the side and behind.
+
+### Trip | Running steps and preview selection
+
+Shared the heel roll and airborne ankle path between Jump, Slide and the upcoming scramble in [ottie_motion.py](../Art/Tools/ottie_motion.py). The [preview selector](../Art/Tools/ottie_preview.py) replaces the increasing number of calls needed to reach earlier clips. It checks each range and camera in a fresh Blender background session. Tested all four previews and confirmed that it rejected a changed start frame. Run keeps its separate cyclic playback test.
+
+Rebuilt the [timeline through Slide](reviews/ottie-slide.md#rebuild-a-draft) from the posing rig. All 22 actions matched the input keys, handles and ranges. Five tracks, 33 markers, all cameras and all controls and deform matrices matched through frame 830. Ruff 0.17.0 passed. The neutral file, strict ARKit validation, Blender USDZ reimport, rig, 329-frame pose reel and Run passed. Decoded all 12 earlier movies with ffprobe.
+
+**Resume** with the remaining motion checks, then build from the saved animation in a fresh session. Start the preview at 831. Use the right foot twice around the missed left step and space the subsequent footfalls progressively farther apart.

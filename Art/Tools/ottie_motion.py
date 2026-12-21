@@ -4,8 +4,10 @@ from math import cos, radians, sin
 
 import bpy
 from build_ottie_dodge import curves, keyed
-from build_ottie_run import FRAMES
+from build_ottie_run import FPS, FRAMES, SPEED
+from build_ottie_run import STRIKE as HEEL_Y
 from mathutils import Euler, Vector
+from ottie_rig import LEG
 
 
 class RunTransition:
@@ -41,6 +43,63 @@ class RunTransition:
             rotations.append((t, value))
         for i in range(len(value)):
             self.key(name, prop, i, [(t, r[i]) for t, r in rotations])
+
+    def foot(self, side, strikes, air, *, glide=None, heights=None):
+        """Roll on the ground at belt speed and key the ankle during flight.
+
+        Air rows give time, outward spread, ankle Y and Z in mm, total pitch
+        and remaining toe roll in degrees. An optional height in meters raises
+        the whole path during a jump. Glide supplies the slide's heel poses.
+        """
+        sign = 1 if side == "L" else -1
+        ankle, ball = Vector(LEG[2]), Vector(LEG[3])
+        path = dict(glide or {})
+        speeds = {}
+        for start in strikes:
+            for j, heel, roll in ((0, -14, 0), (1, 0, 0), (2, 0, 9), (3, 0, 34)):
+                path[start + j] = (
+                    0,
+                    HEEL_Y + j * SPEED / FPS,
+                    0,
+                    0,
+                    radians(heel),
+                    radians(roll),
+                )
+                speeds[start + j] = SPEED / FPS
+        for t, spread, y, z, pitch, roll in air:
+            if t in path:
+                raise ValueError(f"Overlapping foot poses on {side} at {t}")
+            pitch, roll = radians(pitch), radians(roll)
+            # Undo the ball and foot pivots to place the sole control.
+            delta = Euler((pitch - roll, 0, 0)).to_matrix() @ ball + Euler(
+                (pitch, 0, 0)
+            ).to_matrix() @ (ankle - ball)
+            h = heights[t] if heights is not None else 0
+            path[t] = (
+                sign * spread / 1000,
+                y / 1000 - delta.y,
+                h + z / 1000 - delta.z,
+                pitch - roll,
+                0,
+                roll,
+            )
+        for i, (name, prop, axis) in enumerate(
+            (
+                ("Foot IK", ".location", 0),
+                ("Foot IK", ".location", 1),
+                ("Foot IK", ".location", 2),
+                ("Foot IK", ".rotation_euler", 0),
+                ("Heel", ".rotation_euler", 0),
+                ("Roll", ".rotation_euler", 0),
+            )
+        ):
+            self.key(
+                name + "." + side,
+                prop,
+                axis,
+                [(t, v[i]) for t, v in path.items()],
+                speeds if i == 1 else None,
+            )
 
     def finish(self, *segments):
         """Calculate tangents before splitting the movement into named actions."""

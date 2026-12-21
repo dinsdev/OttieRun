@@ -8,10 +8,9 @@ import bpy
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-from build_ottie_dodge import CAMERA, END, FPS, GROUND, START, WORK
-from build_ottie_jump import isolate_dodge
+from build_ottie_dodge import CAMERA, END, FPS, GROUND, START, TRACK, WORK
 from build_ottie_run import BELT, CAMERAS
-from build_ottie_slide import isolate_jump
+from ottie_preview import select_preview
 from render_ottie_ready import morning
 from render_ottie_rig import detail, render, studio
 
@@ -25,8 +24,7 @@ def wide(shot, offset):
 
 
 def main():
-    isolate_jump()
-    isolate_dodge()
+    select_preview(TRACK)
     scene = bpy.context.scene
     if not bpy.app.background or (
         scene.frame_preview_start,

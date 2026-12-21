@@ -12,7 +12,6 @@ sys.path.insert(0, str(TOOLS))
 
 import build_ottie_jump as jump
 from build_ottie_run import FPS, FRAMES, SPEED
-from build_ottie_run import STRIKE as HEEL_Y
 from ottie_motion import RunTransition, review_camera, review_track, workspace
 from ottie_rig import LEG, RIG, SIDES
 
@@ -242,34 +241,8 @@ def foot(c, side, angle, air, glide):
     and ball pivots for running, outside the steep part of the slide.
     """
     sign = 1 if side == "L" else -1
-    ankle, ball = Vector(LEG[2]), Vector(LEG[3])
+    ankle = Vector(LEG[2])
     path = {}
-    speeds = {}
-    if side == "R":
-        for start in (0, CATCH):
-            for j, heel, roll in ((0, -14, 0), (1, 0, 0), (2, 0, 9), (3, 0, 34)):
-                path[start + j] = (
-                    0,
-                    HEEL_Y + j * SPEED / FPS,
-                    0,
-                    0,
-                    radians(heel),
-                    radians(roll),
-                )
-                speeds[start + j] = SPEED / FPS
-    for t, spread, y, z, pitch, roll in air:
-        pitch, roll = radians(pitch), radians(roll)
-        delta = Euler((pitch - roll, 0, 0)).to_matrix() @ ball + Euler(
-            (pitch, 0, 0)
-        ).to_matrix() @ (ankle - ball)
-        path[t] = (
-            sign * spread / 1000,
-            y / 1000 - delta.y,
-            z / 1000 - delta.z,
-            pitch - roll,
-            0,
-            roll,
-        )
     r = Euler((radians(angle), 0, 0)).to_matrix()
     support = r @ Vector((0, 0.092928, 0.005740))
     for t, spread, y in glide:
@@ -281,23 +254,7 @@ def foot(c, side, angle, air, glide):
             0,
             0,
         )
-    for i, (name, prop, axis) in enumerate(
-        (
-            ("Foot IK", ".location", 0),
-            ("Foot IK", ".location", 1),
-            ("Foot IK", ".location", 2),
-            ("Foot IK", ".rotation_euler", 0),
-            ("Heel", ".rotation_euler", 0),
-            ("Roll", ".rotation_euler", 0),
-        )
-    ):
-        c.key(
-            name + "." + side,
-            prop,
-            axis,
-            [(t, v[i]) for t, v in path.items()],
-            speeds if i == 1 else None,
-        )
+    c.foot(side, (0, CATCH) if side == "R" else (), air, glide=path)
 
 
 def upper_body(c):
@@ -693,25 +650,6 @@ def setup(scene, rig, action):
     clearance()
     review_camera(scene, CAMERA, view("slide"), START, "Approach")
     workspace(scene, INTRO, view("slide")[2])
-
-
-def isolate_jump():
-    """Restore the preceding review in memory for its tests and renderer."""
-    scene = bpy.context.scene
-    if TRACK not in bpy.data.objects[RIG].animation_data.nla_tracks:
-        return
-    if (
-        not bpy.app.background
-        or not scene.use_preview_range
-        or (scene.frame_start, scene.frame_end) != (1, END)
-        or (scene.frame_preview_start, scene.frame_preview_end) != (START, END)
-        or scene.frame_current != START
-        or scene.camera.name != CAMERA
-    ):
-        raise ValueError("Use the saved slide preview in a fresh background session.")
-    scene.frame_preview_start = jump.START
-    scene.frame_preview_end = scene.frame_end = jump.END
-    scene.frame_set(jump.START)
 
 
 def build():

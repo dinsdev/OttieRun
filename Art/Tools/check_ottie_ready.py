@@ -9,11 +9,8 @@ import numpy as np
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-from build_ottie_dodge import isolate_ready
-from build_ottie_jump import isolate_dodge
 from build_ottie_ready import CAMERAS, END, FPS, FRAMES, GRIP, IDLE, READY, START, TRACK
 from build_ottie_run import CAMERAS as RUN_CAMERAS
-from build_ottie_slide import isolate_jump
 from check_ottie import check
 from check_ottie_rig import (
     HEAD,
@@ -29,6 +26,7 @@ from check_ottie_rig import (
 from check_ottie_run import controls as deform_matrices
 from check_ottie_run import sample
 from ottie_poses import POSES, channels, controls, prepare_pose, test_pose
+from ottie_preview import select_preview
 from ottie_rig import COAT, RIG
 from render_ottie_rig import vertices
 
@@ -285,10 +283,8 @@ def appearance(rig):
 
 
 def main():
-    isolate_jump()
-    isolate_dodge()
+    select_preview(TRACK)
     check(bpy.app.background, "Run in a fresh background session")
-    isolate_ready()
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]
     structure(rig)
     rest = playback(rig, body)

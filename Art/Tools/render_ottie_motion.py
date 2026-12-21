@@ -5,6 +5,7 @@ import sys
 import bpy
 from build_ottie_run import FPS, SPEED
 from build_ottie_run import STRIKE as HEEL_Y
+from ottie_preview import select_preview
 from render_ottie_ready import morning
 from render_ottie_rig import detail, render, studio
 
@@ -41,6 +42,7 @@ def ruler(label, zero, catch):
 
 def render_preview(clip, hero, catch, *, profile_bar=False):
     """Use the same fixed cameras and ground speed as the Blender checks."""
+    select_preview(clip.TRACK)
     scene = bpy.context.scene
     if not bpy.app.background or (
         scene.frame_preview_start,

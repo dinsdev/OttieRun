@@ -29,6 +29,7 @@ from check_ottie_ready import state
 from check_ottie_rig import coat_follows, evaluated, positions, show_groom, structure
 from check_ottie_run import heel_visibility, sample
 from ottie_poses import prepare_pose, test_pose
+from ottie_preview import select_preview
 from ottie_rig import COAT, RIG
 from render_ottie_motion import ruler
 from render_ottie_rig import detail, studio, vertices
@@ -283,6 +284,7 @@ def appearance(rig, body, rest):
 
 
 def main():
+    select_preview(TRACK)
     check(bpy.app.background, "Use a fresh Blender session")
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]
     structure(rig)
