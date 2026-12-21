@@ -399,3 +399,9 @@ Saved the [ground guide fix](reviews/ottie-dodge.md#verification) in the animati
 The saved animation is at `bb65f34`. Rendered 192 images at 1280 pixels square. Compared all 96 whole-frame poses against the first preview. Each matched its own frame more closely than either neighbor. The [still](../Art/Review/Ottie/Trip.png) matched output 85 within 0.037 grayscale levels RMS at 192 pixels square. Remade the [loop](../Art/Review/Ottie/Trip-loop.webp) from every fourth image. It passed all 48 timestamps and poses with a peak error of 0.768 grayscale levels RMS out of 255. The copied loop decoded cleanly.
 
 **Resume** with the front view, then run `review_ottie_trip.py trip` for the [movie](reviews/ottie-trip.md#make-and-check-the-replays). The saved file passed Trip and Run in fresh sessions. Finish the remaining clip checks and the two contact views.
+
+### Trip | Saved timeline verification
+
+All six [motion checks](reviews/ottie-trip.md#verification) passed in fresh background sessions on the saved animation at `bb65f34`. This includes the original lane crossing, both axes of the moving guide and camera tracking. The separate rig, neutral file and USDZ match `1a8db47`. The current [short loop](../Art/Review/Ottie/Trip-loop.webp) is at `3786caa`.
+
+The full front render shows the eyes dropping to the snag, the squeeze as the knees compress and the gaze lifting again on the first left catch. The glasses stay with the head. **Resume** with the [trip movie](reviews/ottie-trip.md#make-and-check-the-replays) when all 192 front renders are ready. Then compare the two 384-image contact views with the corresponding native poses.
