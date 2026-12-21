@@ -1,6 +1,8 @@
 """Render a running action and moving ruler with half and quarter frames."""
 
 import sys
+from itertools import pairwise
+from math import ceil
 
 import bpy
 from build_ottie_run import FPS, SPEED
@@ -10,11 +12,17 @@ from render_ottie_ready import morning
 from render_ottie_rig import detail, render, studio
 
 
-def ruler(label, zero, catch):
-    """Mark actual footfalls in ochre. Skip the gap between running steps."""
+def ruler(label, zero, catch, steps=()):
+    """Mark planted heels, including any short steps before normal cadence."""
     verts, faces, slots = [], [], []
     ticks = [(t, t % 12 == 0) for t in range(-48, 1, 3)]
-    ticks += [(catch * j / 16, False) for j in range(1, 16)]
+    for start, stop in pairwise((0, *steps, catch)):
+        if start:
+            ticks.append((start, True))
+        divisions = max(2, ceil((stop - start) / 3))
+        ticks += [
+            (start + (stop - start) * j / divisions, False) for j in range(1, divisions)
+        ]
     ticks += [(catch + t, t % 12 == 0) for t in range(0, 49, 3)]
     for t, stance in ticks:
         y = HEEL_Y - t * SPEED / FPS
@@ -40,7 +48,7 @@ def ruler(label, zero, catch):
     return obj
 
 
-def render_preview(clip, hero, catch, *, profile_bar=False):
+def render_preview(clip, hero, catch, *, profile_bar=False, steps=()):
     """Use the same fixed cameras and ground speed as the Blender checks."""
     select_preview(clip.TRACK)
     scene = bpy.context.scene
@@ -70,7 +78,7 @@ def render_preview(clip, hero, catch, *, profile_bar=False):
     bar.driver_remove("hide_render")
     bar.hide_render = shot != hero and not (profile_bar and shot == "profile")
     if shot == "profile":
-        ruler(clip.TRACK, clip.STRIKE, catch)
+        ruler(clip.TRACK, clip.STRIKE, catch, steps)
     size, samples = (896, 24) if contact else (1280, 36)
     with studio(size, samples):
         detail(*clip.view(shot))

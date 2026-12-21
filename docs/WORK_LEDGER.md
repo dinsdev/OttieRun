@@ -339,3 +339,11 @@ Shared the heel roll and airborne ankle path between Jump, Slide and the upcomin
 Rebuilt the [timeline through Slide](reviews/ottie-slide.md#rebuild-a-draft) from the posing rig. All 22 actions matched the input keys, handles and ranges. Five tracks, 33 markers, all cameras and all controls and deform matrices matched through frame 830. Ruff 0.17.0 passed. The neutral file, strict ARKit validation, Blender USDZ reimport, rig, 329-frame pose reel and Run passed. Decoded all 12 earlier movies with ffprobe.
 
 **Resume** with the remaining motion checks, then build from the saved animation in a fresh session. Start the preview at 831. Use the right foot twice around the missed left step and space the subsequent footfalls progressively farther apart.
+
+### Trip | Ground timing and motion checks
+
+The [Idle and Ready](reviews/ottie-ready.md#verification), [dodge](reviews/ottie-dodge.md#verification), [jump](reviews/ottie-jump.md#verification) and [slide](reviews/ottie-slide.md#verification) checks passed on the saved animation before adding Trip and Recovery. The [shared motion checks](../Art/Tools/check_ottie_motion.py) compare strip edits and action boundaries, verify the review camera, test strand attachment and measure heel visibility. Both Jump and Slide passed after the extraction.
+
+The [moving ruler](../Art/Tools/render_ottie_motion.py) now takes intermediate heel strikes so its orange marks can follow the irregular recovery. Compared the earlier Jump and Slide rulers in Blender. Both retained all 98 faces, vertices, material indices and sampled transforms. The nine new marks line up with frames 837, 849, 861, 875, 882, 890, 899, 909 and 921.
+
+**Resume** with the draft in `.work/trip/animation.blend`. The left toe grazes the bar at 865 and the right foot catches Ottie at 875. Check both skinning methods at the two quick knee bends and inspect the replays before handoff.

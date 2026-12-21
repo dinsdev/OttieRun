@@ -10,109 +10,35 @@ from mathutils import Vector
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-from build_ottie_dodge import curves
 from build_ottie_jump import GAUGE as JUMP_BAR
 from build_ottie_slide import (
     CAMERA,
     END,
     GAUGE,
-    SLIDE,
     START,
     STRIKE,
     TRACK,
     view,
 )
 from check_ottie import check
-from check_ottie_dodge import edit_strips, motion, support
-from check_ottie_jump import seam
-from check_ottie_ready import state
-from check_ottie_rig import coat_follows, evaluated, positions, show_groom, structure
-from check_ottie_run import heel_visibility, sample
-from ottie_poses import prepare_pose, test_pose
+from check_ottie_dodge import motion, support
+from check_ottie_motion import cameras, groom, playback
+from check_ottie_rig import evaluated, positions, show_groom, structure
+from check_ottie_run import sample
 from ottie_preview import select_preview
 from ottie_rig import COAT, RIG
 from render_ottie_motion import ruler
-from render_ottie_rig import detail, studio, vertices
+from render_ottie_rig import vertices
 
 STRIKES = [(740, "R"), (752, "L"), (764, "R"), (812, "R"), (824, "L")]
 GLIDES = [(775, 812, "L"), (780, 806, "R")]
 
 
-def playback(rig, body):
-    scene = bpy.context.scene
-    anim = rig.animation_data
-    check(scene.render.fps / scene.render.fps_base == 60, "Frame rate")
-    check((scene.frame_start, scene.frame_end) == (1, 829), "Timeline")
-    check(
-        scene.use_preview_range
-        and (scene.frame_preview_start, scene.frame_preview_end) == (734, 829),
-        "Preview",
-    )
-    check(scene.frame_current == 734 and scene.camera.name == CAMERA, "Opening camera")
-    check(
-        anim.use_nla and not anim.action and not scene.is_nla_tweakmode, "NLA playback"
-    )
-    check(sum(bool(i.packed_file) for i in bpy.data.images) == 23, "Packed maps")
-    check(sum(bool(a.asset_data) for a in bpy.data.actions) == 11, "Pose shelf")
-    run, slide = bpy.data.actions["Run"], bpy.data.actions["Slide"]
-    check(not slide.use_cyclic and tuple(slide.frame_range) == (1, 73), "Slide range")
-    check(len(curves(slide)) == len(curves(run)), "Control count")
-    for c in curves(slide):
-        check(
-            c.is_valid
-            and not c.modifiers
-            and c.keyframe_points[0].co.x == 1
-            and (len(c.keyframe_points) == 1 or c.keyframe_points[-1].co.x == 73),
-            c.data_path,
-        )
-    seam(run, slide)
-    seam(slide, run)
-    track = anim.nla_tracks[TRACK]
-    segments = (
-        (run, 734, 752, 7, "Reach"),
-        (slide, 752, 824, 1, "Slide"),
-        (run, 824, 830, 1, "Wink"),
-    )
-    check(len(track.strips) == 3 and not track.mute, "Preview strips")
-    saved = {}
-    for f in range(734, 831):
-        sample(f)
-        saved[f] = state(rig)
-        check(scene.camera.name == CAMERA, f"Shot at {f}")
-    check(np.max(np.abs(saved[734] - saved[830])) < 1e-5, "Loop key")
-    anim.use_nla = False
-    test_pose(rig, "Rest")
-    rest = positions(body)
-    worst = 0
-    for strip, (a, start, end, phase, pose) in zip(track.strips, segments):
-        check(
-            strip.action == a
-            and (strip.frame_start, strip.frame_end) == (start, end)
-            and (strip.action_frame_start, strip.action_frame_end)
-            == (phase, phase + end - start)
-            and strip.scale == strip.repeat == 1
-            and strip.extrapolation == "NOTHING",
-            a.name + " timing",
-        )
-        prepare_pose(rig, pose)
-        anim.action = a
-        anim.action_slot = a.slots[0]
-        for f in range(start, end + 1):
-            sample(phase + f - start)
-            delta = np.abs(saved[f] - state(rig)).max()
-            check(delta < 1e-5, f"{a.name} mismatch at {f} by {delta}")
-            worst = max(worst, delta)
-        anim.action = None
-    anim.use_nla = True
-    sample(START)
-    edit_strips(
-        rig, saved, TRACK, [("Slide", SLIDE, (12, 15, 23, 28, 42, 54, 60, 63, 71))]
-    )
-    print(
-        f"96 frames and closing key, peak channel or matrix difference {worst:.8f}",
-        flush=True,
-    )
-    return rest
+SEGMENTS = (
+    ("Run", 734, 752, 7, "Reach", ()),
+    ("Slide", 752, 824, 1, "Slide", (12, 15, 23, 28, 42, 54, 60, 63, 71)),
+    ("Run", 824, 830, 1, "Wink", ()),
+)
 
 
 def glide(rig, body, rest, marks):
@@ -185,7 +111,6 @@ def fur_clearance(bar, bounds):
 
 
 def appearance(rig, body, rest):
-    scene = bpy.context.scene
     bar = bpy.data.objects[GAUGE]
     jump_bar = bpy.data.objects[JUMP_BAR]
     for f in (1, 25, 289, 505, 506, 626, 627, 682, 732, 733, 830):
@@ -196,26 +121,8 @@ def appearance(rig, body, rest):
         np.allclose(bar.dimensions, (1.44, 0.18, 0.18), atol=1e-6),
         "Overhead bar dimensions",
     )
-    scene.timeline_markers.clear()
-    margins = dict.fromkeys(("slide", "front", "profile", "chase"), 1.0)
-    views = {}
-    with studio(896, 24):
-        for name in margins:
-            detail(*view(name))
-            cam = scene.camera
-            views[name] = (
-                np.array(cam.location),
-                np.asarray(cam.rotation_euler.to_matrix()),
-                cam.data.ortho_scale,
-            )
-    camera = bpy.data.objects[CAMERA]
-    loc, rot, size = views["slide"]
-    check(
-        np.allclose(camera.location, loc, atol=1e-6)
-        and np.allclose(camera.rotation_euler.to_matrix(), rot, atol=1e-6)
-        and abs(camera.data.ortho_scale - size) < 1e-6,
-        "Saved camera differs from review",
-    )
+    views = cameras(CAMERA, view, "slide")
+    margins = dict.fromkeys(views, 1.0)
     direction = Vector(views["chase"][1][:, 2])
     low = []
     tail = []
@@ -268,19 +175,7 @@ def appearance(rig, body, rest):
     check(speed < 0.16, "Tail snaps")
     check(min(margins.values()) > 0.05, "Camera crop")
     fur_clearance(bar, bounds)
-    visible = []
-    anchor = 0
-    for f in range(START, END + 1):
-        sample(f)
-        anchor = max(anchor, coat_follows())
-        for start, side in STRIKES:
-            if start <= f <= start + 3:
-                visible.append(
-                    heel_visibility(body, rest, 1 if side == "L" else -1, direction)
-                )
-    print(f"Peak strand anchor error {anchor * 1e3:.6f} mm")
-    print("Running heel visibility", [f"{v:.2%}" for v in visible])
-    check(len(visible) == 20 and min(visible) > 0.4, "Hidden running heel")
+    groom(body, rest, direction, START, END, STRIKES)
 
 
 def main():
@@ -288,7 +183,7 @@ def main():
     check(bpy.app.background, "Use a fresh Blender session")
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]
     structure(rig)
-    rest = playback(rig, body)
+    rest = playback(rig, body, TRACK, CAMERA, SEGMENTS)
     marks = ruler("Slide", STRIKE, 48)
     support(rig, body, rest, marks, STRIKE, STRIKES)
     glide(rig, body, rest, marks)
