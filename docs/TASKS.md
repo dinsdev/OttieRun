@@ -24,4 +24,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Earlier reviews** include the [feet-first slide](reviews/ottie-slide.md), [Jump and Landing](reviews/ottie-jump.md), [both dodges](reviews/ottie-dodge.md), [Idle and Ready](reviews/ottie-ready.md), [the running stride](reviews/ottie-run.md), [posing rig](reviews/ottie-rig.md#try-three-moves) and [neutral model](reviews/phase-1.md#orbit-the-model).
 
-**In progress**. `Build Phase 1` at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Render and verify [Trip and Recovery](reviews/ottie-trip.md) at full resolution with half and quarter frames. Leave the tag reaction for the next request.
+**In progress**. `Build Phase 1` at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Finish the side and rear renders of [Trip and Recovery](reviews/ottie-trip.md) at quarter-frame intervals. Leave the tag reaction for the next request.

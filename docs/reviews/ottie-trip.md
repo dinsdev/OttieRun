@@ -52,8 +52,8 @@ The [trip checker](../../Art/Tools/check_ottie_trip.py) tests the strips against
 | Deformation | 384 samples each with preserve volume and linear skinning. Maximum ankle error below 0.001 mm. |
 | Framing | Minimum mesh margin 6.13% across all four cameras. In the rear view, at least 43% of the rays to each loaded heel reached it before adding fur. |
 | Loop | 48 frames at 480 by 480. All poses and timestamps matched over 1,600 ms. |
-| Trip movie | 768 by 768. All 480 poses and timestamps matched at 60 fps, including both view changes. |
-| Side and rear | 1024 by 512. Both views matched all 480 timestamps, as did the 16 tiles on the pose sheet. |
+| Trip movie | 1280 by 1280. All 480 poses and timestamps matched at 60 fps, with 96 frames at running speed and 192 per half-speed view. |
+| Side and rear | The quick review at 1024 by 512 matched all 480 timestamps in each view and all 16 pose sheet tiles. Full renders are in progress. |
 
 From the repository root, use Blender 5.2.2 LTS. Each command opens the file in a fresh background session. Test edits stay in memory.
 
@@ -86,32 +86,30 @@ done
 
 ## Render the views
 
-The [renderer](../../Art/Tools/render_ottie_trip.py) uses the saved framing and 8 m/s ground speed. For the current movies use `--quick`. The loop and still use the larger three-quarter renders. That renders each of the 96 whole frames in each view. The three-quarter and front views use 768 pixels at 16 Cycles samples. Profile and chase use 512 pixels at 12 samples. To render a subset, put the first and last output numbers between the shot name and `--quick`.
-
-For a larger replay with new poses between whole frames, omit `--quick` from both the render and review commands. That renders 192 images per three-quarter and front view at 1280 pixels and 36 samples. Profile and chase use 384 images each at 896 pixels and 24 samples. The two sets use separate folders.
+The [renderer](../../Art/Tools/render_ottie_trip.py) uses the saved framing and 8 m/s ground speed. It renders 192 images per three-quarter and front view at 1280 pixels square and 36 Cycles samples. These include the half frames for slow motion. Profile and chase each use 384 images at 896 pixels and 24 samples, including quarter frames.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
 A=Art/Characters/Ottie-Animation.blend
 for shot in trip front profile chase
 do
-  "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_trip.py -- "$shot" --quick || break
+  "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_trip.py -- "$shot" || break
 done
 ```
 
-The [still](../../Art/Review/Ottie/Trip.png) is output 85 from the full three-quarter render, scene frame 873. Render the whole shot for the [loop](../../Art/Review/Ottie/Trip-loop.webp) or append `85 85` for the still alone. The image goes to `.work/trip/trip/0085.png`.
-
-```sh
-"$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_trip.py -- trip
-```
+To render a shorter range, append the first and last output numbers after the shot name. For example, `-- trip 85 85` renders just the [still](../../Art/Review/Ottie/Trip.png) at scene frame 873. The file is `.work/trip/trip/0085.png`.
 
 ### Make and check the replays
 
-Use Blender's Python for NumPy. The [review script](../../Art/Tools/review_ottie_trip.py) uses ffmpeg and ffprobe on the shell path. The loop also needs img2webp. The [replay checks](../../Art/Tools/review_ottie_motion.py) compare the decoded poses and timestamps with the original renders. At half speed the quick review holds each pose for two frames. At quarter speed it holds for four. The output folder is `.work/trip/quick/review/` or `.work/trip/review/` for the larger replays.
+Use Blender's Python for NumPy. The [review script](../../Art/Tools/review_ottie_trip.py) uses ffmpeg and ffprobe on the shell path. The loop also needs img2webp. The [replay checks](../../Art/Tools/review_ottie_motion.py) compare decoded poses and timestamps with the source renders. The loop, movies and pose sheet go to `.work/trip/review/`.
 
 ```sh
 P=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13
 "$P" Art/Tools/review_ottie_trip.py loop
-"$P" Art/Tools/review_ottie_trip.py trip --quick
-"$P" Art/Tools/review_ottie_trip.py contacts --quick
+"$P" Art/Tools/review_ottie_trip.py trip
+"$P" Art/Tools/review_ottie_trip.py contacts
 ```
+
+### Check a timing edit quickly
+
+Append `--quick` to both the render and review commands. This renders the 96 whole frames per view. The three-quarter and front cameras use 768 pixels and 16 samples. Profile and chase use 512 pixels and 12 samples. The replays hold each pose for two frames at half speed or four at quarter speed. These previews go to `.work/trip/quick/review/`, separate from the full renders.

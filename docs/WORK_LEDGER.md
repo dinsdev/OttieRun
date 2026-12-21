@@ -405,3 +405,11 @@ The saved animation is at `bb65f34`. Rendered 192 images at 1280 pixels square. 
 All six [motion checks](reviews/ottie-trip.md#verification) passed in fresh background sessions on the saved animation at `bb65f34`. This includes the original lane crossing, both axes of the moving guide and camera tracking. The separate rig, neutral file and USDZ match `1a8db47`. The current [short loop](../Art/Review/Ottie/Trip-loop.webp) is at `3786caa`.
 
 The full front render shows the eyes dropping to the snag, the squeeze as the knees compress and the gaze lifting again on the first left catch. The glasses stay with the head. **Resume** with the [trip movie](reviews/ottie-trip.md#make-and-check-the-replays) when all 192 front renders are ready. Then compare the two 384-image contact views with the corresponding native poses.
+
+### Trip | Full movie
+
+The [movie](../Art/Review/Ottie/Trip.mp4) now uses 192 three-quarter and 192 front renders, each at 1280 pixels with 36 samples. The 96 frames at running speed lead into two half-speed replays. Compared all 96 whole frames in each view with the initial previews. Each matched its own pose more closely than either adjacent pose. Inspected the toe catch, right heel reach, blink and the two camera changes in the decoded movie.
+
+The [movie checks](reviews/ottie-trip.md#make-and-check-the-replays) matched all 480 poses and timestamps over eight seconds at 60 fps. The largest grayscale error at 192 pixels square was 0.555 levels RMS out of 255. The copied file decoded cleanly.
+
+**Resume** with the 384 renders each for profile and chase. Compare the orange positions against the 8 m/s belt and the earlier pose sheet. Run `review_ottie_trip.py contacts` and check both sides of the full replay before handoff.
