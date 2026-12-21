@@ -1,6 +1,8 @@
 # Phase 1 | Ottie in Blender
 
-21 December 2026. Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
+**Din approved Phase 1 on 21 December 2026**, including the model, rig, skinning and all eleven actions.
+
+Din chose [Storybook v2](../../Art/Concept/Ottie/04-storybook-v2.png) and approved its thick glasses. The [editable Blender model](../../Art/Characters/Ottie.blend) now has short combed fur, swept cheek and crown locks, and a tapered cream V at the nape. The glasses, pose and lifted tail keep their approved shapes.
 
 ## Motion previews
 
@@ -153,6 +155,6 @@ Check the upper left first. At 96 pixels per pose the original tail hides the le
 | ![Storybook in four poses](../../Art/Concept/Ottie/01-storybook.png) | ![Button in four poses](../../Art/Concept/Ottie/02-button.png) | ![Skipper in four poses](../../Art/Concept/Ottie/03-skipper.png) |
 | Broad cheeks, amber eyes and a soft walnut coat come closest to the portrait. The low tail hides a foot and the glasses almost disappear from behind. | The cream cheeks wrap behind the ears. Thick frames, a single curl and a lifted tail make the rear view easy to pick out. The large head leaves little room for the stride. | Longer limbs and carved chestnut planes separate the paws clearly in motion poses. The pointed cheeks and lean build move furthest from the original. |
 
-## Next review
+## Handoff to the grove
 
-Compare [the first stumble](ottie-trip.md) with [the tag](ottie-tag.md). The first lets Ottie recover. The second ends the chase. Check that the tag still feels playful seen from behind and that the glasses adjustment reads at full speed. Leave acceptance to Din. Keep the neutral model as the [forest](../PHASES.md#phase-2) scale reference.
+Use the [neutral model](../../Art/Characters/Ottie.blend) and [measurements](#measurements-for-the-grove) for the [Phase 2 blockout](../PHASES.md#phase-2). Link only the `Ottie` collection and leave the character source unchanged.

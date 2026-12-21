@@ -514,3 +514,9 @@ The full [movie and still](reviews/ottie-tag.md) are at `44f81b0`. Finished the 
 - The shoulder tap is a cue. [Luna's actual contact](reviews/ottie-tag.md#timing-for-integration), the exported mouth shapes, entry on either foot and retry still need testing with the two characters in Unity. The review ends on the grin and cuts back to the run. It does not prescribe a gameplay delay.
 
 **Stop for Din's [Phase 1 review](reviews/phase-1.md#motion-previews).** Acceptance is pending. For changes, resume with `Build Phase 1`. The separate [Phase 2 handoff](#2026-12-21--blender-references-approved) remains paused. When Din resumes it with `Build Phase 2`, start from the approved references and link the neutral model for scale. No push.
+
+## 2026-12-21 | Phase 1 approved
+
+Din approved the full [Phase 1 delivery](reviews/phase-1.md) at `5f23077`, including Ottie's model, rig, skinning and all eleven actions. Recorded acceptance for all nine [Phase 1 tasks](TASKS.md). No asset changes.
+
+**Resume in a fresh conversation with `Build Phase 2`.** Start at [step 1](PHASES.md#phase-2) with the [five approved grove references](reviews/phase-2.md#approved-blender-references). Link the [neutral Ottie collection](reviews/phase-1.md#measurements-for-the-grove) for scale. Check all three lanes from the portrait camera, especially at the bright tunnel exit. Review the blockout with Din before detailing.
