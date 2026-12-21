@@ -489,3 +489,9 @@ ffmpeg -hide_banner -loglevel error -xerror -i Art/Concept/Grove/04-approach.png
 Din approved [the glade, tunnel and all three transition images](reviews/phase-2.md#approved-blender-references) for Blender and paused Phase 2. The five PNGs match `aec7f57`. Cloudtop Crossing stays outside the build.
 
 **Resume with `Build Phase 2`** at [step 1](PHASES.md#phase-2). Link the neutral Ottie for scale and block out the trail in reference order. Check all three lanes from the portrait camera, especially where the exit brightens. Review the blockout with Din before detailing.
+
+## 2026-12-21 | Phase 1 full renders
+
+The [timing review](#tag--motion-review-in-progress) is at `d4ca90b`. Finished the 360 full-size orbit renders. All 180 whole poses matched the same frames in the draft more closely than their neighbors. Inspected the shoulder dip, raised paws, braking steps, gaze, grip and final head tilt. The full [three-second preview](../Art/Review/Ottie/Tag-loop.webp) replaced the timing copy. All 90 frames and timestamps matched over 3,000 ms. Peak RMS error was 0.654 grayscale levels out of 255 or less at 192 pixels square.
+
+**Resume Phase 1** with the `front` close-ups and both fixed cameras. Use the [Tag render ranges and replay checks](reviews/ottie-tag.md#render-the-views). Rebuild the [reel](reviews/phase-1.md#rebuild-the-reel) after the full Tag movie passes. Keep the [Phase 2 handoff](#2026-12-21--blender-references-approved) separate.
