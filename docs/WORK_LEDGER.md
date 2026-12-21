@@ -612,3 +612,11 @@ Ground checkpoint `6c375cb`. Reopened the saved Blender window at frames 1, 121,
 Ran the [stills commands](reviews/phase-2.md#reopen-and-reproduce-2b). All 12 join images matched their place on the plan. Kept the first of each of six different transitions at full resolution. Both lines stayed darker than the surrounding earth from 2 to 12 m ahead across all seven portraits at 324 × 576. The [review script](../Art/Tools/review_grove_ground.py) caught a misplaced join, missing seam, line across a boundary, swapped exit views, incomplete sequence and duplicate movie frame in disposable tests. The first 40 encoded frames matched their sources.
 
 **Resume** with the [camera pass](../Art/Tools/render_grove.py) in `.work/grove-2b/travel/`. If needed, append `--frames FIRST 480` to `-- travel` with the first missing frame. Run the review script in background Blender with `-- travel` when all 480 frames are available. Inspect and copy the verified movie from `.work/grove-2b/review/` to `Art/Review/Grove/2B/`. Repeat `-- check` on the saved review and the source checks before handing 2B to Din.
+
+### Phase 2B | Reuse and portability
+
+Stills checkpoint `0bedc5d`. Exported the two Blender files, tools and 2B images from the commit into an empty folder. Restored the approved 2A scene there from `4a92821`. Followed the [clean rebuild](reviews/phase-2.md#reopen-and-reproduce-2b). The rebuilt geometry, topology, UVs, corner colors, material graphs, packed images, transforms, timeline and camera matched the working scene. The clean copy passed the scene and stills checks.
+
+In an unsaved session, rendered all [25 ordered pairs](reviews/phase-2.md#verification-for-2b) using linked copies. The change in brightness across the join stayed below the median change between rows for every pair. Checked the bottom rim of each tree trunk and both main feet of each arch with downward rays against the ground. All 1,152 rim vertices of the 72 trees were at least 98 cm below the surface. All 288 rim vertices at the 12 arch feet were at least 47 cm below. No changes to the 2A scenery.
+
+**Resume** at the [travel check](#phase-2b--ground-stills) after the render reaches frame 480. The saved ground and stills are ready for Din to review. Approval is pending.

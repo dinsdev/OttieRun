@@ -30,4 +30,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [Phase 2A camera and layout](reviews/phase-2.md#phase-2a--blockout-and-camera) on 21 December 2026.** The [five reference images](reviews/phase-2.md#approved-blender-references) remain the visual target for the finished grove.
 
-**In progress** is `Build Phase 2B` for [ground and landscape](PHASES.md#phase-2b). Follow the [handoff](WORK_LEDGER.md#phase-2b--ground-stills) and continue from [Grove.blend](../Art/World/Grove.blend).
+The [Phase 2B ground and stills](reviews/phase-2.md#phase-2b--ground-and-landscape) are ready for Din's review. The [camera pass](WORK_LEDGER.md#phase-2b--reuse-and-portability) is rendering.

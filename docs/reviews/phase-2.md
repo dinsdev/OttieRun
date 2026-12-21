@@ -2,7 +2,7 @@
 
 ## Phase 2B | Ground and landscape
 
-**Stills ready.** Follow the two worn lines from the glade through the cool shade and out into daylight. The six-meter trail runs between low, rolling banks. The [camera and landmarks](#phase-2a--blockout-and-camera) stay where Din approved them.
+**Ready for Din's ground review.** Follow the two worn lines from the glade through the cool shade and out into daylight. The six-meter trail runs between low, rolling banks. The [camera and landmarks](#phase-2a--blockout-and-camera) stay where Din approved them.
 
 ![Five views of the painted trail in sun, under the roots and at the exit](../../Art/Review/Grove/2B/Ground.png)
 
@@ -54,6 +54,8 @@ The [scene check](../../Art/Tools/check_grove.py) runs the [ground checks](../..
 - The 31 stem bases sit in the banks. All 364 vertices around their bottom faces are at least 6.3 cm below the supporting surface. The 19 landmarks still clear each other and the six vaults. All 38,961 sightline rays passed from the three lanes.
 - The [media check](../../Art/Tools/review_grove_ground.py) compared each of the 12 rendered close-ups with its position on the plan. In each view both seams continue across all 480 rows. The average brightness change across the join was smaller than the median change between adjacent rows elsewhere in that view.
 - At 324 × 576, the check projected both seams onto 106 rows from 2 to 12 m ahead of Ottie. It compared the middle 6 cm with the average of the earth 10 to 21 cm to either side. In all seven portraits the cores were darker on every row. The smallest difference was 15.65 out of 255 in the glade and 17.32 across the three exit views.
+
+In a separate Blender session I placed linked copies of each pair at Y = +16 and 0 m. The two edges coincided at all 99 vertices. I rendered each join looking down on a 9 × 3.75 m area at 576 × 240. Both seams continued across all 25 pairs, including the five cases where a piece repeats itself. I also checked the three exit views in grayscale at phone width.
 
 **Limits.** The earth grain repeats every 16 m. The larger color patches and mounds vary by section. The alternating bank shapes beyond 64 m are easiest to spot from above. Scenery and lighting still use the 2A blockout. Ottie stands in his neutral pose with his tail over part of one heel. These are Blender renders. Device performance, obstacle recognition and lane changes still need gameplay tests.
 

@@ -8,13 +8,13 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-On 21 December 2026, Din approved [Phase 1](docs/reviews/phase-1.md), the [five grove references](docs/reviews/phase-2.md#approved-blender-references) and the [Phase 2A camera and layout](docs/reviews/phase-2.md#phase-2a--blockout-and-camera). The grove below is a 3D prototype. The five illustrations guide the finished look.
+The [Phase 2B ground and landscape](docs/reviews/phase-2.md#phase-2b--ground-and-landscape) are ready for Din's review. Open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale.
 
-[Watch the eight-second camera pass](Art/Review/Grove/2A/Travel.mp4) or open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale. [Compare each stop with its reference](Art/Review/Grove/2A/Comparison.png) or [check the camera in all three lanes](docs/reviews/phase-2.md#camera-and-sightlines).
+![Five views of the painted trail from Strawberry Glade through Root Cathedral and back into daylight](Art/Review/Grove/2B/Ground.png)
 
-The [next milestone](docs/TASKS.md) is [Phase 2B, ground and landscape](docs/PHASES.md#phase-2b). Start a fresh chat with `Build Phase 2B`.
+Four 16 m sections carry the camera through the grove. [See the plan](Art/Review/Grove/2B/Plan.png), [inspect the joins](Art/Review/Grove/2B/Joins.png) or [compare the three lanes at the exit](Art/Review/Grove/2B/Exit-lanes.png). The [hills](Art/Review/Grove/2B/Hills.png) show the ground with the scenery hidden.
 
-![Five views along the continuous trail from Strawberry Glade through Root Cathedral and back into daylight](Art/Review/Grove/2A/Trail.png)
+On 21 December 2026, Din approved [Phase 1](docs/reviews/phase-1.md), the [five grove references](docs/reviews/phase-2.md#approved-blender-references) and the [Phase 2A camera and layout](docs/reviews/phase-2.md#phase-2a--blockout-and-camera). The trees, mushrooms and lighting still use the blockout. After Din approves [2B](docs/TASKS.md), start a fresh chat with `Build Phase 2C` for the [forest asset library](docs/PHASES.md#phase-2c).
 
 [Watch all eleven Phase 1 actions](Art/Review/Ottie/Phase-1.mp4) in under 20 seconds. Near the start, Ottie straightens his glasses with both paws. Compare that with the [one-paw adjustment](Art/Review/Ottie/Tag.png) when he's been caught.
 
