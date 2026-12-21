@@ -4,19 +4,30 @@
 
 ## Motion previews
 
-Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for the [tag reaction](ottie-tag.md). A tap on the right shoulder interrupts the run. Watch the paws fly up and the tail bounce. Ottie looks back, grins and straightens his glasses with one paw. Compare the two-paw gesture in Ready.
+[Watch all eleven actions](../../Art/Review/Ottie/Phase-1.mp4) in just under 20 seconds. Watch both paws push the glasses up in Ready, then look for the one-paw gesture at the end. The reel cuts between Blender studies at 60 fps. The practice bars and timing belong to the animation review.
+
+Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for the [tag reaction](ottie-tag.md). A tap on the right shoulder interrupts the run. In the [close-up replay](../../Art/Review/Ottie/Tag.mp4), watch the eyes lead the turn.
 
 To play an earlier preview, set **Start** and **End** in the Timeline preview range, jump to the first frame and press Space. All seven previews play at 60 fps. The first six repeat. Tag ends on a held grin and cuts back to the run when the preview repeats.
 
-| Preview and editing guide | Scene frames | Action timing |
-| --- | --- | --- |
-| [Run](ottie-run.md) | 1 to 24 | One stride. Local key 25 closes the loop. |
-| [Idle and Ready](ottie-ready.md) | 25 to 504 | Idle loops at 25 to 288. Ready plays at 289 to 504 and returns to Idle at 505. |
-| [Dodges](ottie-dodge.md) | 506 to 625 | Dodge Left at 524 to 559, Dodge Right at 584 to 619. Run connects them and closes at 626. |
-| [Jump and Landing](ottie-jump.md) | 627 to 732 | Jump at 645 to 702, Landing at 703 to 726. Run closes at 733. |
-| [Slide](ottie-slide.md) | 734 to 829 | Slide at 752 to 823. Run closes at 830. |
-| [Trip and Recovery](ottie-trip.md) | 831 to 926 | Trip at 849 to 874, Recovery at 875 to 920. Run closes at 927. |
-| [Tag](ottie-tag.md) | 928 to 1107 | Run up to 945. Tag at 946 to 1107. Hold the last pose at 1108. |
+| Reel time | Preview and editing guide | Scene frames | Action timing |
+| --- | --- | --- | --- |
+| 0.00 s | [Idle and Ready](ottie-ready.md) | 25 to 504 | Idle loops at 25 to 288. Ready plays at 289 to 504 and returns to Idle at 505. |
+| 8.00 s | [Run](ottie-run.md) | 1 to 24 | One stride. Local key 25 closes the loop. |
+| 9.00 s | [Dodges](ottie-dodge.md) | 506 to 625 | Dodge Left at 524 to 559, Dodge Right at 584 to 619. Run connects them and closes at 626. |
+| 10.90 s | [Jump and Landing](ottie-jump.md) | 627 to 732 | Jump at 645 to 702, Landing at 703 to 726. Run closes at 733. |
+| 12.67 s | [Slide](ottie-slide.md) | 734 to 829 | Slide at 752 to 823. Run closes at 830. |
+| 14.27 s | [Trip and Recovery](ottie-trip.md) | 831 to 926 | Trip at 849 to 874, Recovery at 875 to 920. Run closes at 927. |
+| 16.67 s | [Tag](ottie-tag.md) | 928 to 1107 | Run up to 945. Tag at 946 to 1107. Hold the last pose at 1108. |
+
+### Rebuild the reel
+
+The [reel script](../../Art/Tools/review_ottie_reel.py) cuts the full-speed portions of the review movies in `Art/Review/Ottie/`. It follows the two lane changes in the wide shot and uses the rear half of the running contact movie after Recovery. The cut from Ready to Run starts a new study. All six cuts during the run match the next stride pose. The script checks each timestamp and compares all 1,180 frames against the source movies. It writes `.work/tag/review/Phase-1.mp4`.
+
+```sh
+P=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13
+"$P" Art/Tools/review_ottie_reel.py
+```
 
 ### Compare the actions
 

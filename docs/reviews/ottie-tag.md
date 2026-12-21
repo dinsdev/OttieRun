@@ -1,5 +1,7 @@
 # Ottie | Tag
 
+[Watch the tag](../../Art/Review/Ottie/Tag.mp4) at running speed. At 3 seconds the close-ups replay the action at half speed. Watch the blink at 3.73 seconds, the cut over his shoulder at 4.67 and the glasses lift at 7.27. The full-body replay starts at 9 seconds.
+
 [Watch the three-second preview](../../Art/Review/Ottie/Tag-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. Blender plays frames **928 through 1107** at 60 fps. The tap ends the chase. Ottie holds the grin until the preview cuts back to the approach.
 
 ## What to watch
@@ -44,6 +46,8 @@ The [Tag checker](../../Art/Tools/check_ottie_tag.py) tests the right shoulder, 
 | Glasses | 77 quarter-frame samples per skinning method from 1047 through 1066. The right mitten stayed within 0.65 mm of the temple without crossing it. Both rose 8.4 mm. |
 | Coat | All 405,399 strands followed the skin through the 180 frames. The largest anchor error was below 0.001 mm. |
 | Framing | The tightest full-body mesh margin was 6.67%. Features above 65 cm had at least 5.38% clearance in the close-ups. At least 49.9% of the rays to each loaded heel reached it before adding the fur. |
+| Timing movie | 768 by 768. All 900 poses and timestamps matched at 60 fps. The half-speed views repeat each whole frame twice until the half-frame renders finish. |
+| Short preview | 480 by 480. All 90 poses and timestamps matched over 3,000 ms. The preview repeats with a cut. |
 
 Run the seven checks from the repository root with Blender 5.2.2 LTS. Each one opens the saved animation in a fresh background session. Test edits stay in memory.
 
