@@ -13,6 +13,7 @@ from build_ottie_dodge import isolate_ready
 from build_ottie_jump import isolate_dodge
 from build_ottie_ready import CAMERAS, END, FPS, FRAMES, GRIP, IDLE, READY, START, TRACK
 from build_ottie_run import CAMERAS as RUN_CAMERAS
+from build_ottie_slide import isolate_jump
 from check_ottie import check
 from check_ottie_rig import (
     HEAD,
@@ -284,6 +285,7 @@ def appearance(rig):
 
 
 def main():
+    isolate_jump()
     isolate_dodge()
     check(bpy.app.background, "Run in a fresh background session")
     isolate_ready()

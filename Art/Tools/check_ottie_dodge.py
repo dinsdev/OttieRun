@@ -23,6 +23,7 @@ from build_ottie_dodge import (
 )
 from build_ottie_jump import isolate_dodge
 from build_ottie_run import CAMERAS
+from build_ottie_slide import isolate_jump
 from check_ottie import check
 from check_ottie_ready import state
 from check_ottie_rig import (
@@ -200,7 +201,7 @@ def support(rig, body, rest, marks, zero, strikes):
         check(gap < 0.00015 and slip < 0.0003, f"Planted sole {start}")
 
 
-def motion(rig, body, rest, first, count, strikes):
+def motion(rig, body, rest, first, count, strikes, glides=()):
     pose = rig.pose.bones
     soles = {side: (s * rest[:, 0] > 0.04) & (rest[:, 2] < 0.115) for s, side in SIDES}
     arm = (np.abs(rest[:, 0]) > 0.207) & (rest[:, 2] > 0.26)
@@ -234,8 +235,9 @@ def motion(rig, body, rest, first, count, strikes):
                     ),
                 )
                 stance = any(foot == side and t <= f <= t + 3 for t, foot in strikes)
+                sliding = any(foot == side and a <= f <= b for a, b, foot in glides)
                 check(
-                    abs(z) < 0.00015 if stance else z > 0.00015,
+                    abs(z) < 0.00015 if stance or sliding else z > 0.00015,
                     f"{label} {side} height {z}",
                 )
             if q % 4 == 0:
@@ -334,6 +336,7 @@ def wide_framing():
 
 
 def main():
+    isolate_jump()
     isolate_dodge()
     check(bpy.app.background, "Use a fresh Blender session")
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]

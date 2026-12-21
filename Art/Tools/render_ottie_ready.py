@@ -14,6 +14,7 @@ from build_ottie_dodge import isolate_ready
 from build_ottie_jump import isolate_dodge
 from build_ottie_ready import CAMERAS, END, FPS, START, WORK
 from build_ottie_run import CAMERAS as RUN_CAMERAS
+from build_ottie_slide import isolate_jump
 from render_ottie_rig import render, studio
 
 
@@ -47,6 +48,7 @@ def morning(azimuth):
 
 
 def main():
+    isolate_jump()
     isolate_dodge()
     isolate_ready()
     scene = bpy.context.scene

@@ -23,6 +23,7 @@ from build_ottie_jump import (
     TRACK,
     view,
 )
+from build_ottie_slide import isolate_jump
 from check_ottie import check
 from check_ottie_dodge import edit_strips, motion, support
 from check_ottie_ready import state
@@ -30,7 +31,7 @@ from check_ottie_rig import coat_follows, positions, show_groom, structure
 from check_ottie_run import heel_visibility, sample
 from ottie_poses import prepare_pose, test_pose
 from ottie_rig import COAT, RIG
-from render_ottie_jump import ruler
+from render_ottie_motion import ruler
 from render_ottie_rig import detail, studio, vertices
 
 STRIKES = [(633, "R"), (645, "L"), (657, "R"), (703, "L"), (715, "R"), (727, "L")]
@@ -257,12 +258,13 @@ def appearance(body, rest):
 
 
 def main():
+    isolate_jump()
     check(bpy.app.background, "Use a fresh Blender session")
     rig, body = bpy.data.objects[RIG], bpy.data.objects[COAT]
     structure(rig)
     rest = playback(rig, body)
     flight(rig)
-    support(rig, body, rest, ruler(), STRIKE, STRIKES)
+    support(rig, body, rest, ruler(TRACK, STRIKE, 46), STRIKE, STRIKES)
     motion(rig, body, rest, START, END + 1 - START, STRIKES)
     appearance(body, rest)
     print("Jump and landing checks passed")

@@ -287,3 +287,15 @@ Din requested the feet-first slide in [Phase 1, step 3](PHASES.md#ottie-in-motio
 Moved the key and strip handling shared by Jump and Slide to [ottie_motion.py](../Art/Tools/ottie_motion.py). This keeps Run's original Bézier handles at the cuts. Ran the [draft rebuild](reviews/ottie-jump.md#rebuild-a-draft) from the posing rig. Compared the result with the input animation. All 21 actions, key coordinates, handles, four tracks, 25 markers and camera assignments matched. The maximum change across the first 733 frames of controls and deform matrices was zero.
 
 **Resume** with the remaining motion checks and the new slide. Use a fixed Root and animate the IK targets for the heels. The shelf pose lifts Root between poses and only supplies a reference for the lean.
+
+### Slide | Blender action and first still
+
+Rechecked the model, USDZ, rig, full pose reel, Run, Idle, Ready, both dodges, Jump and Landing before adding a new strip. Decoded the earlier MP4s with ffprobe. Built the [new action](reviews/ottie-slide.md#play-and-edit) from the saved animation. The [preview](../Art/Characters/Ottie-Animation.blend) opens at 734. Slide spans 752 through 823 with its closing key at 824. Frame 830 closes the complete preview.
+
+The first swing dragged a toe and the recovery folded the ankle. Lifted the right foot and opened the returning left ankle. Adjusted the knee poles, leg extension and low pose until the haunches and tail cleared the floor. Widened the shot to keep the tail in frame and lowered the viewing angle to show daylight between the glasses and the bar. The [still](../Art/Review/Ottie/Slide.png) shows scene frame 796.
+
+Blender 5.2.2 LTS passed the [slide checks](reviews/ottie-slide.md#verification) on the draft with automatic scripts disabled. The saved copy matches the draft at Git blob `171b50ba8bd82e433d02cae14384564c58256b9c`. All previous action keys and handles, tracks, markers, controls, deform matrices and cameras through frame 733 matched the input. The [rebuild from the separate rig](reviews/ottie-slide.md#rebuild-a-draft) reproduced all 22 actions, five tracks, 33 markers and 830 evaluated frames.
+
+Reopened the saved animation with the [slide checker](reviews/ottie-slide.md#verification). Both skinning methods passed 384 samples. The overhead bar cleared the mesh by at least 9.1 cm and the conservative hair envelope by 6.37 cm. The character stayed below 98 cm from frame 778 through 804. The left heel glided for 37 intervals from 775 to 812. The bar and low interval are studio measurements.
+
+**Resume** with the [four views](reviews/ottie-slide.md#render-the-views) in `.work/slide/`. Continue from the first missing index in each sequence. Finish the earlier clip checks on the saved file and confirm the renderers reproduce the expected views. The running approach and follow-through are separate from the proposed 0.62 s glide. Leave acceptance to Din.
