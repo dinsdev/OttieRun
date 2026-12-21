@@ -31,6 +31,8 @@ P=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13
 
 ### Compare the actions
 
+Compare [eight Tag poses](../../Art/Review/Ottie/Tag-poses.png) with the [side and rear replay](../../Art/Review/Ottie/Tag-contacts.mp4). The floor stops at 971. Check that the feet stay on the last pair of orange marks after the right foot settles.
+
 [Watch Ottie trip and recover](../../Art/Review/Ottie/Trip.mp4). The left toes clip the low bar at 865. The right heel lands again at 875. Follow the short steps back to a normal stride at 921 in [eight poses](../../Art/Review/Ottie/Trip-poses.png) and the [side and rear replay](../../Art/Review/Ottie/Trip-contacts.mp4).
 
 [Watch the feet-first slide](../../Art/Review/Ottie/Slide.mp4) or set the preview to 734 through 829 for the [loop](ottie-slide.md). The left heel leads at 775. Both feet glide under the [green bar](../../Art/Review/Ottie/Slide.png). The right heel catches the ground at 812. Compare [eight poses](../../Art/Review/Ottie/Slide-poses.png) with the [side and rear replay](../../Art/Review/Ottie/Slide-contacts.mp4).

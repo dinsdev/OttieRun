@@ -2,13 +2,19 @@
 
 [Watch the tag](../../Art/Review/Ottie/Tag.mp4) at running speed. At 3 seconds the close-ups replay the action at half speed. Watch the blink at 3.73 seconds, the cut over his shoulder at 4.67 and the glasses lift at 7.27. The full-body replay starts at 9 seconds.
 
+[Compare the side and rear views](../../Art/Review/Ottie/Tag-contacts.mp4). At 3 seconds the replay switches to quarter speed. Follow the orange marks on the left. The right heel brakes at 4.87 seconds, the left foot lands at 5.60 and the ground stops at 5.87. The right foot steps out at 6.27. Both feet should stay put while he turns. From behind, watch the tail bounce between the raised paws.
+
 [Watch the three-second preview](../../Art/Review/Ottie/Tag-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. Blender plays frames **928 through 1107** at 60 fps. The tap ends the chase. Ottie holds the grin until the preview cuts back to the approach.
 
 ## What to watch
 
 1. **The tap.** Follow the right shoulder from 946 to 949. It drops as the left foot takes his weight. The eyes squeeze shut, then both paws spring up. The tail bounces behind him.
 2. **The look back.** Watch his eyes move first at 970. His right foot steps out to finish the turn at 977. He looks over that shoulder, glances down, then starts to grin.
-3. **The nudge.** His right mitten finds the temple at 1047. The glasses reach their high point at 1056. He opens his eyes [just before he lets go](../../Art/Review/Ottie/Tag.png) at 1066 and tips his head toward Luna at 1092. Compare his [two-paw adjustment in Ready](ottie-ready.md).
+3. **The nudge.** His right mitten finds the temple at 1047. The glasses reach their high point at 1056. He [opens his eyes](../../Art/Review/Ottie/Tag.png), lets go at 1066 and tips his head toward Luna at 1092. Compare his [two-paw adjustment in Ready](ottie-ready.md).
+
+![Eight moments from the shoulder tap to the final grin, in profile above and from behind below](../../Art/Review/Ottie/Tag-poses.png)
+
+From left to right, the columns show the tap at 946, blink at 950, raised paws at 960, last step at 977, look back at 992, grin at 1020, glasses lift at 1056 and head tilt at 1092.
 
 ## Play and edit
 
@@ -47,6 +53,7 @@ The [Tag checker](../../Art/Tools/check_ottie_tag.py) tests the right shoulder, 
 | Coat | All 405,399 strands followed the skin through the 180 frames. The largest anchor error was below 0.001 mm. |
 | Framing | The tightest full-body mesh margin was 6.67%. Features above 65 cm had at least 5.38% clearance in the close-ups. At least 49.9% of the rays to each loaded heel reached it before adding the fur. |
 | Tag movie | 1280 by 1280. All 900 poses and timestamps matched at 60 fps, with 180 frames at running speed and 360 for each half-speed pass. |
+| Side and rear | 1792 by 896. Both views matched all 900 frames at 60 fps. The first 180 play at running speed and the next 720 at quarter speed. All 16 images on the pose sheet matched their source renders. |
 | Short preview | 480 by 480. All 90 poses and timestamps matched over 3,000 ms. The preview repeats with a cut. |
 
 Run the seven checks from the repository root with Blender 5.2.2 LTS. Each one opens the saved animation in a fresh background session. Test edits stay in memory.

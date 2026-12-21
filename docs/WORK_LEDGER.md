@@ -503,3 +503,14 @@ The final loop is at `8153e90`. Finished both 1280-pixel camera passes with 36 C
 Rebuilt the [Phase 1 reel](reviews/phase-1.md#rebuild-the-reel) from the full movie. All 1,180 frames and timestamps passed at 60 fps. Peak error was below 0.688 grayscale levels RMS. Both movies and the still decoded without errors. Inspected the cuts and expressions in the finished files.
 
 **Resume Phase 1** with the fixed `profile` and `chase` shots in `.work/tag/`. Render through 720 in each, run the replay check with `contacts`, inspect all 16 poses, and update the review and final handoff. Acceptance remains with Din.
+
+### Phase 1 | Tag contact review and handoff
+
+The full [movie and still](reviews/ottie-tag.md) are at `44f81b0`. Finished the [side and rear replay](../Art/Review/Ottie/Tag-contacts.mp4) and [eight pairs of poses](../Art/Review/Ottie/Tag-poses.png) from 720 quarter-frame renders per camera. Inspected the heels against the orange marks, the tail through the turn, the paw on the frames and the tilt into the final grin. The last two foot plants hold through the turn. Both views matched all 900 poses and timestamps, with a maximum RMS error below 0.653 grayscale levels at 192 pixels square. All 16 tiles matched their source images.
+
+- Reproduce from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) with the [seven motion checks](reviews/ottie-tag.md#verification), [four renders](reviews/ottie-tag.md#render-the-views) and [three replay commands](reviews/ottie-tag.md#make-and-check-the-replays). The [reel command](reviews/phase-1.md#rebuild-the-reel) uses the finished movies in `Art/Review/Ottie/`.
+- Reopened the saved file at frame 928. Layout and Animation use the Tag camera. Confirmed the seven tracks, eleven named motion actions, 60 fps timing and right-shoulder marker at 946. The neutral model, posing rig and USDZ still match `6f62f8a` byte for byte.
+- Decoded all 42 files in `Art/Review/Ottie/` with `ffmpeg -nostdin -v error -xerror -i "$file" -f null -`. Checked the six new delivery files against their source copies and verified the movie and WebP timestamps with ffprobe. Ruff 0.17.0 lint and formatting, document links, shell syntax and whitespace checks passed.
+- The shoulder tap is a cue. [Luna's actual contact](reviews/ottie-tag.md#timing-for-integration), the exported mouth shapes, entry on either foot and retry still need testing with the two characters in Unity. The review ends on the grin and cuts back to the run. It does not prescribe a gameplay delay.
+
+**Stop for Din's [Phase 1 review](reviews/phase-1.md#motion-previews).** Acceptance is pending. For changes, resume with `Build Phase 1`. The separate [Phase 2 handoff](#2026-12-21--blender-references-approved) remains paused. When Din resumes it with `Build Phase 2`, start from the approved references and link the neutral model for scale. No push.
