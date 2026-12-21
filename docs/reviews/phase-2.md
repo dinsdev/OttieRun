@@ -1,16 +1,67 @@
 # Phase 2 | From glade to tunnel and back
 
+## Phase 2B | Ground and landscape
+
+**In progress.** Open [Grove.blend](../../Art/World/Grove.blend) and scrub the [five marked stops](#five-stops). The camera, light, neutral Ottie and landmarks retain the approved 2A layout. Solid mode shows the painted vertex colors. Press F12 for the textured surface in Cycles.
+
+### Sections and joins
+
+Four 16 m pieces cover the 64 m camera pass. At 8 m/s each takes two seconds. The joints sit at the center of the path, X = Z = 0. Travel follows −Y. The [camera stops](#five-stops) still follow the illustrations, so only the first two stops fall on a join.
+
+| Section in `02 \| Trail` | Distance | Origin Y | End Y | Frame at entry |
+| --- | ---: | ---: | ---: | ---: |
+| Clearing behind the start | −16 to 0 m | +16 m | 0 m | Before playback |
+| Glade | 0 to 16 m | 0 m | −16 m | 1 |
+| Approach | 16 to 32 m | −16 m | −32 m | 121 |
+| Cathedral | 32 to 48 m | −32 m | −48 m | 241 |
+| Daylight | 48 to 64 m | −48 m | −64 m | 361 |
+| Clearing and Glade, four pairs | 64 to 192 m | −64 m, then every −16 m | −192 m | 481, the end key |
+
+In the Outliner, select a section by its starting distance. Each is one mesh with `Start`, `End` and `Trail` vertex groups. The origin is the center of the near edge. The next piece starts at local (0, −16, 0). In a working copy, use Alt+D, Y, −16, Enter to repeat a section into an empty space. Linked duplicates share mesh edits. The five shapes can meet in any order on the ground. Scenery placement and gameplay patterns have separate checks in later milestones.
+
+The trail stays level at Z = 0 between X = −3 and +3 m. From screen left to right, the lane centers are +2, 0 and −2 m. The banks share the edge vertices with the trail and rise outside it. They reach X = ±10 m. The two long slopes continue to ±48 m, with a distant ridge from 192 to 224 m beyond the section run. These three background meshes stay in place when a section moves.
+
+### Ground paint
+
+The [paint script](../../Art/Tools/grove_paint.py) builds two packed sRGB images. `Honey earth` covers 6 × 16 m at 1536 × 4096 pixels. Each seam has a narrow brown core around X = ±1 m with scattered grains and a softer ochre edge. `Moss banks` repeats every 4 m in both map directions at 1024 × 1024. The `Ground wash` color attribute carries the larger patches of lime and jade. Both materials use bump shading. The surface under Ottie's feet remains flat.
+
+### Verification for 2B
+
+The [scene check](../../Art/Tools/check_grove.py) runs the [ground checks](../../Art/Tools/check_grove_ground.py) before repeating the camera and visibility tests. Blender 5.2.2 LTS reopened the scene from a separate folder with only [Ottie.blend](../../Art/Characters/Ottie.blend) as an external asset. All 23 linked character maps and both new local maps resolved.
+
+- All 12 placed joins and 25 ordered combinations of the five ground meshes matched at all 99 vertices across each end. Positions, colors and UVs modulo the repeat matched exactly. The largest difference in any normal component was below 0.000002. Both long edges meet the hills, and all three surfaces meet the skyline at 192 m.
+- All 4,096 rows of the earth texture have a darker core on both seams than the soil 13 to 21 cm to either side. All ground quads cover the expected grid, with no holes, duplicate faces or raised trail vertices.
+- The 31 stem bases sit in the banks. All 364 vertices around their bottom faces are at least 6.3 cm below the supporting surface. The 19 landmarks still clear each other and the six vaults. All 38,961 sightline rays passed from the three lanes.
+
+### Reopen and reproduce 2B
+
+From the project root, run the [grove input checks](../PHASES.md#grove-checks) and then check the saved scene.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
+```
+
+For a clean rebuild, [restore the approved 2A file](#reopen-and-reproduce-2a) in scratch space first. The [ground builder](../../Art/Tools/build_grove_ground.py) reads that file and saves a separate draft. Continue manual edits in the working scene.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+"$B" --factory-startup -b .work/grove-2b/base/World/Grove.blend --python-exit-code 1 -P Art/Tools/build_grove_ground.py
+"$B" --factory-startup -b .work/grove-2b/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
+```
+
 ## Phase 2A | Blockout and camera
 
 **Din approved the camera and layout on 21 December 2026.** This 3D prototype establishes the framing, lane spacing and route through the grove. The [five approved illustrations](#approved-blender-references) remain the visual target. The flat ground, simple scenery and broad lighting are temporary.
 
 ![Ottie on the same trail at the glade, approach, first arch, cathedral and exit](../../Art/Review/Grove/2A/Trail.png)
 
-[Watch the eight-second camera pass](../../Art/Review/Grove/2A/Travel.mp4) or open [Grove.blend](../../Art/World/Grove.blend) and press Space. One chase camera and the [neutral Ottie collection](phase-1.md#measurements-for-the-grove) travel 64 m along −Y at 8 m/s. The saved viewport uses solid colors for scrubbing. Press F12 for the Cycles light and shade.
+[Watch the eight-second blockout pass](../../Art/Review/Grove/2A/Travel.mp4) or [restore the approved 2A file](#reopen-and-reproduce-2a) and press Space. One chase camera and the [neutral Ottie collection](phase-1.md#measurements-for-the-grove) travel 64 m along −Y at 8 m/s. The saved viewport uses solid colors for scrubbing. Press F12 for the Cycles light and shade.
 
 [Compare the five approved views above their Blender counterparts](../../Art/Review/Grove/2A/Comparison.png). Ottie holds his standing pose for scale while the references show a running stride. In the blockout, the wider opening through the roots reveals the next clearing earlier. Look for the red cap beyond the last arch while the bells still frame the trail.
 
-For [Phase 2B](../PHASES.md#phase-2b), keep the approved camera and layout as you shape the banks and replace the lane guides with worn seams. Compare the entrance from 2 to 3.5 seconds, the tunnel at 5 seconds and [all three lanes at the exit](#camera-and-sightlines) against this pass.
+Compare [Phase 2B](#phase-2b--ground-and-landscape) with the entrance from 2 to 3.5 seconds, the tunnel at 5 seconds and [all three lanes at the exit](#camera-and-sightlines) in this study.
 
 ### Five stops
 
@@ -60,11 +111,15 @@ The [scene check](../../Art/Tools/check_grove.py) reopened the file with only `/
 
 ### Reopen and reproduce 2A
 
-Run the [grove checks](../PHASES.md#grove-checks) first, including the [neutral source check](phase-1.md#verification). The two commands below verify the saved scene and review media without rerendering. Run from the project root with Blender 5.2.2 LTS, `ffmpeg` and `ffprobe` available. The media check uses Blender's bundled Python modules.
+Run the [grove checks](../PHASES.md#grove-checks) first, including the [neutral source check](phase-1.md#verification). Restore 2A alongside the current working scene in ignored scratch space. The relative link needs its sibling `Characters` directory. Run from the project root with Blender 5.2.2 LTS, `ffmpeg` and `ffprobe` available. The media check uses Blender's bundled Python modules.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-G=Art/World/Grove.blend
+BASE=.work/grove-2b/base
+mkdir -p "$BASE/World"
+test -d "$BASE/Characters" || ln -s "$PWD/Art/Characters" "$BASE/Characters"
+G="$BASE/World/Grove.blend"
+git show 4a92821:Art/World/Grove.blend > "$G"
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove.py -- check
 ```
@@ -81,7 +136,7 @@ To regenerate the media, open the saved scene for each [render pass](../../Art/T
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-G=Art/World/Grove.blend
+G=.work/grove-2b/base/World/Grove.blend
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove.py -- portraits
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove.py -- lanes
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove.py -- stills

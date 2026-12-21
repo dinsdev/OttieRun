@@ -1,4 +1,4 @@
-"""Render the five portraits, marked lane tests or the continuous 2A camera pass."""
+"""Render portraits, marked lane tests or the continuous grove camera pass."""
 
 import argparse
 import sys
@@ -14,6 +14,17 @@ def render(scene, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
+
+
+def cycles(scene):
+    """Share the same render setup across grove studies."""
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    if any(dev.type == "METAL" for dev in prefs.get_devices_for_type("METAL")):
+        prefs.compute_device_type = "METAL"
+        for dev in prefs.devices:
+            dev.use = dev.type == "METAL"
+        scene.cycles.device = "GPU"
+    scene.render.use_persistent_data = True
 
 
 def camera_tests(scene, out, stops):
@@ -52,14 +63,13 @@ def main():
             parser.error("Frames must be in the playback range.")
     elif args.frames:
         parser.error("Use --stops for stills.")
-    out = WORK / "quick" / args.mode if args.quick else WORK / args.mode
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    if any(dev.type == "METAL" for dev in prefs.get_devices_for_type("METAL")):
-        prefs.compute_device_type = "METAL"
-        for dev in prefs.devices:
-            dev.use = dev.type == "METAL"
-        scene.cycles.device = "GPU"
-    scene.render.use_persistent_data = True
+    folder = WORK
+    if scene.name == "Grove | Phase 2B":
+        from grove_ground import WORK as ground_work
+
+        folder = ground_work
+    out = folder / "quick" / args.mode if args.quick else folder / args.mode
+    cycles(scene)
     size, samples = {"portraits": (120, 48), "lanes": (60, 24), "travel": (80, 24)}[
         args.mode
     ]

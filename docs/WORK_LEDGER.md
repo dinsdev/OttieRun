@@ -588,3 +588,19 @@ Din approved the [camera and layout](reviews/phase-2.md#phase-2a--blockout-and-c
 Repeated the [saved scene and media checks](reviews/phase-2.md#reopen-and-reproduce-2a). All 38,961 sightlines passed, the five portraits matched and the movie retained all 480 timestamps. The scene and review media are unchanged.
 
 **Resume** in a fresh chat with `Build Phase 2B` for [ground and landscape](PHASES.md#phase-2b). Run the [grove checks](PHASES.md#grove-checks) and the two saved 2A checks before editing [Grove.blend](../Art/World/Grove.blend). Phase 2B has not started.
+
+## 2026-12-21 | Phase 2B in progress
+
+Din requested [ground and landscape](PHASES.md#phase-2b) at `4a92821`. Git matched all five approved views and the neutral model. Blender 5.2.2 LTS passed the neutral check and reopened the approved 2A scene with the 23 maps, 19 landmarks and 38,961 sightlines intact. The media check passed for the five views, 75 posts and 480 timestamps.
+
+**Resume** in `.work/grove-2b/` from the [approved scene](../Art/World/Grove.blend). Test four 16 m sections over the 64 m pass. Preserve the camera, landmarks, lights and flat six-meter play area. Check the banks, joins and two worn seams on the saved geometry and in renders before replacing the working scene. Stop at Din's ground review.
+
+### Phase 2B | Saved ground
+
+Replaced the temporary strip, cushions and far clearing in [Grove.blend](../Art/World/Grove.blend). At 8 m/s, four two-second sections cover the existing pass. A fifth shape opens the clearing. Linked copies add the camera lead-in and the long view after 64 m. The [measurements](reviews/phase-2.md#sections-and-joins) give the origins and handoff points.
+
+In the first phone studies the stripes looked too dark in shade. Softened their cores, broke up the margins and lowered the near banks. Raised a patch of soil under the glade parasol where 11.9 cm of the base showed. Staggered the warm and cool patches and varied the distance between the hills. In the Blender window the path still ended against blue sky. Added the ridge beyond 192 m and moved both long slope origins to that joint to keep the shading normals aligned.
+
+Ran the [rebuild and scene checks](reviews/phase-2.md#reopen-and-reproduce-2b) in Blender 5.2.2 LTS. Reopened a standalone copy with only the two Blender files and check scripts. The packed maps and relative link worked. Mesh positions, topology, materials, object transforms, lights and camera matched across all 123 non-ground objects from 2A. The [ground checks](reviews/phase-2.md#verification-for-2b) passed. Separate unsaved tests rejected a shifted opening lane, hidden collection, invisible tile, 1 mm gap, 1 mm step, bank intrusion, altered profile, moved UV, mismatched paint, non-repeating texture and raised mushroom.
+
+**Resume** from the saved 2B scene. Finish `Art/Tools/render_grove_ground.py -- terrain` and `-- portraits` in fresh Blender sessions. Review the plan, join details and phone images in `.work/grove-2b/`. Replay the ground at speed with `Art/Tools/render_grove.py -- travel`. Assemble and verify the review files before handing 2B to Din. Keep the 2A media.

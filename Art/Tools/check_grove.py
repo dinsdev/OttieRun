@@ -1,4 +1,4 @@
-"""Read-only Phase 2A checks. Run on a freshly opened .blend in background mode."""
+"""Reopen the 2A or 2B grove in background mode. Never save the test poses."""
 
 import sys
 from collections import Counter
@@ -67,7 +67,7 @@ def source(scene, actor):
         "Clearance proof requires mesh scenery",
     )
     check(not actor.hide_render and actor.visible_get(), "Hidden scale reference")
-    images = [im for im in bpy.data.images if im.source == "FILE"]
+    images = [im for im in bpy.data.images if im.source == "FILE" and im.library == lib]
     check(
         len(images) == 23 and all(im.packed_file and min(im.size) > 0 for im in images),
         "Expected all 23 packed maps",
@@ -134,8 +134,12 @@ def mesh_points(ob):
     return p @ mat[:3, :3].T + mat[:3, 3]
 
 
-def trail(scene):
-    """A conservative triangle-box test over the whole camera-to-marker corridor."""
+def blockout(scene):
+    """Preserve the original single-plane check for the approved 2A scene."""
+    check(
+        not any(im.source == "FILE" and not im.library for im in bpy.data.images),
+        "Unexpected local image in the blockout",
+    )
     road = scene.objects[ROAD]
     check(road.visible_get() and not road.hide_render, "Missing trail")
     check(
@@ -164,9 +168,20 @@ def trail(scene):
         and all(frozenset(product(pair, ys)) in quads for pair in pairwise(xs)),
         "Incomplete trail plane",
     )
+    return {road}
+
+
+def trail(scene):
+    """Test the ground and every other triangle in the camera-to-marker corridor."""
+    if scene.name == "Grove | Phase 2B":
+        from check_grove_ground import ground
+
+        surfaces = ground(scene)
+    else:
+        surfaces = blockout(scene)
     nearest = np.inf
     triangles = 0
-    exempt = {road, *bpy.data.collections[GUIDES].objects}
+    exempt = surfaces | set(bpy.data.collections[GUIDES].objects)
     for ob in scene.objects:
         if ob.type != "MESH" or ob in exempt:
             continue
@@ -279,6 +294,7 @@ def setup(scene):
     )
     track = scene.objects[DOLLY]
     check(track == camera.parent == scene.objects[ACTOR].parent, "Shared travel parent")
+    close(scene.objects[ACTOR].matrix_world.translation, (0, 0, 0), "Opening lane")
     (curve,) = track.animation_data.action.layers[0].strips[0].channelbags[0].fcurves
     check(
         curve.data_path == "location"
