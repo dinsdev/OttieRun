@@ -2,13 +2,15 @@
 
 ## Phase 2A | Blockout and camera
 
+**Din approved the camera and layout on 21 December 2026.** This 3D prototype establishes the framing, lane spacing and route through the grove. The [five approved illustrations](#approved-blender-references) remain the visual target. The flat ground, simple scenery and broad lighting are temporary.
+
 ![Ottie on the same trail at the glade, approach, first arch, cathedral and exit](../../Art/Review/Grove/2A/Trail.png)
 
 [Watch the eight-second camera pass](../../Art/Review/Grove/2A/Travel.mp4) or open [Grove.blend](../../Art/World/Grove.blend) and press Space. One chase camera and the [neutral Ottie collection](phase-1.md#measurements-for-the-grove) travel 64 m along −Y at 8 m/s. The saved viewport uses solid colors for scrubbing. Press F12 for the Cycles light and shade.
 
 [Compare the five approved views above their Blender counterparts](../../Art/Review/Grove/2A/Comparison.png). Ottie holds his standing pose for scale while the references show a running stride. In the blockout, the wider opening through the roots reveals the next clearing earlier. Look for the red cap beyond the last arch while the bells still frame the trail.
 
-**For Din's review**, watch the entrance from 2 to 3.5 seconds to judge how quickly the canopy closes. At 5 seconds, check whether the opening still feels far enough away. Compare [all three lanes at the exit](#camera-and-sightlines) for tail clearance and a clear view of the next decision.
+For [Phase 2B](../PHASES.md#phase-2b), keep the approved camera and layout as you shape the banks and replace the lane guides with worn seams. Compare the entrance from 2 to 3.5 seconds, the tunnel at 5 seconds and [all three lanes at the exit](#camera-and-sightlines) against this pass.
 
 ### Five stops
 
@@ -26,7 +28,7 @@ The last six meters carry the view out of the tunnel. At 60 fps, frames 1 throug
 
 ### Camera and sightlines
 
-I recommend **62.5% lateral follow**. A fixed camera at X = 0 crops most of Ottie when he moves two meters to either side. Moving the camera 1.25 m keeps his tail in the frame and leaves the vanishing point steady. There is no yaw or change of lens.
+The approved camera uses **62.5% lateral follow**. A fixed camera at X = 0 crops most of Ottie when he moves two meters to either side. Moving the camera 1.25 m keeps his tail in the frame and leaves the vanishing point steady. There is no yaw or change of lens.
 
 ![The three saved lane positions at the exit sit between the two fixed-camera comparisons](../../Art/Review/Grove/2A/Daylight-lanes.png)
 

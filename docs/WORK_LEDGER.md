@@ -580,3 +580,11 @@ The [camera pass](../Art/Review/Grove/2A/Travel.mp4) covers 64 m in eight second
 Ran the [saved scene and media checks](reviews/phase-2.md#reopen-and-reproduce-2a) with Blender 5.2.2 LTS and FFmpeg 9.0.2. The neutral source passed again. Git matched Ottie to `00283d7` and all five approved PNGs to `aec7f57`. The [results](reviews/phase-2.md#verification-for-2a) cover 38,961 clear marker rays, 75 rendered posts and all 480 movie frames. Each frame matched its timestamp and source. A separate full-resolution decode found 480 distinct pictures. Reviewed the entrance, shaded stretch, exit and final clearing. Ruff checks and formatting passed for all 53 tools. Checked local links and shell examples in the changed documents.
 
 **Resume** with Din's [composition review](reviews/phase-2.md#phase-2a--blockout-and-camera). Acceptance is pending. Use `Build Phase 2A` for changes. After Din approves, use `Build Phase 2B` in a fresh conversation for [ground and landscape](PHASES.md#phase-2b). Reopen `Art/World/Grove.blend` and repeat the two saved checks before editing. The bands on the flat strip are temporary. No section joins, asset library, hazards or Unity work started.
+
+## 2026-12-21 | Phase 2A approved
+
+Din approved the [camera and layout](reviews/phase-2.md#phase-2a--blockout-and-camera) at `463539a`. Keep the 30 mm chase camera, 62.5% lateral follow, three lanes and five stops. The blockout is a 3D prototype. The [approved illustrations](reviews/phase-2.md#approved-blender-references) guide the finished terrain, scenery, materials and lighting.
+
+Repeated the [saved scene and media checks](reviews/phase-2.md#reopen-and-reproduce-2a). All 38,961 sightlines passed, the five portraits matched and the movie retained all 480 timestamps. The scene and review media are unchanged.
+
+**Resume** in a fresh chat with `Build Phase 2B` for [ground and landscape](PHASES.md#phase-2b). Run the [grove checks](PHASES.md#grove-checks) and the two saved 2A checks before editing [Grove.blend](../Art/World/Grove.blend). Phase 2B has not started.

@@ -8,9 +8,11 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-Din approved [Phase 1](docs/reviews/phase-1.md) and the [five grove references](docs/reviews/phase-2.md#approved-blender-references) on 21 December 2026. The [build guide](docs/PHASES.md#phase-2) divides the Blender forest into six milestones, one per chat.
+On 21 December 2026, Din approved [Phase 1](docs/reviews/phase-1.md), the [five grove references](docs/reviews/phase-2.md#approved-blender-references) and the [Phase 2A camera and layout](docs/reviews/phase-2.md#phase-2a--blockout-and-camera). The grove below is a 3D prototype. The five illustrations guide the finished look.
 
-[Watch the eight-second camera pass](Art/Review/Grove/2A/Travel.mp4) or open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale. The [Phase 2A review](docs/reviews/phase-2.md#phase-2a--blockout-and-camera) pairs each stop with its reference and compares the camera in all three lanes. The [task tracker](docs/TASKS.md) records Din's review status and the next command.
+[Watch the eight-second camera pass](Art/Review/Grove/2A/Travel.mp4) or open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale. [Compare each stop with its reference](Art/Review/Grove/2A/Comparison.png) or [check the camera in all three lanes](docs/reviews/phase-2.md#camera-and-sightlines).
+
+The [next milestone](docs/TASKS.md) is [Phase 2B, ground and landscape](docs/PHASES.md#phase-2b). Start a fresh chat with `Build Phase 2B`.
 
 ![Five views along the continuous trail from Strawberry Glade through Root Cathedral and back into daylight](Art/Review/Grove/2A/Trail.png)
 
