@@ -13,9 +13,9 @@ sys.path.insert(0, str(TOOLS))
 from build_ottie_dodge import CAMERA as DODGE_CAMERA
 from build_ottie_dodge import END as DODGE_END
 from build_ottie_dodge import START as DODGE_START
-from build_ottie_dodge import curves, keyed
 from build_ottie_run import FPS, FRAMES, SPEED
 from build_ottie_run import STRIKE as HEEL_Y
+from ottie_motion import RunTransition, review_camera, review_track, workspace
 from ottie_rig import LEG, RIG, SIDES
 
 WORK = TOOLS.parents[1] / ".work/jump"
@@ -40,122 +40,6 @@ def lift(t):
 
 def velocity(t):
     return 9.81 * (APEX - t) / FPS**2
-
-
-class Leap:
-    """Shape one continuous movement, then split its curves at heel contact.
-
-    Time zero is the right heel strike. Before the load and after recovery,
-    reuse Run's exact handles. The action boundaries both land on Run 1.
-    """
-
-    def __init__(self, rig):
-        self.pose = rig.pose.bones
-        self.run = bpy.data.actions["Run"]
-        self.keys = {}
-
-    def key(self, name, path, axis, values, speeds=None):
-        address = (self.pose[name].path_from_id() + path, axis)
-        if address in self.keys or not values:
-            raise ValueError(address)
-        self.keys[address] = (dict(values), speeds or {})
-
-    def mm(self, name, axis, values):
-        self.key(name, ".location", axis, [(t, v / 1000) for t, v in values])
-
-    def rotate(self, name, angles):
-        """Use character-space angles in degrees, including on rolled controls."""
-        pb = self.pose[name]
-        basis = pb.bone.matrix_local.to_3x3()
-        quat = pb.rotation_mode == "QUATERNION"
-        prop = ".rotation_quaternion" if quat else ".rotation_euler"
-        rotations = []
-        for t, x, y, z in angles:
-            delta = Euler(tuple(map(radians, (x, y, z)))).to_matrix()
-            local = basis.inverted() @ delta @ basis
-            value = local.to_quaternion() if quat else local.to_euler()
-            if quat and rotations and value.dot(rotations[-1][1]) < 0:
-                value.negate()
-            rotations.append((t, value))
-        for i in range(len(value)):
-            self.key(name, prop, i, [(t, r[i]) for t, r in rotations])
-
-    def finish(self):
-        jump, landing = self.run.copy(), self.run.copy()
-        for a, name, duration in (
-            (jump, "Jump", LAND - JUMP),
-            (landing, "Landing", EXIT - LAND),
-        ):
-            a.name = name
-            a.use_cyclic = False
-            a.frame_end = duration + 1
-            a.use_fake_user = True
-        for src, up, down in zip(curves(self.run), curves(jump), curves(landing)):
-            address = (src.data_path, src.array_index)
-            if address not in self.keys:
-                if len(src.keyframe_points) != 1:
-                    raise ValueError(f"Missing motion for {address}")
-                continue
-            for dst in (up, down):
-                for m in list(dst.modifiers):
-                    dst.modifiers.remove(m)
-            splice(src, up, down, *self.keys.pop(address))
-        if self.keys:
-            raise ValueError(f"Unknown channels {self.keys.keys()}")
-        return jump, landing
-
-
-def splice(src, up, down, values, speeds):
-    """Include enough of Run to match the incoming and outgoing stride exactly."""
-    pts = src.keyframe_points
-    first, last = min(values), max(values)
-    before, after = -FRAMES // 2, TOUCH + FRAMES
-    if not before < first <= TOUCH <= last < after:
-        raise ValueError(f"{src.data_path} must include the landing seam")
-    source = {}
-    if len(pts) == 1:
-        values[before] = values[after] = pts[0].co.y
-        speeds = {before: 0, after: 0, **speeds}
-    else:
-        for p in pts:
-            for t in (p.co.x - 13, p.co.x - 1 + TOUCH):
-                if before <= t < first or last < t <= after:
-                    source[t] = p
-                    values[t] = p.co.y
-    if TOUCH not in values:
-        raise ValueError(f"No heel key on {src.data_path}")
-    if max(values.values()) - min(values.values()) < 1e-7:
-        for dst in (up, down):
-            dst.keyframe_points.clear()
-            dst.keyframe_points.insert(1, values[before])
-        return
-
-    # Calculate automatic tangents once, with both sides of touchdown present.
-    keyed(up, sorted(values.items()), speeds)
-    data = []
-    for i, p in enumerate(up.keyframe_points):
-        t = p.co.x
-        left, right = p.handle_left - p.co, p.handle_right - p.co
-        if t in source and t not in speeds:
-            original = source[t]
-            if t in (before, after) or (
-                up.keyframe_points[i - 1].co.x in source
-                and up.keyframe_points[i + 1].co.x in source
-            ):
-                left = original.handle_left - original.co
-                right = original.handle_right - original.co
-        data.append((t, p.co.y, left, right))
-    for dst, start, stop in ((up, before, TOUCH), (down, TOUCH, after)):
-        keys = [v for v in data if start <= v[0] <= stop]
-        out = dst.keyframe_points
-        out.clear()
-        out.add(len(keys))
-        for p, (t, y, left, right) in zip(out, keys):
-            p.co = (1 + t - start, y)
-            p.interpolation = "BEZIER"
-            p.handle_left_type = p.handle_right_type = "FREE"
-            p.handle_left, p.handle_right = p.co + left, p.co + right
-        dst.update()
 
 
 def stride(c):
@@ -695,29 +579,7 @@ def clearance():
     ).driver.expression = f"(frame - {STRIKE + APEX}) * {SPEED} / {FPS}"
 
 
-def workspace(scene):
-    for name in ("Layout", "Animation"):
-        screen = bpy.data.screens[name]
-        for area in screen.areas:
-            if area.type == "VIEW_3D":
-                sp = area.spaces.active
-                if sp.region_3d.view_perspective == "CAMERA":
-                    sp.camera = scene.camera
-                    sp.region_3d.view_rotation = (
-                        scene.camera.rotation_euler.to_quaternion()
-                    )
-                    sp.region_3d.view_location = (0, 0.19, 0.9)
-            if area.ui_type == "TIMELINE" or area.type == "NLA_EDITOR":
-                region = next(r for r in area.regions if r.type == "WINDOW")
-                with bpy.context.temp_override(screen=screen, area=area, region=region):
-                    if area.type == "NLA_EDITOR":
-                        bpy.ops.nla.view_all()
-                    else:
-                        bpy.ops.action.view_all()
-    guide = bpy.data.texts["Ottie | Start here.txt"]
-    old = guide.as_string()
-    guide.from_string(
-        """OTTIE   /   JUMP AND LANDING
+INTRO = """OTTIE   /   JUMP AND LANDING
 
 Press Space for a running jump. Follow the right toes at 660, the tuck
 at 681 and the left heel at 703. The knees give as the tail rises.
@@ -735,9 +597,6 @@ arc. Studio > Jump | Clearance is a 42 cm reference moving at 8 m/s.
 Keep Studio out of exports.
 
 """
-        + old[old.index("Timeline    Action") :]
-    )
-    guide.cursor_set(0)
 
 
 def view(shot):
@@ -751,22 +610,17 @@ def view(shot):
 
 
 def setup(scene, rig, jump, landing):
-    track = rig.animation_data.nla_tracks.new()
-    track.name = TRACK
     run = bpy.data.actions["Run"]
-    for action, frame, first, count in (
-        (run, START, 7, JUMP - START),
-        (jump, JUMP, 1, LAND - JUMP),
-        (landing, LAND, 1, EXIT - LAND),
-        (run, EXIT, 1, END + 1 - EXIT),
-    ):
-        clip = track.strips.new(action.name, frame, action)
-        clip.action_frame_end = first + count
-        clip.action_frame_start = first
-        clip.frame_start = frame
-        clip.frame_end = frame + count
-        clip.extrapolation = "NOTHING"
-        clip.select = False
+    review_track(
+        rig,
+        TRACK,
+        (
+            (run, START, 7, JUMP - START),
+            (jump, JUMP, 1, LAND - JUMP),
+            (landing, LAND, 1, EXIT - LAND),
+            (run, EXIT, 1, END + 1 - EXIT),
+        ),
+    )
     for label, frame in (
         ("Jump", JUMP),
         ("Push R", STRIKE + PUSH),
@@ -780,20 +634,8 @@ def setup(scene, rig, jump, landing):
     scene.frame_preview_start = START
     scene.render.filepath = "//../../.work/jump/studio/"
     clearance()
-    cam = bpy.data.objects.new(CAMERA, bpy.data.cameras.new(CAMERA))
-    bpy.data.collections["Studio"].objects.link(cam)
-    cam.data.type = "ORTHO"
-    cam.data.passepartout_alpha = 1
-    cam.hide_set(True)
-    az, el, target, scale = view("leap")
-    a, b = map(radians, (az, el))
-    direction = Vector((sin(a) * cos(b), cos(a) * cos(b), -sin(b)))
-    cam.data.ortho_scale = scale
-    cam.location = Vector(target) - 4 * direction
-    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-    scene.timeline_markers.new("Run up", frame=START).camera = cam
-    scene.frame_set(START)
-    workspace(scene)
+    review_camera(scene, CAMERA, view("leap"), START, "Run up")
+    workspace(scene, INTRO, (0, 0.19, 0.9))
 
 
 def isolate_dodge():
@@ -828,11 +670,14 @@ def build():
         or any(name in bpy.data.actions for name in ("Jump", "Landing"))
     ):
         raise ValueError("Start with the saved dodge preview in Blender background.")
-    c = Leap(rig)
+    c = RunTransition(rig)
     stride(c)
     upper_body(c)
     follow_through(c)
-    setup(scene, rig, *c.finish())
+    jump, landing = c.finish(
+        ("Jump", JUMP - STRIKE, TOUCH), ("Landing", TOUCH, EXIT - STRIKE)
+    )
+    setup(scene, rig, jump, landing)
     WORK.mkdir(parents=True, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(WORK / "animation.blend"), compress=True)

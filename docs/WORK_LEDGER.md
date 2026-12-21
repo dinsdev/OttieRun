@@ -275,3 +275,15 @@ The [replay checks](reviews/ottie-jump.md#make-and-check-the-replays) matched al
 Re-rendered scene frames 288 and 289 with the [Idle and Ready renderer](reviews/ottie-ready.md#reproduce-the-motion-preview) and chase outputs 36 and 37 with the [dodge renderer](reviews/ottie-dodge.md). All four matched the earlier movies within 0.64 grayscale levels RMS at 192 pixels. The [animation](../Art/Characters/Ottie-Animation.blend) and rendered draft matched byte for byte. The neutral model, USDZ and separate rig remain unchanged.
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then work on the feet-first slide. Preserve the actions through 732 and the closing key at 733. The jump uses 0.717 seconds in the air. Check log clearance, swipe response, steering and entry from either foot in Unity later. Din's acceptance is pending. No push.
+
+## 2026-12-20 | Feet-first slide in progress
+
+Din requested the feet-first slide in [Phase 1, step 3](PHASES.md#ottie-in-motion). Start from `70f4b29` and the [animation](../Art/Characters/Ottie-Animation.blend) at Git blob `702ef31d1dd91f843a88b643ea99c4ef820fdd5d`. Keep frames 1 through 733, the earlier actions, the posing rig, USDZ and neutral character intact. Leave trip, recovery and the tag for separate work.
+
+**Resume** with the prerequisite checks and draft in `.work/slide/`. Measure the proposed 0.62 s slide against moving ground and a Studio clearance reference. Inspect the heels, haunches, tail, glasses and return to Run from the side and behind before handing off to Din.
+
+### Slide | Running transitions
+
+Moved the key and strip handling shared by Jump and Slide to [ottie_motion.py](../Art/Tools/ottie_motion.py). This keeps Run's original Bézier handles at the cuts. Ran the [draft rebuild](reviews/ottie-jump.md#rebuild-a-draft) from the posing rig. Compared the result with the input animation. All 21 actions, key coordinates, handles, four tracks, 25 markers and camera assignments matched. The maximum change across the first 733 frames of controls and deform matrices was zero.
+
+**Resume** with the remaining motion checks and the new slide. Use a fixed Root and animate the IK targets for the heels. The shelf pose lifts Root between poses and only supplies a reference for the lean.
