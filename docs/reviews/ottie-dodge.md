@@ -44,7 +44,9 @@ Each **0.60 s action** includes the glance, push, landing and follow-through. Th
 | Lane motion ends | 20.5 | 543.5 | 603.5 |
 | Weight settles | 21 | 544 | 604 |
 
-**Root** stays at the origin. The rig leans, reaches and compensates for travel while the feet carry weight. The **Dodge | Ground** object in **Studio** moves backward at 8 m/s. Its **Studio | Lane travel** action moves the marks sideways against Ottie's step. The lateral speed rises for three frames, stays constant for six and falls for three. Adjust the foot targets with that curve if the lane width or timing changes. Leave the ruler and review camera out of the gameplay export.
+**Root** stays at the origin. The rig leans, reaches and compensates for travel while the feet carry weight. On **Dodge | Ground** in **Studio**, a driver on **Delta Location Y** moves the ground backward at 8 m/s. The **Studio | Lane travel** action keys **Location X** to move the marks sideways against Ottie's step. Keeping those properties separate prevents the guide and camera from holding the previous position during a lane change.
+
+The lateral speed rises for three frames, stays constant for six and falls for three. Adjust the foot targets with that curve if the lane width or timing changes. Leave the ruler and review camera out of the gameplay export.
 
 ## Verification
 
@@ -59,7 +61,7 @@ do
 done
 ```
 
-The [dodge checker](../../Art/Tools/check_ottie_dodge.py) compares the timeline with the individual actions after applying different shelf poses. It measures the loaded sole against both axes of the moving ground, following the same vertex over each eighth-frame interval as contact rolls from heel to toe.
+The [dodge checker](../../Art/Tools/check_ottie_dodge.py) compares the timeline with the individual actions after applying different shelf poses. It checks the ground and camera against the lane curve every quarter frame during each dodge. It measures the loaded sole against both axes of the moving ground, following the same vertex over each eighth-frame interval as contact rolls from heel to toe.
 
 | Check | Observed result |
 | --- | --- |

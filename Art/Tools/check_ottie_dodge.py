@@ -250,6 +250,9 @@ def motion(rig, body, rest, first, count, strikes, glides=()):
 
 def travel(rig):
     ground = bpy.data.objects[GROUND]
+    camera = bpy.data.objects[CAMERA]
+    lane = curves(ground.animation_data.action).find("location", index=0)
+    check(lane is not None, "Missing lane travel curve")
     pose = rig.pose.bones
     for f in (1, 25, 289, 505):
         sample(f)
@@ -257,9 +260,18 @@ def travel(rig):
     for name, start, _, sign in STEPS:
         path = []
         for q in range(DURATION * 4):
-            sample(start + q / 4)
+            f = start + q / 4
+            sample(f)
             check(not ground.hide_render and not ground.hide_viewport, "Missing ruler")
-            world = -ground.matrix_world.translation.x
+            x, y, _ = ground.matrix_world.translation
+            target = lane.evaluate(f)
+            check(abs(x - target) < 1e-6, f"Stale lane position at {f}")
+            check(abs(y - (f - START) * 8 / 60) < 2e-6, f"Belt position at {f}")
+            check(
+                abs(camera.matrix_world.translation.x - 0.38 * (1 + target)) < 1e-6,
+                f"Lane camera at {f}",
+            )
+            world = -x
             path.append(world if sign == 1 else 2 - world)
         path = np.asarray(path)
         check(

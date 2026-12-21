@@ -67,7 +67,7 @@ def main():
             if double:
                 wide(shot, 1 + marks.location.x)
             if shot == "profile":
-                belt.location.y = marks.location.y
+                belt.location.y = marks.matrix_world.translation.y
             render(WORK / shot / f"{i:04d}.png")
 
 

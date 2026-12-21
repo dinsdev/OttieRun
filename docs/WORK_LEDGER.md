@@ -381,3 +381,15 @@ A box around the strands included empty space near the low bar. Projecting each 
 The full [trip check](reviews/ottie-trip.md#verification) passed on [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). The smallest lower bound on strand clearance was 5.695 mm at 866.875 across 177 samples. A denser check between 866 and 867 at 32 samples per frame found a lower bound of 5.584 mm at 866.90625. The largest hair anchor error through the preview was 0.000223 mm.
 
 **Resume** with the earlier clip checks and render comparisons. Full resolution output is under `.work/trip/`. Use [the renderer](reviews/ottie-trip.md#render-the-views) without `--quick` to resume a partial shot. Check and replace the preview movies only after the corresponding renders are complete.
+
+### Trip | Ground and camera in the earlier dodges
+
+The [strand check](reviews/ottie-trip.md#verification) is at `c539de2`. The saved animation passed Run and Idle and Ready. Compared new renders with the earlier movies at the Idle and Ready cut, the dodge from behind and both angles of Jump and Slide. All 12 matched within 0.650 grayscale levels RMS at 192 pixels square.
+
+The full dodge check stopped at the left crossing. Repeated the quarter-frame samples in a fresh session against the input at `1a8db47`. The Studio ground and camera occasionally kept the previous sample even though the keyed X channel read correctly. In the old file two of 490 samples differed, by up to 59.5 mm on the ground. Tried driving the forward motion on Delta Location Y to leave the keyed Location X independent. In memory and after saving a draft, all 980 repeated crossing samples agreed with the ground curves and the intended camera positions.
+
+The draft retains all 24 actions, handles and key times, six tracks, 43 markers and 927 camera selections. All controls and deform matrices still match. At 384 quarter-frame samples from 831 through 926.75, the evaluated character vertices, controls, deform matrices, camera and visible Studio transforms matched the file used for the three-quarter render. The ten new profile, chase and wide renders of both dodges matched the original movies within 0.697 grayscale levels RMS out of 255 at 192 pixels high.
+
+Saved the [ground guide fix](reviews/ottie-dodge.md#verification) in the animation file. The [dodge builder](../Art/Tools/build_ottie_dodge.py) separates the two channels. The profile renderer reads the ground's world position. The checker also compares the evaluated belt, lane and camera positions against the intended motion every quarter frame. Both original and added checks passed. A rebuild from the separate rig preserved all keys and passed another 490 crossing samples. Jump and Slide passed on the timeline with Trip and Recovery.
+
+**Resume** with the final six checks on the saved file at Git blob `d0caaad9fec3aa250b99cc8a9402e24c769859fc`. Finish the [full resolution replays](reviews/ottie-trip.md#render-the-views) without `--quick`. The first camera used the same visible scene with the earlier hidden dodge guide. Compare its renders with the other three views and the native preview.

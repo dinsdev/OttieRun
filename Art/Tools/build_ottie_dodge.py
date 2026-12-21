@@ -423,8 +423,10 @@ def ground():
         marks.driver_add(
             prop
         ).driver.expression = f"frame < {START} or frame >= {END + 1}"
+    # A driver and a key on the same location vector can overwrite each
+    # other's samples. Keep the belt independent of the keyed lane change.
     marks.driver_add(
-        "location", 1
+        "delta_location", 1
     ).driver.expression = f"(frame - {START}) * {SPEED} / {FPS}"
     # Ease over three frames, coast for six, then brake for three. Opposite
     # slopes on the planted feet cancel the last part of each ease exactly.
