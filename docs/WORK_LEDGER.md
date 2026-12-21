@@ -427,3 +427,17 @@ The [editable animation](../Art/Characters/Ottie-Animation.blend) and corrected 
 Ran the [replay checks](reviews/ottie-trip.md#make-and-check-the-replays) on the finished files. Both movies passed all 480 timestamps and poses at 60 fps. The maximum error in either movie was 0.635 grayscale levels RMS out of 255 at 192 pixels square per view. All 16 tiles matched the full renders and the intended poses in the earlier sheet. Both movies, both PNGs and the loop decoded without errors. The [motion checks](reviews/ottie-trip.md#verification) passed on the saved file, including the earlier actions. Ruff 0.17.0 and the local document links passed.
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then animate the tag reaction in the [animation file](../Art/Characters/Ottie-Animation.blend). Preserve frames 1 through 926 and the closing key at 927. The 9 cm Studio bar is a practice cue. Test the real log, entry on either foot and steering in Unity later. The 0.933 s return to stride is independent of the six-second chase window. Din's acceptance is pending. No push.
+
+## 2026-12-21 | Tag reaction in progress
+
+Din requested the final [Phase 1 action](PHASES.md#ottie-in-motion). Start at `6f62f8a`. Preserve the neutral source, USDZ, posing rig and the animation through the closing key at 927. Mark a tap on the right shoulder for Luna to match in Phase 5. Give Ottie a sharp blink, raised paws and a bounce through the tail. Let the eyes lead a turn over the shoulder, then finish with a sheepish grin and a one-paw adjustment of the glasses.
+
+**Resume** with the source, rig and six animation checks from the [last review](reviews/ottie-trip.md#verification). Work in `.work/tag/`. Verify the run transition, braking steps, planted feet, grip, glasses and fur. Inspect the poses from the side and behind and compare the earlier timeline before saving. Leave acceptance to Din.
+
+### Tag | Earlier poses and the review floor
+
+The neutral and USDZ checks, strict ARKit validation, turntable probe, both rig checks, Run, Idle and Ready, Dodges, Jump and Landing and Slide passed. A [rebuild from the rig](reviews/ottie-trip.md#rebuild-a-draft) matched all 24 actions, 17,610 keys and handles, six tracks, 43 markers and 23 packed maps at `6f62f8a`. Across frames 1 through 927 the controls, deform matrices, camera selections, camera transforms and visible Studio transforms matched exactly. A test change to one Run handle failed the comparison.
+
+Separated the [floor marks and render ranges](../Art/Tools/render_ottie_motion.py) from the fixed 8 m/s motion so the last steps can slow down. Compared the old and new Jump, Slide and Trip rulers. Geometry, materials and all 1,195 quarter-frame transforms including the closing keys matched. Rendered Jump profile 221, Slide three-quarter 81 and Trip profile 137 with the full review settings. The maximum difference from the same movie frames was 0.591 grayscale levels RMS out of 255 at 192 pixels square.
+
+**Resume** after the [Trip and Recovery check](reviews/ottie-trip.md#verification) on the input. Use `Art/Tools/build_ottie_tag.py` with the saved animation to produce `.work/tag/animation.blend`. Review the right shoulder, both foot plants, the eye line over the shoulder and the grip before replacing the saved animation.

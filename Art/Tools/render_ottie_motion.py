@@ -14,7 +14,6 @@ from render_ottie_rig import detail, render, studio
 
 def ruler(label, zero, catch, steps=()):
     """Mark planted heels, including any short steps before normal cadence."""
-    verts, faces, slots = [], [], []
     ticks = [(t, t % 12 == 0) for t in range(-48, 1, 3)]
     for start, stop in pairwise((0, *steps, catch)):
         if start:
@@ -24,8 +23,17 @@ def ruler(label, zero, catch, steps=()):
             (start + (stop - start) * j / divisions, False) for j in range(1, divisions)
         ]
     ticks += [(catch + t, t % 12 == 0) for t in range(0, 49, 3)]
-    for t, stance in ticks:
-        y = HEEL_Y - t * SPEED / FPS
+    return marks(
+        label,
+        [(HEEL_Y - t * SPEED / FPS, stance) for t, stance in ticks],
+        f"(frame - {zero}) * {SPEED} / {FPS}",
+    )
+
+
+def marks(label, positions, travel):
+    """Build two rows of floor marks with one shared Y driver."""
+    verts, faces, slots = [], [], []
+    for y, stance in positions:
         width, length = (0.025, 0.32) if stance else (0.012, 0.16)
         for s in (-1, 1):
             k = len(verts)
@@ -42,14 +50,12 @@ def ruler(label, zero, catch, steps=()):
     obj = bpy.data.objects.new(mesh.name, mesh)
     bpy.data.collections["Studio"].objects.link(obj)
     obj.location.z = 0.00015
-    obj.driver_add(
-        "location", 1
-    ).driver.expression = f"(frame - {zero}) * {SPEED} / {FPS}"
+    obj.driver_add("location", 1).driver.expression = travel
     return obj
 
 
-def render_preview(clip, hero, catch, *, profile_bar=False, steps=()):
-    """Use the same fixed cameras and ground speed as the Blender checks."""
+def render_range(clip, hero):
+    """Resolve the saved preview and map output indices to scene time."""
     select_preview(clip.TRACK)
     scene = bpy.context.scene
     if not bpy.app.background or (
@@ -84,6 +90,13 @@ def render_preview(clip, hero, catch, *, profile_bar=False, steps=()):
     if not 1 <= first <= last <= count:
         raise ValueError(f"Expected output indices in 1..{count}")
     scene.timeline_markers.clear()
+    return shot, contact, step, size, samples, work, range(first, last + 1)
+
+
+def render_preview(clip, hero, catch, *, profile_bar=False, steps=()):
+    """Use the same fixed cameras and ground speed as the Blender checks."""
+    shot, contact, step, size, samples, work, indices = render_range(clip, hero)
+    scene = bpy.context.scene
     bar = bpy.data.objects[clip.GAUGE]
     bar.driver_remove("hide_render")
     bar.hide_render = shot != hero and not (profile_bar and shot == "profile")
@@ -93,7 +106,7 @@ def render_preview(clip, hero, catch, *, profile_bar=False, steps=()):
         detail(*clip.view(shot))
         if not contact:
             morning(clip.view(shot)[0])
-        for index in range(first, last + 1):
+        for index in indices:
             t = (index - 1) / step
             scene.frame_set(clip.START + int(t), subframe=t % 1)
             render(work / shot / f"{index:04d}.png")
