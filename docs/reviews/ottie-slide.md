@@ -1,6 +1,6 @@
 # Ottie | Feet-first slide
 
-Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The preview loops **734 through 829** at 60 fps. Ottie pushes off his right toes, leads with his left heel and leans back under the green bar. His right foot takes the first running step out.
+[Watch the short loop](../../Art/Review/Ottie/Slide-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The Blender preview loops **734 through 829** at 60 fps. Ottie pushes off his right toes, leads with his left heel and leans back under the green bar. His right foot takes the first running step out.
 
 ![Ottie grins under the bar with both heels on the ground at frame 796](../../Art/Review/Ottie/Slide.png)
 
@@ -60,6 +60,7 @@ The [slide checker](../../Art/Tools/check_ottie_slide.py) measures sliding heels
 | Glasses | The rims stayed attached to the bridge and temples and cleared both eyes and lids. The jump bar stayed hidden throughout the slide. |
 | Appearance | The smallest mesh margin across the four cameras was 6.85%. At 14 degrees above horizontal, at least 45.8% of the sightlines to each loaded running heel reached the heel region before hair. |
 | Earlier animation | All 21 prior actions matched their source keys and handles. Controls, deform matrices and camera assignments matched across frames 1 through 733. A fresh build from the separate rig reproduced all 22 actions and the full timeline through 830. |
+| Short loop | All 48 poses in the 480 by 480 WebP matched their three-quarter renders and timestamps. The loop lasts 1,600 ms at 30 fps. |
 
 ## Rebuild a draft
 
@@ -90,3 +91,22 @@ done
 ```
 
 Append the first and last output indices to resume part of a shot. For the [still](../../Art/Review/Ottie/Slide.png), use `-- slide 125 125` and copy `.work/slide/slide/0125.png` to `Art/Review/Ottie/Slide.png`.
+
+### Make and check the replays
+
+Use Blender's Python for NumPy. The [slide script](../../Art/Tools/review_ottie_slide.py) uses `ffmpeg` and `ffprobe` on the shell path. The loop also needs `img2webp`. The tested versions are FFmpeg 9.0.2 and libwebp 1.6.0.
+
+| Command argument | Render folders under `.work/slide/` | Output under `.work/slide/review/` |
+| --- | --- | --- |
+| `loop` | `slide` | `Slide-loop.webp` |
+| `slide` | `slide`, `front` | `Slide.mp4` |
+| `contacts` | `profile`, `chase` | `Slide-contacts.mp4`, `Slide-poses.png` |
+
+```sh
+P=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13
+"$P" Art/Tools/review_ottie_slide.py loop
+"$P" Art/Tools/review_ottie_slide.py slide
+"$P" Art/Tools/review_ottie_slide.py contacts
+```
+
+The [replay checks](../../Art/Tools/review_ottie_motion.py) verify the timestamps and compare each decoded frame to the source renders at 192 pixels per view. Each frame must match its intended pose more closely than either neighbor. The side and rear views are checked separately. Inspect the results before copying them to `Art/Review/Ottie/`.

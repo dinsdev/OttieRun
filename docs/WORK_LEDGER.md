@@ -299,3 +299,11 @@ Blender 5.2.2 LTS passed the [slide checks](reviews/ottie-slide.md#verification)
 Reopened the saved animation with the [slide checker](reviews/ottie-slide.md#verification). Both skinning methods passed 384 samples. The overhead bar cleared the mesh by at least 9.1 cm and the conservative hair envelope by 6.37 cm. The character stayed below 98 cm from frame 778 through 804. The left heel glided for 37 intervals from 775 to 812. The bar and low interval are studio measurements.
 
 **Resume** with the [four views](reviews/ottie-slide.md#render-the-views) in `.work/slide/`. Continue from the first missing index in each sequence. Finish the earlier clip checks on the saved file and confirm the renderers reproduce the expected views. The running approach and follow-through are separate from the proposed 0.62 s glide. Leave acceptance to Din.
+
+### Slide | Short loop
+
+Run, Idle and Ready, both dodges, Jump and Landing, and Slide passed their [checks](reviews/ottie-slide.md#verification) on the saved file at `778763b`. Used output 125 of the 192 three-quarter renders for the [still](../Art/Review/Ottie/Slide.png). Checked the drop, glide, right heel catch and closing stride in the [1.6 s loop](../Art/Review/Ottie/Slide-loop.webp). All 48 WebP frames matched their source poses and 30 fps timestamps.
+
+Jump and Slide now share the [replay tools](reviews/ottie-slide.md#make-and-check-the-replays). On a short fixture, both movie layouts and the WebP matched the prior Jump encoder byte for byte. The frame check rejected a deliberately shifted sequence.
+
+**Resume** after the 192 front renders with `review_ottie_slide.py slide`. Run `contacts` after the 384 renders per side and rear view. Check the moving marks, both movies, pose sheet and earlier renderers before handoff.
