@@ -1,4 +1,4 @@
-"""Render a running action and moving ruler with half and quarter frames."""
+"""Render a running action at 60 fps or with half and quarter frames."""
 
 import sys
 from itertools import pairwise
@@ -62,13 +62,23 @@ def render_preview(clip, hero, catch, *, profile_bar=False, steps=()):
             f"Open the saved {clip.TRACK} preview in a fresh background session."
         )
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    quick = args[-1:] == ["--quick"]
+    if quick:
+        args.pop()
     if len(args) not in (1, 3) or args[0] not in (hero, "front", "profile", "chase"):
         raise ValueError(
             f"Use -- {hero}, front, profile or chase, optionally with first and last output indices."
         )
     shot = args[0]
     contact = shot in ("profile", "chase")
-    step = 4 if contact else 2
+    if quick:
+        step = 1
+        size, samples = (512, 12) if contact else (768, 16)
+        work = clip.WORK / "quick"
+    else:
+        step = 4 if contact else 2
+        size, samples = (896, 24) if contact else (1280, 36)
+        work = clip.WORK
     count = (clip.END + 1 - clip.START) * step
     first, last = map(int, args[1:]) if len(args) == 3 else (1, count)
     if not 1 <= first <= last <= count:
@@ -79,7 +89,6 @@ def render_preview(clip, hero, catch, *, profile_bar=False, steps=()):
     bar.hide_render = shot != hero and not (profile_bar and shot == "profile")
     if shot == "profile":
         ruler(clip.TRACK, clip.STRIKE, catch, steps)
-    size, samples = (896, 24) if contact else (1280, 36)
     with studio(size, samples):
         detail(*clip.view(shot))
         if not contact:
@@ -87,4 +96,4 @@ def render_preview(clip, hero, catch, *, profile_bar=False, steps=()):
         for index in range(first, last + 1):
             t = (index - 1) / step
             scene.frame_set(clip.START + int(t), subframe=t % 1)
-            render(clip.WORK / shot / f"{index:04d}.png")
+            render(work / shot / f"{index:04d}.png")

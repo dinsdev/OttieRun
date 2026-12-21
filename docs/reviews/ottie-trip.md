@@ -1,5 +1,9 @@
 # Ottie | Trip and recovery
 
+[Watch Ottie trip and recover](../../Art/Review/Ottie/Trip.mp4). The first 1.60 seconds play at running speed. The front view follows at half speed. At 4.80 seconds the three-quarter view returns at half speed.
+
+[Compare the side and rear views](../../Art/Review/Ottie/Trip-contacts.mp4). At 1.60 seconds the replay switches to quarter speed. Watch the left toes at 3.87 seconds, the right heel at 4.53 and the left heel at 5.00. From behind, follow the tail as it swings against the lean. The orange marks in the side view move with the ground.
+
 [Watch the short loop](../../Art/Review/Ottie/Trip-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The preview loops **831 through 926** at 60 fps. Watch the right foot twice. The left toes catch the green bar between those two steps.
 
 ## What to watch
@@ -7,6 +11,10 @@
 1. **The missed step.** Starting at 861, follow the right foot from heel to toe. At 865 the left foot clips the bar. It swings back instead of reaching the ground.
 2. **The catch.** The [right heel reaches forward](../../Art/Review/Ottie/Trip.png) at 873 and lands again at 875. Ottie pitches forward, throws his paws out and squeezes his eyes shut. Follow the tail as his knees bend.
 3. **The scramble.** At 882 the left heel finally lands. Watch the spacing of the next four steps widen as the head comes back up and the grin returns.
+
+![Eight side and rear views from the last right step to the return of the running stride](../../Art/Review/Ottie/Trip-poses.png)
+
+From left to right, the columns show frames 861, 865, 871, 875, 877, 882, 890 and 905. The side view keeps the bar visible. The front and rear views omit it so the paws and soles stay in view.
 
 ## Play and edit
 
@@ -41,6 +49,9 @@ The [trip checker](../../Art/Tools/check_ottie_trip.py) tests the strips against
 | Catch at 875, compression at 877 | The head dropped 25.9 cm from the snag. The paws spread 76.7 cm apart. |
 | Deformation | 384 samples each with preserve volume and linear skinning. Maximum ankle error below 0.001 mm. |
 | Framing | Minimum mesh margin 6.13% across all four cameras. |
+| Loop | 48 frames at 480 by 480. All poses and timestamps matched over 1,600 ms. |
+| Trip movie | 768 by 768. All 480 poses and timestamps matched at 60 fps, including both view changes. |
+| Side and rear | 1024 by 512. Both views matched all 480 timestamps, as did the 16 tiles on the pose sheet. |
 
 From the repository root, use Blender 5.2.2 LTS. Each command opens the file in a fresh background session. Test edits stay in memory.
 
@@ -70,24 +81,32 @@ done
 
 ## Render the views
 
-The [renderer](../../Art/Tools/render_ottie_trip.py) samples the three-quarter and front views twice per frame. Each view uses 192 images at 36 Cycles samples each. Profile and chase each use 384 images at 24 samples. Append the first and last output indices after the shot name to render a shorter range.
+The [renderer](../../Art/Tools/render_ottie_trip.py) uses the saved framing and 8 m/s ground speed. For the current previews use `--quick`. That renders each of the 96 whole frames in each view. The three-quarter and front views use 768 pixels at 16 Cycles samples. Profile and chase use 512 pixels at 12 samples. To render a subset, put the first and last output numbers between the shot name and `--quick`.
+
+For a larger replay with new poses between whole frames, omit `--quick` from both the render and review commands. That renders 192 images per three-quarter and front view at 1280 pixels and 36 samples. Profile and chase use 384 images each at 896 pixels and 24 samples. The two sets use separate folders.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
 A=Art/Characters/Ottie-Animation.blend
 for shot in trip front profile chase
 do
-  "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_trip.py -- "$shot" || break
+  "$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_trip.py -- "$shot" --quick || break
 done
+```
+
+For the [still](../../Art/Review/Ottie/Trip.png), use the full resolution renderer at output 85, scene frame 873. The image goes to `.work/trip/trip/0085.png`.
+
+```sh
+"$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_trip.py -- trip 85 85
 ```
 
 ### Make and check the replays
 
-Use Blender's Python for NumPy. The [review script](../../Art/Tools/review_ottie_trip.py) uses ffmpeg and ffprobe on the shell path. The loop also needs img2webp. The [replay checks](../../Art/Tools/review_ottie_motion.py) compare the decoded poses and timestamps with the original renders.
+Use Blender's Python for NumPy. The [review script](../../Art/Tools/review_ottie_trip.py) uses ffmpeg and ffprobe on the shell path. The loop also needs img2webp. The [replay checks](../../Art/Tools/review_ottie_motion.py) compare the decoded poses and timestamps with the original renders. At half speed the quick review holds each pose for two frames. At quarter speed it holds for four. The output folder is `.work/trip/quick/review/` or `.work/trip/review/` for the larger replays.
 
 ```sh
 P=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13
-"$P" Art/Tools/review_ottie_trip.py loop
-"$P" Art/Tools/review_ottie_trip.py trip
-"$P" Art/Tools/review_ottie_trip.py contacts
+"$P" Art/Tools/review_ottie_trip.py loop --quick
+"$P" Art/Tools/review_ottie_trip.py trip --quick
+"$P" Art/Tools/review_ottie_trip.py contacts --quick
 ```

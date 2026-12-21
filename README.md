@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for [Trip and Recovery](docs/reviews/ottie-trip.md). Ottie clips the low bar with his left toes, throws out both paws and [reaches for the ground](Art/Review/Ottie/Trip.png) with the same right foot he just pushed off.
+[Watch Ottie trip and recover](Art/Review/Ottie/Trip.mp4). He clips the low bar with his left toes, throws out both paws and [reaches for the ground](Art/Review/Ottie/Trip.png) with the same right foot he just pushed off. Follow the scramble in the [side and rear replay](Art/Review/Ottie/Trip-contacts.mp4). Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [loop](docs/reviews/ottie-trip.md).
 
 ![Ottie misses a step, catches himself and scrambles back into a run](Art/Review/Ottie/Trip-loop.webp)
 

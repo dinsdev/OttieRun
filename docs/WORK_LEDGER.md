@@ -361,3 +361,13 @@ The [trip checks](reviews/ottie-trip.md#verification) passed on the draft. Adjus
 The [actions](reviews/ottie-trip.md) are at `12a3079`. Rendered [frame 873](../Art/Review/Ottie/Trip.png) at 1280 pixels with 36 samples. The [short loop](../Art/Review/Ottie/Trip-loop.webp) uses every other frame of a 768 pixel render at 60 fps. It plays for 1.60 seconds. Compared all 48 decoded frames with the source. The largest grayscale error was 0.753 levels RMS out of 255 at 192 pixels. The bar passes behind the left foot before the right heel lands. The short steps settle back to the normal gait.
 
 **Resume** with the front, side and rear views. Keep the native 60 fps renders separate from half and quarter frame renders so the timing checks can detect a missing frame in either set.
+
+### Trip | Four views at native speed
+
+Rebuilt [Trip and Recovery from the posing rig](reviews/ottie-trip.md#rebuild-a-draft). All 24 actions, six tracks and 43 markers matched. The same cameras, controls and deform matrices appeared through frame 927. The [short loop and still](reviews/ottie-trip.md) are at `f79961c`.
+
+Added a [quick review](reviews/ottie-trip.md#render-the-views) for testing changes to the timing. Each camera renders 96 poses at 60 fps. Fresh renders of the snag, reach, heel catch and flinch matched the corresponding source frames within 0.034 grayscale levels RMS at 192 pixels square. Compared the orange mark positions in the side renders against 8 m/s ground travel. All 122 complete marks were within 0.084 pixel of the projected centers using the left and right edge coverage.
+
+The [first movie](../Art/Review/Ottie/Trip.mp4) and [side and rear replay](../Art/Review/Ottie/Trip-contacts.mp4) both passed all 480 timestamps at 60 fps. The slow portions hold each rendered pose for two or four frames. All 16 tiles of the [pose sheet](../Art/Review/Ottie/Trip-poses.png) matched. The largest movie error across the four views was 0.918 grayscale levels RMS out of 255 at 192 pixels square.
+
+**Resume** with the full [render and replay checks](reviews/ottie-trip.md#render-the-views) without `--quick`. Check the earlier animation scripts on the saved file and compare sample renders with the prior movies before handoff.

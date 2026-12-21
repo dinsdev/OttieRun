@@ -79,6 +79,7 @@ class Replay:
     def __init__(self, name, hero, start, end, keys):
         self.name = name
         self.hero = hero
+        self.quick = False
         self.work = Path(__file__).resolve().parents[2] / ".work" / name.lower()
         self.out = self.work / "review"
         self.live = end + 1 - start
@@ -92,10 +93,10 @@ class Replay:
                 "Use an even number of playback frames and poses on the quarter frames."
             )
 
-    def source(self, shot):
+    def source(self, shot, rate=60):
         return [
             "-framerate",
-            "60",
+            str(rate),
             "-start_number",
             "1",
             "-i",
@@ -103,21 +104,22 @@ class Replay:
         ]
 
     def encode(self, movie, contacts):
-        # Sample every second or fourth render for full speed, then use all
-        # subframes for the replays. Reset timestamps after joining the segments.
+        # Full renders include the subframes. For a quick review, hold each
+        # native frame two or four times, then sample the live pass as usual.
+        rate = (15 if contacts else 30) if self.quick else 60
         if contacts:
-            inputs = self.source("profile") + self.source("chase")
+            inputs = self.source("profile", rate) + self.source("chase", rate)
             sequence = (
-                "[0:v][1:v]hstack,split[real][slow];"
+                "[0:v][1:v]hstack,fps=60,split[real][slow];"
                 "[real]select='not(mod(n,4))',setpts=N[live];"
                 "[live][slow]concat=n=2:v=1:a=0"
             )
         else:
-            inputs = self.source(self.hero) + self.source("front")
+            inputs = self.source(self.hero, rate) + self.source("front", rate)
             sequence = (
-                "[0:v]split[real][slow];"
+                "[0:v]fps=60,split[real][slow];[1:v]fps=60[front];"
                 "[real]select='not(mod(n,2))',setpts=N[live];"
-                "[live][1:v][slow]concat=n=3:v=1:a=0"
+                "[live][front][slow]concat=n=3:v=1:a=0"
             )
         graph = sequence + (
             ",settb=1/60,setpts=N,fps=60,scale=in_range=full:out_range=tv:out_color_matrix=bt709,"
@@ -136,7 +138,11 @@ class Replay:
     def compare(self, decoded, shot, expected, webp=False):
         """Every decoded frame must be closer to its own source than either neighbor."""
         ref = frames(self.source(shot), png=True, webp=webp)
-        count = self.quarter if shot in ("profile", "chase") else self.half
+        contacts = shot in ("profile", "chase")
+        count = self.quarter if contacts else self.half
+        if self.quick:
+            count = self.live
+            expected = np.asarray(expected) // (4 if contacts else 2)
         if len(ref) != count or len(decoded) != len(expected):
             raise ValueError("Image count for " + shot)
         worst = 0
@@ -159,7 +165,8 @@ class Replay:
         # avoid shortening the loop by using a fixed 33 ms per image.
         times = [round(1000 * i / 30) for i in range(self.live // 2 + 1)]
         with TemporaryDirectory(dir=self.work) as folder:
-            vf = "select='not(mod(n,4))',scale=480:480:flags=lanczos"
+            step = 2 if self.quick else 4
+            vf = f"select='not(mod(n,{step}))',scale=480:480:flags=lanczos"
             subprocess.run(
                 FFMPEG
                 + self.source(self.hero)
@@ -200,6 +207,8 @@ class Replay:
         data = probe(movie)
         (stream,) = data["streams"]
         size = (1792, 896) if contacts else (1280, 1280)
+        if self.quick:
+            size = (1024, 512) if contacts else (768, 768)
         if (stream["width"], stream["height"]) != size or (
             stream["codec_name"],
             stream["color_range"],
@@ -273,12 +282,26 @@ class Replay:
             self.name.lower(): (self.hero, "front"),
             "contacts": ("profile", "chase"),
         }
-        if len(sys.argv) != 2 or sys.argv[1] not in shots:
-            raise ValueError(f"Use loop, {self.name.lower()} or contacts")
-        task = sys.argv[1]
+        args = sys.argv[1:]
+        self.quick = args[-1:] == ["--quick"]
+        if self.quick:
+            args.pop()
+        if len(args) != 1 or args[0] not in shots:
+            raise ValueError(
+                f"Use loop, {self.name.lower()} or contacts, optionally followed by --quick"
+            )
+        task = args[0]
         contacts = task == "contacts"
+        count = self.quarter if contacts else self.half
+        if self.quick:
+            self.work /= "quick"
+            self.out = self.work / "review"
+            count = self.live
+            if contacts:
+                if any(k % 4 for k in self.indices):
+                    raise ValueError("Subframe poses need the full contact renders")
+                self.indices = [k // 4 for k in self.indices]
         for shot in shots[task]:
-            count = self.quarter if contacts else self.half
             actual = sorted((self.work / shot).glob("*.png"))
             if actual != [self.work / shot / f"{i + 1:04d}.png" for i in range(count)]:
                 raise ValueError(f"Expected {count} consecutive renders for {shot}")
