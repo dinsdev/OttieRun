@@ -86,7 +86,7 @@ done
 
 ## Render the views
 
-The [renderer](../../Art/Tools/render_ottie_trip.py) uses the saved framing and 8 m/s ground speed. For the current previews use `--quick`. That renders each of the 96 whole frames in each view. The three-quarter and front views use 768 pixels at 16 Cycles samples. Profile and chase use 512 pixels at 12 samples. To render a subset, put the first and last output numbers between the shot name and `--quick`.
+The [renderer](../../Art/Tools/render_ottie_trip.py) uses the saved framing and 8 m/s ground speed. For the current movies use `--quick`. The loop and still use the larger three-quarter renders. That renders each of the 96 whole frames in each view. The three-quarter and front views use 768 pixels at 16 Cycles samples. Profile and chase use 512 pixels at 12 samples. To render a subset, put the first and last output numbers between the shot name and `--quick`.
 
 For a larger replay with new poses between whole frames, omit `--quick` from both the render and review commands. That renders 192 images per three-quarter and front view at 1280 pixels and 36 samples. Profile and chase use 384 images each at 896 pixels and 24 samples. The two sets use separate folders.
 
@@ -99,10 +99,10 @@ do
 done
 ```
 
-For the [still](../../Art/Review/Ottie/Trip.png), use the full resolution renderer at output 85, scene frame 873. The image goes to `.work/trip/trip/0085.png`.
+The [still](../../Art/Review/Ottie/Trip.png) is output 85 from the full three-quarter render, scene frame 873. Render the whole shot for the [loop](../../Art/Review/Ottie/Trip-loop.webp) or append `85 85` for the still alone. The image goes to `.work/trip/trip/0085.png`.
 
 ```sh
-"$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_trip.py -- trip 85 85
+"$B" --factory-startup --disable-autoexec -b "$A" --python-exit-code 1 -P Art/Tools/render_ottie_trip.py -- trip
 ```
 
 ### Make and check the replays
@@ -111,7 +111,7 @@ Use Blender's Python for NumPy. The [review script](../../Art/Tools/review_ottie
 
 ```sh
 P=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13
-"$P" Art/Tools/review_ottie_trip.py loop --quick
+"$P" Art/Tools/review_ottie_trip.py loop
 "$P" Art/Tools/review_ottie_trip.py trip --quick
 "$P" Art/Tools/review_ottie_trip.py contacts --quick
 ```

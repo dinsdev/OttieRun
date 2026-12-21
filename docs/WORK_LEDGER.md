@@ -393,3 +393,9 @@ The draft retains all 24 actions, handles and key times, six tracks, 43 markers 
 Saved the [ground guide fix](reviews/ottie-dodge.md#verification) in the animation file. The [dodge builder](../Art/Tools/build_ottie_dodge.py) separates the two channels. The profile renderer reads the ground's world position. The checker also compares the evaluated belt, lane and camera positions against the intended motion every quarter frame. Both original and added checks passed. A rebuild from the separate rig preserved all keys and passed another 490 crossing samples. Jump and Slide passed on the timeline with Trip and Recovery.
 
 **Resume** with the final six checks on the saved file at Git blob `d0caaad9fec3aa250b99cc8a9402e24c769859fc`. Finish the [full resolution replays](reviews/ottie-trip.md#render-the-views) without `--quick`. The first camera used the same visible scene with the earlier hidden dodge guide. Compare its renders with the other three views and the native preview.
+
+### Trip | Full three-quarter view
+
+The saved animation is at `bb65f34`. Rendered 192 images at 1280 pixels square. Compared all 96 whole-frame poses against the first preview. Each matched its own frame more closely than either neighbor. The [still](../Art/Review/Ottie/Trip.png) matched output 85 within 0.037 grayscale levels RMS at 192 pixels square. Remade the [loop](../Art/Review/Ottie/Trip-loop.webp) from every fourth image. It passed all 48 timestamps and poses with a peak error of 0.768 grayscale levels RMS out of 255. The copied loop decoded cleanly.
+
+**Resume** with the front view, then run `review_ottie_trip.py trip` for the [movie](reviews/ottie-trip.md#make-and-check-the-replays). The saved file passed Trip and Run in fresh sessions. Finish the remaining clip checks and the two contact views.
