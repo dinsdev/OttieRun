@@ -1,25 +1,25 @@
 shot,coat,gpu_median_ms,gpu_p95_ms
-Chase,Paint,0.38,2.11
-Chase,8,0.65,1.44
-Chase,16,1.17,1.75
-Chase,24,1.67,1.70
-Chase,12 + hairs,0.97,1.17
-Chase,20 + hairs,1.47,1.49
-Portrait,Paint,0.49,0.54
-Portrait,8,2.05,2.07
-Portrait,16,3.85,3.91
-Portrait,24,5.84,6.50
-Portrait,12 + hairs,3.18,3.52
-Portrait,20 + hairs,5.21,6.09
-Face,Paint,1.06,1.11
-Face,8,5.00,5.76
-Face,16,9.73,10.57
-Face,24,14.78,15.39
-Face,12 + hairs,7.91,8.13
-Face,20 + hairs,12.87,13.95
-Eyes,Paint,1.18,1.24
-Eyes,8,5.45,5.77
-Eyes,16,9.91,10.38
-Eyes,24,14.88,15.31
-Eyes,12 + hairs,8.11,8.30
-Eyes,20 + hairs,12.70,13.15
+Chase,Paint,0.27,1.32
+Chase,8,0.72,1.54
+Chase,16,1.29,1.46
+Chase,Comb S,0.62,0.66
+Chase,Comb M,0.66,0.68
+Chase,Comb L,0.76,0.86
+Portrait,Paint,0.69,0.82
+Portrait,8,2.19,2.22
+Portrait,16,4.17,4.24
+Portrait,Comb S,1.94,1.99
+Portrait,Comb M,2.18,2.23
+Portrait,Comb L,2.69,2.78
+Face,Paint,0.99,1.01
+Face,8,4.74,4.80
+Face,16,8.67,8.76
+Face,Comb S,3.99,4.05
+Face,Comb M,4.30,4.35
+Face,Comb L,4.94,5.00
+Eyes,Paint,1.05,1.25
+Eyes,8,3.88,4.14
+Eyes,16,6.72,7.48
+Eyes,Comb S,3.31,3.50
+Eyes,Comb M,3.55,3.62
+Eyes,Comb L,3.99,4.08

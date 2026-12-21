@@ -90,10 +90,10 @@ def flat_material(obj):
     return color, 1 - shader.inputs["Roughness"].default_value
 
 
-def occlusion(co, normal, tree):
+def occlusion(co, normal, tree, count=RAYS):
     """Share of the sky each vertex sees, with the ground below."""
     rng = np.random.default_rng(7)
-    rays = normalize(rng.normal(size=(RAYS, 3)))
+    rays = normalize(rng.normal(size=(count, 3)))
     result = np.empty(len(co))
     for i, (p, n) in enumerate(zip(co, normal)):
         aim = normalize(rays + n * 1.02)
@@ -102,7 +102,7 @@ def occlusion(co, normal, tree):
         for d in aim.tolist():
             grounded = d[2] < 0 and -origin.z / d[2] < 0.35
             hits += grounded or tree.ray_cast(origin, d, 0.35)[0] is not None
-        result[i] = 1 - hits / RAYS
+        result[i] = 1 - hits / count
     return result
 
 
@@ -161,36 +161,51 @@ def whiskers():
     return parts
 
 
-def tips(hairs, count, rng):
-    """Real hairs for the outline, favoring the ones that stand proud."""
+def combed(hairs, tree, count, spread, rng):
+    """Full length film hairs, thinned out and widened to cover the same coat."""
     points, up, tint = (np.concatenate(x) for x in zip(*hairs))
-    offset = points[:, 3] - points[:, 0]
-    lift = np.clip(np.einsum("ij,ij->i", offset, up), 0, 0.02)
-    keep = rng.choice(
-        len(points), count, replace=False, p=lift**1.5 / (lift**1.5).sum()
-    )
+    length = np.linalg.norm(points[:, 3] - points[:, 0], axis=1)
+    # Random order lets the app draw any share of them.
+    keep = rng.choice(len(points), count, replace=False, p=length / length.sum())
     line = points[keep][:, [0, 2, 3]]
-    across = normalize(np.cross(up[keep], offset[keep])) * 0.00055
-    # Two ribbon segments per hair: a quad and a tip.
-    co = np.stack(
-        [
-            line[:, 0] - across,
-            line[:, 0] + across,
-            line[:, 1] - across * 0.75,
-            line[:, 1] + across * 0.75,
-            line[:, 2],
-        ],
-        axis=1,
-    ).reshape(-1, 3)
-    along = np.tile([0, 0, 0.65, 0.65, 1.0], count)
-    normal = np.repeat(up[keep], 5, axis=0)
-    comb = np.repeat(offset[keep], 5, axis=0)
-    color = np.repeat(tint[keep], 5, axis=0)
-    v = pack(co, along, normal, 1, color, 0.3, comb, 0)
+    # Float the tips just clear of the shells.
+    line += up[keep][:, None] * np.array([0.0, 0.0006, 0.0009])[None, :, None]
+    # Measure light at each hair, since many roots hide under an overlapping lock.
+    ao = occlusion(line[:, 1:].mean(axis=1), up[keep], tree, 16)
+    width = spread * np.clip(length[keep] / 0.027, 0.45, 1.1)
+    tone = rng.uniform(0.86, 1.14, count)
+    blank = np.zeros(count)
+    # Five rows of four floats, matching Hair in the shader.
+    columns = [line[:, 0], width, line[:, 1], ao, line[:, 2], tone]
+    columns += [up[keep], blank, tint[keep], blank]
+    v = np.hstack([c.reshape(count, -1) for c in columns]).astype(np.float32)
     tris = np.array([(0, 1, 3), (0, 3, 2), (2, 3, 4)])
-    return v, (tris[None] + np.arange(count)[:, None, None] * 5).reshape(-1, 3).astype(
-        np.uint32
-    )
+    tris = tris[None] + np.arange(count)[:, None, None] * 5
+    return v, tris.reshape(-1, 3).astype(np.uint32)
+
+
+def film_colors():
+    """Save the film scene's color transform as a 33 step cube."""
+    n = 33
+    step = 2.0 ** (np.arange(n) / (n - 1) * 14 - 10)
+    b, g, r = np.meshgrid(step, step, step, indexing="ij")
+    pixels = np.stack([r, g, b, np.ones_like(r)], axis=-1).astype(np.float32)
+    image = bpy.data.images.new("Cube", n * n, n, float_buffer=True)
+    image.colorspace_settings.name = "Linear Rec.709"
+    image.pixels.foreach_set(pixels.transpose(1, 0, 2, 3).ravel())
+    scene = bpy.context.scene
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    path = OUT / "cube.png"
+    image.save_render(str(path), scene=scene)
+    saved = bpy.data.images.load(str(path))
+    saved.colorspace_settings.name = "Non-Color"
+    flat = np.empty(n**3 * 4, np.float32)
+    saved.pixels.foreach_get(flat)
+    cube = flat.reshape(n, n, n, 4).transpose(1, 0, 2, 3)
+    (np.clip(cube, 0, 1) * 255 + 0.5).astype(np.uint8).tofile(OUT / "cube.bin")
+    path.unlink()
+    print("PHONE cube, middle gray becomes", cube[18, 18, 18, :3].round(3))
 
 
 def export(level):
@@ -236,20 +251,19 @@ def export(level):
 
     rng = np.random.default_rng(41)
     every = [h for group in grooms.values() for h in group]
-    sets = [
-        join(fur),
-        join(bare),
-        join(eyes),
-        tips(every, 14000 if level == "hero" else 5000, rng),
-    ]
+    # Distant hairs are fewer and wider, about one pixel across in the chase view.
+    count, spread = (80000, 0.00095) if level == "hero" else (16000, 0.0026)
+    hairs = combed(every, tree, count, spread, rng)
+    sets = [join(fur), join(bare), join(eyes), hairs]
     with open(OUT / f"{level}.bin", "wb") as f:
         np.array([n for v, t in sets for n in (len(v), t.size)], np.uint32).tofile(f)
         for v, t in sets:
             v.tofile(f)
             t.astype(np.uint32).tofile(f)
-    for label, (v, t) in zip(("fur", "bare", "eyes", "tips"), sets):
-        assert np.isfinite(v).all() and t.max() < len(v), label
-        print(f"PHONE {level} {label}: {len(v):,} vertices, {len(t):,} triangles")
+    for label, (v, t) in zip(("fur", "bare", "eyes", "hairs"), sets):
+        corners = len(v) * (5 if label == "hairs" else 1)
+        assert np.isfinite(v).all() and t.max() < corners, label
+        print(f"PHONE {level} {label}: {len(v):,} rows, {len(t):,} triangles")
 
 
 def main():
@@ -257,6 +271,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for level in LEVELS:
         export(level)
+    film_colors()
     image = bpy.data.images["Film iris"]
     (OUT / "iris.png").write_bytes(image.packed_file.data)
     iris = bpy.data.objects["Iris.L"]

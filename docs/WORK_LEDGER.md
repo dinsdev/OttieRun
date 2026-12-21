@@ -672,8 +672,16 @@ The rig, skinning and eleven actions still show the Storybook Ottie. Saved grove
 
 ## 2026-12-21 | iPhone coat and eye test
 
-Din asked to start the test. Built a small Metal [app](../Art/PhoneTest/project.yml) instead of a Unity project because Unity starts in Phase 3. On an iPhone 17 Pro, 12 fur shells with outline hairs took 0.97 ms in the chase view and about 8 ms in face close-ups. Five minutes of the chase view held 60 fps with no late frames. The [review](reviews/ottie-phone.md) has the timings, one unexplained earlier run, and the limits.
+Din asked to start the test. Built a small Metal [app](../Art/PhoneTest/project.yml) instead of a Unity project because Unity starts in Phase 3. On an iPhone 17 Pro, 12 fur shells with outline hairs took 0.97 ms in the chase view and about 8 ms in face close-ups. Five minutes of the chase view held 60 fps with no late frames. The [first timings](../Art/Review/Ottie-Phone/timings-first-coat.csv) and [run log](../Art/Review/Ottie-Phone/runs-first-coat.txt) include one unexplained run.
 
 The eyes carry over well. The coat is shorter than the film fur and its colors need tuning. No Unity work started and no character file changed.
 
 **Resume** with Din's review of the phone look, then the rig for the film character on one skinned base mesh. Older iPhones are untested. Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
+
+## 2026-12-21 | Combed iPhone coat
+
+Din asked to improve the phone coat before rigging. It now draws full length film hairs over six low shells and uses the film scene's color transform. The [review](reviews/ottie-phone.md) compares it with the film render from the same camera. Portrait browns and creams match within a few steps out of 255. Face browns are still too light and the back light is weaker.
+
+The recommended coat takes 0.66 ms in chase and 4.30 ms in the face view, down from 0.97 and 7.91. Five minutes of chase had 2 late frames out of 18,000. One live face run had 44 late frames in a minute. Its repeat had none. The phone seems to slow its GPU to fit the frame, so close views need a recheck in Unity.
+
+**Resume** with Din's review of the coat, then the rig on one skinned base mesh with bone data stored per hair. Older iPhones are untested. Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).

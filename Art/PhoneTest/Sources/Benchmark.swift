@@ -41,7 +41,7 @@ struct Benchmark {
     /// Sixty frames a second without a display, to separate clock scaling from display waits.
     func paced() async {
         let texture = target()
-        for (shot, coat) in [(Shot.chase, Coat.painted), (.chase, .hybrid12), (.face, .hybrid12)] {
+        for (shot, coat) in [(Shot.chase, Coat.painted), (.chase, .combedM), (.face, .combedM)] {
             (renderer.shot, renderer.coat) = (shot, coat)
             let clock = ContinuousClock()
             var next = clock.now
@@ -63,11 +63,12 @@ struct Benchmark {
     /// Flat out frames straight after a long run show how much headroom is left.
     func burst(_ label: String) async {
         let t = await milliseconds(target(), frames: 240)
-        say(String(format: "BURST %@, GPU median %.2f p95 %.2f, heat %d", label, t[t.count / 2],
+        say(String(format: "BURST %@, low power \(ProcessInfo.processInfo.isLowPowerModeEnabled), GPU median %.2f p95 %.2f, heat %d", label, t[t.count / 2],
                    t[t.count * 95 / 100], ProcessInfo.processInfo.thermalState.rawValue))
     }
 
-    func run() async throws {
+    /// Stills only skips the timing, for checking the look in the simulator.
+    func run(stillsOnly: Bool = false) async throws {
         let folder = URL.documentsDirectory.appending(path: "shots")
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -77,7 +78,7 @@ struct Benchmark {
         for shot in Shot.allCases {
             for coat in Coat.allCases {
                 (renderer.shot, renderer.coat) = (shot, coat)
-                let t = await milliseconds(texture, frames: 160)
+                let t = await milliseconds(texture, frames: stillsOnly ? 4 : 160)
                 let row = String(format: "%@,%@,%.2f,%.2f", shot.rawValue, coat.rawValue,
                                  t[t.count / 2], t[t.count * 95 / 100])
                 rows.append(row)

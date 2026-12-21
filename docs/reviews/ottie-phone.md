@@ -1,49 +1,63 @@
 # Ottie | iPhone coat and eye test
 
-Tested on Din's iPhone 17 Pro (A19 Pro, iOS 27.2.1) on 21 December 2026 at 1206 × 2622 with 4x antialiasing. The [film character](ottie-film.md) is affordable on this phone in the gameplay view, with a coat rebuilt for real time.
+Tested on Din's iPhone 17 Pro (A19 Pro, iOS 27.2.1) on 21 December 2026 at 1206 × 2622 with 4x antialiasing. The [film character](ottie-film.md) is affordable on this phone. A second coat, made after Din asked for longer fur and truer color, looks closer to the film and costs less than the first.
 
-![Paint, 8 shells, and 12 shells with outline hairs](../../Art/Review/Ottie-Phone/Face.png)
+![Film render, first phone coat and combed phone coat](../../Art/Review/Ottie-Phone/Face.png)
 
-Left to right: paint only, 8 fur shells, 12 shells with real outline hairs. All three were rendered on the phone.
+Left to right: the Blender film version, the first phone coat, the combed coat. The two on the right were rendered on the phone. All use the same camera.
 
-## Results
+## The combed coat
 
-GPU milliseconds per frame, median, at full clock. A 60 fps frame has 16.7 ms for everything.
+- **Length.** The film hairs are about 27 mm long and rise only 3 mm. The first coat capped their lean at about 6 mm. The new one draws real film hairs at full length over six low fur shells. Each is a thin ribbon that turns to the camera.
+- **Color.** The phone now uses the film scene's own color transform from a small lookup table. Dark fur also absorbs more light, as it does in Blender.
+- **Light.** Each hair carries its own shading, with a back light through the edges and bounce in the folds.
+
+![Full body, same order](../../Art/Review/Ottie-Phone/Film-and-phone.png)
+
+Average color over the same pixels, as red, green and blue out of 255:
+
+| View | Fur | Film | Phone |
+| --- | --- | --- | --- |
+| Portrait | Brown | 104, 49, 25 | 104, 50, 26 |
+| Portrait | Cream | 212, 162, 129 | 208, 161, 132 |
+| Face | Brown | 109, 50, 26 | 127, 66, 36 |
+| Face | Cream | 214, 165, 131 | 215, 169, 140 |
+
+The mean difference per pixel fell from 23.3 to 18.5 in the portrait and from 28.0 to 21.4 in the face view. In the face view his browns are still too light. The pale halo on the crown and cheeks is weaker than the film, the cheek locks look more separate, and the wrists have an orange step where the short paw fur begins.
+
+## Cost
+
+GPU milliseconds per frame, median, at full clock. A 60 fps frame has 16.7 ms for everything. Comb S, M and L draw 20,000, 40,000 and 80,000 hairs up close, and 4,000, 8,000 and 16,000 in the chase view.
 
 | Coat | Chase | Portrait | Face | Eyes |
 | --- | --- | --- | --- | --- |
-| Paint only | 0.38 | 0.49 | 1.06 | 1.18 |
-| 8 shells | 0.65 | 2.05 | 5.00 | 5.45 |
-| 16 shells | 1.17 | 3.85 | 9.73 | 9.91 |
-| 24 shells | 1.67 | 5.84 | 14.78 | 14.88 |
-| **12 shells and hairs** | **0.97** | **3.18** | **7.91** | **8.11** |
-| 20 shells and hairs | 1.47 | 5.21 | 12.87 | 12.70 |
+| Paint only | 0.27 | 0.69 | 0.99 | 1.05 |
+| 8 shells | 0.72 | 2.19 | 4.74 | 3.88 |
+| 16 shells | 1.29 | 4.17 | 8.67 | 6.72 |
+| Comb S | 0.62 | 1.94 | 3.99 | 3.31 |
+| **Comb M** | **0.66** | **2.18** | **4.30** | **3.55** |
+| Comb L | 0.76 | 2.69 | 4.94 | 3.99 |
 
-- **Sustained.** Five minutes of the chase view with 12 shells and hairs held 60 fps with no late frames out of 18,000. Flat out GPU time was 0.94 ms before and 0.96 ms after.
-- **Paced readings look higher.** The GPU lowers its clock when work is light. The same chase frame reads 4.0 ms when paced at 60 fps offscreen and 5.1 ms on screen. Use the flat out numbers to compare coats.
-- **One unexplained run.** The first long run had 4 late frames in 10,800 and its GPU reading rose from 6.5 to 15.3 ms. It did not log the view, so a change to a closer camera is possible but unproven. The logged repeat stayed flat. See the [run logs](../../Art/Review/Ottie-Phone/runs.txt) and [timings](../../Art/Review/Ottie-Phone/timings.csv).
+The first coat with outline hairs took 0.97 ms in chase and 7.91 ms in the face view. See the [timings](../../Art/Review/Ottie-Phone/timings.csv), [run logs](../../Art/Review/Ottie-Phone/runs.txt) and the [first coat's timings](../../Art/Review/Ottie-Phone/timings-first-coat.csv).
 
-## How it looks
-
-![Paint, 16 shells, and 12 shells with hairs from the chase camera](../../Art/Review/Ottie-Phone/Chase.png)
-
-From the chase camera the three coats are hard to tell apart. The differences show in close views.
-
-![Blender film character beside the phone version](../../Art/Review/Ottie-Phone/Film-and-phone.png)
-
-Blender is on the left and the phone on the right. Framing and lights differ. The eyes carry over well: one surface per eye bends the view onto the iris in the shader. The coat is shorter and more velvety than the film fur. The cream looks too yellow and the brown less rich under the test lights. Combed length and color need another pass.
+- **Chase, live.** Five minutes of Comb M held 60 fps with 2 late frames out of 18,000. The phone reported no heat.
+- **Face, live.** One minute of Comb M had 44 late frames out of 3,600. An identical repeat had none, and neither did Comb S.
+- **Why live readings look high.** In the live face view the GPU settles near 15.3 ms with Comb M or Comb S, although their full clock costs differ. The phone appears to slow its GPU until the work just fits the frame. That leaves little slack and probably explains the late frames, but it is not proven. It also fits the climb seen in the [first coat's run](../../Art/Review/Ottie-Phone/runs-first-coat.txt). Low Power Mode was off in the repeats. Recheck close views in Unity.
 
 ## Recommendation
 
-- Use 12 shells and hairs for the opening, tag and other close views.
-- Use 8 shells for the run. Paint only is a fair fallback for slower phones.
-- Rig one skinned base mesh. The shells grow from it, so they need no rig of their own. Outline hairs follow their root.
+- Use Comb M everywhere. In the chase view it now adds visible fur and costs less than 8 shells.
+
+![Paint, 8 shells and Comb M from the chase camera](../../Art/Review/Ottie-Phone/Chase.png)
+
+- Paint only is a fair fallback for slower phones.
+- Rig one skinned base mesh. The shells grow from it. Each combed hair must also store the bones at its root, so allow for that data when exporting the skin.
 
 ## Limits
 
 - One fast phone. Older iPhones are untested and the minimum model is undecided.
-- A small Metal app, not Unity. The shaders need porting and their cost there may differ.
-- Ottie stands still while his fur tips sway. Skinning, real-time shadows, the forest, Luna and the interface are not included.
+- A small Metal app, not Unity. The shaders and the color table need porting and their cost there may differ.
+- Ottie stands still while his fur tips sway. Moving 40,000 hairs with a skeleton, real-time shadows, the forest, Luna and the interface are not included.
 - Five minutes, not the ten that [check F](../PRD.md#what-the-build-needs-to-prove) requires of the finished game.
 
 ## Reproduce
@@ -58,5 +72,5 @@ xcodegen
 xcodebuild -project OttiePhone.xcodeproj -scheme OttiePhone -configuration Release -destination 'generic/platform=iOS' -derivedDataPath ../../.work/phone/build DEVELOPMENT_TEAM="$TEAM" build
 xcrun devicectl device install app --device "$PHONE" ../../.work/phone/build/Build/Products/Release-iphoneos/OttiePhone.app
 xcrun devicectl device process launch --console --device "$PHONE" com.dind.ottiephonetest bench
-xcrun devicectl device process launch --console --device "$PHONE" com.dind.ottiephonetest soak 5 Chase '12 + hairs'
+xcrun devicectl device process launch --console --device "$PHONE" com.dind.ottiephonetest soak 5 Chase 'Comb M'
 ```

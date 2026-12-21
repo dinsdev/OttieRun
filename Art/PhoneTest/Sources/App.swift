@@ -9,7 +9,7 @@ func say(_ line: String) {
 @MainActor @Observable
 final class Stage: NSObject, MTKViewDelegate {
     let renderer: Renderer
-    var coat = Coat.hybrid12 { didSet { renderer.coat = coat; reset() } }
+    var coat = Coat.combedM { didSet { renderer.coat = coat; reset() } }
     var shot = Shot.portrait { didSet { renderer.shot = shot; renderer.orbit = 0; renderer.zoom = 1; reset() } }
     var reading = "Measuring"
     @ObservationIgnored var soak: Double?
@@ -148,11 +148,11 @@ struct OttiePhoneApp: App {
         UIApplication.shared.isIdleTimerDisabled = true
         do {
             let renderer = try Renderer()
-            if arguments.contains("bench") {
+            if arguments.contains("bench") || arguments.contains("stills") {
                 message = "Measuring. Keep the phone unlocked."
                 let screen = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen
                 let size = screen?.nativeBounds.size ?? CGSize(width: 1206, height: 2622)
-                try await Benchmark(renderer: renderer, size: size, say: say).run()
+                try await Benchmark(renderer: renderer, size: size, say: say).run(stillsOnly: arguments.contains("stills"))
                 message = "Finished"
             }
             if arguments.contains("paced") {
@@ -160,14 +160,14 @@ struct OttiePhoneApp: App {
                 await Benchmark(renderer: renderer, size: CGSize(width: 1206, height: 2622), say: say).paced()
             }
             if arguments.contains("soak") {
-                (renderer.shot, renderer.coat) = (.chase, .hybrid12)
+                (renderer.shot, renderer.coat) = (.chase, .combedM)
                 await Benchmark(renderer: renderer, size: CGSize(width: 1206, height: 2622), say: say).burst("before the run")
             }
             let stage = Stage(renderer)
             if let i = arguments.firstIndex(of: "soak"), let minutes = Double(arguments[i + 1]) {
                 stage.soak = minutes
                 stage.shot = Shot(rawValue: arguments[i + 2]) ?? .chase
-                stage.coat = Coat(rawValue: arguments[i + 3]) ?? .hybrid12
+                stage.coat = Coat(rawValue: arguments[i + 3]) ?? .combedM
             }
             self.stage = stage
         } catch {

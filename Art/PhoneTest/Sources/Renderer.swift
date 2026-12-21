@@ -3,20 +3,26 @@ import MetalKit
 import simd
 
 enum Coat: String, CaseIterable, Identifiable {
-    case painted = "Paint", shells8 = "8", shells16 = "16", shells24 = "24"
-    case hybrid12 = "12 + hairs", hybrid20 = "20 + hairs"
+    case painted = "Paint", shells8 = "8", shells16 = "16"
+    case combedS = "Comb S", combedM = "Comb M", combedL = "Comb L"
     var id: String { rawValue }
     var shells: Int {
         switch self {
         case .painted: 1
         case .shells8: 8
         case .shells16: 16
-        case .shells24: 24
-        case .hybrid12: 12
-        case .hybrid20: 20
+        case .combedS, .combedM, .combedL: 6
         }
     }
-    var hairs: Bool { self == .hybrid12 || self == .hybrid20 }
+    /// Share of the exported full length hairs to draw.
+    var hairs: Double {
+        switch self {
+        case .painted, .shells8, .shells16: 0
+        case .combedS: 0.25
+        case .combedM: 0.5
+        case .combedL: 1
+        }
+    }
 }
 
 enum Shot: String, CaseIterable, Identifiable {
@@ -33,6 +39,11 @@ struct Uniforms {
     var ball = SIMD4<Float>()
     var iris = SIMD4<Float>()
     var motion = SIMD4<Float>()
+    var key = SIMD4<Float>()
+    var back = SIMD4<Float>()
+    var glow = SIMD4<Float>()
+    var high = SIMD4<Float>()
+    var low = SIMD4<Float>()
 }
 
 struct EyeShape: Decodable {
@@ -45,7 +56,7 @@ struct Part {
 }
 
 struct Model {
-    let fur: Part, bare: Part, eyes: Part, tips: Part
+    let fur: Part, bare: Part, eyes: Part, hairs: Part
 }
 
 struct Problem: Error, CustomStringConvertible {
@@ -62,9 +73,10 @@ final class Renderer {
     private var models: [String: Model] = [:]
     private let strands: MTLTexture
     private let iris: MTLTexture
+    private let film: MTLTexture
     private let shape: EyeShape
 
-    var coat = Coat.hybrid12
+    var coat = Coat.combedM
     var shot = Shot.portrait
     var orbit: Float = 0
     var zoom: Float = 1
@@ -82,7 +94,7 @@ final class Renderer {
         let passes: [(String, String, String, Bool)] = [
             ("solid", "solidVertex", "solidFragment", false),
             ("fur", "furVertex", "furFragment", true),
-            ("tips", "tipVertex", "tipFragment", false),
+            ("hairs", "hairVertex", "hairFragment", false),
             ("eyes", "solidVertex", "eyeFragment", false),
             ("floor", "floorVertex", "floorFragment", false),
         ]
@@ -107,6 +119,7 @@ final class Renderer {
             URL: Self.asset("iris", "png"),
             options: [.SRGB: true, .generateMipmaps: true, .origin: MTKTextureLoader.Origin.topLeft])
         strands = try Self.grow(device, queue, library)
+        film = try Self.cube(device)
         for level in ["hero", "game"] { models[level] = try Self.load(level, device) }
     }
 
@@ -131,11 +144,26 @@ final class Renderer {
         }
         var parts: [Part] = []
         for i in 0..<4 {
-            let vertices = buffer(counts[i * 2] * 64), indices = buffer(counts[i * 2 + 1] * 4)
+            let vertices = buffer(counts[i * 2] * (i == 3 ? 80 : 64)), indices = buffer(counts[i * 2 + 1] * 4)
             parts.append(Part(vertices: vertices, indices: indices, count: counts[i * 2 + 1]))
         }
         guard offset == data.count else { throw Problem(description: "\(level).bin has a bad length") }
-        return Model(fur: parts[0], bare: parts[1], eyes: parts[2], tips: parts[3])
+        return Model(fur: parts[0], bare: parts[1], eyes: parts[2], hairs: parts[3])
+    }
+
+    private static func cube(_ device: MTLDevice) throws -> MTLTexture {
+        let d = MTLTextureDescriptor()
+        d.textureType = .type3D
+        d.pixelFormat = .rgba8Unorm_srgb
+        (d.width, d.height, d.depth) = (33, 33, 33)
+        let texture = device.makeTexture(descriptor: d)!
+        let data = try Data(contentsOf: asset("cube", "bin"))
+        guard data.count == 33 * 33 * 33 * 4 else { throw Problem(description: "cube.bin has a bad length") }
+        data.withUnsafeBytes {
+            texture.replace(region: MTLRegionMake3D(0, 0, 0, 33, 33, 33), mipmapLevel: 0, slice: 0,
+                            withBytes: $0.baseAddress!, bytesPerRow: 132, bytesPerImage: 132 * 33)
+        }
+        return texture
     }
 
     private static func grow(_ device: MTLDevice, _ queue: MTLCommandQueue, _ library: MTLLibrary) throws -> MTLTexture {
@@ -181,6 +209,17 @@ final class Renderer {
         u.sun = SIMD4(simd_normalize(sun), Float(coat.shells))
         u.ball = SIMD4(shape.ball[0], shape.ball[1], shape.ball[2], shape.irisRadius)
         u.iris = SIMD4(shape.iris[0], shape.irisDepth, shape.iris[1], 0)
+        // Close views copy the film studio. Chase uses daylight.
+        if shot == .chase {
+            u.key = [2.5, 2.25, 1.9, 1]
+            (u.high, u.low, u.glow) = ([0.62, 0.70, 0.82, 0], [0.42, 0.33, 0.24, 0], [3.0, 2.6, 2.1, 0])
+        } else {
+            u.key = [2.6, 2.25, 1.95, 1]
+            (u.high, u.low, u.glow) = ([0.74, 0.70, 0.72, 0], [0.80, 0.70, 0.64, 0], [9.0, 7.6, 6.2, 0])
+        }
+        u.back = SIMD4(simd_normalize(SIMD3<Float>(0.2, 0.85, 0.5)), 0)
+        // The combed hairs supply the length, so the shells under them sit lower.
+        u.key.w = coat.hairs > 0 ? 0.6 : 1
         // Tips trail a soft sway, standing in for the bounce of a run.
         let sway = SIMD3<Float>(sin(time * 5.1), cos(time * 4.3), sin(time * 9.2) * 0.7) * 0.004
         u.motion = SIMD4(sway, 0.032)
@@ -206,7 +245,7 @@ final class Renderer {
         pass.colorAttachments[0].resolveTexture = target
         pass.colorAttachments[0].loadAction = .clear
         pass.colorAttachments[0].storeAction = .multisampleResolve
-        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.68, green: 0.66, blue: 0.65, alpha: 1)
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.66, green: 0.62, blue: 0.60, alpha: 1)
         pass.depthAttachment.texture = scratch!.1
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare
@@ -219,12 +258,13 @@ final class Renderer {
         e.setFrontFacing(.counterClockwise)
         e.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
         e.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
-        func draw(_ name: String, _ part: Part, copies: Int = 1) {
+        func draw(_ name: String, _ part: Part, copies: Int = 1, share: Double = 1) {
             e.setRenderPipelineState(pipelines[name]!)
             e.setVertexBuffer(part.vertices, offset: 0, index: 0)
-            e.drawIndexedPrimitives(type: .triangle, indexCount: part.count, indexType: .uint32,
+            e.drawIndexedPrimitives(type: .triangle, indexCount: share < 1 ? Int(Double(part.count / 9) * share) * 9 : part.count, indexType: .uint32,
                                     indexBuffer: part.indices, indexBufferOffset: 0, instanceCount: copies)
         }
+        e.setFragmentTexture(film, index: 1)
         e.setCullMode(.back)
         draw("solid", model.bare)
         e.setFragmentTexture(iris, index: 0)
@@ -232,7 +272,7 @@ final class Renderer {
         e.setFragmentTexture(strands, index: 0)
         draw("fur", model.fur, copies: coat.shells)
         e.setCullMode(.none)
-        if coat.hairs { draw("tips", model.tips) }
+        if coat.hairs > 0 { draw("hairs", model.hairs, share: coat.hairs) }
         e.setRenderPipelineState(pipelines["floor"]!)
         e.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         e.endEncoding()

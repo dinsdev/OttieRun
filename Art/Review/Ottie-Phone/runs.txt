@@ -1,25 +1,39 @@
-PACED Chase,Paint, median GPU ms per 4 s: 1.01 0.90 0.90 0.90
-PACED Chase,12 + hairs, median GPU ms per 4 s: 4.01 4.01 4.01 4.02
-PACED Face,12 + hairs, median GPU ms per 4 s: 6.67 6.70 6.70 6.76
-PACED done
-BURST before the run, GPU median 0.94 p95 2.80, heat 1
-SOAK 0.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.08 p95 5.29, heat 1, Chase 12 + hairs
-SOAK 1.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.08 p95 5.22, heat 1, Chase 12 + hairs
-SOAK 1.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.08 p95 5.21, heat 1, Chase 12 + hairs
-SOAK 2.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.08 p95 5.21, heat 1, Chase 12 + hairs
-SOAK 2.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.06 p95 5.23, heat 1, Chase 12 + hairs
-SOAK 3.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.05 p95 5.18, heat 1, Chase 12 + hairs
-SOAK 3.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.05 p95 5.16, heat 1, Chase 12 + hairs
-SOAK 4.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.06 p95 5.19, heat 1, Chase 12 + hairs
-SOAK 4.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.06 p95 5.19, heat 1, Chase 12 + hairs
-SOAK 5.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.05 p95 5.18, heat 1, Chase 12 + hairs
-BURST after the run, GPU median 0.96 p95 1.19, heat 1
+Face, Comb M, first run
+BURST before the run, GPU median 0.66 p95 2.74, heat 0
+SOAK 0.5 min frame median 16.67 p95 16.67, late 3 of 1800, GPU median 9.15 p95 15.90, heat 0, Face Comb M
+SOAK 1.0 min frame median 16.67 p95 16.67, late 41 of 1800, GPU median 15.20 p95 16.15, heat 0, Face Comb M
+BURST after the run, GPU median 4.22 p95 4.26, heat 0
 SOAK done
 
-First run, view not logged:
-SOAK 1.2 min frame median 16.67 p95 16.67, late 2 of 1800, GPU median 6.52 p95 6.84, heat 1
-SOAK 1.9 min frame median 16.67 p95 16.67, late 1 of 1800, GPU median 10.94 p95 15.57, heat 1
-SOAK 2.4 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 15.31 p95 15.65, heat 1
-SOAK 2.9 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 15.31 p95 15.65, heat 1
-SOAK 3.4 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 15.31 p95 15.65, heat 1
-SOAK 3.9 min frame median 16.67 p95 16.67, late 1 of 1800, GPU median 15.30 p95 15.66, heat 1
+Chase, Comb M
+BURST before the run, GPU median 0.67 p95 2.53, heat 0
+SOAK 0.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 3.70 p95 3.85, heat 0, Chase Comb M
+SOAK 1.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 3.69 p95 3.80, heat 0, Chase Comb M
+SOAK 1.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 3.67 p95 3.82, heat 0, Chase Comb M
+SOAK 2.0 min frame median 16.67 p95 16.67, late 1 of 1800, GPU median 3.26 p95 3.34, heat 0, Chase Comb M
+SOAK 2.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 3.27 p95 3.31, heat 0, Chase Comb M
+SOAK 3.2 min frame median 16.67 p95 16.67, late 1 of 1800, GPU median 3.26 p95 3.72, heat 0, Chase Comb M
+SOAK 3.7 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 3.67 p95 3.78, heat 0, Chase Comb M
+SOAK 4.2 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 3.67 p95 3.76, heat 0, Chase Comb M
+SOAK 4.7 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 3.68 p95 3.78, heat 0, Chase Comb M
+SOAK 5.2 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 3.68 p95 3.79, heat 0, Chase Comb M
+BURST after the run, GPU median 0.96 p95 1.20, heat 0
+SOAK done
+
+Face, Comb M, repeat
+BURST before the run, low power false, GPU median 0.65 p95 2.47, heat 0
+SOAK 0.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 9.65 p95 15.55, heat 0, Face Comb M
+SOAK 1.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 15.30 p95 15.76, heat 0, Face Comb M
+BURST after the run, low power false, GPU median 7.77 p95 9.61, heat 0
+SOAK done
+
+Face, Comb S, repeat
+BURST before the run, low power false, GPU median 0.66 p95 2.50, heat 0
+SOAK 0.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 10.49 p95 15.61, heat 0, Face Comb S
+SOAK 1.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 15.29 p95 15.86, heat 0, Face Comb S
+BURST after the run, low power false, GPU median 7.76 p95 9.57, heat 0
+SOAK done
+
+Face, 8, repeat
+BURST before the run, low power false, GPU median 0.66 p95 2.56, heat 0
+SOAK 0.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 9.30 p95 15.46, heat 0, Face 8
