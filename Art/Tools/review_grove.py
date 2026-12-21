@@ -57,10 +57,10 @@ def rgb(path, size=None, *, crop=None):
     return np.frombuffer(data, np.uint8).reshape(h, w, 3)
 
 
-def write(name, pixels):
+def write(name, pixels, folder=OUT):
     """Keep the rendered RGB values and remove local Blender file metadata."""
     h, w, _ = pixels.shape
-    path = OUT / name
+    path = folder / name
     subprocess.run(
         FFMPEG
         + ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-i", "-"]
@@ -75,7 +75,7 @@ def write(name, pixels):
     check(np.array_equal(rgb(path), pixels), f"Image changed during export: {name}")
 
 
-def sheet(name, columns, width):
+def sheet(name, columns, width, folder=OUT):
     """Add a caption below each uncropped frame. ImBuf rows start at the bottom."""
     height = width * 16 // 9
     margin, footer = width // 36, width * 7 // 30
@@ -103,7 +103,7 @@ def sheet(name, columns, width):
                 blf.color(0, *color, 1)
                 blf.draw_buffer(0, text)
     with image.with_buffer() as buffer:
-        write(name, np.asarray(buffer)[::-1, :, :3])
+        write(name, np.asarray(buffer)[::-1, :, :3], folder)
 
 
 def post_contrast(path, column, *, crop=None):
@@ -269,9 +269,9 @@ def check_sheets(folder):
     print(f"Five portraits matched, {len(contrasts)} striped posts visible at 324 px")
 
 
-def travel():
+def travel(work=WORK, out=OUT):
     count = frame(LENGTH) - 1
-    folder = WORK / "travel"
+    folder = work / "travel"
     renders = sorted(folder.glob("*.png"))
     check(
         renders == [folder / f"{i:04d}.png" for i in range(1, count + 1)],
@@ -288,9 +288,9 @@ def travel():
         "-i",
         str(folder / "%04d.png"),
     ]
-    movie = OUT / "Travel.mp4"
+    movie = out / "Travel.mp4"
     encode(source, movie)
-    decoded = check_stops(movie, WORK / "portraits")
+    decoded = check_stops(movie, work / "portraits")
     compare(decoded, frames(source, width=108, png=True))
 
 

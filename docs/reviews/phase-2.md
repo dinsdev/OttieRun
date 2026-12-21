@@ -2,11 +2,25 @@
 
 ## Phase 2B | Ground and landscape
 
-**In progress.** Open [Grove.blend](../../Art/World/Grove.blend) and scrub the [five marked stops](#five-stops). The camera, light, neutral Ottie and landmarks retain the approved 2A layout. Solid mode shows the painted vertex colors. Press F12 for the textured surface in Cycles.
+**Stills ready.** Follow the two worn lines from the glade through the cool shade and out into daylight. The six-meter trail runs between low, rolling banks. The [camera and landmarks](#phase-2a--blockout-and-camera) stay where Din approved them.
+
+![Five views of the painted trail in sun, under the roots and at the exit](../../Art/Review/Grove/2B/Ground.png)
+
+Open [Grove.blend](../../Art/World/Grove.blend) and scrub the five Timeline markers. Solid mode shows the vertex colors for playback. Press F12 for the textured surface in Cycles. The links below open the full 1080 × 1920 renders.
+
+| Camera stop | Frame | Ground to inspect |
+| --- | ---: | --- |
+| [Strawberry Glade](../../Art/Review/Grove/2B/Glade.png) | 1 | Follow both seams out of the sunlight and across the first shadow. |
+| [Approach](../../Art/Review/Grove/2B/Approach.png) | 121 | The 16 m join runs under Ottie's feet. The banks turn cooler toward the first bells. |
+| [First arch](../../Art/Review/Grove/2B/First-arch.png) | 211 | The next section starts 4 m ahead, just inside the tunnel. |
+| [Root Cathedral](../../Art/Review/Grove/2B/Cathedral.png) | 301 | Look 8 m ahead where the ground changes from Cathedral to Daylight. |
+| [Daylight](../../Art/Review/Grove/2B/Daylight.png) | 436 | Look for both seams where the trail meets the clearing 6 m ahead. |
+
+[Compare all three lanes at the exit](../../Art/Review/Grove/2B/Exit-lanes.png). In the [left](../../Art/Review/Grove/2B/Daylight-Left.png) and [right](../../Art/Review/Grove/2B/Daylight-Right.png) views the camera moves 1.25 m with Ottie. The opposite seam leaves the frame in the near foreground. Both lines remain visible ahead of him, including in the brightest stretch.
 
 ### Sections and joins
 
-Four 16 m pieces cover the 64 m camera pass. At 8 m/s each takes two seconds. The joints sit at the center of the path, X = Z = 0. Travel follows −Y. The [camera stops](#five-stops) still follow the illustrations, so only the first two stops fall on a join.
+The [measured plan](../../Art/Review/Grove/2B/Plan.png) shows four 16 m pieces on the 64 m camera pass and all 13 placements below. Travel follows −Y, to the right on the plan. At 8 m/s each section takes two seconds. The join points sit at the center of the path, X = Z = 0.
 
 | Section in `02 \| Trail` | Distance | Origin Y | End Y | Frame at entry |
 | --- | ---: | ---: | ---: | ---: |
@@ -17,9 +31,15 @@ Four 16 m pieces cover the 64 m camera pass. At 8 m/s each takes two seconds. Th
 | Daylight | 48 to 64 m | −48 m | −64 m | 361 |
 | Clearing and Glade, four pairs | 64 to 192 m | −64 m, then every −16 m | −192 m | 481, the end key |
 
+![Six pairs of ground sections viewed straight down with gold ticks beside each boundary](../../Art/Review/Grove/2B/Joins.png)
+
+On the [close-ups](../../Art/Review/Grove/2B/Joins.png), travel runs upward. Each view covers 9 × 3.75 m. Trace the two seams past the gold ticks at the sides, then check both verges for a step or a change in paint. These are the first occurrences of the six different joins. The 0 m pair repeats at 80, 112, 144 and 176 m. The 96 m pair repeats at 128 and 160 m.
+
 In the Outliner, select a section by its starting distance. Each is one mesh with `Start`, `End` and `Trail` vertex groups. The origin is the center of the near edge. The next piece starts at local (0, −16, 0). In a working copy, use Alt+D, Y, −16, Enter to repeat a section into an empty space. Linked duplicates share mesh edits. The five shapes can meet in any order on the ground. Scenery placement and gameplay patterns have separate checks in later milestones.
 
-The trail stays level at Z = 0 between X = −3 and +3 m. From screen left to right, the lane centers are +2, 0 and −2 m. The banks share the edge vertices with the trail and rise outside it. They reach X = ±10 m. The two long slopes continue to ±48 m, with a distant ridge from 192 to 224 m beyond the section run. These three background meshes stay in place when a section moves.
+The trail stays level at Z = 0 between X = −3 and +3 m. From screen left to right, the lane centers are +2, 0 and −2 m. The banks share the edge vertices with the trail. The first raised vertices are 10 cm outside each edge. The banks reach X = ±10 m. The two long slopes continue to ±48 m, with a distant ridge from 192 to 224 m beyond the section run. These three background meshes stay in place when a section moves.
+
+[See the hills with the trees and arches hidden](../../Art/Review/Grove/2B/Hills.png). The landscape, plan and join views use the same meshes and paint as the portraits. They keep the morning sun and sky and hide the local lights to make the surface easier to read.
 
 ### Ground paint
 
@@ -32,6 +52,10 @@ The [scene check](../../Art/Tools/check_grove.py) runs the [ground checks](../..
 - All 12 placed joins and 25 ordered combinations of the five ground meshes matched at all 99 vertices across each end. Positions, colors and UVs modulo the repeat matched exactly. The largest difference in any normal component was below 0.000002. Both long edges meet the hills, and all three surfaces meet the skyline at 192 m.
 - All 4,096 rows of the earth texture have a darker core on both seams than the soil 13 to 21 cm to either side. All ground quads cover the expected grid, with no holes, duplicate faces or raised trail vertices.
 - The 31 stem bases sit in the banks. All 364 vertices around their bottom faces are at least 6.3 cm below the supporting surface. The 19 landmarks still clear each other and the six vaults. All 38,961 sightline rays passed from the three lanes.
+- The [media check](../../Art/Tools/review_grove_ground.py) compared each of the 12 rendered close-ups with its position on the plan. In each view both seams continue across all 480 rows. The average brightness change across the join was smaller than the median change between adjacent rows elsewhere in that view.
+- At 324 × 576, the check projected both seams onto 106 rows from 2 to 12 m ahead of Ottie. It compared the middle 6 cm with the average of the earth 10 to 21 cm to either side. In all seven portraits the cores were darker on every row. The smallest difference was 15.65 out of 255 in the glade and 17.32 across the three exit views.
+
+**Limits.** The earth grain repeats every 16 m. The larger color patches and mounds vary by section. The alternating bank shapes beyond 64 m are easiest to spot from above. Scenery and lighting still use the 2A blockout. Ottie stands in his neutral pose with his tail over part of one heel. These are Blender renders. Device performance, obstacle recognition and lane changes still need gameplay tests.
 
 ### Reopen and reproduce 2B
 
@@ -49,6 +73,16 @@ For a clean rebuild, [restore the approved 2A file](#reopen-and-reproduce-2a) in
 B=/Applications/Blender.app/Contents/MacOS/Blender
 "$B" --factory-startup -b .work/grove-2b/base/World/Grove.blend --python-exit-code 1 -P Art/Tools/build_grove_ground.py
 "$B" --factory-startup -b .work/grove-2b/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
+```
+
+To regenerate the [stills](../../Art/Review/Grove/2B/), use Blender 5.2.2 LTS with `ffmpeg` and `ffprobe` on the path. The [renderer](../../Art/Tools/render_grove_ground.py) takes the isolated landscape views at 32 samples and the seven portraits at 48 samples. The [review script](../../Art/Tools/review_grove_ground.py) writes to `.work/grove-2b/review/` and leaves the saved review untouched.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove_ground.py -- terrain
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove_ground.py -- portraits
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_ground.py -- stills
 ```
 
 ## Phase 2A | Blockout and camera
