@@ -566,3 +566,17 @@ Compared the two versions before replacing the original blockout. Camera setting
 Extended the [scene check](../Art/Tools/check_grove.py) from the five stops to all 481 frame positions. All 38,961 rays passed. A temporary blocker that crossed the left marker for one frame between stops failed at frame 64 as expected. Reopened the [saved scene](../Art/World/Grove.blend) after the layout change and repeated the check.
 
 **Resume** with the travel pass in `.work/grove-2a/travel/`. If needed, run the [renderer](../Art/Tools/render_grove.py) with `-- travel --frames FIRST 480` from the first missing frame. Finish the movie check and handoff for 2A.
+
+### Phase 2A | Camera pass
+
+Timeline checkpoint `a9f509b`. A clean rebuild reproduced the scene data checked above. Added a [paired comparison](../Art/Review/Grove/2A/Comparison.png) with the five approved views above the corresponding renders. Verified the pairings, the original stills and the first 160 frames of travel. The checker rejected an incomplete sequence, repeated frames, an unmarked view and a wrong lane assignment in disposable tests.
+
+**Resume** when the [travel render](../Art/Tools/render_grove.py) reaches `0480.png`. Run the [review script](../Art/Tools/review_grove.py) in background Blender with `-- travel`. Inspect the transitions and copy the verified `Travel.mp4` from `.work/grove-2a/review/` to `Art/Review/Grove/2A/`. Run `-- check` against that folder before the final 2A handoff.
+
+## 2026-12-21 | Phase 2A ready for composition review
+
+The [camera pass](../Art/Review/Grove/2A/Travel.mp4) covers 64 m in eight seconds. The [five stops and lane comparisons](reviews/phase-2.md#five-stops) use the same [editable scene](../Art/World/Grove.blend). The [paired views](../Art/Review/Grove/2A/Comparison.png) show the wider tunnel opening in the blockout. The next clearing is visible through the roots, the last bells stay on the right at 58 m and the roof clears the top of the frame by the end. Ottie stays in his neutral pose. His tail covers part of one heel.
+
+Ran the [saved scene and media checks](reviews/phase-2.md#reopen-and-reproduce-2a) with Blender 5.2.2 LTS and FFmpeg 9.0.2. The neutral source passed again. Git matched Ottie to `00283d7` and all five approved PNGs to `aec7f57`. The [results](reviews/phase-2.md#verification-for-2a) cover 38,961 clear marker rays, 75 rendered posts and all 480 movie frames. Each frame matched its timestamp and source. A separate full-resolution decode found 480 distinct pictures. Reviewed the entrance, shaded stretch, exit and final clearing. Ruff checks and formatting passed for all 53 tools. Checked local links and shell examples in the changed documents.
+
+**Resume** with Din's [composition review](reviews/phase-2.md#phase-2a--blockout-and-camera). Acceptance is pending. Use `Build Phase 2A` for changes. After Din approves, use `Build Phase 2B` in a fresh conversation for [ground and landscape](PHASES.md#phase-2b). Reopen `Art/World/Grove.blend` and repeat the two saved checks before editing. The bands on the flat strip are temporary. No section joins, asset library, hazards or Unity work started.

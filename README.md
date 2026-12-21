@@ -10,7 +10,9 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 Din approved [Phase 1](docs/reviews/phase-1.md) and the [five grove references](docs/reviews/phase-2.md#approved-blender-references) on 21 December 2026. The [build guide](docs/PHASES.md#phase-2) divides the Blender forest into six milestones, one per chat.
 
-Start the grove with **`Build Phase 2A`** in a fresh chat to [block out the trail and test the camera](docs/PHASES.md#phase-2a). The [task tracker](docs/TASKS.md) lists the next command after each review.
+[Watch the eight-second camera pass](Art/Review/Grove/2A/Travel.mp4) or open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale. The [Phase 2A review](docs/reviews/phase-2.md#phase-2a--blockout-and-camera) pairs each stop with its reference and compares the camera in all three lanes. The [task tracker](docs/TASKS.md) records Din's review status and the next command.
+
+![Five views along the continuous trail from Strawberry Glade through Root Cathedral and back into daylight](Art/Review/Grove/2A/Trail.png)
 
 [Watch all eleven Phase 1 actions](Art/Review/Ottie/Phase-1.mp4) in under 20 seconds. Near the start, Ottie straightens his glasses with both paws. Compare that with the [one-paw adjustment](Art/Review/Ottie/Tag.png) when he's been caught.
 
@@ -44,7 +46,7 @@ Open [Ottie's rig in Blender](Art/Characters/Ottie-Rig.blend) to try the eleven 
 
 The [neutral model](Art/Characters/Ottie.blend) remains the reference for the coat and proportions. [Rotate Ottie in Quick Look](Art/Characters/Ottie.usdz), [watch the turntable](Art/Review/Ottie/Turntable.mp4) or [compare the model with the character sheet](docs/reviews/phase-1.md).
 
-The [Phase 1 guide](docs/reviews/phase-1.md#motion-previews) lists all eleven Blender actions. The forest follows in Phase 2 and Unity development starts in Phase 3. There is no playable build yet.
+The [Phase 1 guide](docs/reviews/phase-1.md#motion-previews) lists all eleven Blender actions. The forest is in progress in Blender. Unity development starts in Phase 3. There is no playable build yet.
 
 ## Project notes
 
