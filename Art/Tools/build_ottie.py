@@ -1147,6 +1147,10 @@ scene["Groom"] = (
 )
 scene["Reference"] = "Storybook v2 | 05-storybook-v2-turnaround.png"
 scene["Axes"] = "Forward -Y | Up Z | Origin between paws"
-dest = WORK / "draft.blend" if DRAFT else ROOT / "Art" / "Characters" / "Ottie.blend"
+dest = (
+    WORK / "draft.blend"
+    if DRAFT
+    else ROOT / "Art" / "Characters" / "Ottie-Storybook.blend"
+)
 dest.parent.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(dest), compress=True)

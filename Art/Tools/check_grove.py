@@ -69,10 +69,10 @@ def source(scene, actor):
     check(not actor.hide_render and actor.visible_get(), "Hidden scale reference")
     images = [im for im in bpy.data.images if im.source == "FILE" and im.library == lib]
     check(
-        len(images) == 23 and all(im.packed_file and min(im.size) > 0 for im in images),
-        "Expected all 23 packed maps",
+        len(images) == 21 and all(im.packed_file and min(im.size) > 0 for im in images),
+        "Expected all 21 packed maps",
     )
-    print(f"Neutral collection from {lib.filepath}, 23 packed maps, no missing files")
+    print(f"Neutral collection from {lib.filepath}, 21 packed maps, no missing files")
 
 
 def neutral_points(actor, graph):
@@ -98,16 +98,16 @@ def neutral_points(actor, graph):
         mat = np.array(instance.matrix_world)
         all_points.append(local @ mat[:3, :3].T + mat[:3, 3])
     check(
-        parts == {"EMPTY": 1, "MESH": 74, "CURVES": 36},
+        parts == {"EMPTY": 1, "MESH": 118, "CURVES": 77},
         f"Unexpected neutral parts: {parts}",
     )
     xyz = np.concatenate(all_points)
     # Rounded outward from check_ottie.py's cubic strand and thickness bounds.
-    lo, hi = np.array([[-0.322, -0.342, 0], [0.595, 0.706, 1.195]])
+    lo, hi = np.array([[-0.328, -0.342, 0], [0.602, 0.715, 1.195]])
     check(
         ((xyz >= lo - 1e-6) & (xyz <= hi)).all(), "Neutral model exceeds its envelope"
     )
-    close(np.ptp(xyz, axis=0), [0.905, 1.040, 1.188], "Instance size", 0.001)
+    close(np.ptp(xyz, axis=0), [0.909, 1.045, 1.189], "Instance size", 0.001)
     for side in (1, -1):
         close(xyz[xyz[:, 0] * side > 0, 2].min(), 0, "Sole on Z = 0")
     print(f"Checked {len(xyz):,} vertex and hair positions, both soles on Z = 0")

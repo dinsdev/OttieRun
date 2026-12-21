@@ -17,7 +17,7 @@ from ottie_fur_binding import arr
 from ottie_poses import POSES, controls, move, prepare_pose, test_pose
 from ottie_rig import COAT, RIG
 
-NEUTRAL = TOOLS.parent / "Characters/Ottie.blend"
+NEUTRAL = TOOLS.parent / "Characters/Ottie-Storybook.blend"
 HEAD = "Head | face and nape"
 
 

@@ -1,4 +1,4 @@
-"""Build the animation source from the approved neutral Ottie in background.
+"""Build the animation source from the original Storybook Ottie in background.
 
 By default only .work/rig/draft.blend is written. Use -- publish to replace
 the rig file after reviewing the draft. Never write to the neutral source.
@@ -21,13 +21,13 @@ from ottie_widgets import prepare_workspace, widgets
 from render_ottie_rig import thumbnails
 
 WORK = ROOT / ".work/rig"
-SOURCE = ROOT / "Art/Characters/Ottie.blend"
+SOURCE = ROOT / "Art/Characters/Ottie-Storybook.blend"
 RIG_FILE = SOURCE.with_name("Ottie-Rig.blend")
 
 
 def build():
     if not (bpy.app.background and Path(bpy.data.filepath).resolve() == SOURCE):
-        raise ValueError("Open the neutral Ottie.blend in a fresh background session.")
+        raise ValueError("Open Ottie-Storybook.blend in a fresh background session.")
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     if args not in ([], ["publish"]):
         raise ValueError(

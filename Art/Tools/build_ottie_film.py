@@ -1,19 +1,21 @@
-"""Film character study: face, paws, neck and layered fur.
+"""Build the default Ottie: film character face, paws, neck and layered fur.
 
-Run on the approved Ottie.blend. `build` saves a separate copy and never writes
-to the source. `render` draws the open file, so the same cameras and lights
-serve both sides of the comparison.
+Run on Ottie-Storybook.blend, the original sculpt. `build` writes a draft to
+.work and `publish` replaces Art/Characters/Ottie.blend. The original is never
+written. `render` draws the open file, so both versions share cameras and lights.
 """
 
 import hashlib
 import sys
+from collections import Counter
 from itertools import pairwise
 from math import pi
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
@@ -31,8 +33,9 @@ from ottie_groom import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "Art" / "Characters" / "Ottie.blend"
-STUDY = ROOT / "Art" / "Characters" / "Ottie-Film-Study.blend"
+SOURCE = ROOT / "Art" / "Characters" / "Ottie-Storybook.blend"
+DEFAULT = SOURCE.with_name("Ottie.blend")
+DRAFT = ROOT / ".work" / "Ottie.blend"
 UNIT = 500  # Drawing units per meter, as in build_ottie.py.
 SIDES = ((-1, "R"), (1, "L"))
 BALL = np.array([54.0, -94.0, 436.0])
@@ -100,6 +103,26 @@ def lattice(rows, columns, wrap=True):
                 (j + 1) * columns + i,
             )
             faces.append(f)
+    return faces
+
+
+def closed(rows, columns):
+    """A lattice with a small cap over the first and last ring."""
+    last = (rows - 1) * columns
+    return [
+        *lattice(rows, columns),
+        tuple(range(columns))[::-1],
+        tuple(range(last, last + columns)),
+    ]
+
+
+def fold(rows, columns):
+    """A lid: a closed profile swept from corner to corner."""
+    faces = lattice(rows, columns, wrap=False)
+    back = (rows - 1) * columns
+    faces += [(back + i, back + i + 1, i + 1, i) for i in range(columns - 1)]
+    faces.append(tuple(j * columns for j in range(rows)))
+    faces.append(tuple(j * columns + columns - 1 for j in range(rows))[::-1])
     return faces
 
 
@@ -264,6 +287,18 @@ def eyes():
     )[0]
     start = np.arccos(np.clip(unit_edge @ axis, -1, 1))
     around = normalize(unit_edge - (unit_edge @ axis)[:, None] * axis)
+
+    def disk_ring(k, drop):
+        """A ring at a fraction of the iris radius, set back from the white."""
+        y = edge_y * k + edge_y.mean() * (1 - k) + drop
+        return np.column_stack(
+            (
+                IRIS[0] + (edge[:, 0] - IRIS[0]) * k,
+                y,
+                IRIS[1] + (edge[:, 1] - IRIS[1]) * k,
+            )
+        )
+
     lids = []
     for s, side in SIDES:
         for name in ("Sclera", "Honey", "Glint 1", "Glint 2", "Eyelid"):
@@ -279,22 +314,18 @@ def eyes():
         shade = mix(linear("6a4a3c"), linear("f3e6d9"), soft(IRIS_R - 0.4, 23.2, d))
         corner = np.abs(unit[:, 0])
         shade = mix(shade, linear("d59a87"), 0.62 * soft(0.66, 1.0, corner))
-        mesh(f"Sclera.{side}", pts * flip, lattice(m, n), wet, "Eyes", shade)
+        # Close the white with a cup behind the iris.
+        cup = [disk_ring(k, drop) for k, drop in ((0.05, 8), (0.55, 8), (0.97, 4.5))]
+        pts = np.concatenate([*cup, pts])
+        shade = np.concatenate([np.tile(linear("6a4a3c"), (3 * n, 1)), shade])
+        mesh(f"Sclera.{side}", pts * flip, closed(m + 3, n), wet, "Eyes", shade)
 
-        radii = np.linspace(0.004, 1.04, 34)
-        disk = []
-        for r in radii:
-            y = edge_y * r + edge_y.mean() * (1 - r) + 0.6 + 3.8 * (1 - min(r, 1) ** 2)
-            disk.append(
-                np.column_stack(
-                    (
-                        IRIS[0] + (edge[:, 0] - IRIS[0]) * r,
-                        y,
-                        IRIS[1] + (edge[:, 1] - IRIS[1]) * r,
-                    )
-                )
-            )
-        disk = np.array(disk).reshape(-1, 3)
+        disk = [
+            disk_ring(k, 0.6 + 3.8 * (1 - min(k, 1) ** 2))
+            for k in np.linspace(0.004, 1.04, 34)
+        ]
+        disk += [disk_ring(k, 5.6) for k in (1.0, 0.5, 0.02)]
+        disk = np.concatenate(disk)
         uv = (
             np.column_stack((disk[:, 0] - IRIS[0], disk[:, 2] - IRIS[1]))
             / IRIS_R
@@ -304,7 +335,7 @@ def eyes():
         mesh(
             f"Iris.{side}",
             disk * flip,
-            lattice(34, n),
+            closed(37, n),
             iris,
             "Eyes",
             uv=uv,
@@ -320,7 +351,7 @@ def eyes():
         d = np.hypot(pts[:, 0] - IRIS[0], pts[:, 2] - IRIS[1])
         rise = np.where(unit[:, 1] < 0, np.clip(1 - (d / 24) ** 2, 0, 1) ** 2, 0)
         pts += axis * (4.6 * rise)[:, None]
-        mesh(f"Cornea.{side}", pts * flip, lattice(90, n), clear, "Eyes")
+        mesh(f"Cornea.{side}", pts * flip, closed(90, n), clear, "Eyes")
 
         # One small catchlight keeps him lively in dim or flat light.
         x, z = IRIS[0] - 6.5 * s, IRIS[1] + 8.0
@@ -334,7 +365,7 @@ def eyes():
             axis=-1,
         ).reshape(-1, 3)
         spark = bpy.data.materials["Pin light"]
-        mesh(f"Catchlight.{side}", q * flip, lattice(14, n), spark, "Eyes")
+        mesh(f"Catchlight.{side}", q * flip, closed(14, n), spark, "Eyes")
 
         # The upper lid is a real fold that shades the ball beneath it.
         profile = [
@@ -364,7 +395,7 @@ def eyes():
         obj = mesh(
             f"Upper lid.{side}",
             pts * flip,
-            lattice(len(profile), len(cols), wrap=False),
+            fold(len(profile), len(cols)),
             lid,
             "Eyes",
             shade,
@@ -391,7 +422,7 @@ def eyes():
         obj = mesh(
             f"Lower lid.{side}",
             pts * flip,
-            lattice(len(profile), len(cols), wrap=False),
+            fold(len(profile), len(cols)),
             lid,
             "Eyes",
             shade,
@@ -476,7 +507,7 @@ def nose():
         "Subsurface Scale"
     ].default_value = 0.004
     pebbled(mat, 420, 0.33, 0.0011)
-    obj = mesh("Nose", p, lattice(m, n), mat, "Face", shade)
+    obj = mesh("Nose", p, closed(m, n), mat, "Face", shade)
     # Alpha marks open leather. The nostrils stay matte and dark inside.
     layer = obj.data.color_attributes["Shade"].data
     rgba = np.column_stack((shade, 1 - hole)).astype(np.float32)
@@ -526,7 +557,7 @@ def whiskers():
             dots.append((root, side))
     strands, radii = np.array(strands), np.array(radii)
     tints = np.tile(linear("f3dcb8"), (len(strands), 1))
-    group = bpy.data.collections["Face"]
+    group = bpy.data.collections["Groom"]
     host = bpy.data.objects["Nose"]
     attach(
         host,
@@ -611,7 +642,35 @@ def big_pad_field(p):
     return d
 
 
+def crossings(points, faces):
+    bm = bmesh.new()
+    verts = [bm.verts.new(p / UNIT) for p in points]
+    for f in faces:
+        bm.faces.new([verts[i] for i in f])
+    bm.verts.index_update()
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    return any(
+        i < j and not set(faces[i]).intersection(faces[j])
+        for i, j in tree.overlap(tree)
+    )
+
+
 def extract(field, low, high, step):
+    """Nudge the sampling grid until every edge joins exactly two faces."""
+    for shift in np.linspace(0, 0.9, 19):
+        offset = step * shift * np.array([1, 0.6, 0.8])
+        points, faces = sample_field(field, np.array(low) - offset, high, step)
+        edges = Counter(tuple(sorted(e)) for f in faces for e in zip(f, f[1:] + f[:1]))
+        if set(edges.values()) != {2}:
+            continue
+        # Mirrored copies split their quads the other way, so test both.
+        if not any(crossings(points * [k, 1, 1], faces) for k in (1, -1)):
+            return points, faces
+    raise RuntimeError("No watertight sampling for this shape")
+
+
+def sample_field(field, low, high, step):
     """Surface nets, then pull each vertex onto the exact field."""
     axes = [np.arange(a, b, step) for a, b in zip(low, high)]
     grid = np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1)
@@ -776,6 +835,10 @@ def paws():
         start = np.array(tip) + aim * 6.8 + [3.4, 0, 0]
         path = start + aim * (5.0 * t)[:, None] - np.outer(2.6 * t**2, [1, 0, 0])
         claws[f"{name} claw"] = (path, 1.6)
+    # Rest the pads exactly on the floor.
+    for name, (points, _, _) in shapes.items():
+        if name.startswith(("Ball", "Toe")):
+            points[:, 2] -= points[:, 2].min()
     feet, hands = [], []
     for s, side in SIDES:
         flip = np.array([s, 1, 1])
@@ -976,6 +1039,35 @@ def soften_colors(rng):
     return pick
 
 
+def seat(groom):
+    """Plant every root 0.3 mm inside its surface after the shape changes."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    dropped = 0
+    trees = {}
+    for obj in groom:
+        if obj.name == "Whiskers":
+            continue
+        host = obj.parent
+        if host.name not in trees:
+            bm = bmesh.new()
+            ev = host.evaluated_get(graph)
+            bm.from_mesh(ev.to_mesh())
+            ev.to_mesh_clear()
+            bm.transform(host.matrix_world)
+            bm.transform(Matrix.Scale(UNIT, 4))
+            trees[host.name] = BVHTree.FromBMesh(bm)
+            bm.free()
+        strands = curve_points(obj)
+        hits = [trees[host.name].find_nearest(p) for p in strands[:, 0]]
+        root = np.array([h[0] - 0.15 * h[1] for h in hits])
+        strands += (root - strands[:, 0])[:, None]
+        set_points(obj, strands)
+        keep = np.array([h[3] for h in hits]) < 6
+        keep &= strands[:, :, 2].min(axis=1) > 0.3
+        dropped += cull(obj.name, keep)
+    print("Unseated hairs", dropped)
+
+
 def coat(lids, feet, hands):
     rng = np.random.default_rng(2112)
     groom = bpy.data.collections["Groom"].objects
@@ -1007,7 +1099,7 @@ def coat(lids, feet, hands):
     shin = 0.42 + 0.58 * soft(44, 96, root[..., 2:])
     shin = np.where(root[..., 1:2] < 80, shin, 1)
     set_points(body_fur, root + (strands - root) * shin)
-    originals = [o for o in groom if o.data.curves]
+    originals = [o for o in groom if o.name != "Whiskers"]
     for obj in originals:
         zone = obj.parent.active_material.name.split(" | ")[-1]
         if zone in ("body", "mask", "cheeks", "nape", "crown"):
@@ -1177,8 +1269,7 @@ def coat(lids, feet, hands):
             obj, 1.7, hand_length, hand_flow, hand_tint, mat, clear_paw, rng
         )
         print("Hand hairs", obj.name, count)
-    for obj in groom:
-        set_points(obj, curve_points(obj))
+    seat(groom)
 
 
 # Comparison views
@@ -1241,7 +1332,7 @@ def render(label, names, size, samples):
 
 
 def check():
-    """Report contact and clearance on the saved study."""
+    """Report contact and clearance on the saved model."""
     graph = bpy.context.evaluated_depsgraph_get()
     objects = bpy.data.objects
     failed = []
@@ -1340,9 +1431,9 @@ def check():
     print("PASS")
 
 
-def build():
+def build(dest):
     if Path(bpy.data.filepath).resolve() != SOURCE:
-        raise SystemExit("Open the approved Ottie.blend to build the study")
+        raise SystemExit("Open Ottie-Storybook.blend to build the default Ottie")
     lids = eyes()
     nose()
     whiskers()
@@ -1350,19 +1441,23 @@ def build():
     coat(lids, feet, hands)
     cameras()
     bpy.context.scene.cycles.max_bounces = 8
-    bpy.context.scene["Study"] = "Film character | face, paws, neck and layered fur"
+    bpy.context.scene["Version"] = "Film character | face, paws, neck and layered fur"
+    bpy.data.orphans_purge(do_recursive=True)
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(STUDY), compress=True)
+    dest.parent.mkdir(exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(dest), compress=True)
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :]
-    if args[0] == "build":
-        build()
+    if args[0] in ("build", "publish"):
+        build(DEFAULT if args[0] == "publish" else DRAFT)
     elif args[0] == "check":
         check()
     elif args[0] == "render":
         label, size, samples, *names = args[1:]
         render(label, names, int(size), int(samples))
     else:
-        raise SystemExit("Use build, check, or render LABEL SIZE SAMPLES CAMERA...")
+        raise SystemExit(
+            "Use build, publish, check, or render LABEL SIZE SAMPLES CAMERA..."
+        )

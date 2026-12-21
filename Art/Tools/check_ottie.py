@@ -4,7 +4,8 @@ Blender --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P 
 """
 
 import sys
-from itertools import product
+from collections import Counter
+from itertools import pairwise, product
 from math import isfinite, radians
 from pathlib import Path
 from zipfile import ZipFile
@@ -98,7 +99,9 @@ def read_values(data, key, width, dtype=np.float32):
 def groom_bounds(obj, tree, unit):
     """Check every strand once, then give the orbit check just eight corners."""
     hair = obj.data
-    check_maps(hair.surface)
+    # The sculpted coat has painted maps. Paws and lids carry color in the hair.
+    if not hair.surface.active_material.name.startswith(("Mocha", "Walnut | lids")):
+        check_maps(hair.surface)
     check(
         hair.surface_uv_map == hair.surface.data.uv_layers.active.name,
         f"{obj.name} has no matching surface UV map",
@@ -152,6 +155,31 @@ def groom_bounds(obj, tree, unit):
     low = points.min(axis=(0, 1)) - pad
     high = points.max(axis=(0, 1)) + pad
     return np.array(list(product(*zip(low, high))))
+
+
+def whisker_bounds(obj, surfaces, unit):
+    """Each long whisker starts in the muzzle and keeps clear of the glasses."""
+    points = read_values(obj.data.position_data, "vector", 3)
+    transform = np.asarray(obj.matrix_world)
+    points = (points @ transform[:3, :3].T + transform[:3, 3]).reshape(-1, 11, 3)
+    check(len(points) == 16 and np.isfinite(points).all(), "Expected 16 whiskers")
+    frames = [t for n, t in surfaces.items() if n.startswith(("Orbit", "Temple"))]
+    for i, line in enumerate(points):
+        side = "R" if line[0, 0] < 0 else "L"
+        hit, normal, _, gap = surfaces[f"Muzzle.{side}"].find_nearest(line[0])
+        check(
+            gap * unit < 0.003 and (Vector(line[0]) - hit).dot(normal) < 0,
+            f"Whisker {i} is loose",
+        )
+        for a, b in pairwise(line):
+            step = Vector(b - a)
+            check(
+                all(not t.ray_cast(a, step, step.length)[0] for t in frames),
+                f"Whisker {i} crosses the glasses",
+            )
+    return np.array(
+        list(product(*zip(points.min(axis=(0, 1)), points.max(axis=(0, 1)))))
+    )
 
 
 def inspect(obj, depsgraph):
@@ -253,7 +281,10 @@ def main():
         check(abs(lowest[2]) <= 0.0001, "Foot contact exceeds 0.1 mm tolerance")
 
     boxes = [
-        groom_bounds(h, surfaces[h.parent.name], units.scale_length) for h in groom
+        whisker_bounds(h, surfaces, units.scale_length)
+        if h.name == "Whiskers"
+        else groom_bounds(h, surfaces[h.parent.name], units.scale_length)
+        for h in groom
     ]
     xyz = np.vstack((xyz, np.concatenate(boxes) * units.scale_length))
     check(xyz[:, 2].min() >= -0.0001, "Coat extends below the ground plane")
@@ -332,19 +363,38 @@ def check_portable(path):
     tree = geometry(tips)
     count = len(tips.data.loop_triangles)
     check(count > 0, "Missing portable coat")
+    # Look straight at each iris from the front. Nothing may cover it.
+    solids = {o.name: geometry(o) for o in parts}
+    irises = [o for o in parts if o.name.startswith("Iris")]
+    check(len(irises) == 2, "Expected two portable irises")
+    for obj in irises:
+        points = np.array([obj.matrix_world @ v.co for v in obj.data.vertices])
+        low, high = points.min(axis=0), points.max(axis=0)
+        middle, reach = (low + high) / 2, (high - low) / 2
+        seen = Counter()
+        for u, v in product((-0.5, -0.25, 0, 0.25, 0.5), repeat=2):
+            eye = Vector((middle[0] + u * reach[0], -5, middle[2] + v * reach[2]))
+            hits = {
+                name: hit[3]
+                for name, solid in solids.items()
+                if (hit := solid.ray_cast(eye, Vector((0, 1, 0))))[0]
+            }
+            seen[min(hits, key=hits.get)] += 1
+        clear = sum(n for k, n in seen.items() if k.startswith(("Iris", "Catchlight")))
+        check(clear >= 20, f"{obj.name} is covered: {dict(seen)}")
     contacts = set()
     protected = (
         "Orbit",
         "Keyhole",
         "Temple",
         "Hinge",
-        "Honey",
-        "Glint",
+        "Iris",
+        "Catchlight",
         "Sclera",
-        "Eyelid",
         "Nose",
-        "Nostril",
-        "Freckle",
+        "Follicle",
+        "Lower_lid",
+        "Tear_line",
         "Incisor",
         "Smile",
     )
