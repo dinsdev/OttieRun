@@ -556,3 +556,13 @@ Scene checkpoint `bb29d2c`. Rendered all [five portraits](../Art/Review/Grove/2A
 Ran the [render and review commands](reviews/phase-2.md#reopen-and-reproduce-2a) with Blender 5.2.2 LTS and FFmpeg 9.0.2. Sampled the stripes and bases on all 75 posts at 324 pixels wide. Decoded all eleven sRGB PNGs again, including every panel in order. All portrait and lane pixels matched the Cycles renders. The five smaller views matched their resized originals.
 
 **Resume** with the 480-frame pass rendering to `.work/grove-2a/travel/`. If interrupted, start with the first missing frame using `-- travel --frames FIRST 480`. Encode at 60 fps, compare every decoded frame with its source and inspect the transitions. Repeat the grove checks, update the review and stop for Din.
+
+### Phase 2A | Timeline and continuous sightlines
+
+Stills checkpoint `02bb084`. A fresh Blender window hid the stop labels below the time ruler. Raised the Timeline's top edge in Layout, saved a copy and reopened it in a separate project folder with only the two Blender files and check scripts. The relative link resolved there, all five labels fit and the full 9:16 frame stayed visible.
+
+Compared the two versions before replacing the original blockout. Camera settings, transforms, 122 local meshes, lights, shader graphs, render settings and marker positions matched. In five small 216 × 384 CPU rerenders, at most five pixels per view differed by one code value. Repeating the unmodified original varied by up to seven pixels at the same magnitude. Kept the new workspace. The review images and movie use the camera from `bb29d2c`.
+
+Extended the [scene check](../Art/Tools/check_grove.py) from the five stops to all 481 frame positions. All 38,961 rays passed. A temporary blocker that crossed the left marker for one frame between stops failed at frame 64 as expected. Reopened the [saved scene](../Art/World/Grove.blend) after the layout change and repeated the check.
+
+**Resume** with the travel pass in `.work/grove-2a/travel/`. If needed, run the [renderer](../Art/Tools/render_grove.py) with `-- travel --frames FIRST 480` from the first missing frame. Finish the movie check and handoff for 2A.

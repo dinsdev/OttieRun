@@ -46,14 +46,14 @@ The [scene check](../../Art/Tools/check_grove.py) reopened the file with only `/
 - The checker projected 1,792,804 mesh vertices and hair control points. Using a larger box that also covers strand thickness and interpolation, the smallest frame margin was 7.92% on the left. The smallest vertical gap from that box to the markers was 10.57% of picture height.
 - The camera, Ottie and markers held their relative transforms at all 481 frame positions in each lane. No scenery triangle entered the 6 m wide, 3 m high space from the starting camera through the far edges of the final markers. The lowest overhead triangle bound there was 3.435 m.
 - Six bell groups, six curled ferns and seven red caps clear all six root vaults and one another.
-- At each stop, nine rays per marker from each lane hit the intended post first. All 405 passed, including 81 at the exit. These checks use temporary posts. Identifying a log, trunk or low branch belongs to [2E](../PHASES.md#phase-2e).
+- From every lane, nine rays per marker hit the intended post first at each of the 481 frame positions. All 38,961 passed, including the 81 at the Daylight stop. These checks use temporary posts. Identifying a log, trunk or low branch belongs to [2E](../PHASES.md#phase-2e).
 - The [media check](../../Art/Tools/review_grove.py) sampled the dark base and bright stripe on each of the 75 visible posts across 25 views reduced to 324 × 576. The smallest difference between the two patches was 143.60 on a 0 to 255 luma scale. I also checked the exit in grayscale. The lane seams fade into the distance, but all three posts remain distinct.
 
 **Limits.** The two narrow bands at X = ±1 m are temporary lane guides on one flat strip. The banks, crowns, mushrooms and interlocking roots are simple volumes. The lighting includes two soft fills on Ottie. Ground joins, worn seams, prop detail and final lighting remain open. The static tail overlaps part of one heel. This preview cannot establish how a dodge, jump or camera damping will feel in play.
 
 ### Reopen and reproduce 2A
 
-Run the [grove checks](../PHASES.md#grove-checks) first, including the neutral source check. Then, from the project root, run the following commands with Blender 5.2.2 LTS. The [builder](../../Art/Tools/build_grove.py) writes only `.work/grove-2a/Grove.blend`. Continue future work from the saved scene in `Art/World/` to retain edits.
+Run the [grove checks](../PHASES.md#grove-checks) first, including the neutral source check. Then, from the project root, run the following commands with Blender 5.2.2 LTS. The [builder](../../Art/Tools/build_grove.py) writes only `.work/grove-2a/Grove.blend`. The saved scene also has a taller Timeline. To match it on a rebuild, drag the Timeline's top edge up by about its original height. Continue future work from `Art/World/Grove.blend` to retain edits.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender

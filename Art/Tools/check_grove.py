@@ -316,6 +316,7 @@ def setup(scene):
 def first_hits(scene, graph, markers):
     """Verify low, middle and high sightlines meet the intended marker first."""
     origin = scene.camera.matrix_world.translation
+    rays = 0
     for ob in markers:
         for x in (-0.14, 0, 0.14):
             for z in (0.06, 0.48, 0.83):
@@ -327,10 +328,12 @@ def first_hits(scene, graph, markers):
                     hit and target == ob,
                     f"{ob.name} blocked at frame {scene.frame_current} by {target}",
                 )
+                rays += 1
+    return rays
 
 
 def views(scene, actor, graph, xyz, bounds):
-    stops = {frame(d) for d in STOPS.values()}
+    rays = 0
     camera = scene.camera
     orientation = np.array(camera.matrix_world.to_3x3())
     close(
@@ -407,10 +410,10 @@ def views(scene, actor, graph, xyz, bounds):
                     np.eye(3),
                     f"{ob.name} scale or rotation at {f}",
                 )
-            if f in stops:
-                first_hits(scene, graph, markers)
+            rays += first_hits(scene, graph, markers)
+    check(rays == len(LANES) * frame(LENGTH) * len(markers) * 9, "Incomplete ray test")
     print(
-        "Three lanes, frames 1 through 481 including the end key. 405 sightline checks passed."
+        f"Three lanes, frames 1 through 481 including the end key. {rays:,} sightline checks passed."
     )
 
 

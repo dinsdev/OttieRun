@@ -28,4 +28,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved Phase 1 on 21 December 2026.** The [Phase 1 reel](../Art/Review/Ottie/Phase-1.mp4) shows all eleven actions. The [review guide](reviews/phase-1.md#motion-previews) lists their playback ranges and verification steps.
 
-**In progress** with `Build Phase 2A`. Follow the [current handoff](WORK_LEDGER.md#phase-2a--portraits-and-lane-checks) to finish the travel preview. Stop for Din's composition review before 2B.
+**In progress** with `Build Phase 2A`. Follow the [current handoff](WORK_LEDGER.md#phase-2a--timeline-and-continuous-sightlines) to finish the travel preview. Stop for Din's composition review before 2B.
