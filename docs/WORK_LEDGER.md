@@ -462,3 +462,11 @@ Cut a [Phase 1 reel](reviews/phase-1.md#motion-previews) to compare Ready with T
 All [seven checks](reviews/ottie-tag.md#verification) passed on `Art/Characters/Ottie-Animation.blend` at `d985e15`. The stored poses through the Trip and Recovery closing key at 927 still play correctly. Regenerated the reel from the saved timing movie and the earlier review files. All 1,180 frames and timestamps matched. The largest difference was 0.688 grayscale levels RMS at 192 pixels square.
 
 **Resume** with the full [Tag renders](reviews/ottie-tag.md#render-the-views) starting at the first missing output per camera. Replace the timing previews only after the full replays pass. Rebuild the [reel](reviews/phase-1.md#rebuild-the-reel) with the full movie before the final Phase 1 review.
+
+## 2026-12-21 | Phase 2 grove concepts
+
+Din requested three [world directions](reviews/phase-2.md) while the Phase 1 movies render. Used the built-in imagegen tool with [these prompts and references](../Art/Concept/Grove/prompts.md). Kept the trail clear to compare the open glade, root tunnel and elevated crossing. Camera and character scale vary. Cloudtop Crossing explores a higher route than the planned grove.
+
+Checked the two reference hashes with `shasum -a 256 Art/Review/Ottie/{Rear,Run-chase}.png`. All three 941 by 1672 PNGs matched the generated originals byte for byte. Compared the views at 324 by 576 in color and grayscale. Strawberry Glade gave Ottie the clearest outline. Repeat the comparison from the project root with `ffmpeg -hide_banner -loglevel error -xerror -i Art/Concept/Grove/01-strawberry-glade.png -i Art/Concept/Grove/02-root-cathedral.png -i Art/Concept/Grove/03-cloudtop-crossing.png -filter_complex 'hstack=inputs=3,scale=972:576:flags=lanczos,format=rgb24' -frames:v 1 .work/grove-review.png`. Switch to `format=gray` and a different output name for grayscale.
+
+**Resume Phase 2** with Din's choice. Expand that direction into matched glade and tunnel studies before detailing the [Blender world](PHASES.md#phase-2). No direction selected, scene built or obstacle visibility tested yet. The [Phase 1 video handoff](#tag--motion-review-in-progress) remains separate.
