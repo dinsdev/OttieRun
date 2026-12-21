@@ -2,25 +2,31 @@
 
 ## Phase 2A | Blockout and camera
 
+![Ottie on the same trail at the glade, approach, first arch, cathedral and exit](../../Art/Review/Grove/2A/Trail.png)
+
 Open [Grove.blend](../../Art/World/Grove.blend) and press Space to travel 64 m in eight seconds. One chase camera and the [neutral Ottie collection](phase-1.md#measurements-for-the-grove) travel together along −Y. Ottie holds his standing pose for scale. The [five references](#approved-blender-references) show a running stride. The saved viewport uses solid colors for scrubbing. Press F12 for the Cycles light and shade.
 
 ### Five stops
 
 The Timeline markers give Ottie's distance from the start. If the labels are hidden, drag the Timeline's top edge upward or switch to the Animation workspace. Enter a frame number to jump to a view. The camera stays 5.30 m behind his origin, starting at Y = +5.30 m.
 
-| Stop | Distance | Time | Frame | Camera Y | What to look for |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Strawberry Glade | 0 m | 0 s | 1 | +5.30 m | The large cap on the left sets the scale. |
-| Approach | 16 m | 2 s | 121 | −10.70 m | The first blue bells and fern appear on the left, opposite the last red pair. |
-| First arch | 28 m | 3.5 s | 211 | −22.70 m | The same curl and caps reach opposite edges as the roof crosses overhead. |
-| Root Cathedral | 40 m | 5 s | 301 | −34.70 m | Overlapping roots frame a patch of daylight beyond the shade. |
-| Daylight | 58 m | 7.25 s | 436 | −52.70 m | Blue bells remain on the right as the next red cap and open sky appear. |
+| Center portrait | Lane comparison | Distance | Time | Frame | Camera Y | What to look for |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| [Strawberry Glade](../../Art/Review/Grove/2A/Glade.png) | [Glade lanes](../../Art/Review/Grove/2A/Glade-lanes.png) | 0 m | 0 s | 1 | +5.30 m | The large cap on the left sets the scale. |
+| [Approach](../../Art/Review/Grove/2A/Approach.png) | [Approach lanes](../../Art/Review/Grove/2A/Approach-lanes.png) | 16 m | 2 s | 121 | −10.70 m | The first blue bells and fern appear on the left, opposite the last red pair. |
+| [First arch](../../Art/Review/Grove/2A/First-arch.png) | [Arch lanes](../../Art/Review/Grove/2A/First-arch-lanes.png) | 28 m | 3.5 s | 211 | −22.70 m | The same curl and caps reach opposite edges as the roof crosses overhead. |
+| [Root Cathedral](../../Art/Review/Grove/2A/Cathedral.png) | [Cathedral lanes](../../Art/Review/Grove/2A/Cathedral-lanes.png) | 40 m | 5 s | 301 | −34.70 m | Overlapping roots frame a patch of daylight beyond the shade. |
+| [Daylight](../../Art/Review/Grove/2A/Daylight.png) | [Exit lanes](../../Art/Review/Grove/2A/Daylight-lanes.png) | 58 m | 7.25 s | 436 | −52.70 m | Blue bells remain on the right as the next red cap and open sky appear. |
 
 The last six meters carry the view out of the tunnel. At 60 fps, frames 1 through 480 fill eight seconds. The end key at 481 reaches exactly 64 m. Frame 480 starts at 63.867 m.
 
 ### Camera and sightlines
 
 I recommend **62.5% lateral follow**. A fixed camera at X = 0 crops most of Ottie when he moves two meters to either side. Moving the camera 1.25 m keeps his tail in the frame and leaves the vanishing point steady. There is no yaw or change of lens.
+
+![The three saved lane positions at the exit sit between the two fixed-camera comparisons](../../Art/Review/Grove/2A/Daylight-lanes.png)
+
+Read the middle three views from left to right to see the saved camera in each lane. The two outer views hold the camera at X = 0 for comparison. Count the three striped posts against the bright trail. At 8 m/s, it takes 1.5 seconds to cover the 12 m to their current positions.
 
 | Setting | Saved value |
 | --- | --- |
@@ -41,6 +47,7 @@ The [scene check](../../Art/Tools/check_grove.py) reopened the file with only `/
 - The camera, Ottie and markers held their relative transforms at all 481 frame positions in each lane. No scenery triangle entered the 6 m wide, 3 m high space from the starting camera through the far edges of the final markers. The lowest overhead triangle bound there was 3.435 m.
 - Six bell groups, six curled ferns and seven red caps clear all six root vaults and one another.
 - At each stop, nine rays per marker from each lane hit the intended post first. All 405 passed, including 81 at the exit. These checks use temporary posts. Identifying a log, trunk or low branch belongs to [2E](../PHASES.md#phase-2e).
+- The [media check](../../Art/Tools/review_grove.py) sampled the dark base and bright stripe on each of the 75 visible posts across 25 views reduced to 324 × 576. The smallest difference between the two patches was 143.60 on a 0 to 255 luma scale. I also checked the exit in grayscale. The lane seams fade into the distance, but all three posts remain distinct.
 
 **Limits.** The two narrow bands at X = ±1 m are temporary lane guides on one flat strip. The banks, crowns, mushrooms and interlocking roots are simple volumes. The lighting includes two soft fills on Ottie. Ground joins, worn seams, prop detail and final lighting remain open. The static tail overlaps part of one heel. This preview cannot establish how a dodge, jump or camera damping will feel in play.
 
@@ -55,6 +62,16 @@ G=Art/World/Grove.blend
 # Optional clean rebuild for comparison
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_grove.py
 "$B" --factory-startup -b .work/grove-2a/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
+```
+
+The [renderer](../../Art/Tools/render_grove.py) opens the saved scene for each pass. The five clean portraits use 1080 × 1920 at 48 samples. The 25 marked comparisons use 540 × 960 at 24 samples. The [review script](../../Art/Tools/review_grove.py) uses Blender's bundled Python modules and FFmpeg on the path. It writes checked copies to `.work/grove-2a/review/`, leaving the [saved review](../../Art/Review/Grove/2A/) alone.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove.py -- portraits
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove.py -- lanes
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove.py -- stills
 ```
 
 ## Approved Blender references
