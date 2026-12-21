@@ -1,6 +1,6 @@
 # Ottie | Film character
 
-**Din made this the default Ottie on 21 December 2026.** He lives in [Ottie.blend](../../Art/Characters/Ottie.blend), and the grove links him from there. The original is kept as [Ottie-Storybook.blend](../../Art/Characters/Ottie-Storybook.blend). The rig and all eleven actions still use that original.
+**Din made this the default Ottie on 21 December 2026.** He lives in [Ottie.blend](../../Art/Characters/Ottie.blend), and the grove links him from there. The original is kept as [Ottie-Storybook.blend](../../Art/Characters/Ottie-Storybook.blend). He now has his own [rig, actions and iPhone build](ottie-film-rig.md).
 
 Every image shows the Storybook Ottie on the left and the film character on the right, with the same camera and lights.
 
@@ -27,7 +27,7 @@ See also the [face](../../Art/Review/Ottie-Film/Face%20detail.png), [profile](..
 
 ## Limits
 
-- This is a still. The new parts are not rigged, skinned or animated. The rig's blink, gaze, hand and foot controls expect the Storybook parts, and the wider neck and longer fingers need new contact checks.
+- This file is a still. The [rig and actions](ottie-film-rig.md) live in separate copies.
 - The clear cornea uses Cycles refraction and the coat has 729,106 hairs. Neither is a phone asset. The [iPhone test](ottie-phone.md) has a lighter coat and its own eye shader.
 - The USDZ leaves out the clear corneas because Blender exports them as opaque. The iris and white carry the shine there instead.
 - The file is 93 MB. GitHub rejects files over 100 MB, so more hair would need Git LFS or a smaller coat.

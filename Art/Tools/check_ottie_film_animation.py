@@ -21,6 +21,15 @@ from check_ottie_film_rig import GROUND, crossings, hair_follows, named, shape
 from check_ottie_rig import positions, show_groom
 from ottie_rig import COAT, RIG
 
+# Millimeters. Fur stands about 3 mm off the skin and hides contact this deep.
+LIMITS = {
+    "feet below floor": 0.8,
+    "coat below floor": 0.8,
+    "hand in glasses": 0.8,
+    "hand in head": 1.5,
+    "hand in body": 4.0,
+}
+
 
 def depth_inside(points, tree, reach=0.06):
     """Deepest point behind the nearest outward surface, in mm."""
@@ -79,6 +88,10 @@ def frames(rig, first, last, step):
             note(clip, "foot folds", crossings(f"Film foot.{side}", foot), f)
     for (clip, kind), (value, f) in sorted(worst.items()):
         print(f"{clip:12} {kind:18} {value:7.2f} at {f}")
+    # Folds are only counted. Creases under the fur need a look, not a limit.
+    bad = [k for k, (v, _) in worst.items() if v > LIMITS.get(k[1], np.inf)]
+    check(not bad, f"Contact limits: {bad}")
+    print(f"PASS frames {first} to {last}, step {step}")
 
 
 def stance(rig):

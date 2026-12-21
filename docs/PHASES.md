@@ -32,7 +32,7 @@ Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WO
 
 ### Ottie in motion
 
-Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Preserve the [unkeyed rig](../Art/Characters/Ottie-Rig.blend) and the [Storybook model](../Art/Characters/Ottie-Storybook.blend) they were built from. The [default Ottie](reviews/ottie-film.md) is newer and has no rig yet. Rerun the [source checks](reviews/phase-1.md#verification), [rig checks](reviews/ottie-rig.md#verify-the-rig) and [all seven motion checks](reviews/ottie-tag.md#verification) before editing actions. Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
+Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). Preserve the [unkeyed rig](../Art/Characters/Ottie-Rig.blend) and the [Storybook model](../Art/Characters/Ottie-Storybook.blend) they were built from. The [default Ottie](reviews/ottie-film.md) is newer. His [rig and actions](reviews/ottie-film-rig.md) are separate files, and new work belongs there. Rerun the [source checks](reviews/phase-1.md#verification), [rig checks](reviews/ottie-rig.md#verify-the-rig) and [all seven motion checks](reviews/ottie-tag.md#verification) before editing actions. Use the [opening sequence](PLAN.md#opening-sequence), [gait](PRD.md#dins-interview-decisions) and [proposed timings](PLAN.md#controls-before-animation).
 
 1. Rig and skin a separate copy in `Art/Characters/Ottie-Rig.blend`. Test the shoulders, hips, paws, spine, tail and face in extreme poses. Check the [groom](reviews/phase-1.md#how-the-coat-works) follows the skin and the rigid glasses clear the eyes.
 2. Start with an in-place run cycle. Check planted feet against moving ground from the side. Review the tail swing and heel visibility in the small rear view. Record stride length, frame rate and contact frames.
@@ -126,7 +126,7 @@ Create `Art/World/Grove.blend` in 2A and continue from that editable scene in ea
 
 ## Phase 5
 
-**Build Phase 5** uses the Phase 1 [posing rig](../Art/Characters/Ottie-Rig.blend) and [animation copy](../Art/Characters/Ottie-Animation.blend), the [Luna and animation brief](PLAN.md#luna-and-motion) and [Phase 4](#phase-4) speed and chase timings. See the [Tag handoff](reviews/ottie-tag.md#timing-for-integration) for the shoulder target and facial shapes.
+**Build Phase 5** uses the film [posing rig](../Art/Characters/Ottie-Film-Rig.blend) and [animation copy](../Art/Characters/Ottie-Film-Animation.blend), the [Luna and animation brief](PLAN.md#luna-and-motion) and [Phase 4](#phase-4) speed and chase timings. See the [Tag handoff](reviews/ottie-tag.md#timing-for-integration) for the shoulder target and facial shapes.
 
 - Design Luna in profile and from behind, then model and texture her in `Art/Characters/Luna.blend`. Rig Luna and use Ottie's existing rig and actions. Preserve both Phase 1 sources. Test one in-place stride on each Generic rig before importing the remaining clips. Inspect the contact foot and shadow at running speed in Unity.
 - Match Ottie's clips to the tested gameplay timings. Give Luna a crouch, bound and tag. Integrate and compare the same input trace before and after the swap.
@@ -165,12 +165,12 @@ Open each saved Blender source for inspection when its phase produces it and aga
 # Inspect Ottie after Phase 1
 open -a Blender Art/Characters/Ottie.blend
 # Inspect the rig once saved
-open -a Blender Art/Characters/Ottie-Rig.blend
+open -a Blender Art/Characters/Ottie-Film-Rig.blend
 # Press Space for the Tag preview at 928 through 1107
 # Play Trip and Recovery at 831 through 926 or Slide at 734 through 829
 # Play Jump and Landing at 627 through 732 or the dodges at 506 through 625
 # Play Idle and Ready at 25 through 504 or Run at 1 through 24
-open -a Blender Art/Characters/Ottie-Animation.blend
+open -a Blender Art/Characters/Ottie-Film-Animation.blend
 # Inspect the grove from Phase 2A onward
 open -a Blender Art/World/Grove.blend
 # Inspect Luna after Phase 5

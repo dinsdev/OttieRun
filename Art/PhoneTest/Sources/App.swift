@@ -11,7 +11,9 @@ final class Stage: NSObject, MTKViewDelegate {
     let renderer: Renderer
     var coat = Coat.combedM { didSet { renderer.coat = coat; reset() } }
     var shot = Shot.portrait { didSet { renderer.shot = shot; renderer.orbit = 0; renderer.zoom = 1; reset() } }
+    var clip: Clip { didSet { renderer.clip = clip; begun = CACurrentMediaTime(); reset() } }
     var reading = "Measuring"
+    @ObservationIgnored private var begun = CACurrentMediaTime()
     @ObservationIgnored var soak: Double?
     @ObservationIgnored private var paused = false
     @ObservationIgnored private var intervals: [Double] = []
@@ -23,6 +25,7 @@ final class Stage: NSObject, MTKViewDelegate {
 
     init(_ renderer: Renderer) {
         self.renderer = renderer
+        clip = renderer.clip
     }
 
     private func reset() {
@@ -34,6 +37,7 @@ final class Stage: NSObject, MTKViewDelegate {
     func draw(in view: MTKView) {
         guard !paused, let drawable = view.currentDrawable, let commands = renderer.queue.makeCommandBuffer() else { return }
         let now = CACurrentMediaTime()
+        renderer.clock = Float(now - begun)
         renderer.encode(commands, to: drawable.texture, time: Float(now - started))
         #if targetEnvironment(simulator)
         presented(now)  // The simulator cannot report when a frame reached the screen.
@@ -99,6 +103,7 @@ struct StageView: View {
     @Bindable var stage: Stage
     @State private var start: Float = 0
     @State private var pinch: Float = 1
+    @State private var controls = true
 
     var body: some View {
         Canvas(stage: stage)
@@ -109,22 +114,34 @@ struct StageView: View {
             .simultaneousGesture(MagnifyGesture()
                 .onChanged { stage.renderer.zoom = min(4, max(0.6, pinch * Float($0.magnification))) }
                 .onEnded { _ in pinch = stage.renderer.zoom })
-            .overlay(alignment: .bottom) {
-                VStack(spacing: 10) {
-                    Text(stage.reading).font(.footnote.monospacedDigit())
-                    Picker("Camera", selection: $stage.shot) {
-                        ForEach(Shot.allCases) { Text($0.rawValue).tag($0) }
+            .onTapGesture { withAnimation(.snappy) { controls.toggle() } }
+            .overlay(alignment: .top) {
+                // The space above him is empty in every view.
+                if controls {
+                    VStack(spacing: 10) {
+                        Text(stage.reading).font(.footnote.monospacedDigit())
+                        HStack {
+                            Picker("Action", selection: $stage.clip) {
+                                ForEach(stage.renderer.clips) { Text($0.name).tag($0) }
+                            }
+                            Spacer()
+                            Picker("Coat", selection: $stage.coat) {
+                                ForEach(Coat.allCases) { Text($0.label).tag($0) }
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        Picker("Camera", selection: $stage.shot) {
+                            ForEach(Shot.allCases) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
                     }
-                    .pickerStyle(.segmented)
-                    Picker("Coat", selection: $stage.coat) {
-                        ForEach(Coat.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
+                    .padding()
+                    .background(.regularMaterial, in: .rect(cornerRadius: 20))
+                    .padding(.horizontal)
+                    .transition(.opacity)
                 }
-                .padding()
-                .background(.regularMaterial, in: .rect(cornerRadius: 20))
-                .padding(.horizontal)
             }
+            .accessibilityAction(named: "Show or hide controls") { controls.toggle() }
             .onChange(of: stage.shot) { start = 0; pinch = 1 }
     }
 }
@@ -155,6 +172,16 @@ struct OttiePhoneApp: App {
                 try await Benchmark(renderer: renderer, size: size, say: say).run(stillsOnly: arguments.contains("stills"))
                 message = "Finished"
             }
+            if arguments.contains("frames") {
+                message = "Drawing the comparison frames"
+                try await Benchmark(renderer: renderer, size: CGSize(width: 1206, height: 2622), say: say).frames()
+                message = "Finished"
+            }
+            if arguments.contains("reel") {
+                message = "Drawing the reel"
+                try await Benchmark(renderer: renderer, size: CGSize(width: 1206, height: 2622), say: say).reel()
+                message = "Finished"
+            }
             if arguments.contains("paced") {
                 message = "Measuring at 60 frames a second"
                 await Benchmark(renderer: renderer, size: CGSize(width: 1206, height: 2622), say: say).paced()
@@ -168,6 +195,9 @@ struct OttiePhoneApp: App {
                 stage.soak = minutes
                 stage.shot = Shot(rawValue: arguments[i + 2]) ?? .chase
                 stage.coat = Coat(rawValue: arguments[i + 3]) ?? .combedM
+                if arguments.count > i + 4, let clip = renderer.clips.first(where: { $0.name == arguments[i + 4] }) {
+                    stage.clip = clip
+                }
             }
             self.stage = stage
         } catch {

@@ -5,8 +5,6 @@ skins, the neck tufts bend with the neck, the lids close over a bulging cornea
 and the gaze slides each eye within its own ellipsoid instead of turning it.
 """
 
-from math import radians
-
 import bpy
 import numpy as np
 from build_ottie_film import BALL, DIGITS, RADII, SIDES, UNIT, lid_edge
@@ -115,7 +113,7 @@ def rolling_heel(rig):
 def storybook_weights():
     """Weights belong to the approved sculpt, before the film paws replaced it."""
     path = str(bpy.path.abspath("//" + STORYBOOK))
-    with bpy.data.libraries.load(path) as (src, dst):
+    with bpy.data.libraries.load(path) as (_, dst):
         dst.objects = [COAT]
     old = dst.objects[0]
     weights = list(relaxed(old.data))
@@ -493,8 +491,3 @@ def finger_widgets(rig):
 
     for s, side in SIDES:
         collar(rig.pose.bones["Fingers." + side], LEFT if s == 1 else RIGHT, 0.042)
-
-
-def relax_hands(rig, curl=0):
-    for _, side in SIDES:
-        rig.pose.bones["Fingers." + side].rotation_euler.x = radians(curl)

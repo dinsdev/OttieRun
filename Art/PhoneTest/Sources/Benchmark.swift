@@ -32,6 +32,7 @@ struct Benchmark {
     private func milliseconds(_ texture: MTLTexture, frames: Int) async -> [Double] {
         var times: [Double] = []
         for i in 0..<frames {
+            renderer.clock = Float(i) / 60
             let ms = await draw(texture, time: Float(i) / 60)
             if i >= frames / 4 { times.append(ms) }
         }
@@ -51,6 +52,7 @@ struct Benchmark {
                 for i in 0..<240 {
                     next += .microseconds(16_667)
                     try? await clock.sleep(until: next, tolerance: .zero)
+                    renderer.clock = Float(i) / 60
                     times.append(await draw(texture, time: Float(i) / 60))
                 }
                 windows.append(String(format: "%.2f", times.sorted()[120]))
@@ -65,6 +67,50 @@ struct Benchmark {
         let t = await milliseconds(target(), frames: 240)
         say(String(format: "BURST %@, low power \(ProcessInfo.processInfo.isLowPowerModeEnabled), GPU median %.2f p95 %.2f, heat %d", label, t[t.count / 2],
                    t[t.count * 95 / 100], ProcessInfo.processInfo.thermalState.rawValue))
+    }
+
+    /// Every action in turn, at half size, for a movie.
+    func reel() async throws {
+        let folder = URL.documentsDirectory.appending(path: "reel")
+        try? FileManager.default.removeItem(at: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let texture = target()
+        let shots: [String: Shot] = ["Idle": .face, "Ready": .portrait, "Tag": .portrait, "Run": .chase]
+        var n = 0
+        for clip in renderer.clips {
+            renderer.clip = clip
+            renderer.coat = .combedM
+            renderer.shot = shots[clip.name] ?? .side
+            let frames = clip.name == "Run" ? 120 : clip.last - clip.first + 1
+            for i in stride(from: 0, to: frames, by: 2) {
+                renderer.clock = Float(i) / 60
+                _ = await draw(texture, time: 0)
+                try save(texture, to: folder.appending(path: String(format: "%04d.jpg", n)), scale: 2)
+                n += 1
+            }
+        }
+        say("REEL done, \(n) frames")
+    }
+
+    /// Chosen frames in fixed views, to compare with the film renders.
+    func frames() async throws {
+        let folder = URL.documentsDirectory.appending(path: "frames")
+        try? FileManager.default.removeItem(at: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let texture = target()
+        renderer.coat = .combedM
+        let wanted: [(Shot, Int)] = [
+            (.face, 60), (.portrait, 60), (.eyes, 60), (.eyes, 337), (.face, 445), (.side, 9),
+            (.portrait, 337), (.side, 667), (.side, 770), (.portrait, 967), (.chase, 9), (.chase, 667),
+        ]
+        for (shot, frame) in wanted {
+            renderer.shot = shot
+            renderer.clip = renderer.clips.first { $0.first <= frame && frame <= $0.last }!
+            renderer.clock = (Float(frame - renderer.clip.first) + 0.001) / 60
+            _ = await draw(texture, time: 0)
+            try save(texture, to: folder.appending(path: String(format: "%@ %04d.png", shot.rawValue, frame)))
+        }
+        say("FRAMES done")
     }
 
     /// Stills only skips the timing, for checking the look in the simulator.
@@ -83,6 +129,7 @@ struct Benchmark {
                                  t[t.count / 2], t[t.count * 95 / 100])
                 rows.append(row)
                 say("BENCH " + row)
+                renderer.clock = 0
                 _ = await draw(texture, time: 0)
                 try save(texture, to: folder.appending(path: "\(shot.rawValue) \(coat.rawValue).png"))
             }
@@ -92,7 +139,7 @@ struct Benchmark {
         say("BENCH done")
     }
 
-    private func save(_ texture: MTLTexture, to url: URL) throws {
+    private func save(_ texture: MTLTexture, to url: URL, scale: CGFloat = 1) throws {
         let (w, h) = (texture.width, texture.height)
         var bytes = [UInt8](repeating: 0, count: w * h * 4)
         texture.getBytes(&bytes, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
@@ -101,8 +148,17 @@ struct Benchmark {
               let image = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
                                   space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo(rawValue: info),
                                   provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent),
-              let png = UIImage(cgImage: image).pngData()
+              let data = scale == 1 ? UIImage(cgImage: image).pngData() : shrunk(image, scale).jpegData(compressionQuality: 0.95)
         else { throw Problem(description: "Could not save \(url.lastPathComponent)") }
-        try png.write(to: url)
+        try data.write(to: url)
+    }
+
+    private func shrunk(_ image: CGImage, _ scale: CGFloat) -> UIImage {
+        let size = CGSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            UIImage(cgImage: image).draw(in: CGRect(origin: .zero, size: size))
+        }
     }
 }

@@ -1,0 +1,15 @@
+Chase, Comb M, Run. Five minutes requested. Readings stop after two.
+BURST before the run, low power false, GPU median 2.12 p95 3.11, heat 1
+SOAK 0.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 9.04 p95 9.93, heat 1, Chase Comb M
+SOAK 1.0 min frame median 16.67 p95 16.67, late 4 of 1800, GPU median 9.52 p95 10.15, heat 1, Chase Comb M
+SOAK 1.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 9.58 p95 10.22, heat 1, Chase Comb M
+SOAK 2.0 min frame median 16.67 p95 16.67, late 2 of 1800, GPU median 9.64 p95 10.22, heat 1, Chase Comb M
+
+Paced at 60 frames a second, offscreen
+PACED Chase,Paint, median GPU ms per 4 s: 5.57 5.57 5.57 5.57
+PACED Chase,Comb M, median GPU ms per 4 s: 6.83 6.92 6.95 6.94
+PACED Face,Comb M, median GPU ms per 4 s: 14.80 15.33 15.32 15.29
+PACED done
+Launched application with com.dind.ottiephonetest bundle identifier.
+Waiting for the application to terminate...
+App terminated due to signal 15.

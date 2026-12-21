@@ -20,6 +20,13 @@ struct Uniforms {
     float4 glow;     // Back light color.
     float4 high;     // Sky and ground light.
     float4 low;
+    float4 head;     // Turns a world direction back into the resting head.
+    float4 gaze;     // Eye yaw and pitch, ground covered in z.
+    float4 footL;    // Ball of each foot.
+    float4 footR;
+    float4 hips;
+    float4x4 sunView;
+    float4 gloss;    // Shade at the root of each combed hair.
 };
 
 // One combed film hair. Five corners make a ribbon that always faces the camera.
@@ -31,6 +38,19 @@ struct Hair {
     packed_float3 color; float unused2;
 };
 
+struct Skin {
+    packed_uchar4 bones;
+    packed_ushort4 weights;
+    uint morphs;     // First facial offset times 32, plus the count.
+};
+
+struct Morph {
+    packed_float3 move; uint target;
+    packed_float3 turn; float pad;
+};
+
+struct Bone { float4 real, dual; };
+
 struct Fragment {
     float4 position [[position]];
     float3 world;
@@ -41,12 +61,96 @@ struct Fragment {
     float ao;
     float gloss;
     float height;
+    float open;      // Share of the sun that reaches this point.
 };
+
+// Pose every vertex and hair once per frame. Dual quaternions keep the volume, as in Blender.
+
+static float3 turn(float4 q, float3 v) {
+    return v + 2 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+}
+
+static Bone blended(Skin s, constant Bone *bones) {
+    float4 pivot = bones[s.bones[0]].real;
+    Bone b = { float4(0), float4(0) };
+    for (int i = 0; i < 4; i++) {
+        Bone c = bones[s.bones[i]];
+        float w = s.weights[i] / 65535.0 * (dot(c.real, pivot) < 0 ? -1 : 1);
+        b.real += c.real * w; b.dual += c.dual * w;
+    }
+    float size = 1 / length(b.real);
+    b.real *= size; b.dual *= size;
+    return b;
+}
+
+static float3 carry(Bone b, float3 p) {
+    float3 slide = b.real.w * b.dual.xyz - b.dual.w * b.real.xyz + cross(b.real.xyz, b.dual.xyz);
+    return turn(b.real, p) + 2 * slide;
+}
+
+static void express(Skin s, const device Morph *morphs, constant float *shapes,
+                    thread float3 &move, thread float3 &normal) {
+    uint first = s.morphs / 32, count = s.morphs % 32;
+    for (uint i = first; i < first + count; i++) {
+        float w = shapes[morphs[i].target];
+        move += float3(morphs[i].move) * w; normal += float3(morphs[i].turn) * w;
+    }
+}
+
+kernel void poseVertices(uint id [[thread_position_in_grid]],
+                         const device Vertex *rest [[buffer(0)]],
+                         const device Skin *skins [[buffer(1)]],
+                         const device Morph *morphs [[buffer(2)]],
+                         constant Bone *bones [[buffer(3)]],
+                         constant float *shapes [[buffer(4)]],
+                         device Vertex *out [[buffer(5)]]) {
+    Vertex v = rest[id];
+    float3 p = v.position, n = v.normal;
+    express(skins[id], morphs, shapes, p, n);
+    Bone b = blended(skins[id], bones);
+    v.position = carry(b, p); v.normal = normalize(turn(b.real, n));
+    v.comb = turn(b.real, v.comb);
+    out[id] = v;
+}
+
+kernel void poseHairs(uint id [[thread_position_in_grid]],
+                      const device Hair *rest [[buffer(0)]],
+                      const device Skin *skins [[buffer(1)]],
+                      const device Morph *morphs [[buffer(2)]],
+                      constant Bone *bones [[buffer(3)]],
+                      constant float *shapes [[buffer(4)]],
+                      device Hair *out [[buffer(5)]]) {
+    Hair v = rest[id];
+    float3 move = 0, n = v.normal;
+    express(skins[id], morphs, shapes, move, n);
+    Bone b = blended(skins[id], bones);
+    v.root = carry(b, v.root + move); v.middle = carry(b, v.middle + move);
+    v.tip = carry(b, v.tip + move); v.normal = normalize(turn(b.real, n));
+    out[id] = v;
+}
 
 // Light the test the same way for every material.
 
 static float3 sky(float3 n, constant Uniforms &u) {
     return mix(u.low.rgb, u.high.rgb, smoothstep(-0.8, 0.8, n.z));
+}
+
+/// Soft live shadow, wide like the film's large lamps.
+static float sunlight(depth2d<float> map, float3 p, float3 n, constant Uniforms &u, int taps, float spread) {
+    constexpr sampler s(filter::linear, address::clamp_to_edge, compare_func::less_equal);
+    float3 q = (u.sunView * float4(p + n * 0.016 + u.sun.xyz * 0.010, 1)).xyz;
+    float2 at = float2(q.x, -q.y) * 0.5 + 0.5;
+    float sum = 0;
+    for (int i = 0; i < taps; i++) {
+        float r = sqrt((i + 0.5) / taps) * spread, a = i * 2.399963;
+        sum += map.sample_compare(s, at + r * float2(cos(a), sin(a)), q.z);
+    }
+    return sum / taps;
+}
+
+vertex float4 shadowVertex(uint id [[vertex_id]], const device Vertex *mesh [[buffer(0)]],
+                           constant Uniforms &u [[buffer(1)]]) {
+    return u.sunView * float4(float3(mesh[id].position), 1);
 }
 
 /// The film scene's own color transform, sampled from a cube with a log2 scale.
@@ -60,13 +164,16 @@ static float3 tone(float3 c, texture3d<float> film) {
 
 vertex Fragment solidVertex(uint id [[vertex_id]],
                             const device Vertex *mesh [[buffer(0)]],
-                            constant Uniforms &u [[buffer(1)]]) {
+                            constant Uniforms &u [[buffer(1)]],
+                            const device Vertex *still [[buffer(2)]],
+                          depth2d<float> shadow [[texture(0)]]) {
     Vertex v = mesh[id];
     Fragment f;
-    f.world = f.rest = float3(v.position);
+    f.world = v.position; f.rest = still[id].position;
     f.position = u.viewProjection * float4(f.world, 1);
     f.normal = v.normal; f.color = v.color; f.strand = 0;
     f.ao = v.ao; f.gloss = v.gloss; f.height = 0;
+    f.open = sunlight(shadow, f.world, f.normal, u, 28, 0.034);
     return f;
 }
 
@@ -74,7 +181,7 @@ fragment float4 solidFragment(Fragment f [[stage_in]], constant Uniforms &u [[bu
                               texture3d<float> film [[texture(1)]]) {
     float3 n = normalize(f.normal), v = normalize(u.eye.xyz - f.world);
     float3 h = normalize(v + u.sun.xyz);
-    float lit = saturate(dot(n, u.sun.xyz)) * smoothstep(0.1, 0.6, f.ao);
+    float lit = saturate((dot(n, u.sun.xyz) + 0.2) / 1.2) * smoothstep(0.05, 0.5, f.ao) * f.open;
     float power = exp2(2 + 9 * f.gloss);
     float fresnel = 0.04 + 0.96 * pow(1 - saturate(dot(n, v)), 5.0);
     float3 spec = (power + 8) / 25 * pow(saturate(dot(n, h)), power) * 0.04 * lit * u.key.rgb;
@@ -86,7 +193,9 @@ fragment float4 solidFragment(Fragment f [[stage_in]], constant Uniforms &u [[bu
 
 vertex Fragment furVertex(uint id [[vertex_id]], uint layer [[instance_id]],
                           const device Vertex *mesh [[buffer(0)]],
-                          constant Uniforms &u [[buffer(1)]]) {
+                          constant Uniforms &u [[buffer(1)]],
+                          const device Vertex *still [[buffer(2)]],
+                          depth2d<float> shadow [[texture(0)]]) {
     Vertex v = mesh[id];
     Fragment f;
     float h = u.sun.w > 1 ? float(layer) / (u.sun.w - 1) : 0;
@@ -95,12 +204,13 @@ vertex Fragment furVertex(uint id [[vertex_id]], uint layer [[instance_id]],
     float reach = length(comb), limit = v.extra * 1.9 * u.key.w;
     comb *= min(1.0, limit / max(reach, 1e-5));
     float3 offset = n * v.extra * u.key.w * h + (comb + u.motion.xyz * v.extra * 60) * h * h * 0.9;
-    f.rest = v.position;
-    f.world = f.rest + offset;
+    f.rest = still[id].position;
+    f.world = v.position + offset;
     f.position = u.viewProjection * float4(f.world, 1);
     f.normal = n; f.color = v.color;
     f.strand = normalize(n * v.extra * 0.6 + comb);
     f.ao = v.ao; f.gloss = v.gloss; f.height = h;
+    f.open = sunlight(shadow, v.position, n, u, 28, 0.036);
     return f;
 }
 
@@ -108,7 +218,7 @@ static float3 furLight(Fragment f, constant Uniforms &u, float shade) {
     float3 n = normalize(f.normal), v = normalize(u.eye.xyz - f.world);
     float3 t = normalize(f.strand), sun = u.sun.xyz;
     float open = smoothstep(0.05, 0.6, f.ao);
-    float wrap = saturate((dot(n, sun) + 0.30) / 1.30) * open;
+    float wrap = saturate((dot(n, sun) + 0.30) / 1.30) * open * f.open;
     // Two highlights shifted along each hair: a pale one toward the tip, a tinted one toward the root.
     float3 h = normalize(v + sun);
     float a = dot(normalize(t + n * 0.10), h), b = dot(normalize(t - n * 0.16), h);
@@ -138,14 +248,17 @@ fragment float4 furFragment(Fragment f [[stage_in]], constant Uniforms &u [[buff
         cover = saturate(edge / max(fwidth(edge), 0.02) + 0.5);
         if (cover < 0.06) discard_fragment();
     }
-    float tint = u.sun.w > 1 ? 0.80 + 0.4 * hair.g : 1;
-    float depth = u.sun.w > 1 ? mix(0.42, 1.12, sqrt(f.height)) : 1;
+    // Under combed hairs the shells are only a soft underlay.
+    bool quiet = u.key.w < 1;
+    float tint = u.sun.w > 1 ? (quiet ? 0.92 + 0.16 * hair.g : 0.80 + 0.4 * hair.g) : 1;
+    float depth = u.sun.w > 1 ? mix(quiet ? 0.80 : 0.42, quiet ? 1.02 : 1.12, sqrt(f.height)) : 1;
     return float4(tone(furLight(f, u, tint * depth), film), cover);
 }
 
 vertex Fragment hairVertex(uint id [[vertex_id]],
                            const device Hair *hairs [[buffer(0)]],
-                           constant Uniforms &u [[buffer(1)]]) {
+                           constant Uniforms &u [[buffer(1)]],
+                           depth2d<float> shadow [[texture(0)]]) {
     Hair v = hairs[id / 5];
     uint corner = id % 5;
     float along = corner < 2 ? 0 : corner < 4 ? 0.67 : 1;
@@ -159,12 +272,13 @@ vertex Fragment hairVertex(uint id [[vertex_id]],
     f.position = u.viewProjection * float4(f.world, 1);
     f.normal = v.normal; f.color = v.color * v.tone; f.strand = tangent;
     f.ao = v.ao; f.gloss = 0; f.height = along;
+    f.open = sunlight(shadow, v.root, v.normal, u, 10, 0.036);
     return f;
 }
 
 fragment float4 hairFragment(Fragment f [[stage_in]], constant Uniforms &u [[buffer(1)]],
                              texture3d<float> film [[texture(1)]]) {
-    return float4(tone(furLight(f, u, mix(0.74, 1.10, f.height)), film), 1);
+    return float4(tone(furLight(f, u, mix(u.gloss.x, 1.08, f.height)), film), 1);
 }
 
 // One surface per eye. The bulge bends the view onto a flat iris behind it.
@@ -173,15 +287,24 @@ fragment float4 eyeFragment(Fragment f [[stage_in]], constant Uniforms &u [[buff
                             texture2d<float> paint [[texture(0)]],
                             texture3d<float> film [[texture(1)]]) {
     constexpr sampler s(filter::linear, mip_filter::linear, max_anisotropy(4));
+    // Work in the resting head with the gaze undone. The iris is painted there.
     float side = f.rest.x < 0 ? -1 : 1;
     float3 mirror = float3(side, 1, 1);
-    float3 p = f.rest * mirror, n = normalize(f.normal) * mirror;
-    float3 v = normalize(u.eye.xyz - f.world) * mirror, sun = u.sun.xyz * mirror;
+    float cy = cos(u.gaze.x * side), sy = sin(u.gaze.x * side), cp = cos(u.gaze.y), sp = sin(u.gaze.y);
+    float3x3 look = float3x3(float3(cy, sy, 0), float3(-sy, cy, 0), float3(0, 0, 1))
+                  * float3x3(float3(1, 0, 0), float3(0, cp, -sp), float3(0, sp, cp));
+    float3 p = f.rest * mirror;
+    float3 world = normalize(f.normal), toEye = normalize(u.eye.xyz - f.world);
+    float3 n = (turn(u.head, world) * mirror) * look;
+    float3 v = (turn(u.head, toEye) * mirror) * look;
+    float3 sun = (turn(u.head, u.sun.xyz) * mirror) * look;
+    float3 q0 = (p - u.ball.xyz) / float3(0.072, 0.058, 0.062);
+    float3 lidded = u.ball.xyz + look * q0 * float3(0.072, 0.058, 0.062);
     float radius = u.ball.w;
 
     float from = distance(p.xz, u.iris.xz) / radius;
     float3 porcelain = float3(0.90, 0.80, 0.71);
-    float corner = smoothstep(0.66, 1.0, abs(p.x - u.ball.x) / 0.072);
+    float corner = smoothstep(0.66, 1.0, abs(lidded.x - u.ball.x) / 0.072);
     porcelain = mix(porcelain, float3(0.66, 0.32, 0.24), 0.62 * corner);
 
     float3 ray = refract(-v, n, 1 / 1.33);
@@ -195,15 +318,19 @@ fragment float4 eyeFragment(Fragment f [[stage_in]], constant Uniforms &u [[buff
     float inside = 1 - smoothstep(0.97, 1.07, max(r, from * 0.93));
     float3 color = mix(porcelain * mix(0.55, 1.0, smoothstep(0.98, 1.16, from)), inner, inside);
 
+    float shut = side > 0 ? u.iris.w : u.hips.w;
+    // The very top only shows while the lid swings down. Give it the lid's brown.
+    color = mix(color, float3(0.30, 0.09, 0.03), shut * smoothstep(0.022, 0.032, lidded.z - u.ball.z));
+
     // The lid shades the top of the ball.
-    float shade = mix(0.55, 1.0, smoothstep(0.034, 0.004, p.z - u.ball.z));
+    float shade = mix(0.55, 1.0, smoothstep(0.034, 0.004, lidded.z - u.ball.z));
     float lit = saturate((dot(n, sun) + 0.35) / 1.35);
-    float3 c = color * shade * (u.key.rgb * lit + sky(n * mirror, u));
+    float3 c = color * shade * (u.key.rgb * lit + sky(world, u));
 
     float3 mirrorRay = reflect(-v, n);
     float fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, v)), 5.0);
     float window = smoothstep(0.955, 0.975, dot(mirrorRay, sun));
-    c += fresnel * sky(mirrorRay * mirror, u) * shade + window * 0.35 * u.key.rgb * shade;
+    c += fresnel * sky(reflect(-toEye, world), u) * shade + window * 0.05 * u.key.rgb * shade;
     // The same small painted catchlight as the film model.
     float2 spark = (f.rest.xz - float2(side * u.iris.x - 0.013, u.iris.z + 0.016));
     float dot_ = length(spark / float2(0.0060, 0.0066));
@@ -221,12 +348,25 @@ vertex Floor floorVertex(uint id [[vertex_id]], constant Uniforms &u [[buffer(1)
 }
 
 fragment float4 floorFragment(Floor f [[stage_in]], constant Uniforms &u [[buffer(1)]],
-                              texture3d<float> film [[texture(1)]]) {
-    float2 p = f.world.xy - float2(0.02, 0.04);
-    float feet = exp(-dot(p / float2(0.24, 0.17), p / float2(0.24, 0.17)));
-    float2 q = f.world.xy + u.sun.xy / u.sun.z * 0.35;
-    float body = exp(-dot(q / float2(0.34, 0.40), q / float2(0.34, 0.40)));
-    float3 c = float3(0.98, 0.90, 0.84) * (1 - 0.62 * feet) * (1 - 0.35 * body);
+                              texture3d<float> film [[texture(1)]],
+                              depth2d<float> shadow [[texture(2)]]) {
+    // Each foot darkens the ground as it lands. The body leaves a wider, softer shade.
+    float feet = 0;
+    for (int i = 0; i < 2; i++) {
+        float4 foot = i ? u.footR : u.footL;
+        float up = max(0.0, foot.z);
+        float2 size = float2(0.075, 0.115) * (1 + up * 4);
+        float2 d = (f.world.xy - foot.xy - float2(0, 0.03)) / size;
+        feet = max(feet, exp(-dot(d, d)) * exp(-up * 9));
+    }
+    float rise = max(0.0, u.hips.z);
+    float2 q = (f.world.xy - u.hips.xy + u.sun.xy / u.sun.z * rise * 0.8) / (0.30 + rise * 0.25);
+    float body = exp(-dot(q, q)) * exp(-rise * 1.1);
+    float3 c = float3(0.98, 0.90, 0.84) * (1 - 0.55 * feet) * (1 - 0.30 * body);
+    c *= mix(0.72, 1.0, sunlight(shadow, f.world, float3(0), u, 20, 0.05)) * float3(1.55, 1.52, 1.50);
+    // Faint bands slide past, so his speed can be read.
+    float band = abs(fract((f.world.y - u.gaze.z) * 0.8) - 0.5);
+    c *= 1 - 0.07 * smoothstep(0.02, 0.0, band - 0.03 - fwidth(f.world.y)) * step(0.001, abs(u.gaze.w));
     float fade = smoothstep(2.0, 9.0, distance(f.world, u.eye.xyz));
     return float4(tone(mix(c, float3(0.90, 0.84, 0.81), fade), film), 1);
 }

@@ -1,5 +1,7 @@
 # Ottie | iPhone coat and eye test
 
+**This page records the approved still coat.** The [moving version](ottie-film-rig.md) came later and replaces its timings and app controls.
+
 Tested on Din's iPhone 17 Pro (A19 Pro, iOS 27.2.1) on 21 December 2026 at 1206 × 2622 with 4x antialiasing. The [film character](ottie-film.md) is affordable on this phone. A second coat, made after Din asked for longer fur and truer color, looks closer to the film and costs less than the first.
 
 ![Film render, first phone coat and combed phone coat](../../Art/Review/Ottie-Phone/Face.png)
@@ -66,7 +68,7 @@ The [exporter](../../Art/Tools/export_ottie_phone.py) writes light meshes to `.w
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-"$B" --factory-startup -b Art/Characters/Ottie.blend --python-exit-code 1 -P Art/Tools/export_ottie_phone.py
+"$B" --factory-startup -b Art/Characters/Ottie-Film-Animation.blend --python-exit-code 1 -P Art/Tools/export_ottie_phone.py
 cd Art/PhoneTest
 xcodegen
 xcodebuild -project OttiePhone.xcodeproj -scheme OttiePhone -configuration Release -destination 'generic/platform=iOS' -derivedDataPath ../../.work/phone/build DEVELOPMENT_TEAM="$TEAM" build

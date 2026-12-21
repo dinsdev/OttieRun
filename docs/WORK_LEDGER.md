@@ -698,3 +698,14 @@ Din reviewed the combed coat and said, "It looks nice now!" The rig comes next, 
 - Known coat gaps, for later tuning: light face browns, a weak back light and an orange step at the wrists. See the [coat review](reviews/ottie-phone.md).
 
 Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
+
+## 2026-12-21 | Film Ottie rigged, moving and on the iPhone
+
+Din asked to finish the Ottie redesign completely and make sure he looks amazing on the iPhone, then look at the grove. The [review](reviews/ottie-film-rig.md) has the phone movie, comparisons with the film renders and all measurements.
+
+- Built a separate [rig](../Art/Characters/Ottie-Film-Rig.blend) and [animation file](../Art/Characters/Ottie-Film-Animation.blend). The approved Storybook weights and keys carry over by data. Per-frame corrections lift the longer toes and move the fuller hands clear of the glasses and cheek. The Storybook files are unchanged.
+- The phone app now moves him with one skeleton, facial shapes, live soft shadows and shade averaged over seven poses. The chase view costs 2.12 ms at full clock on the iPhone 17 Pro, up from 0.66 for the still.
+- Two early soak runs recorded no frames. The app was probably in the background, since the phone was in use. A later run held 60 fps with 6 late frames out of 7,200, then stopped reporting after two minutes. The five minute run is still open.
+- Toe and nape creases are counted, not limited. Props are not in the phone app. Older iPhones and Unity are untested.
+
+**Resume** with Din's review of the [phone movie](../Art/Review/Ottie-Phone/Actions.mp4) and the app on the phone. Then return to the grove at the Phase 2B [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
