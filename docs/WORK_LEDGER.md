@@ -685,3 +685,16 @@ Din asked to improve the phone coat before rigging. It now draws full length fil
 The recommended coat takes 0.66 ms in chase and 4.30 ms in the face view, down from 0.97 and 7.91. Five minutes of chase had 2 late frames out of 18,000. One live face run had 44 late frames in a minute. Its repeat had none. The phone seems to slow its GPU to fit the frame, so close views need a recheck in Unity.
 
 **Resume** with Din's review of the coat, then the rig on one skinned base mesh with bone data stored per hair. Older iPhones are untested. Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
+
+## 2026-12-21 | iPhone coat approved
+
+Din reviewed the combed coat and said, "It looks nice now!" The rig comes next, in a fresh conversation.
+
+**Resume** by rigging the film character in [Ottie.blend](../Art/Characters/Ottie.blend) as a separate copy. No work on it has started.
+
+- Skin one base mesh. The phone shells grow from it, and each combed hair needs the bones at its root.
+- [Ottie-Rig.blend](../Art/Characters/Ottie-Rig.blend) and [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) hold the Storybook rig and actions. Use them as references and keep them unchanged. The [posing guide](reviews/ottie-rig.md) explains the controls.
+- After the rig, move the eleven actions across and check them on the new body.
+- Known coat gaps, for later tuning: light face browns, a weak back light and an orange step at the wrists. See the [coat review](reviews/ottie-phone.md).
+
+Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
