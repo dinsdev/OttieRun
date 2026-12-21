@@ -1,5 +1,7 @@
 # Ottie | Feet-first slide
 
+[Watch the slide](../../Art/Review/Ottie/Slide.mp4) at full speed. The half-speed front view starts at 1.60 seconds. With the bar hidden, watch Ottie's expression change as his feet come forward. His right heel takes the first step at 4.20. The three-quarter view returns at 4.80 for the last half-speed pass. Pause at 6.87 to see the gap above the glasses.
+
 [Watch the short loop](../../Art/Review/Ottie/Slide-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The Blender preview loops **734 through 829** at 60 fps. Ottie pushes off his right toes, leads with his left heel and leans back under the green bar. His right foot takes the first running step out.
 
 ![Ottie grins under the bar with both heels on the ground at frame 796](../../Art/Review/Ottie/Slide.png)
@@ -61,6 +63,7 @@ The [slide checker](../../Art/Tools/check_ottie_slide.py) measures sliding heels
 | Appearance | The smallest mesh margin across the four cameras was 6.85%. At 14 degrees above horizontal, at least 45.8% of the sightlines to each loaded running heel reached the heel region before hair. |
 | Earlier animation | All 21 prior actions matched their source keys and handles. Controls, deform matrices and camera assignments matched across frames 1 through 733. A fresh build from the separate rig reproduced all 22 actions and the full timeline through 830. |
 | Short loop | All 48 poses in the 480 by 480 WebP matched their three-quarter renders and timestamps. The loop lasts 1,600 ms at 30 fps. |
+| Slide movie | All 480 poses and timestamps matched at 60 fps. The 1280 by 1280 movie has 96 frames at full speed followed by 192 frames per half-speed view. |
 
 ## Rebuild a draft
 

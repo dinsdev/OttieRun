@@ -307,3 +307,11 @@ Run, Idle and Ready, both dodges, Jump and Landing, and Slide passed their [chec
 Jump and Slide now share the [replay tools](reviews/ottie-slide.md#make-and-check-the-replays). On a short fixture, both movie layouts and the WebP matched the prior Jump encoder byte for byte. The frame check rejected a deliberately shifted sequence.
 
 **Resume** after the 192 front renders with `review_ottie_slide.py slide`. Run `contacts` after the 384 renders per side and rear view. Check the moving marks, both movies, pose sheet and earlier renderers before handoff.
+
+### Slide | Motion preview
+
+Made the [eight-second movie](../Art/Review/Ottie/Slide.mp4) from 192 three-quarter and 192 front renders. The full-speed pass lasts 1.60 seconds. Both half-speed passes use fresh half-frame poses. Left the bar out of the front view to show the face and both soles. Inspected the cuts, heel contacts, lean, expression and recovery.
+
+The [movie checks](reviews/ottie-slide.md#make-and-check-the-replays) matched all 480 poses and timestamps at 60 fps. At 192 pixels square, the largest root mean square error was 0.646 grayscale levels out of 255. The copied file decoded without errors.
+
+**Resume** with the profile and chase renders. Check the orange marks against the 8 m/s ground speed, then run `review_ottie_slide.py contacts`. Compare the earlier renderers to their movies before handoff.

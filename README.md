@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [feet-first slide](docs/reviews/ottie-slide.md). Ottie leads with his left heel, leans back [under the practice bar](Art/Review/Ottie/Slide.png) and takes the first running step on his right.
+[Watch Ottie slide feet first](Art/Review/Ottie/Slide.mp4) at full and half speed. He leads with his left heel, leans back [under the practice bar](Art/Review/Ottie/Slide.png) and takes the first running step on his right. Open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [slide loop](docs/reviews/ottie-slide.md).
 
 ![Ottie slides feet first under the bar and returns to his running stride](Art/Review/Ottie/Slide-loop.webp)
 
