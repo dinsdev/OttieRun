@@ -639,3 +639,15 @@ Resumed after `afe47d4` and finished the [eight-second camera pass](../Art/Revie
 Repeated the [input checks](PHASES.md#grove-checks), neutral Ottie check, 2A media check and [saved scene and review checks](reviews/phase-2.md#reopen-and-reproduce-2b) in Blender 5.2.2 LTS. The character files, approved references and 2A media are unchanged. Ruff and formatting checks passed for 59 tools. Checked local links and shell examples. The [scene](../Art/World/Grove.blend) at `6c375cb` and [stills](../Art/Review/Grove/2B/) at `0bedc5d` are unchanged. The temporary renders are no longer needed.
 
 **Resume** with Din's [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape). Acceptance is pending. Use `Build Phase 2B` for revisions. After approval, use `Build Phase 2C` in a fresh chat for the [forest asset library](PHASES.md#phase-2c). Reopen the saved scene and repeat the 2B checks before placing scenery. Keep the 30 mm camera, three lane centers, 16 m ground sections and linked neutral Ottie. No 2C or Unity work started.
+
+## 2026-12-21 | Ottie film character study ready for review
+
+Din asked how to make Ottie more realistic and chose the film character direction, keeping the approved proportions. This is a side study outside the numbered phases. Built the [study](reviews/ottie-film-study.md) in a separate [Blender file](../Art/Characters/Ottie-Film-Study.blend) with its own [script](../Art/Tools/study_ottie_film.py). It covers the eyes, nose, whiskers and right hind paw.
+
+Moved the paw from left to right because the tail hides the left one from the chase camera. Kept one painted catchlight per eye after the portrait looked dull without it. Used four toes to match the pads on the Storybook v2 sheet.
+
+The clearance, ground contact and rebuild checks passed. Checksums of all four files in the approved character set match their values from before the study.
+
+Found while comparing soles: the approved feet have a jagged brown patch in the middle of each sole, where the texture closes. Left as is because the model is approved.
+
+**Resume** with Din's review of the study. Rig, skin and actions are untouched. Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
