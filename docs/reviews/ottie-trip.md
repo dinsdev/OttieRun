@@ -1,11 +1,11 @@
 # Ottie | Trip and recovery
 
-Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The preview loops **831 through 926** at 60 fps. Watch the right foot twice. The left toes catch the green bar between those two steps.
+[Watch the short loop](../../Art/Review/Ottie/Trip-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The preview loops **831 through 926** at 60 fps. Watch the right foot twice. The left toes catch the green bar between those two steps.
 
 ## What to watch
 
 1. **The missed step.** Starting at 861, follow the right foot from heel to toe. At 865 the left foot clips the bar. It swings back instead of reaching the ground.
-2. **The catch.** The right heel lands again at 875. Ottie pitches forward, throws his paws out and squeezes his eyes shut. Follow the tail as his knees bend.
+2. **The catch.** The [right heel reaches forward](../../Art/Review/Ottie/Trip.png) at 873 and lands again at 875. Ottie pitches forward, throws his paws out and squeezes his eyes shut. Follow the tail as his knees bend.
 3. **The scramble.** At 882 the left heel finally lands. Watch the spacing of the next four steps widen as the head comes back up and the grin returns.
 
 ## Play and edit

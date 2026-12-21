@@ -355,3 +355,9 @@ Saved [Trip and Recovery](reviews/ottie-trip.md#play-and-edit) after Slide in [O
 The [trip checks](reviews/ottie-trip.md#verification) passed on the draft. Adjusted the ankle arcs to keep both skinning modes clear through the quick knee bends. All nine footfalls matched their orange marks within 0.002 mm. Moving the left target 3 mm in memory made the check fail at 882. The saved file matches the checked draft byte for byte. Compared with the input at `1a8db47`, all 22 earlier actions retained their keys, handles and ranges. The five earlier tracks, 33 markers, controls, deform matrices and cameras matched through 830. All five preview selections passed after reopening. The neutral model, USDZ and separate rig are unchanged.
 
 **Resume** with the [render and replay checks](reviews/ottie-trip.md#render-the-views). Compare the snag and catch in the side and rear views. Leave the tag reaction for the next request.
+
+### Trip | First playback
+
+The [actions](reviews/ottie-trip.md) are at `12a3079`. Rendered [frame 873](../Art/Review/Ottie/Trip.png) at 1280 pixels with 36 samples. The [short loop](../Art/Review/Ottie/Trip-loop.webp) uses every other frame of a 768 pixel render at 60 fps. It plays for 1.60 seconds. Compared all 48 decoded frames with the source. The largest grayscale error was 0.753 levels RMS out of 255 at 192 pixels. The bar passes behind the left foot before the right heel lands. The short steps settle back to the normal gait.
+
+**Resume** with the front, side and rear views. Keep the native 60 fps renders separate from half and quarter frame renders so the timing checks can detect a missing frame in either set.
