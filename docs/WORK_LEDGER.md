@@ -495,3 +495,11 @@ Din approved [the glade, tunnel and all three transition images](reviews/phase-2
 The [timing review](#tag--motion-review-in-progress) is at `d4ca90b`. Finished the 360 full-size orbit renders. All 180 whole poses matched the same frames in the draft more closely than their neighbors. Inspected the shoulder dip, raised paws, braking steps, gaze, grip and final head tilt. The full [three-second preview](../Art/Review/Ottie/Tag-loop.webp) replaced the timing copy. All 90 frames and timestamps matched over 3,000 ms. Peak RMS error was 0.654 grayscale levels out of 255 or less at 192 pixels square.
 
 **Resume Phase 1** with the `front` close-ups and both fixed cameras. Use the [Tag render ranges and replay checks](reviews/ottie-tag.md#render-the-views). Rebuild the [reel](reviews/phase-1.md#rebuild-the-reel) after the full Tag movie passes. Keep the [Phase 2 handoff](#2026-12-21--blender-references-approved) separate.
+
+### Tag | Full movie and Phase 1 reel
+
+The final loop is at `8153e90`. Finished both 1280-pixel camera passes with 36 Cycles samples and a distinct pose every half frame. The [Tag movie](../Art/Review/Ottie/Tag.mp4) passed all 900 pose and timestamp comparisons at 60 fps. The maximum RMS error was below 0.668 grayscale levels out of 255 at 192 pixels square. Confirmed the cut to the second close-up at frame 978. The [still](../Art/Review/Ottie/Tag.png) matches `.work/tag/front/0275.png` at 1065, one frame before release. Use the [render commands](reviews/ottie-tag.md#render-the-views), then run the [replay check](reviews/ottie-tag.md#make-and-check-the-replays) with `tag`.
+
+Rebuilt the [Phase 1 reel](reviews/phase-1.md#rebuild-the-reel) from the full movie. All 1,180 frames and timestamps passed at 60 fps. Peak error was below 0.688 grayscale levels RMS. Both movies and the still decoded without errors. Inspected the cuts and expressions in the finished files.
+
+**Resume Phase 1** with the fixed `profile` and `chase` shots in `.work/tag/`. Render through 720 in each, run the replay check with `contacts`, inspect all 16 poses, and update the review and final handoff. Acceptance remains with Din.

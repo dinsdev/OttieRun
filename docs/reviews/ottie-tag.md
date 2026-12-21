@@ -8,7 +8,7 @@
 
 1. **The tap.** Follow the right shoulder from 946 to 949. It drops as the left foot takes his weight. The eyes squeeze shut, then both paws spring up. The tail bounces behind him.
 2. **The look back.** Watch his eyes move first at 970. His right foot steps out to finish the turn at 977. He looks over that shoulder, glances down, then starts to grin.
-3. **The nudge.** His right mitten finds the temple at 1047. The glasses rise at 1056. Watch him let go at 1066 and tip his head toward Luna at 1092. Compare his [two-paw adjustment in Ready](ottie-ready.md).
+3. **The nudge.** His right mitten finds the temple at 1047. The glasses reach their high point at 1056. He opens his eyes [just before he lets go](../../Art/Review/Ottie/Tag.png) at 1066 and tips his head toward Luna at 1092. Compare his [two-paw adjustment in Ready](ottie-ready.md).
 
 ## Play and edit
 
@@ -46,7 +46,7 @@ The [Tag checker](../../Art/Tools/check_ottie_tag.py) tests the right shoulder, 
 | Glasses | 77 quarter-frame samples per skinning method from 1047 through 1066. The right mitten stayed within 0.65 mm of the temple without crossing it. Both rose 8.4 mm. |
 | Coat | All 405,399 strands followed the skin through the 180 frames. The largest anchor error was below 0.001 mm. |
 | Framing | The tightest full-body mesh margin was 6.67%. Features above 65 cm had at least 5.38% clearance in the close-ups. At least 49.9% of the rays to each loaded heel reached it before adding the fur. |
-| Timing movie | 768 by 768. All 900 poses and timestamps matched at 60 fps. The half-speed views repeat each whole frame twice until the half-frame renders finish. |
+| Tag movie | 1280 by 1280. All 900 poses and timestamps matched at 60 fps, with 180 frames at running speed and 360 for each half-speed pass. |
 | Short preview | 480 by 480. All 90 poses and timestamps matched over 3,000 ms. The preview repeats with a cut. |
 
 Run the seven checks from the repository root with Blender 5.2.2 LTS. Each one opens the saved animation in a fresh background session. Test edits stay in memory.
@@ -97,7 +97,7 @@ done
 )
 ```
 
-Append first and last output numbers to restrict a render. For example, `-- tag 65 65` renders the raised paws at frame 960 to `.work/tag/tag/0065.png`.
+Append first and last output numbers to restrict a render. For example, `-- front 275 275` renders the [still](../../Art/Review/Ottie/Tag.png) at scene frame 1065 to `.work/tag/front/0275.png`. Use `-- tag 65 65` for the raised paws at frame 960.
 
 ### Make and check the replays
 

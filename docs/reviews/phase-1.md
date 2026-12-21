@@ -6,7 +6,7 @@
 
 [Watch all eleven actions](../../Art/Review/Ottie/Phase-1.mp4) in just under 20 seconds. Watch both paws push the glasses up in Ready, then look for the one-paw gesture at the end. The reel cuts between Blender studies at 60 fps. The practice bars and timing belong to the animation review.
 
-Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for the [tag reaction](ottie-tag.md). A tap on the right shoulder interrupts the run. In the [close-up replay](../../Art/Review/Ottie/Tag.mp4), watch the eyes lead the turn.
+Open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space for the [tag reaction](ottie-tag.md). A tap on the right shoulder interrupts the run. In the [close-up replay](../../Art/Review/Ottie/Tag.mp4), watch the eyes lead the turn and the [right mitten touch the glasses](../../Art/Review/Ottie/Tag.png).
 
 To play an earlier preview, set **Start** and **End** in the Timeline preview range, jump to the first frame and press Space. All seven previews play at 60 fps. The first six repeat. Tag ends on a held grin and cuts back to the run when the preview repeats.
 

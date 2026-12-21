@@ -8,9 +8,9 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-[Watch all eleven Phase 1 actions](Art/Review/Ottie/Phase-1.mp4) in under 20 seconds. The reel starts with Ottie straightening his glasses with both paws. See how he does it when he's been caught.
+[Watch all eleven Phase 1 actions](Art/Review/Ottie/Phase-1.mp4) in under 20 seconds. Near the start, Ottie straightens his glasses with both paws. Compare that with the [one-paw adjustment](Art/Review/Ottie/Tag.png) when he's been caught.
 
-[Watch the tag](Art/Review/Ottie/Tag.mp4) at full and half speed or open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [three-second preview](docs/reviews/ottie-tag.md). A tap on the shoulder stops Ottie in his tracks. He looks back, grins and pushes his glasses up with one paw.
+[Watch the tag](Art/Review/Ottie/Tag.mp4) at full and half speed or open [Ottie-Animation.blend](Art/Characters/Ottie-Animation.blend) and press Space for the [three-second preview](docs/reviews/ottie-tag.md). Ottie's right shoulder dips, his paws fly up and his tail bounces. His eyes lead the turn into a sheepish grin.
 
 ![Ottie startles, brakes and straightens his glasses](Art/Review/Ottie/Tag-loop.webp)
 
