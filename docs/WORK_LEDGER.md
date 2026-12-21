@@ -520,3 +520,13 @@ The full [movie and still](reviews/ottie-tag.md) are at `44f81b0`. Finished the 
 Din approved the full [Phase 1 delivery](reviews/phase-1.md) at `5f23077`, including Ottie's model, rig, skinning and all eleven actions. Recorded acceptance for all nine [Phase 1 tasks](TASKS.md). No asset changes.
 
 **Resume in a fresh conversation with `Build Phase 2`.** Start at [step 1](PHASES.md#phase-2) with the [five approved grove references](reviews/phase-2.md#approved-blender-references). Link the [neutral Ottie collection](reviews/phase-1.md#measurements-for-the-grove) for scale. Check all three lanes from the portrait camera, especially at the bright tunnel exit. Review the blockout with Din before detailing.
+
+## 2026-12-21 | Six Blender milestones for the grove
+
+Din wants one chat per milestone. The [six commands](PHASES.md#phase-2) supersede the earlier `Build Phase 2` handoff. The [project instructions](../AGENTS.md) route each command to its own inputs, review and finish checks. Phase 1 and the five images remain approved. All six Blender milestones are [planned](TASKS.md). No grove scene or Unity project has been created.
+
+Keep the camera and trail dimensions in the [grove brief](PLAN.md#grove) as starting values. Use the Phase 1 practice bars to size the first obstacles in 2E. Verify actual movement in Phase 3.
+
+Checked the six command links, finish criteria and tracker rows. Parsed the local Markdown links, section targets and shell examples. Ran the [input checks](PHASES.md#grove-checks) against the approved model and five images. A fresh read of the repository identified 2A's inputs, deliverables and stopping point without the planning chat. Blender verification remains part of 2A.
+
+**Resume with `Build Phase 2A`** in a fresh chat. Run the [grove checks](PHASES.md#grove-checks), link the neutral Ottie collection and create `Art/World/Grove.blend` using the [five approved views](reviews/phase-2.md#approved-blender-references). Stop at the [blockout and camera review](PHASES.md#phase-2a) before ground detailing.

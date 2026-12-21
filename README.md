@@ -8,7 +8,9 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-Din approved [Phase 1](docs/reviews/phase-1.md) on 21 December 2026. [Phase 2](docs/PHASES.md#phase-2) resumes with the Blender blockout of the grove using the [five approved references](docs/reviews/phase-2.md#approved-blender-references).
+Din approved [Phase 1](docs/reviews/phase-1.md) and the [five grove references](docs/reviews/phase-2.md#approved-blender-references) on 21 December 2026. The [build guide](docs/PHASES.md#phase-2) divides the Blender forest into six milestones, one per chat.
+
+Start the grove with **`Build Phase 2A`** in a fresh chat to [block out the trail and test the camera](docs/PHASES.md#phase-2a). The [task tracker](docs/TASKS.md) lists the next command after each review.
 
 [Watch all eleven Phase 1 actions](Art/Review/Ottie/Phase-1.mp4) in under 20 seconds. Near the start, Ottie straightens his glasses with both paws. Compare that with the [one-paw adjustment](Art/Review/Ottie/Tag.png) when he's been caught.
 

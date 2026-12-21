@@ -5,7 +5,7 @@ The [product brief](PRD.md) records Din's choices. The numbers below are startin
 ## Order of work
 
 1. [Finish Ottie in Blender](PHASES.md#phase-1). Review the neutral model from every side, then rig, skin and animate him. Check the movement from the side and at gameplay size from behind.
-2. [Build the forest](PHASES.md#phase-2) in a separate conversation. Use the measured character to judge scale and the three-lane sightlines in Blender. Review the connected trail before starting gameplay.
+2. [Build the forest](PHASES.md#phase-2) in six Blender milestones, one chat each. Start with [2A](PHASES.md#phase-2a) for scale and camera framing. Review the connected trail in [2F](PHASES.md#phase-2f) before starting gameplay.
 3. [Prototype movement](PHASES.md#phase-3) in Unity, then [build the endless loop](PHASES.md#phase-4). Use the prototype to test reaction times and clearances. Keep the art modular so individual hazards can be resized without rebuilding the grove.
 4. [Finish Luna and integrate both characters in Unity](PHASES.md#phase-5), then [integrate the forest and verify on iPhone](PHASES.md#phase-6).
 
@@ -54,9 +54,15 @@ Preserve the neutral model as the scale reference. In a separate working copy, [
 
 ### Grove
 
-Build `Art/World/Grove.blend` around a linked, static Ottie. Start with the proposed two meters between lane centers and twelve meters of clear sight. Lay out a sunlit glade, a root tunnel and a second clearing using interchangeable sections. Keep obstacles separate from the ground so they can be rearranged. Store the portrait camera and measured join points alongside the meshes.
+Use the [five approved images](reviews/phase-2.md#approved-blender-references) as five positions on one trail in `Art/World/Grove.blend`. Link the [neutral Ottie collection](reviews/phase-1.md#measurements-for-the-grove) for scale. His height including fur is about 1.195 m. Keep the model at its original scale with the soles at Z = 0, forward along −Y and +Z up.
 
-Use oversized bell-shaped mushroom caps outside the path as the scale cue. Thick roots high overhead frame a long, bright opening. Only low horizontal branches have a hanging leaf fringe. Paint moss in cool masses against warm ground. Put grass and the strongest bark detail at the margins. Test a shadowed root tunnel and a sunlit clearing with identical hazards. Use painted gradients, simple lighting and a small grounded shadow. Omit particle systems and animated light effects.
+Start [2A](PHASES.md#phase-2a) with a 6 m wide trail, 2 m between lane centers and 12 m of clear sight. Try 64 m of travel, eight seconds at 8 m/s, with enough scenery beyond the last view to hide the end. In the 9:16 frame, aim for Ottie to occupy about a fifth of the height with his feet about 86% down. Test a gentle sideways camera follow if the outside lanes crop him. These are starting values. Record the settings that keep the route clear.
+
+In [2B](PHASES.md#phase-2b), give the ground sections matching edges and measured join points. In [2C](PHASES.md#phase-2c), keep editable sources and instance the scenery. Oversized red caps set the scale. Thick roots overhead frame a bright opening. Place the blue bells and curled fern so they pass the camera as the last red cap slips out of view.
+
+In [2D](PHASES.md#phase-2d), finish one patch of Strawberry Glade, then the Root Cathedral and their transitions. Paint moss in cool masses against warm ground. Put grass and the strongest bark detail at the margins. Use painted gradients, simple lighting and a small grounded shadow. Omit particle systems and animated light effects.
+
+In [2E](PHASES.md#phase-2e), reserve hanging leaf fringes for low branches. Keep obstacles separate from the ground and test identical placements in sun and shade. In [2F](PHASES.md#phase-2f), check all joins and sightlines in the complete grove. Hand off the saved camera, measurements and review renders to the Unity prototype. Timed collision tests belong to Phase 3.
 
 ### Luna and motion
 

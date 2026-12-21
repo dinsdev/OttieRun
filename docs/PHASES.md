@@ -3,13 +3,18 @@
 | Command | Assignment | Review deliverable | Prerequisites |
 | --- | --- | --- | --- |
 | [Build Phase 1](#phase-1) | Model, rig and animate Ottie in Blender | Neutral model, character sheet, rigged copy and motion previews | [Brief](PRD.md), [portrait](RESEARCH.md#source-portrait) |
-| [Build Phase 2](#phase-2) | Design and model the forest in Blender | Editable `Grove.blend`, modular scenery, obstacles and trail views | [Phase 1](#phase-1) model and scale |
-| [Build Phase 3](#phase-3) | Prototype movement in Unity | Playable obstacle sequence and input tests | [Phase 1](#phase-1) scale, [Phase 2](#phase-2) dimensions and framing |
+| [Build Phase 2A](#phase-2a) | Blockout and camera | `Grove.blend`, five portrait views, lane comparisons and rough travel preview | [Ottie's scale](reviews/phase-1.md#measurements-for-the-grove), [five approved references](reviews/phase-2.md#approved-blender-references) |
+| [Build Phase 2B](#phase-2b) | Ground and landscape | Joined trail sections, moss banks and ground studies | [2A](#phase-2a) layout and camera |
+| [Build Phase 2C](#phase-2c) | Forest asset library | Editable scenery, asset sheet and sample glade and tunnel | [2B](#phase-2b) terrain and joins |
+| [Build Phase 2D](#phase-2d) | Materials and lighting | Finished glade and tunnel studies with both transitions | [2C](#phase-2c) scenery and samples |
+| [Build Phase 2E](#phase-2e) | Gameplay obstacles | Movable trunk, log and branch with measured sightlines | [2D](#phase-2d) lighting, [jump](reviews/ottie-jump.md#timing-for-integration) and [slide](reviews/ottie-slide.md#timing-for-integration) studies |
+| [Build Phase 2F](#phase-2f) | Assembly and verification | Complete `Grove.blend`, overview, phone views, travel movie and measurements | [2A](#phase-2a) through [2E](#phase-2e) |
+| [Build Phase 3](#phase-3) | Prototype movement in Unity | Playable obstacle sequence and input tests | [Phase 1](#phase-1) scale, [Phase 2F](#phase-2f) dimensions and framing |
 | [Build Phase 4](#phase-4) | Complete the endless game loop | Repeatable runs, chase, scoring and retry | [Phase 3](#phase-3) controller and hazards |
 | [Build Phase 5](#phase-5) | Model, rig and animate Luna, then integrate both characters | Blender rigs, Unity clips and motion review | [Phase 1](#phase-1) Ottie, [Phase 4](#phase-4) timing |
-| [Build Phase 6](#phase-6) | Integrate the grove and verify on iPhone | Local iPhone build, video and device report | [Phase 2](#phase-2) grove, [Phase 4](#phase-4) loop, [Phase 5](#phase-5) actors |
+| [Build Phase 6](#phase-6) | Integrate the grove and verify on iPhone | Local iPhone build, video and device report | [Phase 2F](#phase-2f) grove, [Phase 4](#phase-4) loop, [Phase 5](#phase-5) actors |
 
-Run one requested phase at a time. Give Phases 1 and 2 separate conversations. Stop after each for Din's review. Unity work begins in Phase 3.
+Run one requested phase or lettered milestone per chat. Stop after each for Din's review. Unity work begins in Phase 3.
 
 Start at the repository root. Read the [tasks](TASKS.md) and latest [handoff](WORK_LEDGER.md). Check the listed inputs and rerun relevant [checks](#checks). Mark work in progress. Review the output, record evidence and limitations, then commit the verified checkpoint. Leave acceptance to Din.
 
@@ -39,19 +44,65 @@ Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-An
 
 ## Phase 2
 
-**Build Phase 2** is a separate Blender conversation for the world. Use [Din's five approved Blender references](reviews/phase-2.md#approved-blender-references), [the grove brief](PLAN.md#grove), [path readability notes](RESEARCH.md#making-a-magical-place-legible), the Phase 1 measurements and `Art/Characters/Ottie.blend`. Link Ottie into a preview collection as a scale reference only. Keep the character source unchanged.
+Build one continuous Blender world in six milestones. Each command above stands alone in a fresh chat. For every letter, read the [grove brief](PLAN.md#grove), [readability notes](RESEARCH.md#making-a-magical-place-legible) and [Phase 2 review](reviews/phase-2.md). Follow the five approved images in trail order. Use the [grove checks](#grove-checks) before and after the requested work.
 
-1. Block out a three-lane trail at Ottie's scale. Compare open glade and shaded root tunnel compositions with Din from a portrait camera before detailing. Check the view from all three lanes.
-2. Model and texture reusable ground sections, trees, arching roots, mushrooms, bushes and background canopy. Make the standing trunk, fallen log and low branch independently placeable. Keep decorative foliage out of the playable corridor.
-3. Assemble a continuous glade, tunnel and return to daylight. Save the modular pieces and assembled scene with consistent origins, dimensions and join points. Render an overview and phone-size trail views in sun and shade, including grayscale comparisons. Record camera settings, section lengths, lane spacing, obstacle heights and clearances.
+Create `Art/World/Grove.blend` in 2A and continue from that editable scene in each later chat. Preserve the Phase 1 sources. Save review media under `Art/Review/Grove/` by milestone and link it from [the review](reviews/phase-2.md) with reproduction commands, measurements and limitations. Update the [tracker](TASKS.md) and [ledger](WORK_LEDGER.md). Return the review, local commit ID and next command. If blocked, give the same command and identify the missing input and owning milestone.
 
-**Review** the editable `Art/World/Grove.blend`, modular asset list and renders together in `docs/reviews/phase-2.md`. Include the linked source path and any supporting texture files.
+### Phase 2A
 
-**Finish when** the scene reopens with all dependencies, both transitions meet without visible seams and each hazard can be moved independently. Confirm that the three routes and required moves read from the intended camera in both lighting conditions. Check the proposed [sight distance](PLAN.md#fair-endless-ground) in the static scene. Save any unresolved movement questions for Phase 3. Stop for Din's world review before creating a Unity project.
+**Build Phase 2A | Blockout and camera.** Start from [neutral Ottie](../Art/Characters/Ottie.blend), [his measurements](reviews/phase-1.md#measurements-for-the-grove) and the [five approved views](reviews/phase-2.md#approved-blender-references). Link only the static `Ottie` collection for scale. Exclude `Studio`.
+
+1. Lay out a straight 6 m trail with lane centers at X = −2, 0 and +2 m. Start with 64 m of travel and scenery beyond. Mark the five camera positions on that path.
+2. Block in the banks, mushroom groups, canopy and high roots with simple shapes and broad light and shade. Carry the same landmarks through the [transitions](reviews/phase-2.md#trail-transitions).
+3. Set one 9:16 chase camera. Compare centered framing with gentle lateral follow in the outside lanes. Keep the lens and height consistent along the trail. Put a temporary marker in each lane 12 m ahead to check the view, especially at the bright exit.
+
+**Review** five center-lane portraits, left and right lane comparisons and a rough camera pass at 8 m/s. Record the camera settings and distances along the path.
+
+**Finish when** the scene reopens with Ottie at scale and all five views come from the same trail. From each lane, Ottie stays fully in frame and all three markers remain visible. Stop for Din's composition review before detailing.
+
+### Phase 2B
+
+**Build Phase 2B | Ground and landscape.** Use the [2A](#phase-2a) camera and layout. Divide the trail into reusable sections with measured origins and join points. Shape the rolling banks and distant terrain. Paint the honey earth and two subtle worn seams across section boundaries.
+
+**Review** a top view with section lengths, close views of the joins and phone views of the ground in sun, shade and at the exit.
+
+**Finish when** adjacent pieces align without gaps, steps or texture breaks, the three lanes keep their spacing and both worn seams can be followed through the joins. Keep the banks outside the playable surface.
+
+### Phase 2C
+
+**Build Phase 2C | Forest asset library.** Place editable scenery on the [2B](#phase-2b) ground. Start with a representative patch of Strawberry Glade, then build a Root Cathedral sample. Model trees, twisting root arches, spotted red caps, blue bells, moss, bushes, ferns, clover, daisies and background canopy. Vary the prominent silhouettes and instance reusable pieces.
+
+**Review** an asset sheet with names, dimensions and origins, plus glade and tunnel views from the saved camera.
+
+**Finish when** each family has an editable source, instances can be placed independently and the two sample layouts frame all three lanes without foliage intruding on the path. Keep the high decorative arches distinct from the low branch planned for 2E.
+
+### Phase 2D
+
+**Build Phase 2D | Materials and lighting.** Finish the [2C](#phase-2c) glade sample first. Use it to judge the tunnel and [both transitions](reviews/phase-2.md#trail-transitions). Paint bark, moss and foliage gradients. Balance warm earth and soft sunlight against jade shade. Keep Ottie's contact shadow small and the clearing visible through the arches.
+
+**Review** matched color and grayscale phone views at the five saved positions alongside the approved images. Record supporting textures and lighting settings.
+
+**Finish when** every texture resolves on reopen, Ottie's silhouette separates from the ground and both lane seams survive the darkest arch and brightest exit. Inspect the approach and first arch together for continuity of light and landmarks.
+
+### Phase 2E
+
+**Build Phase 2E | Gameplay obstacles.** In the [2D](#phase-2d) scene, make a one-lane standing trunk, a fallen log with a pale cut end and a low branch with a leaf fringe and clear opening beneath. Start with the [42 cm jump bar height](reviews/ottie-jump.md#timing-for-integration) and [98 cm slide clearance](reviews/ottie-slide.md#timing-for-integration). Keep all three separate from the ground and scenery.
+
+**Review** the measured shapes and gaps, plus the same hazard placements from all three lanes in sun and shade. Include the bright exit and compare color with grayscale at [12 m](PLAN.md#fair-endless-ground).
+
+**Finish when** each hazard moves independently and a reviewer can identify the blocked lane or required move at the sight distance in each lighting condition. Record any uncertain clearances for [Phase 3](#phase-3), where timed movement and collision tests begin.
+
+### Phase 2F
+
+**Build Phase 2F | Assembly and verification.** Assemble the [2B ground](#phase-2b), [2C library](#phase-2c), [2D lighting](#phase-2d) and [2E obstacles](#phase-2e) along the [2A route](#phase-2a). Inspect every join from the trail and above. Replay the full approach, tunnel and return to daylight at 8 m/s.
+
+**Review** the editable scene, overhead map, five matched portraits, color and grayscale hazard comparisons and continuous travel movie. Publish the asset list, dependencies, camera settings, section lengths, join points, lane spacing, obstacle dimensions and clearances in the [Phase 2 review](reviews/phase-2.md).
+
+**Finish when** the scene reopens with all dependencies, both transitions play without visible seams and the 2E visibility and placement checks still pass in the full assembly. Record open movement questions and stop for Din's world review before creating a Unity project.
 
 ## Phase 3
 
-**Build Phase 3** uses [the opening sequence](PLAN.md#opening-sequence), [control rules](PLAN.md#controls-before-animation) and the measured models and camera views from [Phase 1](#phase-1) and [Phase 2](#phase-2). This is the first Unity phase.
+**Build Phase 3** uses [the opening sequence](PLAN.md#opening-sequence), [control rules](PLAN.md#controls-before-animation) and the measured models and camera views from [Phase 1](#phase-1) and [Phase 2F](#phase-2f). This is the first Unity phase.
 
 - Create a Unity Universal 3D project under `Game/` using the [selected versions](PLAN.md#toolchain-and-verification). Ignore generated caches, builds and local signing files. Track assets with metadata, settings and the package lock. Use offline play with no account dependency.
 - Implement the chase camera, fixed forward speed, swipe and keyboard controls and three hazard shapes. Match simple stand-ins to the Blender dimensions and compare the camera with the Phase 2 renders. Keep obstacle sizes adjustable until tested in motion. Add a repeatable practice sequence. Record touch, recognized action and collision events for tests.
@@ -86,7 +137,7 @@ Continue `Build Phase 1` from [Ottie-Animation.blend](../Art/Characters/Ottie-An
 
 ## Phase 6
 
-**Build Phase 6** uses the [Phase 2](#phase-2) grove in `Art/World/Grove.blend`, [Phase 4](#phase-4) run scene, [Phase 5](#phase-5) characters and [iOS build steps](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/iphone/ios-building-and-delivering/build-process).
+**Build Phase 6** uses the [Phase 2F](#phase-2f) grove in `Art/World/Grove.blend`, [Phase 4](#phase-4) run scene, [Phase 5](#phase-5) characters and [iOS build steps](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/iphone/ios-building-and-delivering/build-process).
 
 - Export and integrate the existing grove sections, props and obstacles. Match the ground markings, materials, contact shadows and camera to the Phase 2 reference renders. Test every obstacle under roots and in full sun. Repeat at narrow and wide portrait aspect ratios and check the safe area.
 - Run [the suite](#checks), build locally via Xcode and record the hardware and timing evidence specified in the [profiling plan](PLAN.md#toolchain-and-verification). Keep generated builds local and ignored.
@@ -103,8 +154,9 @@ Run these checks from the repository root when resuming. Use the commands for in
 ```sh
 git status --short --branch
 git log -1 --oneline
-test -r ../image-assets/ottie/IMG_2310.JPG
 cat docs/{PRD,PLAN,PHASES,TASKS,WORK_LEDGER,RESEARCH}.md
+# Original portrait for Phase 1 likeness checks
+test -r ../image-assets/ottie/IMG_2310.JPG
 ```
 
 Open each saved Blender source for inspection when its phase produces it and again when using it as an input. Review the saved cameras and check for missing external files in Blender. Record exact render commands or scene settings in the phase review.
@@ -119,11 +171,32 @@ open -a Blender Art/Characters/Ottie-Rig.blend
 # Play Jump and Landing at 627 through 732 or the dodges at 506 through 625
 # Play Idle and Ready at 25 through 504 or Run at 1 through 24
 open -a Blender Art/Characters/Ottie-Animation.blend
-# Inspect the grove after Phase 2
+# Inspect the grove from Phase 2A onward
 open -a Blender Art/World/Grove.blend
 # Inspect Luna after Phase 5
 open -a Blender Art/Characters/Luna.blend
 ```
+
+### Grove checks
+
+Run from the repository root. Verify the [approved inputs](reviews/phase-2.md#approved-blender-references) in trail order. For 2A, also run the [neutral Blender source check](reviews/phase-1.md#verification) with `Art/Tools/check_ottie.py`. The first 2A build creates the grove. On later runs, reopen the saved scene and repeat the previous milestone's checks from the [review](reviews/phase-2.md) before editing.
+
+```sh
+(
+  set -e
+  test -r Art/Characters/Ottie.blend
+  git diff --exit-code 00283d7 -- Art/Characters/Ottie.blend
+  for view in 01-strawberry-glade 04-approach 05-first-arch 02-root-cathedral 06-daylight
+  do
+    test -r "Art/Concept/Grove/$view.png"
+    git diff --exit-code aec7f57 -- "Art/Concept/Grove/$view.png"
+  done
+)
+```
+
+After each milestone, reopen `Art/World/Grove.blend` in Blender. Check the linked collection and missing files, inspect the saved camera views and repeat the milestone's finish checks. Confirm the Phase 1 source and approved images are unchanged. Record which checks were automatic and which need Din's judgment.
+
+### Unity checks
 
 From Phase 3, close the project in the Editor and run the [Unity Test Framework](https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/test-framework-introduction/running-tests/run-tests-from-command-line) from the repository root. Check the result counts and failures in both XML reports.
 
