@@ -38,6 +38,35 @@ struct Benchmark {
         return times.sorted()
     }
 
+    /// Sixty frames a second without a display, to separate clock scaling from display waits.
+    func paced() async {
+        let texture = target()
+        for (shot, coat) in [(Shot.chase, Coat.painted), (.chase, .hybrid12), (.face, .hybrid12)] {
+            (renderer.shot, renderer.coat) = (shot, coat)
+            let clock = ContinuousClock()
+            var next = clock.now
+            var windows: [String] = []
+            for _ in 0..<4 {
+                var times: [Double] = []
+                for i in 0..<240 {
+                    next += .microseconds(16_667)
+                    try? await clock.sleep(until: next, tolerance: .zero)
+                    times.append(await draw(texture, time: Float(i) / 60))
+                }
+                windows.append(String(format: "%.2f", times.sorted()[120]))
+            }
+            say("PACED \(shot.rawValue),\(coat.rawValue), median GPU ms per 4 s: \(windows.joined(separator: " "))")
+        }
+        say("PACED done")
+    }
+
+    /// Flat out frames straight after a long run show how much headroom is left.
+    func burst(_ label: String) async {
+        let t = await milliseconds(target(), frames: 240)
+        say(String(format: "BURST %@, GPU median %.2f p95 %.2f, heat %d", label, t[t.count / 2],
+                   t[t.count * 95 / 100], ProcessInfo.processInfo.thermalState.rawValue))
+    }
+
     func run() async throws {
         let folder = URL.documentsDirectory.appending(path: "shots")
         try? FileManager.default.removeItem(at: folder)

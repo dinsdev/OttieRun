@@ -669,3 +669,11 @@ Closed the open surfaces on the paws, nose, lids and eyes, seated every hair roo
 The rig, skinning and eleven actions still show the Storybook Ottie. Saved grove images and movies do too. No iPhone test has been run.
 
 **Resume** with a lighter coat and eye shader test on an iPhone, then rebuild the rig and actions for the new body. Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
+
+## 2026-12-21 | iPhone coat and eye test
+
+Din asked to start the test. Built a small Metal [app](../Art/PhoneTest/project.yml) instead of a Unity project because Unity starts in Phase 3. On an iPhone 17 Pro, 12 fur shells with outline hairs took 0.97 ms in the chase view and about 8 ms in face close-ups. Five minutes of the chase view held 60 fps with no late frames. The [review](reviews/ottie-phone.md) has the timings, one unexplained earlier run, and the limits.
+
+The eyes carry over well. The coat is shorter than the film fur and its colors need tuning. No Unity work started and no character file changed.
+
+**Resume** with Din's review of the phone look, then the rig for the film character on one skinned base mesh. Older iPhones are untested. Phase 2B still awaits its own [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).

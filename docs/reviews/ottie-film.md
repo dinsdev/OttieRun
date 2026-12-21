@@ -28,7 +28,7 @@ See also the [face](../../Art/Review/Ottie-Film/Face%20detail.png), [profile](..
 ## Limits
 
 - This is a still. The new parts are not rigged, skinned or animated. The rig's blink, gaze, hand and foot controls expect the Storybook parts, and the wider neck and longer fingers need new contact checks.
-- The clear cornea uses Cycles refraction and the coat has 729,106 hairs. Neither is a phone asset. The iPhone version needs its own eye shader and a lighter coat, and has not been tested.
+- The clear cornea uses Cycles refraction and the coat has 729,106 hairs. Neither is a phone asset. The [iPhone test](ottie-phone.md) has a lighter coat and its own eye shader.
 - The USDZ leaves out the clear corneas because Blender exports them as opaque. The iris and white carry the shine there instead.
 - The file is 93 MB. GitHub rejects files over 100 MB, so more hair would need Git LFS or a smaller coat.
 
@@ -57,7 +57,7 @@ Checked in Blender 5.2.2 on 21 December 2026.
 
 The model check changed to fit him. Hairs on the paws and lids are exempt from the painted map test because those parts have no painted maps. Whiskers have their own test. The USDZ check gained a visible iris test after a draft exported with blank white eyes and passed everything else.
 
-Not tested: iPhone, or Finder Quick Look. The command line thumbnailer hung on both the old and new USDZ.
+The [iPhone test](ottie-phone.md) uses a lighter version of him. Not tested: Finder Quick Look. The command line thumbnailer hung on both the old and new USDZ.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender

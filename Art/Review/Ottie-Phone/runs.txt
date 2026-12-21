@@ -1,0 +1,25 @@
+PACED Chase,Paint, median GPU ms per 4 s: 1.01 0.90 0.90 0.90
+PACED Chase,12 + hairs, median GPU ms per 4 s: 4.01 4.01 4.01 4.02
+PACED Face,12 + hairs, median GPU ms per 4 s: 6.67 6.70 6.70 6.76
+PACED done
+BURST before the run, GPU median 0.94 p95 2.80, heat 1
+SOAK 0.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.08 p95 5.29, heat 1, Chase 12 + hairs
+SOAK 1.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.08 p95 5.22, heat 1, Chase 12 + hairs
+SOAK 1.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.08 p95 5.21, heat 1, Chase 12 + hairs
+SOAK 2.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.08 p95 5.21, heat 1, Chase 12 + hairs
+SOAK 2.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.06 p95 5.23, heat 1, Chase 12 + hairs
+SOAK 3.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.05 p95 5.18, heat 1, Chase 12 + hairs
+SOAK 3.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.05 p95 5.16, heat 1, Chase 12 + hairs
+SOAK 4.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.06 p95 5.19, heat 1, Chase 12 + hairs
+SOAK 4.5 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.06 p95 5.19, heat 1, Chase 12 + hairs
+SOAK 5.0 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 5.05 p95 5.18, heat 1, Chase 12 + hairs
+BURST after the run, GPU median 0.96 p95 1.19, heat 1
+SOAK done
+
+First run, view not logged:
+SOAK 1.2 min frame median 16.67 p95 16.67, late 2 of 1800, GPU median 6.52 p95 6.84, heat 1
+SOAK 1.9 min frame median 16.67 p95 16.67, late 1 of 1800, GPU median 10.94 p95 15.57, heat 1
+SOAK 2.4 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 15.31 p95 15.65, heat 1
+SOAK 2.9 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 15.31 p95 15.65, heat 1
+SOAK 3.4 min frame median 16.67 p95 16.67, late 0 of 1800, GPU median 15.31 p95 15.65, heat 1
+SOAK 3.9 min frame median 16.67 p95 16.67, late 1 of 1800, GPU median 15.30 p95 15.66, heat 1

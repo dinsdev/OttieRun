@@ -13,6 +13,7 @@ final class Stage: NSObject, MTKViewDelegate {
     var shot = Shot.portrait { didSet { renderer.shot = shot; renderer.orbit = 0; renderer.zoom = 1; reset() } }
     var reading = "Measuring"
     @ObservationIgnored var soak: Double?
+    @ObservationIgnored private var paused = false
     @ObservationIgnored private var intervals: [Double] = []
     @ObservationIgnored private var gpu: [Double] = []
     @ObservationIgnored private var last = 0.0
@@ -31,7 +32,7 @@ final class Stage: NSObject, MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
     func draw(in view: MTKView) {
-        guard let drawable = view.currentDrawable, let commands = renderer.queue.makeCommandBuffer() else { return }
+        guard !paused, let drawable = view.currentDrawable, let commands = renderer.queue.makeCommandBuffer() else { return }
         let now = CACurrentMediaTime()
         renderer.encode(commands, to: drawable.texture, time: Float(now - started))
         #if targetEnvironment(simulator)
@@ -62,10 +63,20 @@ final class Stage: NSObject, MTKViewDelegate {
         reading = String(format: "%.0f fps   GPU %.1f ms   late %d/%d", 1000 / i[i.count / 2], g[g.count / 2], late, i.count)
         if let soak {
             minute += 1
-            say(String(format: "SOAK %.1f min frame median %.2f p95 %.2f, late %d of %d, GPU median %.2f p95 %.2f, heat %d",
+            say(String(format: "SOAK %.1f min frame median %.2f p95 %.2f, late %d of %d, GPU median %.2f p95 %.2f, heat %d, %@ %@",
                        (CACurrentMediaTime() - started) / 60, i[i.count / 2], i[i.count * 95 / 100], late, i.count,
-                       g[g.count / 2], g[g.count * 95 / 100], ProcessInfo.processInfo.thermalState.rawValue))
-            if CACurrentMediaTime() - started > soak * 60 { say("SOAK done") ; self.soak = nil }
+                       g[g.count / 2], g[g.count * 95 / 100], ProcessInfo.processInfo.thermalState.rawValue,
+                       shot.rawValue, coat.rawValue))
+            if CACurrentMediaTime() - started > soak * 60 {
+                self.soak = nil
+                paused = true
+                Task {
+                    let size = CGSize(width: 1206, height: 2622)
+                    await Benchmark(renderer: renderer, size: size, say: say).burst("after the run")
+                    say("SOAK done")
+                    paused = false
+                }
+            }
         }
         intervals = []; gpu = []
     }
@@ -143,6 +154,14 @@ struct OttiePhoneApp: App {
                 let size = screen?.nativeBounds.size ?? CGSize(width: 1206, height: 2622)
                 try await Benchmark(renderer: renderer, size: size, say: say).run()
                 message = "Finished"
+            }
+            if arguments.contains("paced") {
+                message = "Measuring at 60 frames a second"
+                await Benchmark(renderer: renderer, size: CGSize(width: 1206, height: 2622), say: say).paced()
+            }
+            if arguments.contains("soak") {
+                (renderer.shot, renderer.coat) = (.chase, .hybrid12)
+                await Benchmark(renderer: renderer, size: CGSize(width: 1206, height: 2622), say: say).burst("before the run")
             }
             let stage = Stage(renderer)
             if let i = arguments.firstIndex(of: "soak"), let minutes = Double(arguments[i + 1]) {
