@@ -326,7 +326,7 @@ Re-rendered [Idle and Ready](reviews/ottie-ready.md#reproduce-the-motion-preview
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then work on trip and recovery before the tag reaction. Start from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend), preserve frames 1 through 829 and keep the closing pose at 830. The left heel glides for 0.617 s. The 0.43 s below the 98 cm Studio bar is a separate measurement. Test the actual branch, swipe window, entry on either foot and steering in Unity later. Din's acceptance is pending. No push.
 
-## 2026-12-21 | Trip and recovery in progress
+## 2026-12-21 | Trip and recovery ready for review
 
 Din requested the trip and recovery in [Phase 1, step 3](PHASES.md#ottie-in-motion). Start from `1a8db47` and [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) at Git blob `171b50ba8bd82e433d02cae14384564c58256b9c`. Preserve frames 1 through 830, the neutral model, USDZ and separate rig. Leave the tag for a separate request.
 
@@ -413,3 +413,17 @@ The [movie](../Art/Review/Ottie/Trip.mp4) now uses 192 three-quarter and 192 fro
 The [movie checks](reviews/ottie-trip.md#make-and-check-the-replays) matched all 480 poses and timestamps over eight seconds at 60 fps. The largest grayscale error at 192 pixels square was 0.555 levels RMS out of 255. The copied file decoded cleanly.
 
 **Resume** with the 384 renders each for profile and chase. Compare the orange positions against the 8 m/s belt and the earlier pose sheet. Run `review_ottie_trip.py contacts` and check both sides of the full replay before handoff.
+
+### Trip | Ground marks in profile
+
+The [full movie](../Art/Review/Ottie/Trip.mp4) is at `bb8f4be`. The 384 profile renders showed the left toes brushing the green bar at 865 and the same right heel landing at 861 and 875. Each of the 96 whole-frame renders matched the corresponding native preview more closely than either neighbor.
+
+Measured both edges of the orange marks in the near row, allowing for the local floor color and shadow. Across 499 complete mark observations, the largest difference from the projected 8 m/s path was 0.063 pixel at 896 pixels square.
+
+### Trip | Full side and rear replay and handoff
+
+The [editable animation](../Art/Characters/Ottie-Animation.blend) and corrected Studio guide are at `bb65f34`. The [loop](../Art/Review/Ottie/Trip-loop.webp) is at `3786caa` and the [full movie](../Art/Review/Ottie/Trip.mp4) at `bb8f4be`. The [side and rear replay](../Art/Review/Ottie/Trip-contacts.mp4) pairs 384 renders per view. The [pose sheet](../Art/Review/Ottie/Trip-poses.png) shows eight moments from both angles. From behind, the tail sweeps across the back as the right heel catches. The side view separates the left toe graze from the first ground contact.
+
+Ran the [replay checks](reviews/ottie-trip.md#make-and-check-the-replays) on the finished files. Both movies passed all 480 timestamps and poses at 60 fps. The maximum error in either movie was 0.635 grayscale levels RMS out of 255 at 192 pixels square per view. All 16 tiles matched the full renders and the intended poses in the earlier sheet. Both movies, both PNGs and the loop decoded without errors. The [motion checks](reviews/ottie-trip.md#verification) passed on the saved file, including the earlier actions. Ruff 0.17.0 and the local document links passed.
+
+**Resume with `Build Phase 1`** at [Ottie in motion, step 3](PHASES.md#ottie-in-motion). Address Din's feedback, then animate the tag reaction in the [animation file](../Art/Characters/Ottie-Animation.blend). Preserve frames 1 through 926 and the closing key at 927. The 9 cm Studio bar is a practice cue. Test the real log, entry on either foot and steering in Unity later. The 0.933 s return to stride is independent of the six-second chase window. Din's acceptance is pending. No push.

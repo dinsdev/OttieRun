@@ -2,7 +2,7 @@
 
 [Watch Ottie trip and recover](../../Art/Review/Ottie/Trip.mp4). The first 1.60 seconds play at running speed. The front view follows at half speed. At 4.80 seconds the three-quarter view returns at half speed.
 
-[Compare the side and rear views](../../Art/Review/Ottie/Trip-contacts.mp4). At 1.60 seconds the replay switches to quarter speed. Watch the left toes at 3.87 seconds, the right heel at 4.53 and the left heel at 5.00. From behind, follow the tail as it swings against the lean. The orange marks in the side view move with the ground.
+[Compare the side and rear views](../../Art/Review/Ottie/Trip-contacts.mp4). At 1.60 seconds the replay switches to quarter speed. Watch the left toes at 3.87 seconds, the right heel at 4.53 and the left heel at 5.00. From behind, follow the tail as it swings against the lean. The orange marks in the side view move with the ground. The normal left step returns at 7.60 seconds.
 
 [Watch the short loop](../../Art/Review/Ottie/Trip-loop.webp) or open [Ottie-Animation.blend](../../Art/Characters/Ottie-Animation.blend) and press Space. The preview loops **831 through 926** at 60 fps. Watch for two right footfalls in a row. The left toes catch the green bar between them.
 
@@ -33,7 +33,7 @@ Trip 1 matches Run 1. Trip 27 and Recovery 1 share the right heel catch. Recover
 
 ### Timing for integration
 
-The [first collision](../PLAN.md#controls-before-animation) is the cue at 865, local Trip 17. Use the preceding running steps for this Blender preview. In Unity, start the response on contact, blend over locomotion and keep steering available. The right heel catches him ten frames after the snag. The following steps come 7, 8, 9, 10 and 12 frames apart. The next normal left step is at 921, 0.933 seconds after the snag.
+The [first collision](../PLAN.md#controls-before-animation) is the cue at 865, local Trip 17. Use the preceding running steps for this Blender preview. In Unity, start the response on contact, blend over locomotion and keep steering available. The right heel catches him at 875, ten frames after the snag. The following steps come 7, 8, 9, 10 and 12 frames apart. The next normal left step is at 921, 0.933 seconds after the snag.
 
 **Trip | Toe bar** in **Studio** is a 9 cm practice bar moving at 8 m/s. Omit Studio from exports. The actual fallen log, entry on either foot, collision timing and steering need tests in Unity. The proposed six-second chase window runs independently of this motion.
 
@@ -53,7 +53,7 @@ The [trip checker](../../Art/Tools/check_ottie_trip.py) tests the strips against
 | Framing | Minimum mesh margin 6.13% across all four cameras. In the rear view, at least 43% of the rays to each loaded heel reached it before adding fur. |
 | Loop | 48 frames at 480 by 480. All poses and timestamps matched over 1,600 ms. |
 | Trip movie | 1280 by 1280. All 480 poses and timestamps matched at 60 fps, with 96 frames at running speed and 192 per half-speed view. |
-| Side and rear | The quick review at 1024 by 512 matched all 480 timestamps in each view and all 16 pose sheet tiles. Full renders are in progress. |
+| Side and rear | 1792 by 896. Both views matched all 480 frames at 60 fps, with 96 frames at running speed and 384 at quarter speed. All 16 tiles on the pose sheet matched their source renders. |
 
 From the repository root, use Blender 5.2.2 LTS. Each command opens the file in a fresh background session. Test edits stay in memory.
 
