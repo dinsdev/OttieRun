@@ -530,3 +530,21 @@ Keep the camera and trail dimensions in the [grove brief](PLAN.md#grove) as star
 Checked the six command links, finish criteria and tracker rows. Parsed the local Markdown links, section targets and shell examples. Ran the [input checks](PHASES.md#grove-checks) against the approved model and five images. A fresh read of the repository identified 2A's inputs, deliverables and stopping point without the planning chat. Blender verification remains part of 2A.
 
 **Resume with `Build Phase 2A`** in a fresh chat. Run the [grove checks](PHASES.md#grove-checks), link the neutral Ottie collection and create `Art/World/Grove.blend` using the [five approved views](reviews/phase-2.md#approved-blender-references). Stop at the [blockout and camera review](PHASES.md#phase-2a) before ground detailing.
+
+## 2026-12-21 | Phase 2A in progress
+
+Din requested the [blockout and camera](PHASES.md#phase-2a) at `46c66be`. The [grove checks](PHASES.md#grove-checks) matched the neutral model to `00283d7` and all five views to `aec7f57`. The [source check](reviews/phase-1.md#verification) passed in Blender 5.2.2 LTS. Ottie stands 1.195 m tall including the coat, with both feet at Z = 0. The tail extends toward +X, screen left in the chase view.
+
+**Resume** with one straight trail in Blender and a relative link to the neutral collection. Use `.work/grove-2a/` for drafts. Compare centered and following cameras on both sides, measure the three targets 12 m ahead and reopen the scene before rendering the five portraits and travel pass. Stop at Din's composition review.
+
+### Phase 2A | Saved camera and blockout
+
+Built one [editable grove](../Art/World/Grove.blend) from the [approved views](reviews/phase-2.md#approved-blender-references). All five [stops](reviews/phase-2.md#five-stops) are on the same straight six-meter trail. Tried 24, 30 and 36 mm at a similar character size. The 24 mm test made the tail prominent and the 36 mm view brought the tunnel mouth forward. Kept 30 mm, 2.89 m high and 5.30 m behind. At a fixed X = 0, the left lane cut off the tail and almost all of the body. The camera now takes 1.25 m of each two-meter shift. This is a position comparison. Movement timing and damping are still open.
+
+Lowered the entrance, moved the curl and last caps to opposite sides of the sightline, separated the mushroom groups and extended the scenery beyond the last marker. The first camera samples showed a small white spot in the tunnel. A spotlight was within 39 cm of the wood. Moved the opening lights inward and inspected the approach, roof and exit again. Checked the saved framing in the Blender window and enlarged the viewport preview. The render lens stayed unchanged.
+
+At full size one bell looked detached. Its stem ran through a root. Moved the bells and curls into gaps between roots and brought the last red pair forward enough to clear the entrance. A new surface check covers the 19 distinct landmarks against one another and the six vaults. Moved the Cathedral stop from 42 m to 40 m so both sides are visible.
+
+The [reopen and rebuild commands](reviews/phase-2.md#reopen-and-reproduce-2a) passed on the draft and the saved file. Saved the draft to the new `Art/World/Grove.blend` with Blender's relative path remapping. The [checks](reviews/phase-2.md#verification-for-2a) covered the link and packed images, actual scale, five stops, 1,443 lane and frame combinations including end keys, 510,594 scenery triangles and all 405 marker rays. Changing the lens by 1 mm, moving the first arch marker by one frame, moving the first bells into the trail and blocking the exit marker each triggered the intended failure in memory. Saved none of those changes. The approved images and Phase 1 sources remain unchanged.
+
+**Resume** with the [render script](../Art/Tools/render_grove.py) on the saved scene. Use `-- portraits`, `-- lanes` and `-- travel` in fresh Blender sessions. Full renders go to `.work/grove-2a/` by mode. Check the comparisons, every movie frame and all source links before handing 2A to Din. No ground detailing or Unity.

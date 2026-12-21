@@ -1,5 +1,62 @@
 # Phase 2 | From glade to tunnel and back
 
+## Phase 2A | Blockout and camera
+
+Open [Grove.blend](../../Art/World/Grove.blend) and press Space to travel 64 m in eight seconds. One chase camera and the [neutral Ottie collection](phase-1.md#measurements-for-the-grove) travel together along −Y. Ottie holds his standing pose for scale. The [five references](#approved-blender-references) show a running stride. The saved viewport uses solid colors for scrubbing. Press F12 for the Cycles light and shade.
+
+### Five stops
+
+The Timeline markers give Ottie's distance from the start. If the labels are hidden, drag the Timeline's top edge upward or switch to the Animation workspace. Enter a frame number to jump to a view. The camera stays 5.30 m behind his origin, starting at Y = +5.30 m.
+
+| Stop | Distance | Time | Frame | Camera Y | What to look for |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Strawberry Glade | 0 m | 0 s | 1 | +5.30 m | The large cap on the left sets the scale. |
+| Approach | 16 m | 2 s | 121 | −10.70 m | The first blue bells and fern appear on the left, opposite the last red pair. |
+| First arch | 28 m | 3.5 s | 211 | −22.70 m | The same curl and caps reach opposite edges as the roof crosses overhead. |
+| Root Cathedral | 40 m | 5 s | 301 | −34.70 m | Overlapping roots frame a patch of daylight beyond the shade. |
+| Daylight | 58 m | 7.25 s | 436 | −52.70 m | Blue bells remain on the right as the next red cap and open sky appear. |
+
+The last six meters carry the view out of the tunnel. At 60 fps, frames 1 through 480 fill eight seconds. The end key at 481 reaches exactly 64 m. Frame 480 starts at 63.867 m.
+
+### Camera and sightlines
+
+I recommend **62.5% lateral follow**. A fixed camera at X = 0 crops most of Ottie when he moves two meters to either side. Moving the camera 1.25 m keeps his tail in the frame and leaves the vanishing point steady. There is no yaw or change of lens.
+
+| Setting | Saved value |
+| --- | --- |
+| Camera | Perspective, 30 mm lens, 36 mm vertical sensor, 5.5° down, 2.89 m above the path |
+| Portrait | 1080 × 1920, 9:16 square pixels, vertical field of view 61.93° |
+| Trail | 6 m wide at Z = 0. Screen left is X = +2 m, center 0 and right −2 m. |
+| Scale | One Blender unit per meter. Neutral Ottie stands 1.195 m tall including the coat. |
+| Framing | Silhouette 20.29% of picture height. The rearmost sole reaches 86.23% down. |
+| Markers | 0.40 m across and 0.90 m tall. Their centers stay 12 m ahead of Ottie, one per lane. |
+
+To try the comparison, enable the eye and camera beside `12 m | Sight markers` in the Outliner. Expand `01 | Chase` and `Travel | 8 m per second`. Select `Ottie | Lane` and set Location X to 2 or −2 m. Set the `Side follow` constraint on `Chase` to zero to see the fixed view. Reopen without saving to return to center with the markers hidden.
+
+### Verification for 2A
+
+The [scene check](../../Art/Tools/check_grove.py) reopened the file with only `//../Characters/Ottie.blend` linked. All 23 packed maps resolved. The 74 meshes and 36 hair objects belong to the static collection. Studio and the rig are excluded. Both soles touch Z = 0.
+
+- The checker projected 1,792,804 mesh vertices and hair control points. Using a larger box that also covers strand thickness and interpolation, the smallest frame margin was 7.92% on the left. The smallest vertical gap from that box to the markers was 10.57% of picture height.
+- The camera, Ottie and markers held their relative transforms at all 481 frame positions in each lane. No scenery triangle entered the 6 m wide, 3 m high space from the starting camera through the far edges of the final markers. The lowest overhead triangle bound there was 3.435 m.
+- Six bell groups, six curled ferns and seven red caps clear all six root vaults and one another.
+- At each stop, nine rays per marker from each lane hit the intended post first. All 405 passed, including 81 at the exit. These checks use temporary posts. Identifying a log, trunk or low branch belongs to [2E](../PHASES.md#phase-2e).
+
+**Limits.** The two narrow bands at X = ±1 m are temporary lane guides on one flat strip. The banks, crowns, mushrooms and interlocking roots are simple volumes. The lighting includes two soft fills on Ottie. Ground joins, worn seams, prop detail and final lighting remain open. The static tail overlaps part of one heel. This preview cannot establish how a dodge, jump or camera damping will feel in play.
+
+### Reopen and reproduce 2A
+
+Run the [grove checks](../PHASES.md#grove-checks) first, including the neutral source check. Then, from the project root, run the following commands with Blender 5.2.2 LTS. The [builder](../../Art/Tools/build_grove.py) writes only `.work/grove-2a/Grove.blend`. Continue future work from the saved scene in `Art/World/` to retain edits.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
+# Optional clean rebuild for comparison
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_grove.py
+"$B" --factory-startup -b .work/grove-2a/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
+```
+
 ## Approved Blender references
 
 Din approved these five images on 21 December 2026. Follow them in trail order when building the grove. Keep the honey trail continuous as the canopy closes overhead and opens again.
