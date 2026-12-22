@@ -176,6 +176,7 @@ def trail(scene):
     if scene.name == "Grove | Phase 2B":
         from check_grove_ground import ground
 
+        # The trail check holds the grass to its own, tighter limits.
         surfaces = ground(scene)
     else:
         surfaces = blockout(scene)

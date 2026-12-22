@@ -10,7 +10,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from grove import ACTOR, LANES, STOPS, frame
-from grove_ground import TILES, TRAIL, WORK
+from grove_ground import TILES, TRAIL, VERGE, WORK
 from render_grove import cycles, render
 
 
@@ -29,9 +29,12 @@ def portraits(scene, out, quick):
 
 def terrain(scene, out, quick):
     """Only in this process, take the blockout and all local fills off the ground."""
-    ground = bpy.data.collections[TRAIL]
+    ground = {
+        *bpy.data.collections[TRAIL].objects,
+        *bpy.data.collections[VERGE].objects,
+    }
     for ob in scene.objects:
-        if ob.name not in ground.objects and ob.name != "Morning sun":
+        if ob not in ground and ob.name != "Morning sun":
             ob.hide_render = True
     camera = bpy.data.objects.new("Ground study", bpy.data.cameras.new("Study"))
     scene.collection.objects.link(camera)

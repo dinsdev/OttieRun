@@ -25,6 +25,8 @@ DETAILS = sorted({(TILES[s - STEP], TILES[s]): s for s in reversed(JOINS)}.value
 GOLD, WHITE, DIM = (1, 0.76, 0.40), (0.98, 0.96, 0.92), (0.62, 0.76, 0.78)
 TICK = (255, 194, 102)
 RUN_Y, ROUTE_Y = 184, 1426
+# Trial offsets along the full plan, in its 12 pixels per meter.
+SLIDES = (-12, -6, -3, 0, 3, 6, 12)
 
 
 def study(name, pixels, labels):
@@ -167,6 +169,12 @@ def blocks(im, size):
     return im.reshape(h // size, size, w // size, size, 3).mean(axis=(1, 3))
 
 
+def match(a, b):
+    """Correlate the pattern alone. Relief shades more softly in a smaller render."""
+    a, b = (im - im.mean(axis=(0, 1)) for im in (a, b))
+    return float((a * b).sum() / np.sqrt((a**2).sum() * (b**2).sum()))
+
+
 def seams(im, ppm, label):
     """Compare each core with its flanks along the entire orthographic strip."""
     light = luma(im)
@@ -185,10 +193,23 @@ def check_join(tile, distance, route):
     delta = np.abs(np.diff(luma(tile), axis=0)).mean(axis=1)
     check(delta[239] < 1.5 * np.median(delta), f"Line across join at {distance} m")
     # A 9 m by 3 m centered patch avoids half pixels at the lower scale.
-    x = (distance - min(TILES)) * 12
     patch = blocks(np.rot90(tile[48:-48], -1), 32)
-    expected = blocks(route[222:330, x - 18 : x + 18], 3)
-    check(rms(patch, expected) < 2, f"Wrong join or location at {distance} m")
+
+    def fit(s, slide=0):
+        x = (s - min(TILES)) * 12 + slide
+        return match(patch, blocks(route[222:330, x - 18 : x + 18], 3))
+
+    # The plan must fit best exactly here. A quarter meter off, or any other
+    # pair of sections, has to fit worse.
+    here = fit(distance)
+    pair = TILES[distance - STEP], TILES[distance]
+    others = [fit(distance, d) for d in SLIDES if d]
+    others += [fit(s) for s in JOINS if (TILES[s - STEP], TILES[s]) != pair]
+    print(f"{distance} m | match {here:.3f}, next best {max(others):.3f}")
+    check(
+        here > 0.97 and here > max(others),
+        f"Wrong join or location at {distance} m",
+    )
 
 
 def check_terrain(folder):
@@ -210,7 +231,12 @@ def check_terrain(folder):
     seams(np.rot90(run), 32, "camera run")
     seams(np.rot90(route), 12, "full plan")
     # The larger view spans distances -7 to 71 and X = -15 to +15 m.
-    check(rms(blocks(run, 8), blocks(route[96:-96, 108:1044], 3)) < 2, "Plans disagree")
+    small = blocks(run, 8)
+    fits = {
+        d: match(small, blocks(route[96:-96, 108 + d : 1044 + d], 3)) for d in SLIDES
+    }
+    print(f"Plans | match {fits[0]:.3f}, next best {sorted(fits.values())[-2]:.3f}")
+    check(fits[0] > 0.9 and max(fits, key=fits.get) == 0, "Plans disagree")
     images = rgb(folder / "Joins.png")
     check(images.shape == (1890, 2496, 3), "Join sheet dimensions")
     for i, s in enumerate(DETAILS):

@@ -9,8 +9,22 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from grove import GROVE, OTTIE, ROAD
-from grove_forms import place
-from grove_ground import DRAFT, HILLS, RIDGE, STEP, TILES, TINT, TRAIL, tile_name
+from grove_forms import place, sphere
+from grove_ground import (
+    DRAFT,
+    HILLS,
+    LEAN,
+    RIDGE,
+    STEP,
+    TILES,
+    TINT,
+    TRAIL,
+    VERGE,
+    bank_chart,
+    border,
+    tile_name,
+    verge_name,
+)
 from grove_paint import palette, wash
 from ottie_coat import mix, rgb, soft
 
@@ -25,7 +39,7 @@ BANK = np.r_[
     3.44,
     3.55,
     3.67,
-    np.arange(3.8, 5.9, 0.15),
+    np.arange(3.78, 6, 0.11),
     np.arange(6, 9.6, 0.3),
     9.75,
     10,
@@ -92,6 +106,23 @@ def outer(x, s):
     return z, mix(meadow, hills, soft(2, 23, r))
 
 
+def cushions(r, s, side, name):
+    """Overlapping round pads of moss. Return their height and the creases between."""
+    rng = np.random.default_rng([list(SWELLS).index(name), 1 + int(side > 0)])
+    dome = np.zeros_like(r)
+    for row, across in enumerate(np.arange(3.40, 7.6, 0.56)):
+        for along in np.arange(0.35 * (row % 2), STEP, 0.78):
+            cx = across + rng.uniform(-0.17, 0.17)
+            cs = along + rng.uniform(-0.24, 0.24)
+            wide = rng.uniform(0.34, 0.60)
+            long = wide * rng.uniform(1.0, 1.45)
+            tall = rng.uniform(0.6, 1) * wide / 0.6
+            d = ((r - cx) / wide) ** 2 + ((s - cs) / long) ** 2
+            dome = np.maximum(dome, tall * np.sqrt(np.clip(1 - d, 0, 1)))
+    fade = soft(PITCH, 0.9, np.minimum(s, STEP - s)) * soft(8.2, 6.6, r)
+    return dome * fade, fade
+
+
 def banks(x, s, name):
     """Roll up from the trail. Every module has the same transverse end profile."""
     side, r = np.sign(x), abs(x)
@@ -105,7 +136,6 @@ def banks(x, s, name):
     wave = np.sin(2 * v + 1.9 * side + r * 0.4)
     curl = np.sin(4 * v + side * 2.1 + r * 1.7)
     eddy = ramp * np.sin(1.13 * s + phase + np.sin(r * 2.2 + s * 0.47))
-    lip = 3.11 + 0.073 * wave + 0.08 * curl + 0.08 * eddy
     z = 0.58 + 0.07 * wave + 0.06 * curl + 0.09 * eddy
     z += 0.37 * soft(4.1, 5.9, r) + 0.12 * np.cos(2.2 * r + 2.7 * side + v)
     z *= soft(3.04, 4.61 + 0.29 * eddy, r)
@@ -135,6 +165,14 @@ def banks(x, s, name):
         turn = 0.26 * (s - at) * np.cos(at)
         swell = ((x - across + turn) / 2.45) ** 2 + ((s - at) / length) ** 2
         z += ramp * 0.85 * height * np.exp(-swell) * soft(4.48, 6.55, r)
+    pads, padded = np.zeros_like(r), np.zeros_like(r)
+    for hand in (-1, 1):
+        dome, fade = cushions(r, s, hand, name)
+        pads, padded = (
+            np.where(side == hand, dome, pads),
+            np.where(side == hand, fade, padded),
+        )
+    z += 0.27 * pads * soft(3.02, 3.3, r)
 
     # Keep the sunlit crests at the opening and carry blue-green hollows back
     # out of the tunnel, especially under the last bells on camera right.
@@ -152,18 +190,18 @@ def banks(x, s, name):
     edge = 0.35 + 0.16 * side * np.sin(1.4 * r + wave)
     cool = (1 - brush) * edge + brush * (0.47 + shade + 0.26 * patch)
     cool += 0.25 * pocket + 0.18 * eddy
-    tuft = 0.08 * np.sin(7 * v + side + r * 4.5 + curl * 2)
-    fleck = 0.066 * np.sin(13 * v - r * 7 + 2 * eddy)
-    crown = 0.15 + 0.48 * z + 0.10 * curl + tuft + fleck + ramp * 0.24 * patch
-    sunny = mix(rgb("386d36"), rgb("c2df4b"), crown)
-    hollow = mix(rgb("14545a"), rgb("74c975"), crown)
+    tuft = 0.06 * np.sin(7 * v + side + r * 1.9 + curl * 2)
+    crown = 0.15 + 0.48 * z + 0.10 * curl + tuft + ramp * 0.24 * patch
+    # Light catches the top of each pad. The creases fall back to deep green.
+    crown += padded * (0.62 * pads - 0.27)
+    cool += padded * (0.16 - 0.24 * pads)
+    sunny = mix(rgb("3b7233"), rgb("c6dc4e"), crown)
+    hollow = mix(rgb("16565a"), rgb("76c577"), crown)
     tone = mix(sunny, hollow, cool)
-    toe = soft(3, np.maximum(3.04, lip + 0.04 + 0.61 * fleck), r)
-    tone = mix(rgb("a55432"), tone, toe)
     # The banks meet the fixed, longer hills without T-junctions.
     outer_z, outer_color = outer(x, s)
     blend = soft(6.5 + 0.7 * wave, 9.75, r)
-    return z * (1 - blend) + outer_z * blend, mix(tone, outer_color, blend)
+    return z * (1 - blend) + outer_z * blend, mix(tone, outer_color, blend), cool
 
 
 def grid_mesh(name, x, s, z, tone, materials):
@@ -180,19 +218,21 @@ def grid_mesh(name, x, s, z, tone, materials):
     moss = (abs(points[faces, 0].mean(axis=1)) > 3) | (name == RIDGE)
     data.polygons.foreach_set("material_index", moss.astype(np.int32))
     loops = faces.ravel()
-    uv = np.stack((x / 4, s / 4), axis=-1).reshape(-1, 2)[loops]
+    uv = np.stack(bank_chart(x, -s, z), axis=-1).reshape(-1, 2)[loops]
     tint = tone.reshape(-1, 3)[loops]
     if not moss.all():
         soil = np.repeat(~moss, 4)
         xx, yy = points[loops[soil], :2].T
         uv[soil] = np.column_stack(((xx + 3) / 6, -yy / STEP))
         # Each tile has a different wash. The vertex colors also keep the
-        # seams visible in Solid mode without loading the packed paint.
+        # ruts visible in Solid mode without loading the packed paint. The bank's
+        # own moss color carries inward under the broken border.
         turn = list(SWELLS).index(name) + 1
         glaze = np.sin(0.85 * xx + turn + 0.82 * yy) * np.sin(yy * np.pi / STEP) ** 2
-        color = mix(rgb("da813e"), rgb("ffbb51"), 0.58 + 0.42 * glaze)
+        color = mix(rgb("c18f5a"), rgb("ecca92"), 0.58 + 0.42 * glaze)
         wear = np.exp(-(((abs(xx) - 1) / 0.066) ** 2))
-        tint[soil] = mix(color, rgb("83462b"), wear * 0.51 + soft(2.54, 3, abs(xx)))
+        color = mix(color, rgb("83583a"), wear * 0.55)
+        tint[soil] = mix(color, tint[soil], soft(2.45, 2.62, abs(xx)))
     chart = data.uv_layers.new(name="Ground UV")
     chart.uv.foreach_set("vector", uv.astype(np.float32).ravel())
     dye = data.color_attributes.new(name=TINT, type="BYTE_COLOR", domain="CORNER")
@@ -208,13 +248,14 @@ def skyline(group, across, materials):
         np.r_[-SLOPE[:0:-1], -across[::-1], 0, across, SLOPE[1:]],
         np.r_[0, PITCH, 0.5:32.5:0.5],
     )
-    bank, tint = banks(x, np.zeros_like(x), "Glade")
+    bank, tint, _ = banks(x, np.zeros_like(x), "Glade")
     slope, hill = outer(x, np.full_like(x, 192))
     z = np.where(abs(x) <= 10, bank, slope)
     tone = np.where((abs(x) <= 10)[:, :, None], tint, hill)
     # The trail ends in a meadow. Taper the patch of bare earth beyond it.
     trail = abs(x) < 3
-    tone[trail] = mix(rgb("e2af60"), rgb("83462b"), soft(2.3, 3, abs(x[trail])))
+    soil = rgb("d9b47c") * np.ones((*x.shape, 1))
+    tone = np.where(trail[:, :, None], mix(soil, tone, soft(2.3, 3, abs(x))), tone)
     roll = 5.2 + 2.8 * soft(3, 24, abs(x)) + 1.55 * np.sin(0.18 * x + 0.09 * distance)
     roll += 1.25 * np.cos(0.32 * x - 0.25 * distance) + 1.15 * np.sin(0.44 * distance)
     fade = soft(0.5, 18 + 4 * np.sin(x * 0.24), distance)
@@ -225,8 +266,116 @@ def skyline(group, across, materials):
     place(group, RIDGE, (0, 192, 0), data)
 
 
+def tufts(name, material):
+    """Grass and a few stones along both borders of one section, as one mesh."""
+    rng = np.random.default_rng(97 + list(SWELLS).index(name))
+    points, faces, colors, normals = [], [], [], []
+
+    def add(xyz, quads, tone, up):
+        start = len(points)
+        points.extend(xyz)
+        faces.extend([tuple(i + start for i in f) for f in quads])
+        colors.extend(tone)
+        normals.extend(up)
+
+    ball, shell = sphere(2)
+    ball = np.array(ball)
+    for side in (1, -1):
+        s = 0.06
+        while s < STEP - 0.05:
+            # Dense drifts of grass with short gaps of bare moss between them.
+            lush = 0.5 + 0.5 * np.sin(tau * 5 * s / STEP + 1.3 * side) * np.sin(
+                tau * 3 * s / STEP + side
+            )
+            inward = rng.random() < 0.72
+            r = border(side, s) + (
+                rng.uniform(-0.02, 0.10) if inward else rng.uniform(0.10, 0.28)
+            )
+            root = np.array([[side * r]]), np.array([[s]])
+            z, tone, cool = banks(*root, name)
+            z, tone, cool = z[0, 0], tone[0, 0], np.clip(cool[0, 0], 0, 1)
+            tip = mix(rgb("c9de58"), rgb("83cf86"), np.array(cool))
+            base = tone * 0.85
+            for _ in range(int(rng.integers(7, 11) + 5 * lush)):
+                turn = rng.uniform(0, tau)
+                foot = np.array([side * r, -s, z - 0.02]) + [
+                    rng.normal(0, 0.036),
+                    rng.normal(0, 0.034),
+                    0,
+                ]
+                tall = rng.uniform(0.085, 0.165) * (0.75 + 0.5 * lush)
+                # Higher on the bank, stay upright instead of hanging over the slope.
+                lean = tall * rng.uniform(0.25, 0.85) * (1 if inward else 0.4)
+                # Let the outer blades fall toward the light over the trail.
+                out = np.array([np.cos(turn) - 0.45 * side, np.sin(turn), 0])
+                out /= np.linalg.norm(out)
+                wide = np.array([-out[1], out[0], 0]) * rng.uniform(0.0065, 0.0115)
+                rows = [
+                    foot + out * lean * k**1.9 + [0, 0, tall * (k - 0.24 * k**3)]
+                    for k in (0, 0.4, 0.75, 1)
+                ]
+                blade = [
+                    p + sign * wide * w
+                    for p, w in zip(rows[:3], (0.8, 1, 0.68))
+                    for sign in (-1, 1)
+                ] + [rows[3]]
+                hue = tip * rng.uniform(0.86, 1.08)
+                shade = [
+                    np.clip(base + (hue - base) * k, 0, 1)
+                    for k in (0, 0, 0.5, 0.5, 0.86, 0.86, 1)
+                ]
+                # Light the blades with the ground so they read as soft turf.
+                up = np.array([0, 0, 1]) + 0.35 * out
+                add(
+                    blade,
+                    [(0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 6)],
+                    shade,
+                    [up / np.linalg.norm(up)] * 7,
+                )
+            s += rng.uniform(0.036, 0.070) + 0.035 * (1 - lush)
+        for _ in range(11):
+            s, size = rng.uniform(0.2, STEP - 0.2), rng.uniform(0.022, 0.05)
+            r = border(side, s) + rng.uniform(0.02, 0.16)
+            z = banks(np.array([[side * r]]), np.array([[s]]), name)[0][0, 0]
+            shape = size * np.array(
+                [rng.uniform(0.8, 1.2), rng.uniform(0.9, 1.35), rng.uniform(0.5, 0.72)]
+            )
+            bumps = 1 + 0.10 * np.sin(
+                ball @ rng.normal(0, 2.6, 3) + rng.uniform(0, tau)
+            )
+            stone = ball * bumps[:, None] * shape
+            tone = rgb(rng.choice(["d8bd94", "bb9a78", "ab9180", "e6d3b0"]))
+            shade = tone * (0.80 + 0.20 * soft(-0.4, 0.8, ball[:, 2]))[:, None]
+            up = ball / shape
+            up /= np.linalg.norm(up, axis=1)[:, None]
+            add(stone + [side * r, -s, z + 0.25 * shape[2]], shell, shade, up)
+    points = np.array(points)
+    # Never let a blade reach the space Ottie runs through.
+    points[:, 0] = np.sign(points[:, 0]) * np.maximum(abs(points[:, 0]), LEAN + 0.02)
+    data = bpy.data.meshes.new(f"{name} verge")
+    data.from_pydata(points.tolist(), [], faces)
+    data.materials.append(material)
+    data.polygons.foreach_set("use_smooth", np.ones(len(faces), dtype=bool))
+    dye = data.color_attributes.new(name=TINT, type="BYTE_COLOR", domain="POINT")
+    rgba = np.column_stack((colors, np.ones(len(colors)))).astype(np.float32)
+    dye.data.foreach_set("color_srgb", rgba.ravel())
+    data.update()
+    data.normals_split_custom_set_from_vertices(np.array(normals).tolist())
+    return data
+
+
+def verge(scene, material):
+    """Keep the grass apart from the ground so it can be thinned or swapped."""
+    group = bpy.data.collections.new(VERGE)
+    scene.collection.children.link(group)
+    meshes = {name: tufts(name, material) for name in SWELLS}
+    for start, name in TILES.items():
+        place(group, verge_name(start), (0, start, 0), meshes[name])
+
+
 def landscape(group):
-    materials = palette()
+    *materials, blades = palette()
+    verge(bpy.context.scene, blades)
     across = np.r_[TRACK, BANK]
     x, s = np.meshgrid(
         np.r_[-across[::-1], 0, across], np.arange(0, STEP + PITCH, PITCH)
@@ -239,7 +388,7 @@ def landscape(group):
             obj.name = tile_name(start)
             obj.location.y = -start
             continue
-        z, tone = banks(x, s, name)
+        z, tone, _ = banks(x, s, name)
         data = grid_mesh(name, x, s, z, tone, materials)
         obj = place(group, tile_name(start), (0, start, 0), data)
         originals[name] = obj

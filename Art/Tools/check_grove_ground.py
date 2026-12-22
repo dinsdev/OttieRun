@@ -6,83 +6,188 @@ from itertools import product
 import bpy
 import numpy as np
 from check_ottie import check, read_values
-from grove_ground import EARTH, HILLS, MOSS, RIDGE, STEP, TILES, TINT, TRAIL, tile_name
+from grove_ground import (
+    BLADE,
+    DETAIL,
+    EARTH,
+    FRINGE,
+    GRAIN,
+    HILLS,
+    LEAN,
+    MOSS,
+    PAINT,
+    PILE,
+    RELIEF,
+    RIDGE,
+    RISE,
+    STEP,
+    SWATCH,
+    TILES,
+    TINT,
+    TRAIL,
+    TUFTS,
+    VERGE,
+    bank_chart,
+    tile_name,
+    verge_name,
+)
 
 Borders = namedtuple("Borders", "entry exit right left peak")
 
 
-def paint(name, size):
-    """Follow the actual color input and check the packed, repeating image."""
-    mat = bpy.data.materials[name]
-    tree = mat.node_tree
+def upstream(tree, socket):
+    """Every node that feeds this socket through live links."""
+    found, queue = set(), [socket]
+    while queue:
+        for link in queue.pop().links:
+            node = link.from_node
+            check(link.is_valid and not node.mute, f"Dead link from {node.name}")
+            if node not in found:
+                found.add(node)
+                queue.extend(node.inputs)
+    return found
 
-    def source(node, socket, kind):
-        (link,) = node.inputs[socket].links
-        src = link.from_node
-        check(
-            link.is_valid
-            and link.from_socket == src.outputs[0]
-            and src.type == kind
-            and not src.mute,
-            f"{name} needs {kind}",
-        )
-        return src
 
-    depth = source(tree.nodes["Material Output"], "Surface", "GROUP")
-    surface = source(depth, 0, "BSDF_PRINCIPLED")
-    color = source(surface, "Base Color", "MIX_RGB")
-    mode, factor = ("MIX", 0.86) if name == EARTH else ("MULTIPLY", 1)
+def values(image, size, space):
     check(
-        color.blend_type == mode
-        and not color.inputs[0].is_linked
-        and abs(color.inputs[0].default_value - factor) < 1e-6,
-        f"Paint mix on {name}",
-    )
-    check(source(surface, "Emission Color", "MIX_RGB") == color, "Unpainted emission")
-    check(source(color, 1, "VERTEX_COLOR").layer_name == TINT, "Missing vertex wash")
-    texture = source(color, 2, "TEX_IMAGE")
-    bump = source(surface, "Normal", "BUMP")
-    check(source(bump, "Height", "TEX_IMAGE") == texture, "Relief lost the paint")
-    image = texture.image
-    check(
-        image
-        and image.name == name
-        and image.packed_file
+        image.packed_file
         and not image.is_missing
         and image.size[:] == size
-        and image.colorspace_settings.name == "sRGB"
-        and texture.extension == "REPEAT"
-        and texture.interpolation == "Linear"
-        and not texture.inputs["Vector"].is_linked,
-        f"{name} texture or UV sampling",
+        and image.colorspace_settings.name == space,
+        f"{image.name} is not a packed {size} {space} map",
     )
     w, h = size
     rgba = np.empty((h, w, 4), np.float32)
     image.pixels.foreach_get(rgba.ravel())
-    value = rgba[:, :, :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    for rows in [value, value.T] if name == MOSS else [value]:
+    return rgba[:, :, :3]
+
+
+def repeats(field, name, across):
+    """The step over each repeating edge must look like any other row."""
+    for rows in [field, field.swapaxes(0, 1)] if across else [field]:
         edge = np.mean(abs(rows[0] - rows[-1]))
         mean = np.mean(abs(np.diff(rows, axis=0)))
         check(0 < mean and edge < 2 * mean, f"Paint discontinuity on {name}: {edge}")
-    if name == EARTH:
-        x = (np.arange(w) + 0.5) * 6 / w - 3
-        for seam in (-1, 1):
-            dx = x - seam
-            core = value[:, abs(dx) < 0.023].mean(axis=1)
-            flanks = [
-                value[:, (side * dx > 0.13) & (side * dx < 0.21)].mean(axis=1)
-                for side in (-1, 1)
-            ]
-            drop = np.minimum(*flanks) - core
+
+
+def material(name, maps):
+    """Follow the shader back from the output and check each picture's scale."""
+    mat = bpy.data.materials[name]
+    tree = mat.node_tree
+    (out,) = tree.nodes["Material Output"].inputs["Surface"].links
+    check(out.from_node.node_tree.name == "Depth | Sunlit air", f"Air on {name}")
+    (feed,) = out.from_node.inputs[0].links
+    surface = feed.from_node
+    check(surface.type == "BSDF_PRINCIPLED", f"Surface of {name}")
+    color = upstream(tree, surface.inputs["Base Color"])
+    normal = upstream(tree, surface.inputs["Normal"])
+    glow = upstream(tree, surface.inputs["Emission Color"])
+    check(color == glow, f"Emission differs from the paint on {name}")
+    check(
+        0 < surface.inputs["Emission Strength"].default_value < 0.1 + 1e-6,
+        f"{name} glows enough to flatten its own shading",
+    )
+    check(
+        TINT in {n.layer_name for n in color if n.type == "VERTEX_COLOR"},
+        f"Missing vertex wash on {name}",
+    )
+    seen = set()
+    for node in color | normal:
+        if node.type != "TEX_IMAGE":
+            continue
+        check(
+            node.extension == "REPEAT" and node.interpolation == "Linear",
+            f"Sampling of {node.image.name} on {name}",
+        )
+        scale = (1.0, 1.0)
+        if node.inputs["Vector"].is_linked:
+            mapping = node.inputs["Vector"].links[0].from_node
             check(
-                drop.min() > 0 and 0.07 < drop.mean() < 0.23,
-                f"Wear lost at X = {seam}, row {drop.argmin()}",
+                mapping.type == "MAPPING"
+                and not any(mapping.inputs["Rotation"].default_value)
+                and mapping.inputs["Vector"].links[0].from_node.uv_map == "Ground UV",
+                f"Mapping of {node.image.name} on {name}",
             )
-            print(
-                f"X = {seam:+} m, all {h:,} paint rows darker than both shoulders, "
-                f"mean drop {255 * drop.mean():.2f}/255"
-            )
+            scale = tuple(mapping.inputs["Scale"].default_value[:2])
+        # Whole repeats along each 16 m section keep the joins continuous.
+        turns = scale[1] * (1 if name == EARTH else STEP / 4)
+        check(abs(turns - round(turns)) < 1e-5, f"{node.image.name} breaks at joins")
+        seen.add((node.image.name, tuple(round(v, 4) for v in scale)))
+    check(seen == maps, f"Maps on {name}: {seen}")
+    if maps:
+        bump = surface.inputs["Normal"].links[0].from_node
+        check(
+            bump.type == "BUMP"
+            and bump.inputs["Strength"].default_value == 1
+            and bump.inputs["Distance"].default_value == 1,
+            f"Relief on {name} is not in meters",
+        )
     return mat
+
+
+def paint():
+    """Check the maps themselves, then how the three materials use them."""
+    images = {im.name: im for im in bpy.data.images if im.source == "FILE"}
+    earth = values(images[EARTH], PAINT, "sRGB")
+    relief = values(images[RELIEF], PAINT, "Non-Color")
+    for name in (GRAIN, PILE):
+        detail = values(images[name], (SWATCH, SWATCH), "Non-Color")
+        repeats(detail, name, True)
+        # Middle gray on average, so the swatch cannot shift the painted color.
+        check(abs(detail.mean() - 0.5) < 0.02, f"{name} changes the overall color")
+    value = earth @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    repeats(value, EARTH, False)
+    repeats(relief, RELIEF, False)
+    w, h = PAINT
+    x = (np.arange(w) + 0.5) * 6 / w - 3
+    height = (relief[:, :, 0] - 0.5) * RISE[RELIEF]
+    for seam in (-1, 1):
+        dx = x - seam
+        core = value[:, abs(dx) < 0.023].mean(axis=1)
+        flanks = [
+            value[:, (side * dx > 0.13) & (side * dx < 0.21)].mean(axis=1)
+            for side in (-1, 1)
+        ]
+        drop = np.minimum(*flanks) - core
+        check(
+            drop.min() > 0 and 0.07 < drop.mean() < 0.23,
+            f"Wear lost at X = {seam}, row {drop.argmin()}: {drop.min()}, {drop.mean()}",
+        )
+        sunk = height[:, (abs(dx) > 0.16) & (abs(dx) < 0.21)].mean() - (
+            height[:, abs(dx) < 0.023].mean()
+        )
+        check(0.01 < sunk < 0.03, f"Rut depth at X = {seam}: {sunk}")
+        print(
+            f"X = {seam:+} m, all {h:,} paint rows darker than both shoulders, "
+            f"mean drop {255 * drop.mean():.2f}/255, rut {100 * sunk:.1f} cm deep"
+        )
+    moss, stone = relief[:, :, 1], relief[:, :, 2]
+    inner = abs(x) < 2.35
+    check(moss[:, inner].max() < 0.01, "Moss reaches the running lanes")
+    check(moss[:, abs(x) > 2.99].min() > 0.99, "Bare soil touches the bank")
+    print(
+        f"Moss stays {abs(x[moss.max(axis=0) > 0.01]).min():.2f} m from the center, "
+        f"stones cover {stone[:, inner].mean():.2%} of the lanes"
+    )
+    return [
+        material(
+            EARTH,
+            {
+                (EARTH, (1, 1)),
+                (RELIEF, (1, 1)),
+                (GRAIN, (6 / DETAIL, STEP / DETAIL)),
+                (PILE, (round(6 / TUFTS, 4), round(STEP / TUFTS, 4))),
+            },
+        ),
+        material(
+            MOSS,
+            {
+                (PILE, (round(4 / TUFTS, 4),) * 2),
+                (PILE, (round(1 / TUFTS, 4),) * 2),
+            },
+        ),
+        material(FRINGE, set()),
+    ]
 
 
 def profile_equal(a, b, label):
@@ -179,7 +284,7 @@ def surface(obj, start, limits, mats):
     uv = read_values(chart.uv, "vector", 2)
     x, y, z = xyz[loops].T
     inside = np.repeat(soil, 4)
-    expected = np.column_stack((x / 4, -y / 4))
+    expected = np.column_stack(bank_chart(x, y, z))
     expected[inside] = np.column_stack(((x[inside] + 3) / 6, -y[inside] / STEP))
     check(np.allclose(uv, expected, atol=1e-6, rtol=0), f"UV mapping: {name}")
     dye = mesh.color_attributes.active_color
@@ -230,6 +335,57 @@ def contacts(scene):
     print(f"All {count} stem bases embedded, minimum rim depth {min(depths):.4f} m")
 
 
+def verge(scene, blades):
+    """Grass and stones stay low, off the lanes and rooted in their own section."""
+    objects = {s: scene.objects[verge_name(s)] for s in TILES}
+    group = bpy.data.collections[VERGE]
+    check(
+        not group.hide_render and set(group.all_objects) == set(objects.values()),
+        "Hidden or unexpected object in the verge",
+    )
+    meshes = {}
+    for start, ob in objects.items():
+        check(
+            ob.data.name == f"{TILES[start]} verge"
+            and [slot.material for slot in ob.material_slots] == [blades]
+            and ob.visible_get()
+            and not ob.hide_render
+            and not (ob.parent or ob.modifiers or ob.constraints or ob.animation_data),
+            f"Changed verge at {start} m",
+        )
+        expected = np.eye(4)
+        expected[1, 3] = -start
+        check(np.array_equal(ob.matrix_world, expected), f"Verge origin at {start} m")
+        meshes[TILES[start]] = ob.data
+    inner, top, count = np.inf, 0, 0
+    for name, mesh in meshes.items():
+        xyz = read_values(mesh.vertices, "co", 3)
+        tile = next(scene.objects[tile_name(s)] for s in TILES if TILES[s] == name)
+        check(np.isfinite(xyz).all() and not mesh.shape_keys, f"{name} verge geometry")
+        check(
+            abs(xyz[:, 0]).max() < 3.7
+            and -STEP - 0.25 < xyz[:, 1].min()
+            and xyz[:, 1].max() < 0.25,
+            f"{name} verge leaves its section",
+        )
+        inner = min(inner, abs(xyz[:, 0]).min())
+        tris = read_values(mesh.loop_triangles, "vertices", 3, np.int32)
+        count = max(count, len(tris))
+        for x, y, z in xyz:
+            y = np.clip(y, -STEP + 1e-4, -1e-4)
+            hit, p, _, _ = tile.ray_cast((x, y, 6), (0, 0, -1))
+            check(hit, f"No ground below the {name} verge")
+            top = max(top, z - p.z)
+    check(inner > LEAN, f"Grass reaches the lanes at {inner:.3f} m")
+    check(top < BLADE, f"Grass stands {top:.3f} m tall")
+    print(
+        f"{len(objects)} verges from {len(meshes)} meshes, nearest blade "
+        f"{inner:.3f} m from the center, tallest {top:.3f} m, "
+        f"at most {count:,} triangles per section"
+    )
+    return set(objects.values())
+
+
 def ground(scene):
     group = bpy.data.collections[TRAIL]
     tiles = {s: scene.objects[tile_name(s)] for s in TILES}
@@ -242,10 +398,10 @@ def ground(scene):
     )
     check(
         {im.name for im in bpy.data.images if im.source == "FILE" and not im.library}
-        == {EARTH, MOSS},
-        "Expected exactly two local packed maps",
+        == {EARTH, RELIEF, GRAIN, PILE},
+        "Expected exactly four local packed maps",
     )
-    mats = [paint(EARTH, (1536, 4096)), paint(MOSS, (1024, 1024))]
+    *mats, blades = paint()
     check(list(tiles) == list(range(-16, 192, 16)) and STEP == 16, "Ground coverage")
     pieces = {}
     left, right = [], []
@@ -284,4 +440,4 @@ def ground(scene):
     profile_equal(terminal[:, moss], far.entry[:, moss], RIDGE)
     print(f"Back ridge meets all three surfaces at 192 m, crest Z = {far.peak:.3f} m")
     contacts(scene)
-    return surfaces
+    return surfaces | verge(scene, blades)
