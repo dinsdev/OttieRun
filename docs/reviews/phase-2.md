@@ -2,7 +2,7 @@
 
 ## Phase 2B | Ground and landscape
 
-**Revised and ready for Din's ground review.** Din asked on 21 December 2026 for ground that looks as good as the film Ottie. The trail is now sandy earth with two worn ruts, pebbles, plush moss banks and a short grass verge. Follow the ruts from the glade through the cool shade and out into daylight. The six-meter trail runs between low, rolling banks. The [camera and landmarks](#phase-2a--blockout-and-camera) stay where Din approved them.
+**Din approved the ground and landscape on 21 December 2026.** Din had asked for ground that looks as good as the film Ottie. The trail is now sandy earth with two worn ruts, pebbles, plush moss banks and a short grass verge. Follow the ruts from the glade through the cool shade and out into daylight. The six-meter trail runs between low, rolling banks. The [camera and landmarks](#phase-2a--blockout-and-camera) stay where Din approved them.
 
 ![Five views of the painted trail in sun, under the roots and at the exit](../../Art/Review/Grove/2B/Ground.png)
 

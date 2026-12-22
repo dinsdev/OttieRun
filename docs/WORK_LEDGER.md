@@ -742,3 +742,11 @@ Din asked for ground that looks as good as the film Ottie, approved the proposed
 The scene, stills and tools are in `963a4ee`. Rebuild with the [recorded commands](reviews/phase-2.md#reopen-and-reproduce-2b).
 
 **Resume** with Din's [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape). Use `Build Phase 2B` for changes. After approval, use `Build Phase 2C` in a fresh chat for the [forest asset library](PHASES.md#phase-2c).
+
+## 2026-12-21 | Phase 2B approved
+
+Din approved the revised [ground and landscape](reviews/phase-2.md#phase-2b--ground-and-landscape) from `963a4ee` and said, "2B looks good." This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
+
+The materials and grass still need an iPhone test. See the [limits](reviews/phase-2.md#verification-for-2b).
+
+**Resume** in a fresh chat with `Build Phase 2C` for the [forest asset library](PHASES.md#phase-2c). Run the [grove checks](PHASES.md#grove-checks) and the [saved 2B checks](reviews/phase-2.md#reopen-and-reproduce-2b) before editing [Grove.blend](../Art/World/Grove.blend). Phase 2C has not started.
