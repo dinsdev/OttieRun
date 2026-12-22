@@ -10,6 +10,7 @@ WORK = ROOT / ".work/grove-2d"
 DRAFT = WORK / "Grove.blend"
 REVIEW = ROOT / "Art/Review/Grove/2D"
 CARPET = "02 | Moss tufts"
+BEAMS = "09 | Sunbeams"
 GRADE = "Film grade"
 AIR = "Depth | Sunlit air"
 # One sun for the whole trail, ahead of Ottie and to screen left.

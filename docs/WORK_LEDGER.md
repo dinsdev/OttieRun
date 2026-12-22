@@ -782,3 +782,15 @@ Din approved the 2D plan and one sun ahead and to the left. The Strawberry Glade
 - **Open.** 12.04 million placed triangles and no phone test. See the [phone cost](reviews/phase-2.md#phone-cost).
 
 **Resume** with Din's review of the glade. After approval, use `Build Phase 2D` to rebuild the draft, carry the look through both transitions, the tunnel and the exit, then save it as the working scene.
+
+## 2026-12-21 | Materials and lighting ready for review
+
+Din reviewed the glade from `7186356` and said, "Build the tunnel." The approved look now runs along the whole trail. Acceptance of the full milestone is pending.
+
+- **Tunnel.** Bluer roots with sunlit moss, open shade trees, paler bells and ten sunbeams. See the [settings](reviews/phase-2.md#materials-and-light-settings).
+- **Decision.** The sunbeams are flat sheets that end 3.12 m above the trail, so none can cover an obstacle. They stand in for a real volume, which would be costly on a phone.
+- **Scene.** [Grove.blend](../Art/World/Grove.blend) now holds 2D. The approved 2C scene is in Git at `e5a398b`.
+- **Checks.** All scene, seam, grayscale and media checks passed. See the [results](reviews/phase-2.md#verification-for-2d).
+- **Open.** 11.88 million placed triangles, no phone test and no travel movie. The scene file is 93 MiB, close to GitHub's 100 MiB limit.
+
+**Resume** with Din's [2D review](reviews/phase-2.md#phase-2d--materials-and-lighting). Use `Build Phase 2D` for changes. After approval, use `Build Phase 2E` in a fresh chat for [gameplay obstacles](PHASES.md#phase-2e). Phase 2E has not started.

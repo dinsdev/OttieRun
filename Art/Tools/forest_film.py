@@ -33,6 +33,7 @@ FIBRE = {
 }
 SUNNY = ("5c9c34", "a0d048", "e4f27a")
 FRESH = ("65a838", "b0d650", "eef486")
+SHADE = ("2b7a5c", "66b57a", "cdea92")
 FAR = ("5c9f5c", "93c65f", "dbe98a")
 
 
@@ -47,7 +48,7 @@ def old_root(brown):
 
     def paint(t):
         low = mix(rgb("14202f"), rgb("1b2a3a"), soft(0, 0.4, t))
-        cool, warm = rgb("536a78"), rgb("9a7654")
+        cool, warm = rgb("46627c"), rgb("9a7654")
         return low, np.broadcast_to(cool + (warm - cool) * brown, low.shape)
 
     return paint
@@ -313,7 +314,7 @@ def arch(kind):
     }
     groove = {"sides": 44, "flutes": 6, "twist": 0.8, "rough": 0.20}
     # Slimmer roots leave room for the taller ridges and the sprigs.
-    clay = base.arch(kind, old_root(0.85 if first else 0.42), plush, groove, 0.93)
+    clay = base.arch(kind, old_root(0.85 if first else 0.30), plush, groove, 0.93)
     for i in range(len(clay.points)):
         if clay.covers[i].max() > 0.4:
             sprigs(clay, i, 44, *((12500, 0.125) if first else (4600, 0.155)))
@@ -399,6 +400,51 @@ def red_cap(kind):
     return clay
 
 
+def keep(clay, test):
+    """Copy the parts whose material name and points pass the test."""
+    fresh = Clay(clay.rng.integers(1e6))
+    start = np.cumsum([0, *map(len, clay.points)])
+    for i, points in enumerate(clay.points):
+        name = clay.materials[clay.slots[i][0]]
+        if test(name, points):
+            fresh.add(
+                points,
+                clay.faces[i] - start[i],
+                clay.tones[i],
+                name,
+                clay.normals[i],
+                clay.roots[i],
+                clay.charts[i],
+                clay.covers[i],
+            )
+    return fresh
+
+
+def shade_tree(kind):
+    """The 2C trunks and limbs under open, layered crowns."""
+    clay = keep(base.shade_tree(kind), lambda name, _: name != "Leaves")
+    for center, r in [
+        ((-4.0, 0.7, 8.4), 1.55),
+        ((-2.2, 1.2, 10.2), 1.65),
+        ((0.7, 0.9, 11.2), 1.75),
+        ((3.3, 0.4, 9.6), 1.55),
+        ((0.3, -1.7, 9.4), 1.50),
+        ((-2.0, -0.9, 11.6), 1.45),
+    ]:
+        crown(clay, center, r, 0.60, SHADE)
+    return clay
+
+
+def bells(kind):
+    """Pale blue skirts that let the light through."""
+    clay = base.bells(kind)
+    for i, slot in enumerate(clay.slots):
+        if clay.materials[slot[0]] == "Petal":
+            tone = clay.tones[i]
+            clay.tones[i] = mix(tone, rgb("a9bcff"), np.full(len(tone), 0.58))
+    return clay
+
+
 def cushion(kind):
     """Dense, fine moss over the same pads."""
     clay = base.cushion(kind)
@@ -417,25 +463,7 @@ def cushion(kind):
         ]
     )
     # Drop the broad 2C leaflets. The solid pads underneath remain.
-    ball = 14 * 22
-    keep = [
-        i
-        for i, p in enumerate(clay.points)
-        if clay.materials[clay.slots[i][0]] != "Moss pile" or len(p) == ball
-    ]
-    fresh = Clay(clay.rng.integers(1e6))
-    start = np.cumsum([0, *map(len, clay.points)])
-    for i in keep:
-        fresh.add(
-            clay.points[i],
-            clay.faces[i] - start[i],
-            clay.tones[i],
-            clay.materials[clay.slots[i][0]],
-            clay.normals[i],
-            clay.roots[i],
-            clay.charts[i],
-            clay.covers[i],
-        )
+    fresh = keep(clay, lambda name, p: name != "Moss pile" or len(p) == 14 * 22)
     for center, radii in pads:
         center, radii = np.array(center), np.array(radii)
         n = int(5200 * radii[0] * radii[1])
@@ -468,6 +496,8 @@ def build_all():
     makers |= {
         f"Moss | {k}": (cushion, k) for k in ("Cushion", "Jade cushion", "Knoll")
     }
+    makers |= {f"Shade tree | {k}": (shade_tree, k) for k in ("Buttress", "Twist")}
+    makers |= {f"Blue bells | {k}": (bells, k) for k in ("Trio", "Pair")}
     makers["Bush | Sun"] = (lambda _: bush(), "Sun")
     return makers
 

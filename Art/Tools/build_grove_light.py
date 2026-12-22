@@ -19,7 +19,7 @@ from grove import ACTOR, OTTIE
 from grove_forest import BEYOND, EDGE, ENTRY, EXIT, GLADE, HALL, HEADROOM, LIBRARY, VAULTS
 from grove_forest import SCENE as FOREST
 from grove_ground import STEP, TILES, TINT, tile_name
-from grove_light import AIR, CARPET, DRAFT, GRADE, INNER, OUTER, SCENE, SUNWARD, WORK
+from grove_light import AIR, BEAMS, CARPET, DRAFT, GRADE, INNER, OUTER, SCENE, SUNWARD, WORK
 from ottie_coat import mix, rgb, soft
 
 LIGHTS = "08 | Broad light"
@@ -126,6 +126,82 @@ def lights(scene):
         assert lamp.parent == bpy.data.objects[ACTOR]
 
 
+def tunnel():
+    """Golden pools on the trail, cool roots and warm light along their tops."""
+    group = bpy.data.collections[LIGHTS]
+    for ob in group.objects:
+        if ob.name.startswith("Opening"):
+            ob.data.energy, ob.data.color = 1900, (1, 0.74, 0.34)
+        elif ob.name.startswith("Wash") and 26 < -ob.location.y < 60:
+            ob.data.energy *= 1.15
+            ob.data.color = (0.42, 0.78, 1)
+    for s in (38.5, 45.0, 51.1, 56.9, 62.6):
+        lamp = bpy.data.lights.new(f"Moss light | {s:g} m", "AREA")
+        lamp.shape, lamp.size = "DISK", 1.6
+        lamp.energy, lamp.color = 1050, (1, 0.84, 0.42)
+        ob = bpy.data.objects.new(lamp.name, lamp)
+        ob.location = (5.2, -s + 3.6, 10.2)
+        aim = Vector((2.9, -s, 7.0)) - ob.location
+        ob.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
+        group.objects.link(ob)
+
+
+def beams(scene):
+    """Soft sheets of light along the sun's own direction, above every obstacle."""
+    group = bpy.data.collections.new(BEAMS)
+    scene.collection.children.link(group)
+    mat = bpy.data.materials.new("Light | Sunbeam")
+    tree = mat.node_tree
+    tree.nodes.remove(tree.nodes["Principled BSDF"])
+    dye = tree.nodes.new("ShaderNodeVertexColor")
+    dye.layer_name = "Fade"
+    ray = tree.nodes.new("ShaderNodeLightPath")
+    seen = tree.nodes.new("ShaderNodeMath")
+    seen.operation = "MULTIPLY"
+    shine = tree.nodes.new("ShaderNodeEmission")
+    shine.inputs[0].default_value = (1, 0.76, 0.36, 1)
+    clear = tree.nodes.new("ShaderNodeBsdfTransparent")
+    both = tree.nodes.new("ShaderNodeAddShader")
+    link = tree.links.new
+    link(dye.outputs["Color"], seen.inputs[0])
+    link(ray.outputs["Is Camera Ray"], seen.inputs[1])
+    link(seen.outputs[0], shine.inputs["Strength"])
+    link(shine.outputs[0], both.inputs[0])
+    link(clear.outputs[0], both.inputs[1])
+    link(both.outputs[0], tree.nodes["Material Output"].inputs[0])
+    rng = np.random.default_rng(12)
+    down = -SUNWARD / SUNWARD[2]
+    # Each cluster falls through one gap between the roots.
+    for s in (35.6, 41.8, 48.1, 54.0, 59.8):
+        for j in range(2):
+            top = np.array([3.5 + 1.5 * j + rng.uniform(-0.25, 0.25), 0, 7.7])
+            top[1] = -s - 1.3 + 0.5 * j
+            long = top[2] - HEADROOM - 0.12
+            wide = rng.uniform(0.75, 1.15)
+            u, v = np.meshgrid(np.linspace(-1, 1, 49), np.linspace(0, 1, 25))
+            xyz = top + v[..., None] * long * down
+            xyz = xyz + u[..., None] * wide * (0.75 + 0.5 * v[..., None]) * [1, 0, 0]
+            fade = (1 - u**2) ** 2 * soft(0, 0.45, v) * soft(1, 0.35, v)
+            # Soft streaks, as if leaves above had split the light.
+            a, b = rng.uniform(0, tau, 2)
+            fade = fade * (0.62 + 0.24 * np.sin(7 * u + a) + 0.14 * np.sin(17 * u + b))
+            fade = fade * rng.uniform(0.22, 0.30)
+            index = np.arange(u.size).reshape(u.shape)
+            quads = np.stack(
+                (index[:-1, :-1], index[:-1, 1:], index[1:, 1:], index[1:, :-1]), -1
+            )
+            name = f"Sunbeam | {s:g} m | {j + 1}"
+            data = bpy.data.meshes.new(name)
+            data.from_pydata(xyz.reshape(-1, 3), [], quads.reshape(-1, 4).tolist())
+            layer = data.color_attributes.new("Fade", "FLOAT_COLOR", "POINT")
+            value = np.repeat(fade.ravel()[:, None], 4, axis=1).astype(np.float32)
+            layer.data.foreach_set("color", value.ravel())
+            data.materials.append(mat)
+            ob = bpy.data.objects.new(name, data)
+            ob.visible_shadow = False
+            group.objects.link(ob)
+
+
 def thin(name, amount, boost, glow):
     """Let sunlight through from behind. The color deepens as it passes."""
     mat = bpy.data.materials[f"Forest | {name}"]
@@ -153,7 +229,7 @@ def thin(name, amount, boost, glow):
 def materials():
     thin("Leaves", 0.52, (2.3, 1.95, 0.75), 0.11)
     thin("Moss pile", 0.36, (1.8, 1.6, 0.7), 0.08)
-    thin("Petal", 0.42, (1.25, 1.20, 1.15), 0.06)
+    thin("Petal", 0.42, (1.25, 1.20, 1.15), 0.14)
     thin("Lining", 0.40, (1.40, 1.15, 0.75), 0.22)
     thin("Flesh", 0.26, (1.45, 1.12, 0.72), 0.13)
     wool = Plant("Forest | Wool", "d8403c")
@@ -329,7 +405,7 @@ def tufts(tile, kind, seed):
             tone.append(dye[corner[near]])
         return np.array(at), np.array(up), np.array(tone)
 
-    n = 25000
+    n = 22000
     side = rng.choice((-1, 1), n)
     reach = INNER + 0.12 + (OUTER - INNER) * rng.random(n) ** 1.8
     y = -STEP * rng.random(n)
@@ -542,6 +618,8 @@ def build():
     air()
     sky(scene)
     lights(scene)
+    tunnel()
+    beams(scene)
     materials()
     swap()
     clouds(scene)
@@ -555,6 +633,7 @@ def build():
     scene.name = SCENE
     scene.cycles.max_bounces = 6
     scene.cycles.transmission_bounces = 4
+    scene.cycles.transparent_max_bounces = 32
     scene.view_settings.exposure = 0
     bpy.context.window.scene = scene
     bpy.context.preferences.filepaths.save_version = 0

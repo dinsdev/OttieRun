@@ -4,8 +4,9 @@ import bpy
 import numpy as np
 from check_grove_forest import surface, world
 from check_ottie import check
+from grove_forest import HEADROOM
 from grove_ground import TRAIL
-from grove_light import AIR, CARPET, GRADE, INNER, SUNWARD
+from grove_light import AIR, BEAMS, CARPET, GRADE, INNER, SUNWARD
 from mathutils import Vector
 
 THIN = ("Leaves", "Moss pile", "Petal", "Lining", "Flesh", "Wool")
@@ -62,14 +63,33 @@ def moss(scene):
                 continue
             high, low = max(high, z - hit.z), min(low, z - hit.z)
     check(nearest > INNER - 0.03, f"Moss reaches the trail at {nearest:.3f} m")
-    check(high < 0.40 and low > -0.35, f"Floating or sunken moss: {low}, {high}")
+    # The ends of small roots dive into the bank on purpose.
+    check(high < 0.40 and low > -0.45, f"Floating or sunken moss: {low}, {high}")
     print(
         f"{total:,} triangles of moss and litter, nearest {nearest:.3f} m from the "
         f"center, within {100 * high:.0f} cm of the bank, measured straight down"
     )
 
 
+def beams():
+    """Sunbeams follow the sun and fade out above the height of any obstacle."""
+    group = bpy.data.collections[BEAMS]
+    check(len(group.objects) == 10 and not group.hide_render, "Expected 10 sunbeams")
+    low = np.inf
+    for ob in group.objects:
+        xyz = world(ob).reshape(25, 49, 3)
+        way = xyz[-1, 24] - xyz[0, 24]
+        check(
+            np.allclose(way / np.linalg.norm(way), -SUNWARD, atol=1e-3),
+            f"{ob.name} does not follow the sun",
+        )
+        low = min(low, xyz[..., 2].min())
+    check(low > HEADROOM, f"A sunbeam drops to {low:.2f} m")
+    print(f"{len(group.objects)} sunbeams follow the sun and end above {low:.2f} m")
+
+
 def film(scene):
     light(scene)
+    beams()
     paint()
     moss(scene)

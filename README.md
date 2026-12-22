@@ -8,13 +8,13 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-The grove now has its [Phase 2C forest asset library](docs/reviews/phase-2.md#phase-2c--forest-asset-library). Thirty modeled plants replace the blockout scenery. [See them all](Art/Review/Grove/2C/Assets.png) or open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale.
+The grove now has its [film light and materials](docs/reviews/phase-2.md#phase-2d--materials-and-lighting), ready for Din's Phase 2D review. [Compare the cathedral before and after](Art/Review/Grove/2D/Cathedral-before-after.png) or open [Grove.blend](Art/World/Grove.blend) and press Space to follow the honey trail under six root arches and back into daylight. Ottie holds his neutral pose for scale.
 
-![Five views of the planted grove from Strawberry Glade through Root Cathedral and back into daylight](Art/Review/Grove/2C/Forest.png)
+![Five views of the finished grove from Strawberry Glade through Root Cathedral and back into daylight](Art/Review/Grove/2D/Film.png)
 
 The approved ground is unchanged. [Watch the eight-second pass](Art/Review/Grove/2B/Travel.mp4) from 2B, before the planting. Four 16 m sections carry the camera through the grove. [See the plan](Art/Review/Grove/2B/Plan.png), [inspect the joins](Art/Review/Grove/2B/Joins.png) or [compare the three lanes at the exit](Art/Review/Grove/2B/Exit-lanes.png). The [hills](Art/Review/Grove/2B/Hills.png) show the ground with the scenery hidden.
 
-On 21 December 2026, Din approved [Phase 1](docs/reviews/phase-1.md), the [five grove references](docs/reviews/phase-2.md#approved-blender-references), the [Phase 2A camera and layout](docs/reviews/phase-2.md#phase-2a--blockout-and-camera), the [Phase 2B ground and landscape](docs/reviews/phase-2.md#phase-2b--ground-and-landscape) and the [Phase 2C forest](docs/reviews/phase-2.md#phase-2c--forest-asset-library). The lighting still uses the blockout. The [next milestone](docs/TASKS.md) is Phase 2D, which brings in a [film look](docs/PHASES.md#film-look). Start a fresh chat with `Build Phase 2D` for [materials and lighting](docs/PHASES.md#phase-2d).
+On 21 December 2026, Din approved [Phase 1](docs/reviews/phase-1.md), the [five grove references](docs/reviews/phase-2.md#approved-blender-references), the [Phase 2A camera and layout](docs/reviews/phase-2.md#phase-2a--blockout-and-camera), the [Phase 2B ground and landscape](docs/reviews/phase-2.md#phase-2b--ground-and-landscape) and the [Phase 2C forest](docs/reviews/phase-2.md#phase-2c--forest-asset-library). Phase 2D awaits his review. The [next milestone](docs/TASKS.md) is `Build Phase 2E` for [gameplay obstacles](docs/PHASES.md#phase-2e).
 
 [Watch all eleven Phase 1 actions](Art/Review/Ottie/Phase-1.mp4) in under 20 seconds. Near the start, Ottie straightens his glasses with both paws. Compare that with the [one-paw adjustment](Art/Review/Ottie/Tag.png) when he's been caught.
 

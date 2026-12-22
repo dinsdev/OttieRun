@@ -2,52 +2,89 @@
 
 ## Phase 2D | Materials and lighting
 
-**The Strawberry Glade look is ready for Din's review.** The tunnel, both transitions and the exit come next, after Din approves this look. Phase 2D is still in progress.
+**Ready for Din's review.** Din approved the glade look on 21 December 2026. The same light and materials now run through both transitions, the tunnel and the exit. The [ground](#phase-2b--ground-and-landscape), [camera and lanes](#phase-2a--blockout-and-camera) are unchanged.
 
-![The glade before and after the film look, beside its approved concept](../../Art/Review/Grove/2D/Glade-before-after.png)
+![Five views of the finished grove from Strawberry Glade through Root Cathedral and back into daylight](../../Art/Review/Grove/2D/Film.png)
 
-See the glade at full size in [color](../../Art/Review/Grove/2D/Glade.png) and [grayscale](../../Art/Review/Grove/2D/Glade-gray.png), and from [all three lanes](../../Art/Review/Grove/2D/Glade-lanes.png).
+![The five approved concepts in the same order](../../Art/Review/Grove/2D/Concepts.png)
 
-| Part | Change |
+| View | Look for |
 | --- | --- |
-| Light | One sun for the whole trail, 54° high, ahead of Ottie and 37° to screen left. It was 65° high. The approach, cathedral and daylight concepts are lit from this side. The glade concept has its sun on the right, so its shadows fall the other way. |
-| Glow | Leaves, petals, moss, gills and wool let sunlight through. |
-| Air | Haze shifts from soft green to pale blue-green with distance and warms toward the sun. |
+| [Cathedral before and after](../../Art/Review/Grove/2D/Cathedral-before-after.png) | Brown over blue bark, sunlit moss and soft beams between the arches. |
+| [Glade before and after](../../Art/Review/Grove/2D/Glade-before-after.png) | The approved look. |
+| [Into the tunnel](../../Art/Review/Grove/2D/Into-tunnel.png) and [back out](../../Art/Review/Grove/2D/Out-of-tunnel.png) | Light and landmarks change gradually over each four-view sequence. |
+| [Five views in grayscale](../../Art/Review/Grove/2D/Film-gray.png) | Ottie and both seams stay readable without color. |
+| [Glade](../../Art/Review/Grove/2D/Glade-lanes.png), [Cathedral](../../Art/Review/Grove/2D/Cathedral-lanes.png) and [Daylight](../../Art/Review/Grove/2D/Daylight-lanes.png) lanes | The trail ahead stays open from every lane. |
+
+### Materials and light settings
+
+| Part | Setting |
+| --- | --- |
+| Sun | 54° high, ahead of Ottie and 37° to screen left, 1.7° wide, strength 6. It was 65° high. The approach, cathedral and daylight concepts share this side. The glade concept has its sun on the right, so its shadows fall the other way. |
+| Glow | Leaves, petals, bell linings, moss, gills and wool let sunlight through. |
+| Haze | Starts at 11 m and shifts from soft green to pale blue-green by 112 m, warmer toward the sun. |
+| Tunnel | Four golden spots on the trail, cool washes on the roots and five warm lights on the moss. Ten sunbeams follow the sun and end 3.12 m above the trail. |
 | Surfaces | Moss sprigs on the banks, pads and arches. Deeper bark, brown over blue. Short red wool on the caps. |
-| Variety | Open treetops with visible branches, mixed leaf colors, fallen leaves, twigs, small roots and new clouds. |
-| Camera | A gentle highlight glow and a warm grade. No background blur. |
+| Variety | Open treetops, mixed leaf colors, fallen leaves, twigs, small roots and new clouds. |
+| Camera | Bloom at 0.22 strength and a warm grade. No background blur. |
+| Textures | The [bark, felt, moss and soil swatches](../../Art/Textures/Grove/prompts.md) from 2B and 2C, all packed. No new images. |
 
-### Checks for the glade
+### Verification for 2D
 
-- The [scene check](../../Art/Tools/check_grove.py) passed on the 2D draft with the new [film checks](../../Art/Tools/check_grove_light.py). The approved 2C scene also passes with the updated scripts.
-- The nearest plant below 3 m is 3.051 m from the center. The bank moss stops at 3.011 m. All 38,961 sightline rays reached their markers and all 24,481 root vertices stay buried.
+- The [scene check](../../Art/Tools/check_grove.py) passed on the saved scene, with every earlier test and the new [film checks](../../Art/Tools/check_grove_light.py). All textures resolve on reopen.
+- The nearest plant below 3 m is 3.051 m from the center. The bank moss stops at 3.008 m. All 38,961 sightline rays reached their markers and all 24,481 root vertices stay buried.
 - Fuller plants would have crossed the trail edge, so 13 stepped back. The bells at 41.1 m and the last curl moved by up to 20 cm to clear the roots.
-- Both lane seams stay darker than the trail at phone size in all three lanes, by at least 13.79 levels out of 255.
+- Both seams stay darker than the trail in all 11 checked views. The faintest is the center lane at the exit, 6.51 of 255 levels darker. Ottie's back is at least 75 levels darker than the trail beside it in all five center views.
+- All 30 comparison panels match their sources.
+- The documented rebuild from the 2C commit completed, and both the rebuilt draft and the restored 2C scene passed the scene check.
 - One extra tree stands out of frame at 1 m to shade the foreground.
 
 ### Phone cost
 
-Nothing here has run on an iPhone. The placed plants rose from 6.70 to 12.04 million triangles, plus 0.63 million for the bank moss. This scene is the visual target. It is too heavy for the game as it stands.
+Nothing here has run on an iPhone. The placed plants rose from 6.70 to 11.88 million triangles, plus 0.56 million for the bank moss. This scene is the visual target. It is too heavy for the game as it stands.
 
 | Can be baked or painted | Needs a device test |
 | --- | --- |
-| Tree shadows on the trail, bark and moss shading, sky, clouds, color grade | See-through leaves, moss and wool sprigs near the trail, distance haze, highlight glow, Ottie's moving shadow |
+| Tree and arch shadows on the trail, tunnel lights, bark and moss shading, sky, clouds, color grade | See-through leaves, moss and wool sprigs near the trail, sunbeam sheets, distance haze, bloom, Ottie's moving shadow |
 
-**Limits.** The shade trees, bells, ferns, clover and daisies keep their 2C shapes. The tunnel still has its 2A spotlights and has not been reviewed under the new sun. Sunbeams are not built yet.
+**Limits.** Ferns, clover, daisies and the thin runner roots keep their 2C shapes. Planting past the exit stays light until [2F](../PHASES.md#phase-2f). The transitions were judged from still frames. No travel movie was rendered, so flicker in motion is untested until 2F.
 
-### Reopen and reproduce the glade
+### Reopen and reproduce 2D
 
-[Grove.blend](../../Art/World/Grove.blend) still holds the approved 2C scene. The [builder](../../Art/Tools/build_grove_light.py) makes the 2D draft from it in a few seconds. The draft replaces the working scene once the look is approved, because each saved version adds about 100 MB to the repository. GitHub's limit is 100 MiB per file, and the draft is 96 MiB.
+Run the [grove input checks](../PHASES.md#grove-checks), then check the saved scene and review.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-D=.work/grove-2d/Grove.blend
-"$B" --factory-startup -b Art/World/Grove.blend --python-exit-code 1 -P Art/Tools/build_grove_light.py
-"$B" --factory-startup -b "$D" --python-exit-code 1 -P Art/Tools/check_grove.py
-"$B" --factory-startup -b "$D" --python-exit-code 1 -P Art/Tools/render_grove_light.py -- --lanes Left Center Right
-"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_light.py -- stills
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_light.py -- check
 ```
+
+To rebuild from the approved 2C scene, restore it in scratch space. The [builder](../../Art/Tools/build_grove_light.py) saves a separate draft in `.work/grove-2d/`.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+BASE=.work/grove-2d/base
+mkdir -p "$BASE/World"
+git show e5a398b:Art/World/Grove.blend > "$BASE/World/Grove.blend"
+ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
+"$B" --factory-startup -b "$BASE/World/Grove.blend" --python-exit-code 1 -P Art/Tools/build_grove_light.py
+"$B" --factory-startup -b .work/grove-2d/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
+```
+
+To regenerate the images, run each pass of the [renderer](../../Art/Tools/render_grove_light.py), then the [review script](../../Art/Tools/review_grove_light.py). It writes to `.work/grove-2d/review/`.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+R=Art/Tools/render_grove_light.py
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P "$R"
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P "$R" -- --stops Glade Cathedral Daylight --lanes Left Right
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P "$R" -- --metres 18 21 24 27 50 54 59 62
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_light.py -- stills
+```
+
+The saved scene is 93 MiB. GitHub rejects files over 100 MiB, so consider Git LFS before 2E or 2F adds much more.
 
 ## Phase 2C | Forest asset library
 
@@ -135,11 +172,13 @@ The [scene check](../../Art/Tools/check_grove.py) now runs the [forest checks](.
 
 ### Reopen and reproduce 2C
 
+The working scene has moved on to [2D](#phase-2d--materials-and-lighting). Use the restored 2C file from its [rebuild steps](#reopen-and-reproduce-2d) as `G` below.
+
 Run the [grove input checks](../PHASES.md#grove-checks), then check the saved scene and review.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-G=Art/World/Grove.blend
+G=.work/grove-2d/base/World/Grove.blend
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_forest.py -- check
 ```
@@ -160,7 +199,7 @@ To regenerate the images, run both passes of the [renderer](../../Art/Tools/rend
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-G=Art/World/Grove.blend
+G=.work/grove-2d/base/World/Grove.blend
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove_forest.py -- portraits
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove_forest.py -- assets
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_forest.py -- stills
