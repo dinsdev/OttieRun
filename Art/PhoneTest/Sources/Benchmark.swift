@@ -8,7 +8,8 @@ struct Benchmark {
     let size: CGSize
     let say: (String) -> Void
 
-    private func target() -> MTLTexture {
+    private func target(_ size: CGSize? = nil) -> MTLTexture {
+        let size = size ?? self.size
         let d = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: Renderer.color, width: Int(size.width), height: Int(size.height), mipmapped: false)
         d.usage = [.renderTarget, .shaderRead]
@@ -113,6 +114,47 @@ struct Benchmark {
         say("FRAMES done")
     }
 
+    /// The film's five stops at its own 9:16 shape, then the full screen, then timings along the run.
+    func grove(timed: Bool, filmed: Bool) async throws {
+        guard let world = renderer.world else { throw Problem(description: "Run export_grove_phone.py first") }
+        let folder = URL.documentsDirectory.appending(path: "grove")
+        try? FileManager.default.removeItem(at: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        (renderer.shot, renderer.coat) = (.grove, .combedM)
+        renderer.clip = renderer.clips.first { $0.name == "Run" }!
+        world.fades = false
+        defer { world.fades = true }
+        let film = target(CGSize(width: 1080, height: 1920)), full = target()
+        for (name, s) in [("Glade", 0), ("Approach", 16), ("First-arch", 28), ("Cathedral", 40), ("Daylight", 58)] as [(String, Float)] {
+            renderer.hold = s
+            renderer.clock = 0.15
+            _ = await draw(film, time: 1)
+            try save(film, to: folder.appending(path: "\(name).png"))
+            _ = await draw(full, time: 1)
+            try save(full, to: folder.appending(path: "\(name)-screen.png"))
+        }
+        renderer.hold = nil
+        if filmed {
+            // One whole run at 60 frames a second, however slowly it draws here.
+            for i in 0..<480 {
+                renderer.clock = Float(i) / 60
+                _ = await draw(full, time: Float(i) / 60)
+                try save(full, to: folder.appending(path: String(format: "%04d.jpg", i)), scale: 1.5)
+            }
+        }
+        guard timed else { return say("GROVE done") }
+        var times: [Double] = [], most = 0
+        for i in 0..<480 {
+            renderer.clock = Float(i) / 60
+            times.append(await draw(full, time: Float(i) / 60))
+            most = max(most, world.triangles)
+        }
+        times.sort()
+        say(String(format: "GROVE \(renderer.device.name), GPU median %.2f p95 %.2f max %.2f ms, at most %d grove triangles",
+                   times[240], times[456], times[479], most))
+        say("GROVE done")
+    }
+
     /// Stills only skips the timing, for checking the look in the simulator.
     func run(stillsOnly: Bool = false) async throws {
         let folder = URL.documentsDirectory.appending(path: "shots")
@@ -121,7 +163,7 @@ struct Benchmark {
         let texture = target()
         var rows = ["shot,coat,gpu_median_ms,gpu_p95_ms"]
         say("BENCH \(renderer.device.name) \(texture.width)x\(texture.height) iOS \(UIDevice.current.systemVersion)")
-        for shot in Shot.allCases {
+        for shot in Shot.allCases where shot != .grove {
             for coat in Coat.allCases {
                 (renderer.shot, renderer.coat) = (shot, coat)
                 let t = await milliseconds(texture, frames: stillsOnly ? 4 : 160)

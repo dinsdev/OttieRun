@@ -36,10 +36,13 @@ enum Coat: String, CaseIterable, Identifiable {
 }
 
 enum Shot: String, CaseIterable, Identifiable {
+    case grove = "Grove"
     case chase = "Chase", side = "Side", portrait = "Front", face = "Face", eyes = "Eyes"
     var id: String { rawValue }
     /// The model is resolved for its size on screen, as it would be in the game.
-    var level: String { self == .chase ? "game" : "hero" }
+    var level: String { distant ? "game" : "hero" }
+    /// The two views from behind, at the height and distance of the game camera.
+    var distant: Bool { self == .chase || self == .grove }
 }
 
 struct Uniforms {
@@ -114,6 +117,8 @@ final class Renderer {
     private let actor: Actor
     private let track: [Float]
     private var posers: [String: MTLComputePipelineState] = [:]
+    /// Missing until export_grove_phone.py has run.
+    let world: World?
 
     var coat = Coat.combedM
     var shot = Shot.portrait
@@ -123,6 +128,10 @@ final class Renderer {
     var clip: Clip
     /// Seconds into the clip.
     var clock: Float = 0
+    /// Holds the grove at one distance for a still. Ottie keeps running.
+    var hold: Float?
+    /// Meters along the grove. The run starts over at its end.
+    var distance: Float { hold ?? (clock * World.speed).truncatingRemainder(dividingBy: world?.info.length ?? 64) }
 
     init() throws {
         guard let device = MTLCreateSystemDefaultDevice(),
@@ -131,7 +140,9 @@ final class Renderer {
         self.device = device
         self.queue = queue
         // Compiled at launch, so the build does not need Xcode's separate Metal toolchain.
-        let source = try String(contentsOf: Self.asset("Shaders.metal", "txt"), encoding: .utf8)
+        let source = try ["Shaders.metal", "World.metal"].map {
+            try String(contentsOf: Self.asset($0, "txt"), encoding: .utf8)
+        }.joined(separator: "\n")
         let library = try device.makeLibrary(source: source, options: nil)
 
         let passes: [(String, String, String, Bool)] = [
@@ -181,6 +192,7 @@ final class Renderer {
             options: [.SRGB: true, .generateMipmaps: true, .origin: MTKTextureLoader.Origin.topLeft])
         strands = try Self.grow(device, queue, library)
         film = try Self.cube(device)
+        world = try World(device, queue, library, color: Self.color)
         for level in ["hero", "game"] { models[level] = try Self.load(level, device) }
     }
 
@@ -316,25 +328,42 @@ final class Renderer {
     private func uniforms(aspect: Float, time: Float, pose: Pose, before: Pose) -> Uniforms {
         // Position, target and vertical field of view. Chase matches the grove camera.
         let (eye, target, degrees): (SIMD3<Float>, SIMD3<Float>, Float) = switch shot {
-        case .chase: ([0, 5.3, 2.89], [0, 0.0244, 2.382], 61.93)
+        case .chase, .grove: ([0, 5.3, 2.89], [0, 0.0244, 2.382], 61.93)
         case .side: ([-3.6, -2.6, 0.95], [0, 0, 0.62], 36)
         case .portrait: ([1.341, -3.811, 1.05], [0.1, 0, 0.58], 36)
         case .face: ([-0.55, -2.6, 1.02], [0, 0, 0.86], 26)
         case .eyes: ([0.25, -1.9, 0.94], [0, -0.2, 0.86], 17)
         }
-        let turn = orbit + (shot == .chase ? 0 : sin(time * 0.6) * 0.12)
+        let turn = shot == .grove ? 0 : orbit + (shot == .chase ? 0 : sin(time * 0.6) * 0.12)
         let spin = simd_quatf(angle: turn, axis: [0, 0, 1])
-        let from = spin.act(eye - SIMD3(target.x, target.y, 0)) + SIMD3(target.x, target.y, 0)
+        var from = spin.act(eye - SIMD3(target.x, target.y, 0)) + SIMD3(target.x, target.y, 0)
+        var aim = target
+        let lane = world?.lane(at: distance) ?? 0
+        if shot == .grove {
+            // The camera follows 62.5% of each sidestep, as in the film scene.
+            from.x -= 0.375 * lane
+            aim.x -= 0.375 * lane
+        }
         let fov = degrees / zoom * .pi / 180
         var u = Uniforms()
-        u.viewProjection = perspective(fov, aspect) * look(from, target)
+        u.viewProjection = perspective(fov, aspect, far: shot == .grove ? 320 : 40) * look(from, aim)
         u.eye = SIMD4(from, time)
-        let sun = shot == .chase ? SIMD3<Float>(0.45, 0.55, 0.9) : SIMD3<Float>(-0.62, -0.95, 0.95)
+        var sun = shot == .chase ? SIMD3<Float>(0.45, 0.55, 0.9) : SIMD3<Float>(-0.62, -0.95, 0.95)
+        if shot == .grove, let world { sun = SIMD3(world.info.sun[0], world.info.sun[1], world.info.sun[2]) }
         u.sun = SIMD4(simd_normalize(sun), Float(coat.shells))
         u.ball = SIMD4(actor.ball[0], actor.ball[1], actor.ball[2], actor.irisRadius)
         u.iris = SIMD4(actor.iris[0], actor.irisDepth, actor.iris[1], 0)
-        // Close views copy the film studio. Chase uses daylight.
-        if shot == .chase {
+        // Close views copy the film studio. Chase uses daylight and the grove its own light.
+        if shot == .grove, let world {
+            let light = world.light(x: lane, s: distance)
+            let open = light.sun / SIMD3(1.545, 1.313, 0.865)
+            u.key = SIMD4(open * SIMD3(1.91, 1.62, 1.07), 1)
+            // The film scene has two soft lamps behind Ottie. They come in as sky light.
+            u.high = SIMD4(light.sky * 1.15 + SIMD3(1.05, 0.92, 0.78), 0)
+            u.low = SIMD4((light.sky + light.sun) * SIMD3(0.50, 0.34, 0.18) + SIMD3(0.80, 0.68, 0.56), 0)
+            // A little rim light stays on in the shade, so Ottie never sinks into the trail.
+            u.glow = SIMD4(open * SIMD3(9.0, 7.2, 4.4) + light.sky * 1.5 + SIMD3(2.4, 1.8, 1.0), 0)
+        } else if shot == .chase {
             u.key = [3.0, 2.6, 2.15, 1]
             (u.high, u.low, u.glow) = ([0.86, 0.84, 0.86, 0], [0.74, 0.60, 0.48, 0], [13.0, 10.5, 8.4, 0])
         } else {
@@ -343,6 +372,7 @@ final class Renderer {
         }
         // Always from beyond Ottie, toward the camera.
         u.back = SIMD4(simd_normalize(shot == .chase ? SIMD3<Float>(-0.35, -0.85, 0.6) : SIMD3<Float>(0.2, 0.85, 0.5)), 0)
+        if shot == .grove { u.back = SIMD4(simd_normalize(sun), 0) }
         // The combed hairs supply the length, so the shells under them sit lower.
         u.key.w = coat.hairs > 0 ? 0.6 : 1
         // Tips trail the body: wind from the run, and the bounce of the hips.
@@ -363,7 +393,7 @@ final class Renderer {
         }
         (u.iris.w, u.hips.w) = (shut[0], shut[1])
         // Distant hairs are a pixel wide, so strong contrast would look wiry.
-        u.gloss.x = shot == .chase ? 0.92 : 0.74
+        u.gloss.x = shot.distant ? 0.92 : 0.74
         // A box two meters wide around the body, seen from the sun.
         let middle = hips + [0, 0, 0.15], from2 = middle + SIMD3(u.sun.x, u.sun.y, u.sun.z) * 2
         let box = simd_float4x4(diagonal: [1, 1, -0.25, 1])
@@ -371,7 +401,25 @@ final class Renderer {
         return u
     }
 
+    /// Seconds since the first left footfall, and seconds from one step to the next.
+    private var step: SIMD2<Float>? {
+        guard clip.name == "Run" else { return nil }
+        let frames = clip.last - clip.first + 1
+        if landing == nil {
+            let low = (0..<frames).map { i in
+                let foot = pose(at: (Float(i) + 0.001) / 60).bones[actor.feet[0]]
+                return foot.carry(actor.feetAt[0]).z - actor.feetAt[0][2]
+            }
+            let floor = low.min()! + 0.012
+            landing = (0..<frames).first { low[$0] <= floor && low[($0 + frames - 1) % frames] > floor } ?? 0
+        }
+        return [clock - Float(landing!) / 60, Float(frames) / 120]
+    }
+
+    private var landing: Int?
+
     /// Draw one frame. The caller supplies the target and commits.
+    /// The grove needs one more texture, because its glow reads the finished picture.
     func encode(_ commands: MTLCommandBuffer, to target: MTLTexture, time: Float) {
         func attachment(_ format: MTLPixelFormat) -> MTLTexture {
             let d = MTLTextureDescriptor.texture2DDescriptor(
@@ -387,7 +435,8 @@ final class Renderer {
         }
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = scratch!.0
-        pass.colorAttachments[0].resolveTexture = target
+        let grove = shot == .grove ? world : nil
+        pass.colorAttachments[0].resolveTexture = grove?.canvas(target) ?? target
         pass.colorAttachments[0].loadAction = .clear
         pass.colorAttachments[0].storeAction = .multisampleResolve
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.66, green: 0.62, blue: 0.60, alpha: 1)
@@ -430,7 +479,7 @@ final class Renderer {
             e.drawIndexedPrimitives(type: .triangle, indexCount: share < 1 ? Int(Double(part.count / 9) * share) * 9 : part.count, indexType: .uint32,
                                     indexBuffer: part.indices, indexBufferOffset: 0, instanceCount: copies)
         }
-        e.setFragmentTexture(film, index: 1)
+        e.setFragmentTexture(grove?.cube ?? film, index: 1)
         e.setCullMode(.back)
         draw("solid", model.bare)
         e.setFragmentTexture(iris, index: 0)
@@ -439,16 +488,21 @@ final class Renderer {
         draw("fur", model.fur, copies: coat.shells)
         e.setCullMode(.none)
         if coat.hairs > 0 { draw("hairs", model.hairs, share: coat.hairs) }
-        e.setRenderPipelineState(pipelines["floor"]!)
-        e.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        if let grove {
+            grove.draw(e, &u, s: distance, x: grove.lane(at: distance), step: step, shadow: shadow)
+        } else {
+            e.setRenderPipelineState(pipelines["floor"]!)
+            e.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        }
         e.endEncoding()
+        grove?.finish(commands, to: target, s: distance)
     }
 
     private var scratch: (MTLTexture, MTLTexture)?
 }
 
-private func perspective(_ fov: Float, _ aspect: Float) -> simd_float4x4 {
-    let near: Float = 0.1, far: Float = 40
+private func perspective(_ fov: Float, _ aspect: Float, far: Float) -> simd_float4x4 {
+    let near: Float = 0.1
     let y = 1 / tan(fov / 2), z = far / (near - far)
     return simd_float4x4(columns: ([y / aspect, 0, 0, 0], [0, y, 0, 0], [0, 0, z, -1], [0, 0, z * near, 0]))
 }

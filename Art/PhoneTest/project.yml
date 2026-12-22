@@ -17,6 +17,10 @@ targets:
       - path: ../../.work/phone/assets
         name: Assets
         buildPhase: resources
+      - path: ../../.work/phone/grove
+        type: folder
+        buildPhase: resources
+        optional: true
     info:
       path: Info.plist
       properties:

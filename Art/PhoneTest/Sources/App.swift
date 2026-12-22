@@ -26,7 +26,10 @@ final class Stage: NSObject, MTKViewDelegate {
     init(_ renderer: Renderer) {
         self.renderer = renderer
         clip = renderer.clip
+        if renderer.world != nil { shot = .grove; renderer.shot = .grove }
     }
+
+    var shots: [Shot] { Shot.allCases.filter { $0 != .grove || renderer.world != nil } }
 
     private func reset() {
         intervals = []; gpu = []; skip = 20
@@ -103,7 +106,7 @@ struct StageView: View {
     @Bindable var stage: Stage
     @State private var start: Float = 0
     @State private var pinch: Float = 1
-    @State private var controls = true
+    @State private var controls = !ProcessInfo.processInfo.arguments.contains("clean")
 
     var body: some View {
         Canvas(stage: stage)
@@ -131,7 +134,7 @@ struct StageView: View {
                         }
                         .pickerStyle(.menu)
                         Picker("Camera", selection: $stage.shot) {
-                            ForEach(Shot.allCases) { Text($0.rawValue).tag($0) }
+                            ForEach(stage.shots) { Text($0.rawValue).tag($0) }
                         }
                         .pickerStyle(.segmented)
                     }
@@ -170,6 +173,12 @@ struct OttiePhoneApp: App {
                 let screen = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen
                 let size = screen?.nativeBounds.size ?? CGSize(width: 1206, height: 2622)
                 try await Benchmark(renderer: renderer, size: size, say: say).run(stillsOnly: arguments.contains("stills"))
+                message = "Finished"
+            }
+            if arguments.contains("grove") {
+                message = "Drawing the grove"
+                try await Benchmark(renderer: renderer, size: CGSize(width: 1206, height: 2622), say: say).grove(
+                    timed: arguments.contains("timed"), filmed: arguments.contains("filmed"))
                 message = "Finished"
             }
             if arguments.contains("frames") {

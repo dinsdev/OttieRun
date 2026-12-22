@@ -38,3 +38,26 @@ The canonical portrait shows Ottie with a broad head, small rounded ears, big da
 For the later Blender brief, replace strands with a few sculpted tufts and painted color breaks. Keep the eyes and smile expressive for close views. Check the back first at actual game size, then the front, profile and three-quarter views for consistency. The rear shape is a design inference from a single front view. The picture does not settle the gait.
 
 **Cheap review test.** Pause a phone-sized frame with the next two choices visible. Cover the HUD. A reviewer should be able to point out Ottie, the blocked route and a safe move, even in grayscale. Repeat with the pursuer close and with Ottie at the widest point of a dodge.
+
+## Subway Surfers today
+
+22 December 2026. Din asked for graphics on par with *Subway Surfers* or better. These notes cover the original game (3.73.1) and *Subway Surfers City* (2.8.1), from their App Store screenshots and Unity's case studies. The case studies are marketing, so their numbers are the companies' own claims. Store screenshots are posed. Neither game was run for this study.
+
+**What the pictures show**
+
+- Large, rounded shapes with smooth painted shading and very little surface noise.
+- Calm, darker ground under bright, saturated obstacles and coins. The next hazard is the loudest thing on the path.
+- A real shadow under the runner, soft violet shade, warm sun and a hazy background.
+- Glow, trails and sparks around the runner. In City the runner fills about a quarter of the picture height.
+- The original game is flatter and simpler than City.
+
+**How City runs on phones**, from [Unity's case study](https://unity.com/resources/sybo-subway-surfers-city)
+
+| Reported | What it means for the grove |
+| --- | --- |
+| Very small triangles were the main GPU cost. | The grove's fine leaves are the same risk. Measure them on a phone before adding more. |
+| The skyline went from about 260,000 vertices in 27 draw calls to a flat mesh with moving textures. | Turn the far trees and hills into flat pictures in Phase 6. |
+| Hidden back faces were removed and each model has a triangle limit. | The phone export already drops faces the runner never sees. |
+| Levels stream in chunks and shaders come in quality tiers. | Load the 16 m sections as chunks. Plan a lighter version for older phones. |
+
+Unity's [older case study](https://unity.com/resources/subway-surfers) covers the original game. Nothing from SYBO confirms how either game does its lighting.

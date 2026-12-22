@@ -1,0 +1,272 @@
+
+// The grove, already lit in Blender. This file follows Shaders.metal at launch.
+
+struct Leafy {
+    packed_ushort3 place; uchar sway, kind;
+    packed_half3 light; half cover;
+    packed_float2 chart;
+    packed_char3 normal; uchar tone;
+};
+
+struct Chunk {
+    float4 low, size;
+    float4 shift;    // Moves the grove past Ottie. Distance along the trail in w.
+    float4 map;      // Width, start and length of the trail light, then the fade.
+};
+
+struct Seen {
+    float4 position [[position]];
+    float3 world;
+    float3 place;    // Before the grove moves, so paint stays put.
+    half3 light;
+    half3 normal;
+    half4 haze;
+    float2 chart;
+    half cover;
+    uchar kind [[flat]];
+};
+
+static float3 neutral(float3 c) {
+    // Khronos PBR Neutral, the grove scene's own view transform.
+    float x = min(c.r, min(c.g, c.b));
+    c -= x < 0.08 ? x - 6.25 * x * x : 0.04;
+    float peak = max(c.r, max(c.g, c.b));
+    if (peak < 0.76) return c;
+    float fresh = 1 - 0.0576 / (peak + 0.24 - 0.76);
+    c *= fresh / peak;
+    return mix(c, float3(fresh), 1 - 1 / (0.15 * (peak - fresh) + 1));
+}
+
+/// The film grade, then its view transform.
+static float3 develop(float3 c) {
+    c = max(c * float3(1.12, 1.03, 0.88) + float3(-0.001, 0.001, 0.004), 0);
+    return saturate(neutral(pow(c, float3(1.01, 1.02, 1.03))));
+}
+
+kernel void groveCube(texture3d<float, access::write> out [[texture(0)]], uint3 id [[thread_position_in_grid]]) {
+    float3 c = exp2(float3(id) / 32 * 14 - 10);
+    out.write(float4(develop(c), 1), id);
+}
+
+static half4 hazeAt(float3 world, constant Uniforms &u) {
+    float3 way = world - u.eye.xyz;
+    float t = smoothstep(11.0, 112.0, -way.y);
+    float3 hue = mix(float3(0.34, 0.60, 0.42), float3(0.66, 0.96, 0.84), t);
+    float warm = 0.7 * smoothstep(0.62, 1.0, dot(normalize(way), u.sun.xyz));
+    return half4(half3(mix(hue, float3(1.35, 1.12, 0.62), warm)), half(t * 0.86));
+}
+
+vertex Seen worldVertex(uint id [[vertex_id]], const device Leafy *mesh [[buffer(0)]],
+                        constant Uniforms &u [[buffer(1)]], constant Chunk &c [[buffer(2)]]) {
+    const device Leafy &v = mesh[id];
+    Seen f;
+    float3 p = c.low.xyz + float3(v.place[0], v.place[1], v.place[2]) / 65535.0 * c.size.xyz;
+    f.place = p;
+    // A light breeze. Tall crowns move slowly and grass flutters.
+    float reach = v.sway / 255.0, t = u.eye.w;
+    float2 wind = float2(sin(t * 1.3 + p.x * 0.5 + p.y * 0.35) + 0.5 * sin(t * 2.9 + p.y * 1.7 + p.z * 2.0),
+                         cos(t * 1.1 + p.y * 0.45) + 0.5 * sin(t * 3.3 + p.x * 2.3));
+    p.xy += wind * (0.055 * reach + 0.012 * min(reach * 12, 1.0));
+    f.world = p + c.shift.xyz;
+    f.position = u.viewProjection * float4(f.world, 1);
+    f.light = half3(v.light);
+    f.normal = half3(float3(v.normal[0], v.normal[1], v.normal[2]) / 127);
+    f.haze = v.kind == 5 ? half4(0) : hazeAt(f.world, u);
+    f.chart = v.chart; f.cover = v.cover; f.kind = v.kind;
+    return f;
+}
+
+constexpr sampler paint(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8));
+constexpr sampler edge(filter::linear, address::clamp_to_edge);
+
+fragment float4 worldFragment(Seen f [[stage_in]], constant Uniforms &u [[buffer(1)]], constant Chunk &c [[buffer(2)]],
+                              texture2d<float> earth [[texture(0)]], texture2d<float> relief [[texture(1)]],
+                              texture2d<float> soil [[texture(2)]], texture2d<float> moss [[texture(3)]],
+                              texture2d<float> bark [[texture(4)]], texture2d<float> felt [[texture(5)]],
+                              texture2d<float> all [[texture(6)]], texture2d<float> direct [[texture(7)]],
+                              depth2d<float> shadow [[texture(8)]]) {
+    float3 color = float3(f.light);
+    float3 p = f.place;
+    if (f.kind == 1) {
+        float grain = bark.sample(paint, f.chart).r;
+        // A second read toward the sun turns the grain into ridges.
+        float ridge = grain - bark.sample(paint, f.chart + float2(0.004, 0.003)).r;
+        // Fine and faint, since a strong pattern here looks like scales.
+        float pile = mix(0.47, moss.sample(paint, f.chart * 6.3).r, 0.22);
+        color *= 2 * mix(clamp(grain * 0.86 + ridge * 0.5, 0.10, 1.0), pile, float(f.cover));
+    } else if (f.kind == 2) {
+        color *= 2 * felt.sample(paint, f.chart).r;
+    } else if (f.kind == 3) {
+        float2 at = float2(sign(p.x) * (abs(p.x) + p.z), -p.y) / 4;
+        float near = mix(1.0, 0.22, saturate((distance(f.world, u.eye.xyz) - 9) / 31));
+        color *= 2 * mix(0.5, moss.sample(paint, at * 3).r, near);
+        color *= mix(1.0, moss.sample(paint, at * 0.75 + float2(0.37, 0)).r, 0.45) / 0.775;
+    } else if (f.kind == 4) {
+        float s = -p.y;
+        float2 at = float2((p.x + 3) / 6, 1 - s / 16);
+        float3 map = relief.sample(paint, at).rgb;
+        float2 fine = float2(p.x, -s) / 2;
+        float sand = soil.sample(paint, fine).r;
+        float3 ground = mix(color, earth.sample(paint, at).rgb, 0.90) * 2 * sand;
+        float3 green = color * 2 * moss.sample(paint, float2(p.x - 3, -s) * 0.75).r;
+        float3 base = mix(ground, green, map.g);
+        // Tiny slopes toward and away from the low sun.
+        float2 h = float2(relief.sample(paint, at + float2(0.002, 0)).r - map.r,
+                          relief.sample(paint, at + float2(0, 0.001)).r - map.r) * 0.05 / float2(0.012, 0.016);
+        h += float2(soil.sample(paint, fine + float2(0.003, 0)).r - sand,
+                    soil.sample(paint, fine + float2(0, 0.003)).r - sand) * 0.006 / 0.006;
+        float slope = clamp(1 - dot(h, u.sun.xy) / u.sun.z, 0.45, 1.7);
+        float2 q = float2(0.5 + p.x / c.map.x, (s - c.map.y) / c.map.z);
+        float3 sun = direct.sample(edge, q).rgb, light = all.sample(edge, q).rgb;
+        // Ottie's live shadow takes the sun away and nothing else.
+        float open = 1;
+        if (length(f.world.xy) < 2.5) open = sunlight(shadow, f.world, float3(0), u, 20, 0.018);
+        light += sun * (slope * open - 1);
+        float feet = 0;
+        for (int i = 0; i < 2; i++) {
+            float4 foot = i ? u.footR : u.footL;
+            float up = max(0.0, foot.z);
+            float2 d = (f.world.xy - foot.xy - float2(0, 0.03)) / (float2(0.085, 0.125) * (1 + up * 4));
+            feet = max(feet, exp(-dot(d, d)) * exp(-up * 9));
+        }
+        float2 d = (f.world.xy - u.hips.xy) / 0.36;
+        light *= (1 - 0.60 * feet) * (1 - 0.25 * exp(-dot(d, d)) * exp(-max(0.0, u.hips.z)));
+        color = base * (light + 0.10);
+    }
+    color = mix(color, float3(f.haze.rgb), float(f.haze.a));
+    return float4(develop(color), 1);
+}
+
+// Sky
+
+struct Air { float4 position [[position]]; float3 way; };
+
+vertex Air skyVertex(uint id [[vertex_id]], constant Uniforms &u [[buffer(1)]], constant float4x4 &back [[buffer(2)]]) {
+    float2 p = float2(id == 1 ? 3 : -1, id == 2 ? 3 : -1);
+    float4 far = back * float4(p, 1, 1);
+    return { float4(p, 1, 1), far.xyz / far.w - u.eye.xyz };
+}
+
+fragment float4 skyFragment(Air f [[stage_in]], constant Uniforms &u [[buffer(1)]]) {
+    float3 way = normalize(f.way);
+    float3 low = float3(0.62, 0.95, 1.02), mid = float3(0.30, 0.70, 1.12), high = float3(0.055, 0.30, 0.92);
+    float3 c = way.z < 0.16 ? mix(low, mid, saturate(way.z / 0.16)) : mix(mid, high, saturate((way.z - 0.16) / 0.30));
+    c = mix(c, float3(2.2, 1.75, 0.95), 0.85 * smoothstep(0.74, 1.0, dot(way, u.sun.xyz)));
+    return float4(develop(c), 1);
+}
+
+// Light that only adds: sunbeams and drifting motes.
+
+struct Glow { float4 position [[position]]; float2 at; half4 color; };
+
+vertex Glow beamVertex(uint id [[vertex_id]], const device packed_float4 *mesh [[buffer(0)]],
+                       constant Uniforms &u [[buffer(1)]], constant Chunk &c [[buffer(2)]]) {
+    float4 v = mesh[id];
+    float3 world = v.xyz + c.shift.xyz;
+    float near = smoothstep(1.0, 5.0, distance(world, u.eye.xyz));
+    float shimmer = 0.85 + 0.15 * sin(u.eye.w * 0.7 + v.x * 3 + v.y);
+    return { u.viewProjection * float4(world, 1), float2(0), half4(half3(1, 0.76, 0.36), half(v.w * near * shimmer * 0.85)) };
+}
+
+fragment half4 beamFragment(Glow f [[stage_in]]) {
+    return half4(f.color.rgb * f.color.a, 1);
+}
+
+vertex Glow moteVertex(uint id [[vertex_id]], uint copy [[instance_id]],
+                       constant Uniforms &u [[buffer(1)]], constant Chunk &c [[buffer(2)]]) {
+    float3 r = jitter(int3(copy, copy * 7 + 3, 11), 4096), q = jitter(int3(copy + 91, 5, copy), 4096);
+    float t = u.eye.w;
+    // Each mote belongs to the grove and comes round again 26 m further on.
+    float y = fract(r.y + c.shift.w / 26) * 26 - 22;
+    float3 p = float3((r.x - 0.5) * 9 + c.shift.x + 0.35 * sin(t * (0.4 + q.x) + r.z * 40), y,
+                      0.3 + 3.6 * r.z + 0.25 * sin(t * (0.5 + q.y) + r.x * 30));
+    float2 corner = float2(id & 1 ? 1 : -1, id & 2 ? 1 : -1);
+    float4 at = u.viewProjection * float4(p, 1);
+    float size = mix(0.012, 0.030, q.z);
+    at.xy += corner * size * float2(u.viewProjection[0][0], length(u.viewProjection.columns[2].xy) + length(u.viewProjection.columns[1].xy));
+    float pulse = 0.55 + 0.45 * sin(t * (1.5 + 2 * q.x) + r.x * 50);
+    float edgeFade = smoothstep(-22.0, -16.0, y) * smoothstep(4.0, 2.0, y);
+    return { at, corner, half4(half3(1, 0.86, 0.45), half(pulse * edgeFade * 0.75)) };
+}
+
+fragment half4 moteFragment(Glow f [[stage_in]]) {
+    float d = saturate(1 - length(f.at));
+    return half4(f.color.rgb * f.color.a * half(d * d + 0.8 * smoothstep(0.55, 0.8, d)), 1);
+}
+
+// Dust kicked up at each step. It stays with the trail as Ottie runs on.
+
+struct Dust {
+    float4 light;    // Trail light under Ottie.
+    float4 step;     // Seconds since the run began, seconds per step, trail speed.
+};
+
+struct Puff { float4 position [[position]]; float2 at; float seed; half4 color; };
+
+vertex Puff dustVertex(uint id [[vertex_id]], uint copy [[instance_id]],
+                       constant Uniforms &u [[buffer(1)]], constant Dust &d [[buffer(2)]]) {
+    uint slot = copy / 5, bit = copy % 5;
+    float count = floor(d.step.x / d.step.y) - slot;
+    float age = (d.step.x - count * d.step.y) / 0.62;
+    float3 r = jitter(int3(int(count), int(bit), 5), 4096);
+    float side = fmod(abs(count), 2.0) < 1 ? 1 : -1;
+    float grow = 1 - (1 - saturate(age)) * (1 - saturate(age));
+    float3 p = float3(side * 0.10 + (r.x - 0.5) * (0.10 + 0.34 * grow),
+                      0.10 + (r.y - 0.5) * 0.16 + age * 0.62 * d.step.z,
+                      0.03 + grow * (0.07 + 0.15 * r.z));
+    float2 corner = float2(id & 1 ? 1 : -1, id & 2 ? 1 : -1);
+    float size = mix(0.05, 0.13 + 0.10 * r.x, grow);
+    float4 at = u.viewProjection * float4(p, 1);
+    at.xy += corner * size * float2(u.viewProjection[0][0], length(u.viewProjection.columns[2].xy) + length(u.viewProjection.columns[1].xy));
+    float there = age < 1 && count >= 0 ? 1 : 0;
+    float show = there * smoothstep(0.0, 0.08, age) * pow(1 - saturate(age), 1.6);
+    float3 lit = float3(0.95, 0.66, 0.36) * (d.light.rgb * 0.8 + 0.30);
+    return { at, corner, r.z * 6.3, half4(half3(develop(lit)), half(show * 0.72)) };
+}
+
+fragment half4 dustFragment(Puff f [[stage_in]]) {
+    float angle = atan2(f.at.y, f.at.x);
+    float rim = 0.80 + 0.10 * sin(angle * 3 + f.seed) + 0.07 * sin(angle * 5 - f.seed * 2);
+    float a = smoothstep(rim, 0.0, length(f.at));
+    // Brighter on top, where the sun catches it.
+    half3 c = f.color.rgb * half(0.94 + 0.12 * f.at.y);
+    return half4(c, f.color.a * half(a));
+}
+
+// A soft glow on the brightest light, then the picture itself.
+
+struct Screen { float4 position [[position]]; float2 uv; };
+
+vertex Screen screenVertex(uint id [[vertex_id]]) {
+    float2 p = float2(id == 1 ? 3 : -1, id == 2 ? 3 : -1);
+    return { float4(p, 0, 1), float2(p.x, -p.y) * 0.5 + 0.5 };
+}
+
+fragment half4 brightFragment(Screen f [[stage_in]], texture2d<half> from [[texture(0)]]) {
+    constexpr sampler s(filter::linear, address::clamp_to_edge);
+    float2 px = 1 / float2(from.get_width(), from.get_height());
+    half3 c = 0;
+    for (int i = 0; i < 4; i++) c += from.sample(s, f.uv + px * float2(i & 1 ? 1 : -1, i & 2 ? 1 : -1)).rgb / 4;
+    half top = max(c.r, max(c.g, c.b));
+    return half4(c * smoothstep(0.72h, 1.0h, top), 1);
+}
+
+fragment half4 blurFragment(Screen f [[stage_in]], texture2d<half> from [[texture(0)]], constant float2 &way [[buffer(0)]]) {
+    constexpr sampler s(filter::linear, address::clamp_to_edge);
+    float2 px = way / float2(from.get_width(), from.get_height());
+    half3 c = from.sample(s, f.uv).rgb * 0.18h;
+    const float at[4] = { 1.45, 3.4, 5.4, 7.4 };
+    const half w[4] = { 0.17h, 0.125h, 0.075h, 0.04h };
+    for (int i = 0; i < 4; i++) c += (from.sample(s, f.uv + px * at[i]).rgb + from.sample(s, f.uv - px * at[i]).rgb) * w[i];
+    return half4(c, 1);
+}
+
+fragment half4 finishFragment(Screen f [[stage_in]], texture2d<half> from [[texture(0)]], texture2d<half> glow [[texture(1)]],
+                              constant float &fade [[buffer(0)]]) {
+    constexpr sampler s(filter::linear, address::clamp_to_edge);
+    half3 c = from.sample(s, f.uv).rgb;
+    c += glow.sample(s, f.uv).rgb * half3(1, 0.90, 0.72) * 0.22h * (1 - c * 0.6h);
+    float2 d = (f.uv - float2(0.5, 0.55)) * float2(0.8, 1);
+    c *= half(1 - 0.32 * smoothstep(0.30, 0.75, length(d)));
+    return half4(mix(c, half3(0.86, 0.93, 0.80), half(fade)), 1);
+}

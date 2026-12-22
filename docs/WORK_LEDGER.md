@@ -844,4 +844,6 @@ Din started Phase 2F with "Just cook" and went to bed. The assembled grove is in
 - **Checks.** Scene, light, joins, moves and movie passed. Three review tests were corrected, as listed with the [results](reviews/phase-2.md#verification-for-2f).
 - **Scene.** The approved 2E scene is in Git at `6e1be2a`.
 
+**Also built overnight.** Din asked for the grove live in the simulator, better graphics where possible and a comparison with *Subway Surfers*. The [live grove](reviews/grove-phone.md) runs in the existing Metal test app with the film light stored in the scenery. The [comparison](reviews/grove-phone.md#against-subway-surfers) is by eye from store screenshots. Din asked for the simulator only, so nothing ran on the iPhone. Speed, heat and memory there are unmeasured, and up to 2.7 million triangles in a frame is a real risk.
+
 **Resume** with Din's [world review](reviews/phase-2.md#phase-2f--the-finished-grove). Use `Build Phase 2F` for changes. After approval, use `Build Phase 3` in a fresh chat for the [Unity movement prototype](PHASES.md#phase-3) with its [open movement questions](reviews/phase-2.md#movement-questions-for-phase-3). Phase 3 has not started.
