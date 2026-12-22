@@ -1,6 +1,6 @@
 # Ottie | Film rig, actions and iPhone build
 
-The [film character](ottie-film.md) now has a full rig and all eleven actions. He also runs, blinks and plays every action on an iPhone 17 Pro. Din's review is pending.
+The [film character](ottie-film.md) now has a full rig and all eleven actions. He also runs, blinks and plays every action on an iPhone 17 Pro. Din approved him on 21 December 2026.
 
 [Watch every action, drawn on the phone](../../Art/Review/Ottie-Phone/Actions.mp4). It runs 20 seconds: idle, ready, run, dodges, jump and landing, slide, trip and recovery, tag.
 

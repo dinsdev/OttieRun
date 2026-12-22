@@ -709,3 +709,9 @@ Din asked to finish the Ottie redesign completely and make sure he looks amazing
 - Toe and nape creases are counted, not limited. Props are not in the phone app. Older iPhones and Unity are untested.
 
 **Resume** with Din's review of the [phone movie](../Art/Review/Ottie-Phone/Actions.mp4) and the app on the phone. Then return to the grove at the Phase 2B [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape).
+
+## 2026-12-21 | Film Ottie approved
+
+Din reviewed the rigged Ottie and said, "Ottie is approved. Looks amazing for a phone game character." The five minute live run is still open. Recheck sustained heat and face close-ups in Unity.
+
+**Resume** with Din's Phase 2B [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape). After approval, start a fresh chat with `Build Phase 2C`.
