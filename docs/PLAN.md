@@ -36,7 +36,7 @@ Use a small C# simulation driven by elapsed game time. Resolve one dominant dire
 
 ## Fair, endless ground
 
-Keep Ottie near the origin and move reusable trail sections toward the camera. Store distance separately. Pick from a small library of authored patterns using a recorded seed. Track each pattern's identity and section offset to reproduce bad joins. Reset consumed hazards on reuse. Choose scenery independently of obstacles so the same glade can carry more than one pattern.
+Keep Ottie near the origin and move reusable trail sections toward the camera. Store distance separately. Pick from a small library of authored patterns using a recorded seed. Track each pattern's identity and section offset to reproduce bad joins. Reset consumed hazards on reuse. Choose scenery independently of obstacles so the same glade can carry more than one pattern. Din wants the order, lanes and combinations of obstacles to keep changing so runs never feel repetitive.
 
 Aim for a decision every two seconds. Use the same mix of 14, 16 and 18 meter gaps throughout the run to vary the rhythm without increasing difficulty. Give clear sight of each hazard at least 1.5 seconds before reaching it. At 8 meters per second that requires 12 unobstructed meters. Tune speed and sight time together from recordings.
 

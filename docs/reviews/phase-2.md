@@ -2,7 +2,89 @@
 
 ## Phase 2E | Gameplay obstacles
 
-**Reference images ready for Din's review.** No obstacle has been modeled yet. Codex made these from the finished grove with [these prompts](../../Art/Concept/Obstacles/prompts.md).
+**Ready for Din's review.** A trunk to dodge, a log to jump and a branch to slide under now stand in the [grove](../../Art/World/Grove.blend).
+
+![The three obstacles 12 m ahead in the glade, the tunnel and the exit](../../Art/Review/Grove/2E/Lights.png)
+
+![Each obstacle from the trail, the side and above, with its measured size](../../Art/Review/Grove/2E/Shapes.png)
+
+| View | Look for |
+| --- | --- |
+| [Glade](../../Art/Review/Grove/2E/Glade-lanes.png), [Cathedral](../../Art/Review/Grove/2E/Cathedral-lanes.png) and [Daylight](../../Art/Review/Grove/2E/Daylight-lanes.png) lanes | Can you name the move for each lane at a glance? |
+| [Grayscale](../../Art/Review/Grove/2E/Lights-gray.png) | The shapes still read without color. |
+| [Mixed layout](../../Art/Review/Grove/2E/Mixed.png) | The same pieces in changing lanes, pairs and gaps. |
+
+**The matching rows are a test.** They keep the order fixed so only the light changes. Din wants real runs to vary the order, lanes and combinations so they never feel repetitive. The [run patterns](../PLAN.md#fair-endless-ground) belong to Phases 3 and 4.
+
+### Measured sizes
+
+| Obstacle | Width x depth x height | Triangles | Room for Ottie |
+| --- | --- | --- | --- |
+| Trunk | 1.70 x 1.60 x 2.60 m | 35,920 | None. Dodge it. |
+| Log | 1.80 x 0.42 x 0.42 m | 22,448 | Matches the 42 cm [jump limit](ottie-jump.md#timing-for-integration). |
+| Branch | 2.00 x 1.03 x 2.30 m | 15,710 | Opening 1.59 m wide and 1.00 m high, above the 98 cm [slide limit](ottie-slide.md#timing-for-integration). |
+
+The branch grew from the proposed 2.1 m to 2.3 m because the flatter crown looked like a garden bench. Its opening narrowed from 1.65 m to make room for twisted stems.
+
+### Edit and move obstacles
+
+- The sources are in the `Library | Obstacles` scene. Every copy follows an edit there.
+- The nine copies are in `10 | Obstacles`. Each moves alone. Use Alt+D for another copy, or hide the collection for a clear trail.
+- The origin is the lane center on the ground, and local +Y faces the player.
+
+### Verification for 2E
+
+- The [scene check](../../Art/Tools/check_grove.py) passed with every earlier test and the new [obstacle checks](../../Art/Tools/check_grove_obstacles.py) for size, opening, grounding and independent movement.
+- The [contrast check](../../Art/Tools/review_grove_obstacles.py) measured all nine views at 324 x 576. Bark is at least 71 of 255 levels darker than the trail beside it. Cut wood is at least 116 levels lighter than the bark. The trail shows through the slide opening in every view.
+- The [movement check](../../Art/Tools/check_obstacle_moves.py) played the film Ottie, hair included, against the real shapes at 8 m/s, sampled at whole frames.
+
+| Move | Gap at the planned timing | Timing that still clears |
+| --- | --- | --- |
+| Jump over the log | 26.6 cm | 208 ms one way, 210 ms the other |
+| Slide under the branch | 13.1 cm | 138 ms one way, 275 ms the other |
+
+### Open for Phase 3
+
+- The timing above uses fixed Blender poses in the lane center. Swipe input, steering in the air or while low, and the simplified collision shapes are untested.
+- The opening leaves about 30 cm on each side of Ottie at his widest. Decide whether the stems count as a hit when he drifts sideways.
+- A trunk hides what stands behind it in the same lane. Check patterns for a hidden second hazard.
+- No fresh reviewer has tried to name the moves, and nothing has run on an iPhone.
+
+### Reopen and reproduce 2E
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/review_grove_obstacles.py -- check
+for move in jump slide
+do
+  "$B" --factory-startup -b Art/Characters/Ottie-Film-Animation.blend --python-exit-code 1 -P Art/Tools/check_obstacle_moves.py -- "$move" || break
+done
+```
+
+To rebuild from the approved 2D scene, restore it in scratch space. The [builder](../../Art/Tools/build_grove_obstacles.py) saves a draft in `.work/grove-2e/`.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+BASE=.work/grove-2e/base
+D=.work/grove-2e/Grove.blend
+R=Art/Tools/render_grove_obstacles.py
+mkdir -p "$BASE/World"
+git show cf6727c:Art/World/Grove.blend | git lfs smudge > "$BASE/World/Grove.blend"
+ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
+"$B" --factory-startup -b "$BASE/World/Grove.blend" --python-exit-code 1 -P Art/Tools/build_grove_obstacles.py
+"$B" --factory-startup -b "$D" --python-exit-code 1 -P "$R" -- studies
+"$B" --factory-startup -b "$D" --python-exit-code 1 -P "$R" -- mixed
+"$B" --factory-startup -b "$D" --python-exit-code 1 -P "$R" -- lanes
+"$B" --factory-startup -b "$D" --python-exit-code 1 -P Art/Tools/review_grove_obstacles.py -- stills
+```
+
+The saved scene is 95 MiB in Git LFS.
+
+### Obstacle references
+
+**Din chose these to model on 21 December 2026.** Codex made them from the finished grove with [these prompts](../../Art/Concept/Obstacles/prompts.md).
 
 | Sun | Shade |
 | --- | --- |
@@ -16,7 +98,7 @@
 
 ### Starting sizes
 
-Use these numbers wherever a picture differs. Only the 42 cm and 98 cm limits come from the [jump](ottie-jump.md#timing-for-integration) and [slide](ottie-slide.md#timing-for-integration) studies. The rest are proposals to test in the scene.
+These were the proposals before modeling. The [measured sizes](#measured-sizes) replace them. Only the 42 cm and 98 cm limits come from the [jump](ottie-jump.md#timing-for-integration) and [slide](ottie-slide.md#timing-for-integration) studies.
 
 | Obstacle | Width | Height | Opening |
 | --- | --- | --- | --- |
@@ -29,7 +111,7 @@ Use these numbers wherever a picture differs. Only the 42 cm and 98 cm limits co
 - Scaled to the proposed widths, the first log is about 0.56 m tall and the slim one about 0.30 m. The target sits between them.
 - On the same basis, the first branch opening is about 0.7 m high and the taller one about 1.1 m. Both grove views show it too low.
 - In the [grayscale pair](../../Art/Concept/Obstacles/08-grayscale.png), the pale leaf fringe nearly matches the trail. Keep the dark bough visible just above it, or deepen the fringe.
-- The grove views are painted edits. They do not measure the 12 m sight distance or cover the outside lanes and the bright exit. The Blender models still need those checks.
+- The grove views are painted edits. They do not measure the 12 m sight distance or cover the outside lanes and the bright exit. The [2E checks](#verification-for-2e) do.
 
 ## Phase 2D | Materials and lighting
 
@@ -103,7 +185,7 @@ ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
 "$B" --factory-startup -b .work/grove-2d/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
 ```
 
-To regenerate the images, run each pass of the [renderer](../../Art/Tools/render_grove_light.py), then the [review script](../../Art/Tools/review_grove_light.py). It writes to `.work/grove-2d/review/`.
+The current scene also holds the 2E obstacles. For the 2D images, use the scene from Git at `cf6727c` as `G` below. To regenerate the images, run each pass of the [renderer](../../Art/Tools/render_grove_light.py), then the [review script](../../Art/Tools/review_grove_light.py). It writes to `.work/grove-2d/review/`.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender

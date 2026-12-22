@@ -815,3 +815,15 @@ Din started Phase 2E and asked for Codex to generate obstacle images to model fr
 - **Checks.** Inspected every image and a grayscale pair. The scene is unchanged and its checks were not run.
 
 **Resume** with Din's choice on the references, then `Build Phase 2E`. Run the [grove checks](PHASES.md#grove-checks) and the [saved 2D checks](reviews/phase-2.md#reopen-and-reproduce-2d) before editing [Grove.blend](../Art/World/Grove.blend).
+
+## 2026-12-22 | Obstacles modeled and ready for review
+
+Din reviewed the references and said, "Model them." The trunk, log and branch are in [Grove.blend](../Art/World/Grove.blend). Acceptance is pending.
+
+- **Variety.** Din noted that the three must not always line up in the same order. The matching rows are only a light test. The requirement is now in the [plan](PLAN.md#fair-endless-ground).
+- **Look.** Backlight at 12 m hid the first log ends and sank the branch into the bank. The saw cuts now turn further toward the player, the cut wood holds some light and the bough stands in front of a brighter crown.
+- **Fix.** The shape check found leaves hanging to 0.947 m. They were raised above the slide limit.
+- **Checks.** Scene, contrast and movement checks passed. See the [results and open questions](reviews/phase-2.md#verification-for-2e).
+- **Scene.** The approved 2D scene is in Git at `cf6727c`.
+
+**Resume** with Din's [2E review](reviews/phase-2.md#phase-2e--gameplay-obstacles). Use `Build Phase 2E` for changes. After approval, use `Build Phase 2F` in a fresh chat for [assembly](PHASES.md#phase-2f). Phase 2F has not started.

@@ -1,4 +1,4 @@
-"""Reopen the 2A, 2B, 2C or 2D grove in background mode. Never save the test poses."""
+"""Reopen the 2A, 2B, 2C, 2D or 2E grove in background mode. Never save the test poses."""
 
 import sys
 from collections import Counter
@@ -30,6 +30,8 @@ from grove import (
 )
 from grove_forest import SCENE
 from grove_light import SCENE as LIT
+from grove_obstacles import HAZARDS
+from grove_obstacles import SCENE as PLAYED
 
 
 def close(actual, expected, what, tolerance=1e-5):
@@ -185,6 +187,9 @@ def trail(scene):
     nearest = np.inf
     triangles = 0
     exempt = surfaces | set(bpy.data.collections[GUIDES].objects)
+    if scene.name == PLAYED:
+        # Obstacles block lanes on purpose and have their own checks.
+        exempt |= set(bpy.data.collections[HAZARDS].objects)
     for ob in scene.objects:
         if ob.type != "MESH" or ob in exempt:
             continue
@@ -446,14 +451,21 @@ if __name__ == "__main__":
     setup(scene)
     source(scene, actor)
     trail(scene)
-    if scene.name in (SCENE, LIT):
+    if scene.name in (SCENE, LIT, PLAYED):
         from check_grove_forest import forest
 
         forest(scene)
-        if scene.name == LIT:
+        if scene.name in (LIT, PLAYED):
             from check_grove_light import film
 
             film(scene)
+        if scene.name == PLAYED:
+            from check_grove_obstacles import obstacles
+
+            obstacles(scene)
+            # The remaining tests measure the empty trail.
+            layers = bpy.context.view_layer.layer_collection.children
+            layers[HAZARDS].hide_viewport = True
     else:
         landmarks(scene)
     show_guides(bpy.context)
