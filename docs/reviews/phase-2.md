@@ -66,7 +66,7 @@ To rebuild from the approved 2C scene, restore it in scratch space. The [builder
 B=/Applications/Blender.app/Contents/MacOS/Blender
 BASE=.work/grove-2d/base
 mkdir -p "$BASE/World"
-git show e5a398b:Art/World/Grove.blend | git lfs smudge > "$BASE/World/Grove.blend"
+git show 2e7c1a2:Art/World/Grove.blend | git lfs smudge > "$BASE/World/Grove.blend"
 ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
 "$B" --factory-startup -b "$BASE/World/Grove.blend" --python-exit-code 1 -P Art/Tools/build_grove_light.py
 "$B" --factory-startup -b .work/grove-2d/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
@@ -189,7 +189,7 @@ To rebuild from the approved 2B scene, restore it in scratch space. The [builder
 B=/Applications/Blender.app/Contents/MacOS/Blender
 BASE=.work/grove-2c/base
 mkdir -p "$BASE/World"
-git show 963a4ee:Art/World/Grove.blend | git lfs smudge > "$BASE/World/Grove.blend"
+git show 78a664b:Art/World/Grove.blend | git lfs smudge > "$BASE/World/Grove.blend"
 ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
 "$B" --factory-startup -b "$BASE/World/Grove.blend" --python-exit-code 1 -P Art/Tools/build_grove_forest.py
 "$B" --factory-startup -b .work/grove-2c/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
@@ -392,7 +392,7 @@ BASE=.work/grove-2b/base
 mkdir -p "$BASE/World"
 test -d "$BASE/Characters" || ln -s "$PWD/Art/Characters" "$BASE/Characters"
 G="$BASE/World/Grove.blend"
-git show 4a92821:Art/World/Grove.blend | git lfs smudge > "$G"
+git show 87d520d:Art/World/Grove.blend | git lfs smudge > "$G"
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove.py -- check
 ```

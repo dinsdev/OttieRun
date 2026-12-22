@@ -60,7 +60,7 @@ Inspected seven Cycles stills and sampled the [120-frame turntable](../Art/Revie
 
 ## 2026-12-20 | Phase 1 coat study
 
-Din liked the model and requested fur closer to the reference. Kept the approved frames, stance and raised tail from `e7a1499`. The [imagegen prompt](../Art/Concept/Ottie/prompts.md#coat-grain) records the source for a grayscale swatch. Bake its strokes into UV color and normal maps for the portable model. Keep the individual Blender hairs separate for close renders. Retain the planned tuft and texture approach for game use.
+Din liked the model and requested fur closer to the reference. Kept the approved frames, stance and raised tail from `38c939f`. The [imagegen prompt](../Art/Concept/Ottie/prompts.md#coat-grain) records the source for a grayscale swatch. Bake its strokes into UV color and normal maps for the portable model. Keep the individual Blender hairs separate for close renders. Retain the planned tuft and texture approach for game use.
 
 The first test overexposed the crest and cheeks. Finer hairs, warmer cream, reshaped crown tips and tapered neck tufts brought the silhouette closer to the [turnaround](reviews/phase-1.md#neutral-turnaround). Sampled strand clearance detected four touches at the face. Trimming between control points cleared those contacts. The draft passed the mesh and rotation checks with 74 meshes and 36 editable sets of curves.
 
@@ -68,7 +68,7 @@ The first test overexposed the crest and cheeks. Finer hairs, warmer cream, resh
 
 ## 2026-12-20 | Textured Ottie ready for review
 
-Used the coat study from `86af4cf`. The [Blender file](../Art/Characters/Ottie.blend) carries the 23 packed images and a separate groom. The [portable model](../Art/Characters/Ottie.usdz) retains some of the longer hairs to soften the silhouette. The first portable test showed crosshatching on the cheeks. The final version leaves short facial fur in the maps and keeps only tapered triangles that contact the lighter mesh. The [review](reviews/phase-1.md#how-the-coat-works) describes the two versions and the [rebuild commands](reviews/phase-1.md#reproduce-the-review).
+Used the coat study from `647afde`. The [Blender file](../Art/Characters/Ottie.blend) carries the 23 packed images and a separate groom. The [portable model](../Art/Characters/Ottie.usdz) retains some of the longer hairs to soften the silhouette. The first portable test showed crosshatching on the cheeks. The final version leaves short facial fur in the maps and keeps only tapered triangles that contact the lighter mesh. The [review](reviews/phase-1.md#how-the-coat-works) describes the two versions and the [rebuild commands](reviews/phase-1.md#reproduce-the-review).
 
 Reopened the scene, tested keyboard orbit in Material Preview and inspected the neutral stills, [four views](../Art/Review/Ottie/Turnaround.png), [warm portrait](../Art/Review/Ottie/Sunset.png) and [small chase view](../Art/Review/Ottie/Chase.png). The [checks](reviews/phase-1.md#verification) cover all 405,399 roots, attachment and rotation of 110 objects, 70 eyewear and eye pairs, and the borders at 120 camera positions. Sampled the curved hairs between their keys and found no overlap with the frames, eyes or details of the smile. The rendered [turntable](../Art/Review/Ottie/Turntable.mp4) decodes to 120 distinct frames at 1024 × 1024 and 24 fps. The loop has no repeated endpoint.
 
@@ -80,11 +80,11 @@ A clean rebuild reproduced the mesh coordinates, UVs, strand positions, radii, t
 
 Din wants to finish Ottie first and will start a fresh conversation. This supersedes the earlier handoff to Phase 2. The [build guide](PHASES.md#ottie-in-motion) keeps the phase numbers stable and moves Ottie's Blender rig, skinning and actions into Phase 1. Phase 5 still covers Luna and Unity integration. This handoff changes documentation only. No rigging or animation has started.
 
-**Resume with `Build Phase 1`** at [Ottie in motion](PHASES.md#ottie-in-motion). Recheck the [textured model](reviews/phase-1.md#verification) from `569d55c` and preserve it as the neutral source. Rig a copy, check fur deformation and glasses clearance, then test a run cycle from the side and behind before the remaining actions. The current turntable moves the camera only. Review the finished character with Din before the grove.
+**Resume with `Build Phase 1`** at [Ottie in motion](PHASES.md#ottie-in-motion). Recheck the [textured model](reviews/phase-1.md#verification) from `be226af` and preserve it as the neutral source. Rig a copy, check fur deformation and glasses clearance, then test a run cycle from the side and behind before the remaining actions. The current turntable moves the camera only. Review the finished character with Din before the grove.
 
 ## 2026-12-20 | Phase 1 rig in progress
 
-Din requested the rig so movement can follow later. Work covers the armature, skin, groom attachment, pose controls and deformation tests in a separate `Art/Characters/Ottie-Rig.blend`. Keep the production actions for the animation step. Blender 5.2.2 reopened the neutral source and passed the [model checks](reviews/phase-1.md#verification) for 74 meshes, 405,399 strands and 70 frame and eye pairs. The source Git blob is `d3adfb70df127c784e5f946deb416f06e83cf25d`.
+Din requested the rig so movement can follow later. Work covers the armature, skin, groom attachment, pose controls and deformation tests in a separate `Art/Characters/Ottie-Rig.blend`. Keep the production actions for the animation step. Blender 5.2.2 reopened the neutral source and passed the [model checks](reviews/phase-1.md#verification) for 74 meshes, 405,399 strands and 70 frame and eye pairs. The source Git blob is `cfb1212f76cd403f31677d37ffa985272beba478`.
 
 **Resume** from the original [model](../Art/Characters/Ottie.blend). Fit the joints to its shared limb and tail loops. Check the neutral silhouette, planted soles, paw reach, gaze, rigid frames and full coat through representative poses. Leave the character in neutral for animation.
 
@@ -108,7 +108,7 @@ Both skinning methods passed 101 samples each. The checker measured less than 0.
 
 ## 2026-12-20 | Pose controls and saved library
 
-Built on `2d6c245`. Shaped and colored 53 handles. The foot adjustment and individual tail joints share the same rig but can stay out of view until needed. The master tail handle follows the tip while its rotation still pivots at the rump. The mode switches on Body now hide the inactive handles on each side. The [builder](../Art/Tools/build_ottie_rig.py) renders its own thumbnails and embeds eleven native pose assets, including neutral. The tilt around the rounded heel uses the measured sole profile. The heel, roll and toe tests kept both soles within 0.137 mm of the ground over 39 samples.
+Built on `2f2ca61`. Shaped and colored 53 handles. The foot adjustment and individual tail joints share the same rig but can stay out of view until needed. The master tail handle follows the tip while its rotation still pivots at the rump. The mode switches on Body now hide the inactive handles on each side. The [builder](../Art/Tools/build_ottie_rig.py) renders its own thumbnails and embeds eleven native pose assets, including neutral. The tilt around the rounded heel uses the measured sole profile. The heel, roll and toe tests kept both soles within 0.137 mm of the ground over 39 samples.
 
 Repeated the [draft commands](#2026-12-20--joint-fit-and-motion-tests), with automatic script execution disabled on reload. The selected-pose experiment exposed a tail property changing type at full sweep. Kept it floating point and checked all 110 joint matrices and custom properties after applying every asset over a different pose. Checked the Pose Mode workspace and thumbnails in a new Blender window. A custom-property reset and initial movement review remain to be documented.
 
@@ -116,7 +116,7 @@ Repeated the [draft commands](#2026-12-20--joint-fit-and-motion-tests), with aut
 
 ## 2026-12-20 | Saved animation rig and contact review
 
-Added the [rig](../Art/Characters/Ottie-Rig.blend), a [movement preview](../Art/Review/Ottie/Rig-range.mp4), matched IK and FK controls, soft leg extension, four keying sets and an optional [limb matcher](../Art/Tools/ottie_match.py). Kept the neutral source at Git blob `d3adfb70df127c784e5f946deb416f06e83cf25d`. The reference file and static USDZ passed their [original checks](reviews/phase-1.md#verification).
+Added the [rig](../Art/Characters/Ottie-Rig.blend), a [movement preview](../Art/Review/Ottie/Rig-range.mp4), matched IK and FK controls, soft leg extension, four keying sets and an optional [limb matcher](../Art/Tools/ottie_match.py). Kept the neutral source at Git blob `cfb1212f76cd403f31677d37ffa985272beba478`. The reference file and static USDZ passed their [original checks](reviews/phase-1.md#verification).
 
 The first full build passed the neutral, grooming, skinning and keying tests. The measured maximum joint matrix difference was 0.00000295 through 176 mode changes. In a separate Blender window, clicked Reach, Stride, Blink and Rest, lowered Body by 4 cm over the feet and ran the optional matcher from Scripting. The pose shelf returned to the original joint matrices. Tested 184 more switches outside the poses with less than 0.000036 change.
 
@@ -126,15 +126,15 @@ The extra frame sweep detected chest contact in the slide at frame 271. Split th
 
 ## 2026-12-20 | Rig ready for Din's review
 
-The [posing guide](reviews/ottie-rig.md) covers the rig at `f4e865e`, the [six poses](../Art/Review/Ottie/Rig-poses.png), [video](../Art/Review/Ottie/Rig-range.mp4), controls and [reproduction commands](reviews/ottie-rig.md#rebuild-the-review). Rendered the corrected slide for the sheet from the saved file. Inspected the sheet and decoded preview. Its only repeated frames were the seven deliberate holds. The video ends after the bank. The slide, blink and wink are on the pose shelf and in the extended test sequence.
+The [posing guide](reviews/ottie-rig.md) covers the rig at `bb56485`, the [six poses](../Art/Review/Ottie/Rig-poses.png), [video](../Art/Review/Ottie/Rig-range.mp4), controls and [reproduction commands](reviews/ottie-rig.md#rebuild-the-review). Rendered the corrected slide for the sheet from the saved file. Inspected the sheet and decoded preview. Its only repeated frames were the seven deliberate holds. The video ends after the bank. The slide, blink and wink are on the pose shelf and in the extended test sequence.
 
-Both [verification passes](reviews/ottie-rig.md#verify-the-rig) succeeded with automatic scripts disabled. Checked the saved file directly and ran the extended sweep on the byte-identical draft, Git blob `17a0b6b6327d34a10f965c0f4feb983d35860a56`. Each skinning method passed 101 range samples and all 265 changing frames. In the planted poses, sole drift peaked at 0.000091 mm. The largest anchor error was 0.000191 mm. The original Blender model and USDZ are unchanged. The pose assets leave the timeline free for production.
+Both [verification passes](reviews/ottie-rig.md#verify-the-rig) succeeded with automatic scripts disabled. Checked the saved file directly and ran the extended sweep on the byte-identical draft, Git blob `7c33ef87a9df38e6d77ad1dd5f1d5e2f755b2d96`. Each skinning method passed 101 range samples and all 265 changing frames. In the planted poses, sole drift peaked at 0.000091 mm. The largest anchor error was 0.000191 mm. The original Blender model and USDZ are unchanged. The pose assets leave the timeline free for production.
 
 **Resume with `Build Phase 1`** at [Ottie in motion, step 2](PHASES.md#ottie-in-motion). Start with the saved rig. Recheck [the source](reviews/phase-1.md#verification) and rig before adding animation. Test a single in-place run against moving ground in profile, then check heel visibility and tail swing at chase size. Record contact frames, frame rate and stride length before tackling the remaining actions. Only the Storybook v2 design has Din's approval. No Unity export, device measurements or remote push.
 
 ## 2026-12-20 | In-place run in progress
 
-Din requested animation starting with the in-place run. Work from the saved rig at `f4e865e` and preserve both inputs. Test a separate action at 60 fps so the short stance at the proposed 8 m/s has multiple samples. Check the planted sole against moving ground, inspect clearance and the repeated seam, then compare the profile and small chase view. Leave the other actions for the next step.
+Din requested animation starting with the in-place run. Work from the saved rig at `bb56485` and preserve both inputs. Test a separate action at 60 fps so the short stance at the proposed 8 m/s has multiple samples. Check the planted sole against moving ground, inspect clearance and the repeated seam, then compare the profile and small chase view. Leave the other actions for the next step.
 
 ### Run action and three-quarter preview
 
@@ -154,7 +154,7 @@ A=Art/Characters/Ottie-Animation.blend
 
 ## 2026-12-20 | Run review and handoff
 
-The [action and first video](reviews/ottie-run.md) are at `66daf94`. The [side and rear comparison](../Art/Review/Ottie/Run-contacts.mp4) follows the same stride at full and quarter speed. The [six chase samples](../Art/Review/Ottie/Run-chase.png) use 192 pixels per view. Lowered the chase camera from 16 to 14 degrees to show the feet under the tail. Checked all 24 frames in each view. The forward heel briefly hides behind the body in flight. Both landings remain visible. The [review commands](reviews/ottie-run.md#reproduce-the-review) reproduce the checks, renders and encodes.
+The [action and first video](reviews/ottie-run.md) are at `a590227`. The [side and rear comparison](../Art/Review/Ottie/Run-contacts.mp4) follows the same stride at full and quarter speed. The [six chase samples](../Art/Review/Ottie/Run-chase.png) use 192 pixels per view. Lowered the chase camera from 16 to 14 degrees to show the feet under the tail. Checked all 24 frames in each view. The forward heel briefly hides behind the body in flight. Both landings remain visible. The [review commands](reviews/ottie-run.md#reproduce-the-review) reproduce the checks, renders and encodes.
 
 Reopened the animation file in a separate Blender window and checked the opening frame and timeline. Material Preview crossed the loop seven times in three seconds and visited all 24 frames across those loops. It skipped frames even with rendering stopped. Use the videos for timing. Decoded both movies and matched downsampled grayscale frames against the Cycles sources. All 240 frames of the run and all 408 frames on each side of the comparison matched the expected pose order, including the four-frame holds in slow motion. Ruff 0.17.0 passed for all three new tools. The two original Blender sources and USDZ are unchanged.
 
@@ -162,7 +162,7 @@ Reopened the animation file in a separate Blender window and checked the opening
 
 ## 2026-12-20 | Idle and Ready in progress
 
-Din liked the movement and requested Idle and Ready. Start at `85012fb` with the [animation file](../Art/Characters/Ottie-Animation.blend), Git blob `c303085d8dde18820db64011c162c2b723ada143`. Keep the run, neutral model and posing rig intact. Give Idle a breathing loop and Ready a two-paw glasses adjustment, a look back and a grin. Check both actions in Blender, including contacts, expression, coat and framing, and make previews. Leave dodges and other actions for later.
+Din liked the movement and requested Idle and Ready. Start at `5cd8e98` with the [animation file](../Art/Characters/Ottie-Animation.blend), Git blob `d4d1f385f74dc154f3a5a2f6192f97a128d5d80b`. Keep the run, neutral model and posing rig intact. Give Idle a breathing loop and Ready a two-paw glasses adjustment, a look back and a grin. Check both actions in Blender, including contacts, expression, coat and framing, and make previews. Leave dodges and other actions for later.
 
 **Resume** from the existing [run handoff](#2026-12-20--run-review-and-handoff). Draft new work under `.work/ready/` before updating the animation file.
 
@@ -172,13 +172,13 @@ Rechecked the [neutral model and USDZ](reviews/phase-1.md#verification), [both r
 
 A side-by-side inspection caught Run's repeated endpoint on the first Idle frame. A separate lower track keeps all 24 running frames and lets Idle take over cleanly on frame 25. The first camera test flipped Ottie across the screen mid-turn. Replaced the cut with an orbit, increased tail clearance and let the raised paw settle during the grin. The [sheet](../Art/Review/Ottie/Idle-Ready.png) compares scene frames 25, 346 and 444.
 
-Blender 5.2.2 opened the file with automatic scripts disabled. Verified playback across the loop and the switch into and out of strip editing. Material Preview skipped frames during rendering. The [checks](reviews/ottie-ready.md#verification) cover both skinning methods, the full coat and all 504 frames against the individual actions. Compared the twelve original actions, including the Run key coordinates and handles, to the saved source at `85012fb`. Rebuilding the [two drafts](reviews/ottie-ready.md#rebuild-a-draft) also reproduced all 16 actions, including two camera actions. The neutral source, separate rig and USDZ are unchanged.
+Blender 5.2.2 opened the file with automatic scripts disabled. Verified playback across the loop and the switch into and out of strip editing. Material Preview skipped frames during rendering. The [checks](reviews/ottie-ready.md#verification) cover both skinning methods, the full coat and all 504 frames against the individual actions. Compared the twelve original actions, including the Run key coordinates and handles, to the saved source at `5cd8e98`. Rebuilding the [two drafts](reviews/ottie-ready.md#rebuild-a-draft) also reproduced all 16 actions, including two camera actions. The neutral source, separate rig and USDZ are unchanged.
 
 **Resume** with the motion previews. Use [the renderer](../Art/Tools/render_ottie_ready.py) in separate background sessions for `story`, `profile` and `chase`. Pass a first and last scene frame after the shot name to resume a partial render. The [stills commands](reviews/ottie-ready.md#reproduce-the-stills) show the invocation. Use frames 25 through 504 at 60 fps for each view. Render one angle at a time to limit memory use. Inspect the videos and verify the frame order before handoff. Leave acceptance to Din.
 
 ### Idle and Ready | Motion preview
 
-Saved the actions and pose sheet at `b3c5de7`. The [eight-second movie](../Art/Review/Ottie/Idle-Ready.mp4) shows the two breaths, glasses lift, turn and wink. Checked the Idle seam separately before joining the shots. At 4.4 s the camera cuts to the close-up. It then travels around Ottie and leaves him facing the trail. The review camera cuts back to the front on replay.
+Saved the actions and pose sheet at `04be92b`. The [eight-second movie](../Art/Review/Ottie/Idle-Ready.mp4) shows the two breaths, glasses lift, turn and wink. Checked the Idle seam separately before joining the shots. At 4.4 s the camera cuts to the close-up. It then travels around Ottie and leaves him facing the trail. The review camera cuts back to the front on replay.
 
 The [render and encode commands](reviews/ottie-ready.md#reproduce-the-motion-preview) keep the sRGB transfer curve used by the PNGs. Decoded all 480 frames of the 1200 by 1200 movie and checked every presentation timestamp. Each frame matched its own Cycles image more closely than either neighbor at 176 pixels in grayscale. The largest root mean square error was below 0.5 levels out of 255. Inspected the blink, glance, grip, turn, grin and release in the renders and movie.
 
@@ -186,7 +186,7 @@ The [render and encode commands](reviews/ottie-ready.md#reproduce-the-motion-pre
 
 ## 2026-12-20 | Idle and Ready review
 
-The [moving shot](../Art/Review/Ottie/Idle-Ready.mp4) is at `9282123`. The [fixed views](../Art/Review/Ottie/Idle-Ready-views.mp4) show the same eight seconds from the side and behind. The feet stay down while the shoulders turn. The tail crosses part of one heel in projection. The lower edges of both heels remain visible at the floor. The [review guide](reviews/ottie-ready.md) gives the times to watch, Blender ranges, checks and [fixed camera commands](reviews/ottie-ready.md#reproduce-the-fixed-views).
+The [moving shot](../Art/Review/Ottie/Idle-Ready.mp4) is at `de4d42c`. The [fixed views](../Art/Review/Ottie/Idle-Ready-views.mp4) show the same eight seconds from the side and behind. The feet stay down while the shoulders turn. The tail crosses part of one heel in projection. The lower edges of both heels remain visible at the floor. The [review guide](reviews/ottie-ready.md) gives the times to watch, Blender ranges, checks and [fixed camera commands](reviews/ottie-ready.md#reproduce-the-fixed-views).
 
 Each half of the comparison matched all 480 expected frames, with a maximum root mean square error below 0.7 grayscale levels out of 255 at 176 pixels. Checked the ground contact silhouettes in the original PNGs and the decoded 1152 by 576 movie. At a grayscale threshold of 143, the last dark pixel in three sample columns per heel varied by at most one row. Row 482 of the rear view showed two distinct feet on every frame. The side view showed one continuous footprint at row 498.
 
@@ -196,7 +196,7 @@ Ran the [Run renderer](reviews/ottie-run.md#reproduce-the-review) on the combine
 
 ## 2026-12-20 | Left and right dodges in progress
 
-Din requested both dodges. Start at `588f51f` with [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend), Git blob `808685fb314834eece58fff15de8532f2327cd05`. Keep the existing three clips, the neutral model and the separate rig intact. Work in `.work/dodge/`. Leave the other actions for later.
+Din requested both dodges. Start at `1758ff2` with [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend), Git blob `1a73255d78770b3f6e4500c3f70438b9be7f9f5b`. Keep the existing three clips, the neutral model and the separate rig intact. Work in `.work/dodge/`. Leave the other actions for later.
 
 **Resume** with the [source](reviews/phase-1.md#verification), [rig](reviews/ottie-rig.md#verify-the-rig), [Run](reviews/ottie-run.md#verification) and [Idle and Ready](reviews/ottie-ready.md#verification) checks. Fit a shoulder-led bank and delayed tail to each outside push and inside catch. Test both feet against forward and sideways travel, the transitions to and from Run and the side and rear views.
 
@@ -208,17 +208,17 @@ The first draft overextended the trailing ankle, folded the skin behind it and p
 
 Blender 5.2.2 passed the [dodge checks](reviews/ottie-dodge.md#verification) with scripts disabled on the saved file. Both skinning methods passed 480 samples each. The worst accumulated slip was 0.204 mm per stance. Entering and leaving strip editing preserved the sampled poses. All 16 pre-existing actions matched the original keys, handles and ranges. [Rebuilding from the separate rig](reviews/ottie-dodge.md#rebuild-a-draft) reproduced all 19 actions, including the lane ruler. The neutral model, USDZ and posing rig are unchanged. Ruff 0.17.0 passed.
 
-**Resume** with the [four review views](reviews/ottie-dodge.md#render-the-views). The first renders use the verified draft, byte-identical to the saved animation at Git blob `d41b199735e5d7b6947598d2d1081dae1dd0f98e`. Finish the Run and Idle and Ready regression passes, compare the decoded videos with their source frames and leave acceptance to Din.
+**Resume** with the [four review views](reviews/ottie-dodge.md#render-the-views). The first renders use the verified draft, byte-identical to the saved animation at Git blob `897611d42d76633e6c45ac442be0d7fa3723bf3f`. Finish the Run and Idle and Ready regression passes, compare the decoded videos with their source frames and leave acceptance to Din.
 
 ### Dodge actions | Rear silhouette
 
-The [editable actions](reviews/ottie-dodge.md) are at `ce8dc10`. Inspected all 36 rear poses per direction and made a [twelve-pose comparison](../Art/Review/Ottie/Dodge-chase.png) from the chase camera. The two rows show matching beats. The tail lags the change of lane and clears the planted heel. Both sets of six poses reproduce identically from the [render commands](reviews/ottie-dodge.md#render-the-views) and the complete 120-frame rear sequence.
+The [editable actions](reviews/ottie-dodge.md) are at `fe77546`. Inspected all 36 rear poses per direction and made a [twelve-pose comparison](../Art/Review/Ottie/Dodge-chase.png) from the chase camera. The two rows show matching beats. The tail lags the change of lane and clears the planted heel. Both sets of six poses reproduce identically from the [render commands](reviews/ottie-dodge.md#render-the-views) and the complete 120-frame rear sequence.
 
 **Resume** with the side camera, the comparison movie and the wide shots. The original [Run checks](reviews/ottie-run.md#verification) also passed on the combined file. The first 504 frames matched the Run, Idle and Ready actions in isolation. Complete the remaining Idle and Ready checks before handoff.
 
 ### Dodge actions | Contact review
 
-The [rear comparison](../Art/Review/Ottie/Dodge-chase.png) is at `f5aa712`. Reopened the saved animation and passed the [Run](reviews/ottie-run.md#verification), [Idle and Ready](reviews/ottie-ready.md#verification) and [dodge](reviews/ottie-dodge.md#verification) checks. Extra coverage for entering and leaving strip editing also passed. The original clips retained their playback, contacts, glasses clearance, hair attachment and camera margins.
+The [rear comparison](../Art/Review/Ottie/Dodge-chase.png) is at `3334de9`. Reopened the saved animation and passed the [Run](reviews/ottie-run.md#verification), [Idle and Ready](reviews/ottie-ready.md#verification) and [dodge](reviews/ottie-dodge.md#verification) checks. Extra coverage for entering and leaving strip editing also passed. The original clips retained their playback, contacts, glasses clearance, hair attachment and camera margins.
 
 Inspected every profile pose of both dodges. Encoded the [synchronized side and rear movie](../Art/Review/Ottie/Dodge-contacts.mp4). The first encode lost its color tags. Setting the transfer, primaries and range at the end of the [filter chain](reviews/ottie-dodge.md#encode-the-contact-review) preserved them. Verified all 600 presentation times and compared each half with its expected Cycles source at 176 pixels square in grayscale. The largest root mean square error was 0.877 levels out of 255. Every decoded frame matched its intended pose more closely than either neighbor, including the four-frame holds.
 
@@ -226,7 +226,7 @@ Inspected every profile pose of both dodges. Encoded the [synchronized side and 
 
 ## 2026-12-20 | Dodge review and handoff
 
-The [actions](reviews/ottie-dodge.md#play-and-edit) are at `ce8dc10`, the [rear comparison](../Art/Review/Ottie/Dodge-chase.png) at `f5aa712` and the [contact movie](../Art/Review/Ottie/Dodge-contacts.mp4) at `846d65e`. Finished the [lane changes](../Art/Review/Ottie/Dodge.mp4) with 240 Cycles renders per angle. The [encode](reviews/ottie-dodge.md#encode-the-lane-changes) plays two seconds from behind at full speed, four seconds from the front at half speed and four seconds from behind at half speed. Inspected both glances through the glasses, the shoulder lean, heel catches and tail swing.
+The [actions](reviews/ottie-dodge.md#play-and-edit) are at `fe77546`, the [rear comparison](../Art/Review/Ottie/Dodge-chase.png) at `3334de9` and the [contact movie](../Art/Review/Ottie/Dodge-contacts.mp4) at `7c2b311`. Finished the [lane changes](../Art/Review/Ottie/Dodge.mp4) with 240 Cycles renders per angle. The [encode](reviews/ottie-dodge.md#encode-the-lane-changes) plays two seconds from behind at full speed, four seconds from the front at half speed and four seconds from behind at half speed. Inspected both glances through the glasses, the shoulder lean, heel catches and tail swing.
 
 Verified all 600 presentation times and source poses. At 352 by 176 pixels the largest root mean square error was below 0.836 grayscale levels out of 255. At 384 by 192 pixels the center of the silhouette crossed the middle of the shot once in each direction in every pass. The [saved animation](../Art/Characters/Ottie-Animation.blend) matched the rendered draft byte for byte. The complete [dodge checks](reviews/ottie-dodge.md#verification) passed again with strip editing enabled in the test. Re-rendered frames 288 and 289 through the [Idle and Ready renderer](reviews/ottie-ready.md#reproduce-the-motion-preview) and compared the camera cut with the existing movie. Both frames matched within 0.69 grayscale levels at 176 pixels square.
 
@@ -234,7 +234,7 @@ Verified all 600 presentation times and source poses. At 352 by 176 pixels the l
 
 ## 2026-12-20 | Jump and landing in progress
 
-Din requested jump and landing. Start from `83bdb6f` with the [saved animation](../Art/Characters/Ottie-Animation.blend), Git blob `d41b199735e5d7b6947598d2d1081dae1dd0f98e`. Preserve the earlier actions and timeline through the closing key at 626. Keep the model, USDZ and posing rig unchanged. Leave slide and later actions for separate work.
+Din requested jump and landing. Start from `8ec2e2f` with the [saved animation](../Art/Characters/Ottie-Animation.blend), Git blob `897611d42d76633e6c45ac442be0d7fa3723bf3f`. Preserve the earlier actions and timeline through the closing key at 626. Keep the model, USDZ and posing rig unchanged. Leave slide and later actions for separate work.
 
 **Resume** with the [Phase 1 checks](PHASES.md#ottie-in-motion). Build under `.work/jump/`. Check the tuck, heel catch, compression and transition back to Run against moving ground. Verify the coat, glasses and tail from the side and behind.
 
@@ -246,11 +246,11 @@ The first draft pinched the skin at both ankles and missed the leading heel targ
 
 Blender 5.2.2 LTS passed the [jump checks](reviews/ottie-jump.md#verification) with automatic scripts disabled. Both skinning methods passed 424 samples. The 19 original actions matched the source keys and handles. Controls and deform matrices matched exactly across the first 626 frames and all camera assignments agreed. [Rebuilding from the separate rig](reviews/ottie-jump.md#rebuild-a-draft) reproduced all 21 actions. Ruff 0.17.0 passed.
 
-**Resume** with the [render commands](reviews/ottie-jump.md#render-the-views). The draft and saved animation share Git blob `702ef31d1dd91f843a88b643ea99c4ef820fdd5d`. Finish the four clip checks on the saved file and the two full-speed and slow-motion movies. Verify every decoded pose before handoff. Leave acceptance to Din.
+**Resume** with the [render commands](reviews/ottie-jump.md#render-the-views). The draft and saved animation share Git blob `c1028c81f45c72a814d617967132286102f485cf`. Finish the four clip checks on the saved file and the two full-speed and slow-motion movies. Verify every decoded pose before handoff. Leave acceptance to Din.
 
 ### Jump and landing | Apex
 
-All four [clip checks](reviews/ottie-jump.md#verification) passed on the saved animation from `f51a77b`. The [apex still](../Art/Review/Ottie/Jump.png) is the 1280 by 1280 Cycles output from scene frame 681.5. The toes, raised tail, eyes and both glasses rims stay in frame. Verified the copy against `.work/jump/leap/0110.png`.
+All four [clip checks](reviews/ottie-jump.md#verification) passed on the saved animation from `2921a27`. The [apex still](../Art/Review/Ottie/Jump.png) is the 1280 by 1280 Cycles output from scene frame 681.5. The toes, raised tail, eyes and both glasses rims stay in frame. Verified the copy against `.work/jump/leap/0110.png`.
 
 **Resume** with the [four views](reviews/ottie-jump.md#render-the-views). Finish the full-speed and half-speed replay, then the synchronized full-speed and quarter-speed views and the side and rear pose comparison. Check the decoded frames against the renders.
 
@@ -268,7 +268,7 @@ Made the [full-speed jump and half-speed replays](../Art/Review/Ottie/Jump.mp4) 
 
 ## 2026-12-20 | Jump and landing review and handoff
 
-The [editable actions](reviews/ottie-jump.md#play-and-edit) are at `f51a77b`, the [apex](../Art/Review/Ottie/Jump.png) at `331d032`, the [loop](../Art/Review/Ottie/Jump-loop.webp) at `dd11489` and the [jump movie](../Art/Review/Ottie/Jump.mp4) at `4b898a6`. Made the [side and rear replay](../Art/Review/Ottie/Jump-contacts.mp4) from 424 renders per camera. The [eight poses](../Art/Review/Ottie/Jump-poses.png) show both heels below the tail at the apex and the change in height from left heel contact to compression.
+The [editable actions](reviews/ottie-jump.md#play-and-edit) are at `2921a27`, the [apex](../Art/Review/Ottie/Jump.png) at `ce17085`, the [loop](../Art/Review/Ottie/Jump-loop.webp) at `2856703` and the [jump movie](../Art/Review/Ottie/Jump.mp4) at `08658f4`. Made the [side and rear replay](../Art/Review/Ottie/Jump-contacts.mp4) from 424 renders per camera. The [eight poses](../Art/Review/Ottie/Jump-poses.png) show both heels below the tail at the apex and the change in height from left heel contact to compression.
 
 The [replay checks](reviews/ottie-jump.md#make-and-check-the-replays) matched all 530 timestamps and the source poses in each movie, including both halves of the contact replay. At 192 pixels square per view the largest root mean square error was 0.575 grayscale levels out of 255. All 16 images on the pose sheet matched the selected source frames. The centers of the orange marks in the side renders stayed within 0.1 pixel of the 8 m/s path at 13 samples per stance. Inspected the coat, glasses, tail, foot roll and return to Run.
 
@@ -278,7 +278,7 @@ Re-rendered scene frames 288 and 289 with the [Idle and Ready renderer](reviews/
 
 ## 2026-12-20 | Feet-first slide in progress
 
-Din requested the feet-first slide in [Phase 1, step 3](PHASES.md#ottie-in-motion). Start from `70f4b29` and the [animation](../Art/Characters/Ottie-Animation.blend) at Git blob `702ef31d1dd91f843a88b643ea99c4ef820fdd5d`. Keep frames 1 through 733, the earlier actions, the posing rig, USDZ and neutral character intact. Leave trip, recovery and the tag for separate work.
+Din requested the feet-first slide in [Phase 1, step 3](PHASES.md#ottie-in-motion). Start from `2476101` and the [animation](../Art/Characters/Ottie-Animation.blend) at Git blob `c1028c81f45c72a814d617967132286102f485cf`. Keep frames 1 through 733, the earlier actions, the posing rig, USDZ and neutral character intact. Leave trip, recovery and the tag for separate work.
 
 **Resume** with the prerequisite checks and draft in `.work/slide/`. Measure the proposed 0.62 s slide against moving ground and a Studio clearance reference. Inspect the heels, haunches, tail, glasses and return to Run from the side and behind before handing off to Din.
 
@@ -294,7 +294,7 @@ Rechecked the model, USDZ, rig, full pose reel, Run, Idle, Ready, both dodges, J
 
 The first swing dragged a toe and the recovery folded the ankle. Lifted the right foot and opened the returning left ankle. Adjusted the knee poles, leg extension and low pose until the haunches and tail cleared the floor. Widened the shot to keep the tail in frame and lowered the viewing angle to show daylight between the glasses and the bar. The [still](../Art/Review/Ottie/Slide.png) shows scene frame 796.
 
-Blender 5.2.2 LTS passed the [slide checks](reviews/ottie-slide.md#verification) on the draft with automatic scripts disabled. The saved copy matches the draft at Git blob `171b50ba8bd82e433d02cae14384564c58256b9c`. All previous action keys and handles, tracks, markers, controls, deform matrices and cameras through frame 733 matched the input. The [rebuild from the separate rig](reviews/ottie-slide.md#rebuild-a-draft) reproduced all 22 actions, five tracks, 33 markers and 830 evaluated frames.
+Blender 5.2.2 LTS passed the [slide checks](reviews/ottie-slide.md#verification) on the draft with automatic scripts disabled. The saved copy matches the draft at Git blob `7bdfc44e6c03013c94f73c859b0c96f1a216f5fd`. All previous action keys and handles, tracks, markers, controls, deform matrices and cameras through frame 733 matched the input. The [rebuild from the separate rig](reviews/ottie-slide.md#rebuild-a-draft) reproduced all 22 actions, five tracks, 33 markers and 830 evaluated frames.
 
 Reopened the saved animation with the [slide checker](reviews/ottie-slide.md#verification). Both skinning methods passed 384 samples. The overhead bar cleared the mesh by at least 9.1 cm and the conservative hair envelope by 6.37 cm. The character stayed below 98 cm from frame 778 through 804. The left heel glided for 37 intervals from 775 to 812. The bar and low interval are studio measurements.
 
@@ -302,7 +302,7 @@ Reopened the saved animation with the [slide checker](reviews/ottie-slide.md#ver
 
 ### Slide | Short loop
 
-Run, Idle and Ready, both dodges, Jump and Landing, and Slide passed their [checks](reviews/ottie-slide.md#verification) on the saved file at `778763b`. Used output 125 of the 192 three-quarter renders for the [still](../Art/Review/Ottie/Slide.png). Checked the drop, glide, right heel catch and closing stride in the [1.6 s loop](../Art/Review/Ottie/Slide-loop.webp). All 48 WebP frames matched their source poses and 30 fps timestamps.
+Run, Idle and Ready, both dodges, Jump and Landing, and Slide passed their [checks](reviews/ottie-slide.md#verification) on the saved file at `669945d`. Used output 125 of the 192 three-quarter renders for the [still](../Art/Review/Ottie/Slide.png). Checked the drop, glide, right heel catch and closing stride in the [1.6 s loop](../Art/Review/Ottie/Slide-loop.webp). All 48 WebP frames matched their source poses and 30 fps timestamps.
 
 Jump and Slide now share the [replay tools](reviews/ottie-slide.md#make-and-check-the-replays). On a short fixture, both movie layouts and the WebP matched the prior Jump encoder byte for byte. The frame check rejected a deliberately shifted sequence.
 
@@ -318,7 +318,7 @@ The [movie checks](reviews/ottie-slide.md#make-and-check-the-replays) matched al
 
 ## 2026-12-20 | Feet-first slide review and handoff
 
-The [editable action](reviews/ottie-slide.md#play-and-edit) is at `778763b`, the [loop](../Art/Review/Ottie/Slide-loop.webp) and [still](../Art/Review/Ottie/Slide.png) at `20c53e3` and the [movie](../Art/Review/Ottie/Slide.mp4) at `50901ad`. Made the [side and rear replay](../Art/Review/Ottie/Slide-contacts.mp4) from 384 renders per view. The [pose sheet](../Art/Review/Ottie/Slide-poses.png) shows the drop, heel glide, bar pass and right step out. The reclining body hides the soles from behind. Watch the glasses above the ears and the tail swing in that view.
+The [editable action](reviews/ottie-slide.md#play-and-edit) is at `669945d`, the [loop](../Art/Review/Ottie/Slide-loop.webp) and [still](../Art/Review/Ottie/Slide.png) at `5295308` and the [movie](../Art/Review/Ottie/Slide.mp4) at `b1ac162`. Made the [side and rear replay](../Art/Review/Ottie/Slide-contacts.mp4) from 384 renders per view. The [pose sheet](../Art/Review/Ottie/Slide-poses.png) shows the drop, heel glide, bar pass and right step out. The reclining body hides the soles from behind. Watch the glasses above the ears and the tail swing in that view.
 
 The [replay checks](reviews/ottie-slide.md#make-and-check-the-replays) matched all 480 timestamps in each movie and both views of all eight poses. The largest grayscale error in either movie was 0.682 levels RMS out of 255 at 192 pixels square per view. The orange mark centers in the side renders followed the projected 8 m/s path within 0.048 pixel across 65 samples. In the 192 pixel side replay, five to six rows of background separated Ottie from the bar throughout frames 791 to 798.
 
@@ -328,7 +328,7 @@ Re-rendered [Idle and Ready](reviews/ottie-ready.md#reproduce-the-motion-preview
 
 ## 2026-12-21 | Trip and recovery ready for review
 
-Din requested the trip and recovery in [Phase 1, step 3](PHASES.md#ottie-in-motion). Start from `1a8db47` and [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) at Git blob `171b50ba8bd82e433d02cae14384564c58256b9c`. Preserve frames 1 through 830, the neutral model, USDZ and separate rig. Leave the tag for a separate request.
+Din requested the trip and recovery in [Phase 1, step 3](PHASES.md#ottie-in-motion). Start from `810e8f2` and [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) at Git blob `7bdfc44e6c03013c94f73c859b0c96f1a216f5fd`. Preserve frames 1 through 830, the neutral model, USDZ and separate rig. Leave the tag for a separate request.
 
 **Resume** with the prerequisite checks and the draft under `.work/trip/`. Test the trip, balance steps and return to Run over 8 m/s ground. Inspect the coat, frames, paws and tail in motion from the side and behind.
 
@@ -352,19 +352,19 @@ The [moving ruler](../Art/Tools/render_ottie_motion.py) now takes intermediate h
 
 Saved [Trip and Recovery](reviews/ottie-trip.md#play-and-edit) after Slide in [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend). The new preview spans 831 through 926, with the closing pose at 927. The left toes graze the Studio bar at 865. A second right footfall at 875 makes the missed left step visible. Subsequent steps come 7, 8, 9, 10 and 12 frames apart. The normal stride resumes at 921. Keep the chase timer independent of this motion.
 
-The [trip checks](reviews/ottie-trip.md#verification) passed on the draft. Adjusted the ankle arcs to keep both skinning modes clear through the quick knee bends. All nine footfalls matched their orange marks within 0.002 mm. Moving the left target 3 mm in memory made the check fail at 882. The saved file matches the checked draft byte for byte. Compared with the input at `1a8db47`, all 22 earlier actions retained their keys, handles and ranges. The five earlier tracks, 33 markers, controls, deform matrices and cameras matched through 830. All five preview selections passed after reopening. The neutral model, USDZ and separate rig are unchanged.
+The [trip checks](reviews/ottie-trip.md#verification) passed on the draft. Adjusted the ankle arcs to keep both skinning modes clear through the quick knee bends. All nine footfalls matched their orange marks within 0.002 mm. Moving the left target 3 mm in memory made the check fail at 882. The saved file matches the checked draft byte for byte. Compared with the input at `810e8f2`, all 22 earlier actions retained their keys, handles and ranges. The five earlier tracks, 33 markers, controls, deform matrices and cameras matched through 830. All five preview selections passed after reopening. The neutral model, USDZ and separate rig are unchanged.
 
 **Resume** with the [render and replay checks](reviews/ottie-trip.md#render-the-views). Compare the snag and catch in the side and rear views. Leave the tag reaction for the next request.
 
 ### Trip | First playback
 
-The [actions](reviews/ottie-trip.md) are at `12a3079`. Rendered [frame 873](../Art/Review/Ottie/Trip.png) at 1280 pixels with 36 samples. The [short loop](../Art/Review/Ottie/Trip-loop.webp) uses every other frame of a 768 pixel render at 60 fps. It plays for 1.60 seconds. Compared all 48 decoded frames with the source. The largest grayscale error was 0.753 levels RMS out of 255 at 192 pixels. The bar passes behind the left foot before the right heel lands. The short steps settle back to the normal gait.
+The [actions](reviews/ottie-trip.md) are at `eeec417`. Rendered [frame 873](../Art/Review/Ottie/Trip.png) at 1280 pixels with 36 samples. The [short loop](../Art/Review/Ottie/Trip-loop.webp) uses every other frame of a 768 pixel render at 60 fps. It plays for 1.60 seconds. Compared all 48 decoded frames with the source. The largest grayscale error was 0.753 levels RMS out of 255 at 192 pixels. The bar passes behind the left foot before the right heel lands. The short steps settle back to the normal gait.
 
 **Resume** with the front, side and rear views. Keep the native 60 fps renders separate from half and quarter frame renders so the timing checks can detect a missing frame in either set.
 
 ### Trip | Four views at native speed
 
-Rebuilt [Trip and Recovery from the posing rig](reviews/ottie-trip.md#rebuild-a-draft). All 24 actions, six tracks and 43 markers matched. The same cameras, controls and deform matrices appeared through frame 927. The [short loop and still](reviews/ottie-trip.md) are at `f79961c`.
+Rebuilt [Trip and Recovery from the posing rig](reviews/ottie-trip.md#rebuild-a-draft). All 24 actions, six tracks and 43 markers matched. The same cameras, controls and deform matrices appeared through frame 927. The [short loop and still](reviews/ottie-trip.md) are at `62bff33`.
 
 Added a [quick review](reviews/ottie-trip.md#render-the-views) for testing changes to the timing. Each camera renders 96 poses at 60 fps. Fresh renders of the snag, reach, heel catch and flinch matched the corresponding source frames within 0.034 grayscale levels RMS at 192 pixels square. Compared the orange mark positions in the side renders against 8 m/s ground travel. All 122 complete marks were within 0.084 pixel of the projected centers using the left and right edge coverage.
 
@@ -374,7 +374,7 @@ The [first movie](../Art/Review/Ottie/Trip.mp4) and [side and rear replay](../Ar
 
 ### Trip | Coat clearance
 
-The four native views are at `d875de4`. In a fresh session, checked the saved Layout and Animation cameras, the two editable strips, the embedded guide and all ten new markers. The bar was visible at the snag and absent in the older previews. Swapping the two frames at the snag in memory made the replay comparison fail at the expected index.
+The four native views are at `7489c49`. In a fresh session, checked the saved Layout and Animation cameras, the two editable strips, the embedded guide and all ten new markers. The bar was visible at the snag and absent in the older previews. Swapping the two frames at the snag in memory made the replay comparison fail at the expected index.
 
 A box around the strands included empty space near the low bar. Projecting each strand along its own radial direction separated it from the cylinder. The [trip checker](../Art/Tools/check_ottie_trip.py) now bounds the curved handles and thickness. Raising the bar by 8 mm in memory triggered a failure at 866.875. The saved animation is unchanged.
 
@@ -384,25 +384,25 @@ The full [trip check](reviews/ottie-trip.md#verification) passed on [Ottie-Anima
 
 ### Trip | Ground and camera in the earlier dodges
 
-The [strand check](reviews/ottie-trip.md#verification) is at `c539de2`. The saved animation passed Run and Idle and Ready. Compared new renders with the earlier movies at the Idle and Ready cut, the dodge from behind and both angles of Jump and Slide. All 12 matched within 0.650 grayscale levels RMS at 192 pixels square.
+The [strand check](reviews/ottie-trip.md#verification) is at `26a177b`. The saved animation passed Run and Idle and Ready. Compared new renders with the earlier movies at the Idle and Ready cut, the dodge from behind and both angles of Jump and Slide. All 12 matched within 0.650 grayscale levels RMS at 192 pixels square.
 
-The full dodge check stopped at the left crossing. Repeated the quarter-frame samples in a fresh session against the input at `1a8db47`. The Studio ground and camera occasionally kept the previous sample even though the keyed X channel read correctly. In the old file two of 490 samples differed, by up to 59.5 mm on the ground. Tried driving the forward motion on Delta Location Y to leave the keyed Location X independent. In memory and after saving a draft, all 980 repeated crossing samples agreed with the ground curves and the intended camera positions.
+The full dodge check stopped at the left crossing. Repeated the quarter-frame samples in a fresh session against the input at `810e8f2`. The Studio ground and camera occasionally kept the previous sample even though the keyed X channel read correctly. In the old file two of 490 samples differed, by up to 59.5 mm on the ground. Tried driving the forward motion on Delta Location Y to leave the keyed Location X independent. In memory and after saving a draft, all 980 repeated crossing samples agreed with the ground curves and the intended camera positions.
 
 The draft retains all 24 actions, handles and key times, six tracks, 43 markers and 927 camera selections. All controls and deform matrices still match. At 384 quarter-frame samples from 831 through 926.75, the evaluated character vertices, controls, deform matrices, camera and visible Studio transforms matched the file used for the three-quarter render. The ten new profile, chase and wide renders of both dodges matched the original movies within 0.697 grayscale levels RMS out of 255 at 192 pixels high.
 
 Saved the [ground guide fix](reviews/ottie-dodge.md#verification) in the animation file. The [dodge builder](../Art/Tools/build_ottie_dodge.py) separates the two channels. The profile renderer reads the ground's world position. The checker also compares the evaluated belt, lane and camera positions against the intended motion every quarter frame. Both original and added checks passed. A rebuild from the separate rig preserved all keys and passed another 490 crossing samples. Jump and Slide passed on the timeline with Trip and Recovery.
 
-**Resume** with the final six checks on the saved file at Git blob `d0caaad9fec3aa250b99cc8a9402e24c769859fc`. Finish the [full resolution replays](reviews/ottie-trip.md#render-the-views) without `--quick`. The first camera used the same visible scene with the earlier hidden dodge guide. Compare its renders with the other three views and the native preview.
+**Resume** with the final six checks on the saved file at Git blob `d8469e5601a2d4b60b00456b20ce5acc2ddc6e5d`. Finish the [full resolution replays](reviews/ottie-trip.md#render-the-views) without `--quick`. The first camera used the same visible scene with the earlier hidden dodge guide. Compare its renders with the other three views and the native preview.
 
 ### Trip | Full three-quarter view
 
-The saved animation is at `bb65f34`. Rendered 192 images at 1280 pixels square. Compared all 96 whole-frame poses against the first preview. Each matched its own frame more closely than either neighbor. The [still](../Art/Review/Ottie/Trip.png) matched output 85 within 0.037 grayscale levels RMS at 192 pixels square. Remade the [loop](../Art/Review/Ottie/Trip-loop.webp) from every fourth image. It passed all 48 timestamps and poses with a peak error of 0.768 grayscale levels RMS out of 255. The copied loop decoded cleanly.
+The saved animation is at `2ac6aec`. Rendered 192 images at 1280 pixels square. Compared all 96 whole-frame poses against the first preview. Each matched its own frame more closely than either neighbor. The [still](../Art/Review/Ottie/Trip.png) matched output 85 within 0.037 grayscale levels RMS at 192 pixels square. Remade the [loop](../Art/Review/Ottie/Trip-loop.webp) from every fourth image. It passed all 48 timestamps and poses with a peak error of 0.768 grayscale levels RMS out of 255. The copied loop decoded cleanly.
 
 **Resume** with the front view, then run `review_ottie_trip.py trip` for the [movie](reviews/ottie-trip.md#make-and-check-the-replays). The saved file passed Trip and Run in fresh sessions. Finish the remaining clip checks and the two contact views.
 
 ### Trip | Saved timeline verification
 
-All six [motion checks](reviews/ottie-trip.md#verification) passed in fresh background sessions on the saved animation at `bb65f34`. This includes the original lane crossing, both axes of the moving guide and camera tracking. The separate rig, neutral file and USDZ match `1a8db47`. The current [short loop](../Art/Review/Ottie/Trip-loop.webp) is at `3786caa`.
+All six [motion checks](reviews/ottie-trip.md#verification) passed in fresh background sessions on the saved animation at `2ac6aec`. This includes the original lane crossing, both axes of the moving guide and camera tracking. The separate rig, neutral file and USDZ match `810e8f2`. The current [short loop](../Art/Review/Ottie/Trip-loop.webp) is at `a8f2bc4`.
 
 The full front render shows the eyes dropping to the snag, the squeeze as the knees compress and the gaze lifting again on the first left catch. The glasses stay with the head. **Resume** with the [trip movie](reviews/ottie-trip.md#make-and-check-the-replays) when all 192 front renders are ready. Then compare the two 384-image contact views with the corresponding native poses.
 
@@ -416,13 +416,13 @@ The [movie checks](reviews/ottie-trip.md#make-and-check-the-replays) matched all
 
 ### Trip | Ground marks in profile
 
-The [full movie](../Art/Review/Ottie/Trip.mp4) is at `bb8f4be`. The 384 profile renders showed the left toes brushing the green bar at 865 and the same right heel landing at 861 and 875. Each of the 96 whole-frame renders matched the corresponding native preview more closely than either neighbor.
+The [full movie](../Art/Review/Ottie/Trip.mp4) is at `6507145`. The 384 profile renders showed the left toes brushing the green bar at 865 and the same right heel landing at 861 and 875. Each of the 96 whole-frame renders matched the corresponding native preview more closely than either neighbor.
 
 Measured both edges of the orange marks in the near row, allowing for the local floor color and shadow. Across 499 complete mark observations, the largest difference from the projected 8 m/s path was 0.063 pixel at 896 pixels square.
 
 ### Trip | Full side and rear replay and handoff
 
-The [editable animation](../Art/Characters/Ottie-Animation.blend) and corrected Studio guide are at `bb65f34`. The [loop](../Art/Review/Ottie/Trip-loop.webp) is at `3786caa` and the [full movie](../Art/Review/Ottie/Trip.mp4) at `bb8f4be`. The [side and rear replay](../Art/Review/Ottie/Trip-contacts.mp4) pairs 384 renders per view. The [pose sheet](../Art/Review/Ottie/Trip-poses.png) shows eight moments from both angles. From behind, the tail sweeps across the back as the right heel catches. The side view separates the left toe graze from the first ground contact.
+The [editable animation](../Art/Characters/Ottie-Animation.blend) and corrected Studio guide are at `2ac6aec`. The [loop](../Art/Review/Ottie/Trip-loop.webp) is at `a8f2bc4` and the [full movie](../Art/Review/Ottie/Trip.mp4) at `6507145`. The [side and rear replay](../Art/Review/Ottie/Trip-contacts.mp4) pairs 384 renders per view. The [pose sheet](../Art/Review/Ottie/Trip-poses.png) shows eight moments from both angles. From behind, the tail sweeps across the back as the right heel catches. The side view separates the left toe graze from the first ground contact.
 
 Ran the [replay checks](reviews/ottie-trip.md#make-and-check-the-replays) on the finished files. Both movies passed all 480 timestamps and poses at 60 fps. The maximum error in either movie was 0.635 grayscale levels RMS out of 255 at 192 pixels square per view. All 16 tiles matched the full renders and the intended poses in the earlier sheet. Both movies, both PNGs and the loop decoded without errors. The [motion checks](reviews/ottie-trip.md#verification) passed on the saved file, including the earlier actions. Ruff 0.17.0 and the local document links passed.
 
@@ -430,13 +430,13 @@ Ran the [replay checks](reviews/ottie-trip.md#make-and-check-the-replays) on the
 
 ## 2026-12-21 | Tag reaction in progress
 
-Din requested the final [Phase 1 action](PHASES.md#ottie-in-motion). Start at `6f62f8a`. Preserve the neutral source, USDZ, posing rig and the animation through the closing key at 927. Mark a tap on the right shoulder for Luna to match in Phase 5. Give Ottie a sharp blink, raised paws and a bounce through the tail. Let the eyes lead a turn over the shoulder, then finish with a sheepish grin and a one-paw adjustment of the glasses.
+Din requested the final [Phase 1 action](PHASES.md#ottie-in-motion). Start at `6fc7faa`. Preserve the neutral source, USDZ, posing rig and the animation through the closing key at 927. Mark a tap on the right shoulder for Luna to match in Phase 5. Give Ottie a sharp blink, raised paws and a bounce through the tail. Let the eyes lead a turn over the shoulder, then finish with a sheepish grin and a one-paw adjustment of the glasses.
 
 **Resume** with the source, rig and six animation checks from the [last review](reviews/ottie-trip.md#verification). Work in `.work/tag/`. Verify the run transition, braking steps, planted feet, grip, glasses and fur. Inspect the poses from the side and behind and compare the earlier timeline before saving. Leave acceptance to Din.
 
 ### Tag | Earlier poses and the review floor
 
-The neutral and USDZ checks, strict ARKit validation, turntable probe, both rig checks, Run, Idle and Ready, Dodges, Jump and Landing and Slide passed. A [rebuild from the rig](reviews/ottie-trip.md#rebuild-a-draft) matched all 24 actions, 17,610 keys and handles, six tracks, 43 markers and 23 packed maps at `6f62f8a`. Across frames 1 through 927 the controls, deform matrices, camera selections, camera transforms and visible Studio transforms matched exactly. A test change to one Run handle failed the comparison.
+The neutral and USDZ checks, strict ARKit validation, turntable probe, both rig checks, Run, Idle and Ready, Dodges, Jump and Landing and Slide passed. A [rebuild from the rig](reviews/ottie-trip.md#rebuild-a-draft) matched all 24 actions, 17,610 keys and handles, six tracks, 43 markers and 23 packed maps at `6fc7faa`. Across frames 1 through 927 the controls, deform matrices, camera selections, camera transforms and visible Studio transforms matched exactly. A test change to one Run handle failed the comparison.
 
 Separated the [floor marks and render ranges](../Art/Tools/render_ottie_motion.py) from the fixed 8 m/s motion so the last steps can slow down. Compared the old and new Jump, Slide and Trip rulers. Geometry, materials and all 1,195 quarter-frame transforms including the closing keys matched. Rendered Jump profile 221, Slide three-quarter 81 and Trip profile 137 with the full review settings. The maximum difference from the same movie frames was 0.591 grayscale levels RMS out of 255 at 192 pixels square.
 
@@ -444,22 +444,22 @@ Separated the [floor marks and render ranges](../Art/Tools/render_ottie_motion.p
 
 ### Tag | Acting and timing preview
 
-The input Trip and Recovery check passed. Continued from `2760815`. Added [Tag](reviews/ottie-tag.md) after the previous closing key. The [animation](../Art/Characters/Ottie-Animation.blend) opens at 928. At 946 the left heel takes the next step and the right shoulder takes the tap. The eyes shut, the paws fly up and the tail bounces as the steps shorten. The gaze leads a turn over the right shoulder. A glance down gives the grin a beat before the one-paw callback to Ready. The last pose holds at 1108 so gameplay can wait for retry.
+The input Trip and Recovery check passed. Continued from `2846072`. Added [Tag](reviews/ottie-tag.md) after the previous closing key. The [animation](../Art/Characters/Ottie-Animation.blend) opens at 928. At 946 the left heel takes the next step and the right shoulder takes the tap. The eyes shut, the paws fly up and the tail bounces as the steps shorten. The gaze leads a turn over the right shoulder. A glance down gives the grin a beat before the one-paw callback to Ready. The last pose holds at 1108 so gameplay can wait for retry.
 
 - The earlier mouth still looked like a cheer when open. A keyed Gasp control draws in the corners and rounds the opening in this animation copy. Removed the default driver mapping points because they snapped near-endpoint values in three subframes. The four shapes followed the property at all 297 quarter-frame samples. All 5,320 mouth vertices matched the input at every frame from 1 through 927.
 - Adjusted the braking toes, cheek clearance and one-handed grip after testing both skinning methods. The [Tag checks](reviews/ottie-tag.md#verification) passed on the draft. Peak slip was 0.203 mm. The planted feet drifted less than 0.001 mm. The temple gap stayed within 0.65 mm. A 6 mm test offset to the shoulder triggered the expected collision at 1056. No test offsets were saved.
-- The [rebuild from the rig](reviews/ottie-tag.md#rebuild-a-draft) matched all 26 actions, 4,414 curves, 19,641 keys and handles, seven tracks, 56 markers, 23 packed maps and 18 cameras. Controls, Gasp values, deform matrices, studio transforms and camera selection matched at all 1,108 whole frames. The same comparison through 927 against `6f62f8a` found no change to the earlier motion. The neutral model, unkeyed rig and USDZ matched their Git blobs. Both Blender workspaces opened on the Tag camera. Saved the checked draft as the animation file and compared the files byte for byte.
+- The [rebuild from the rig](reviews/ottie-tag.md#rebuild-a-draft) matched all 26 actions, 4,414 curves, 19,641 keys and handles, seven tracks, 56 markers, 23 packed maps and 18 cameras. Controls, Gasp values, deform matrices, studio transforms and camera selection matched at all 1,108 whole frames. The same comparison through 927 against `6fc7faa` found no change to the earlier motion. The neutral model, unkeyed rig and USDZ matched their Git blobs. Both Blender workspaces opened on the Tag camera. Saved the checked draft as the animation file and compared the files byte for byte.
 - Inspected the approach, blink, rebound, turn, grip and release in the orbit, side and rear renders. The first WebP carried parts of the old backdrop through the camera move. Encoding independent frames for Tag kept the existing error limit. The [timing preview](../Art/Review/Ottie/Tag-loop.webp) passed all 90 positions and timestamps over three seconds. Peak RMS error was 0.697 grayscale levels out of 255 at 192 pixels square. Reproduce it with the [render command](reviews/ottie-tag.md#render-the-views) using `-- tag --quick` and the [review command](reviews/ottie-tag.md#make-and-check-the-replays) using `loop --quick`.
 
 **Resume** with the [seven motion checks](reviews/ottie-tag.md#verification) on the saved file and the full renders in `.work/tag/`. Finish the close-up, side and rear reviews, verify the movies, still, pose sheet and full loop, and update the Phase 1 handoff. The [shoulder coordinates](reviews/ottie-tag.md#timing-for-integration) give Luna a target for Phase 5. No Luna model, gameplay or forest in this change. Din's acceptance is pending.
 
 ### Tag | Motion review in progress
 
-The [editable Tag action](reviews/ottie-tag.md) and the first three-second preview are at `d985e15`. The complete Tag check passed again after reopening that saved file. The revised close-ups keep the second eye visible during the adjustment. All 900 frames and timestamps in the 768-pixel timing movie matched the source poses. Reproduce with the [quick options](reviews/ottie-tag.md#make-and-check-the-replays) for `tag` and `front`, then `tag --quick`.
+The [editable Tag action](reviews/ottie-tag.md) and the first three-second preview are at `1d1d540`. The complete Tag check passed again after reopening that saved file. The revised close-ups keep the second eye visible during the adjustment. All 900 frames and timestamps in the 768-pixel timing movie matched the source poses. Reproduce with the [quick options](reviews/ottie-tag.md#make-and-check-the-replays) for `tag` and `front`, then `tag --quick`.
 
 Cut a [Phase 1 reel](reviews/phase-1.md#motion-previews) to compare Ready with Tag at running speed. The first cut uses the timing render for Tag. It passed all 1,180 image and timestamp checks. Reopened the animation and compared the poses at 13 and 506, 620 and 627, 733 and 734, 830 and 831, 921 and 1, then 7 and 928. The largest channel or matrix difference was below 0.000001. Rendered Run 1 and 12 and rear Run 1 and 6 again. The four images matched the source movie frames at the cuts within 0.644 grayscale levels RMS at 192 pixels square.
 
-All [seven checks](reviews/ottie-tag.md#verification) passed on `Art/Characters/Ottie-Animation.blend` at `d985e15`. The stored poses through the Trip and Recovery closing key at 927 still play correctly. Regenerated the reel from the saved timing movie and the earlier review files. All 1,180 frames and timestamps matched. The largest difference was 0.688 grayscale levels RMS at 192 pixels square.
+All [seven checks](reviews/ottie-tag.md#verification) passed on `Art/Characters/Ottie-Animation.blend` at `1d1d540`. The stored poses through the Trip and Recovery closing key at 927 still play correctly. Regenerated the reel from the saved timing movie and the earlier review files. All 1,180 frames and timestamps matched. The largest difference was 0.688 grayscale levels RMS at 192 pixels square.
 
 **Resume** with the full [Tag renders](reviews/ottie-tag.md#render-the-views) starting at the first missing output per camera. Replace the timing previews only after the full replays pass. Rebuild the [reel](reviews/phase-1.md#rebuild-the-reel) with the full movie before the final Phase 1 review.
 
@@ -473,7 +473,7 @@ Checked the two reference hashes with `shasum -a 256 Art/Review/Ottie/{Rear,Run-
 
 ## 2026-12-21 | Glade and tunnel transitions
 
-Din chose Strawberry Glade for the clearings and The Root Cathedral for the tunnels at `80af76f`. Used both selected images and Ottie's running poses for [three new views](reviews/phase-2.md#trail-transitions). Used each new view as an additional reference for the next one. The [prompts](../Art/Concept/Grove/prompts.md#transition-prompts) record the order and source hashes.
+Din chose Strawberry Glade for the clearings and The Root Cathedral for the tunnels at `eeb3e2e`. Used both selected images and Ottie's running poses for [three new views](reviews/phase-2.md#trail-transitions). Used each new view as an additional reference for the next one. The [prompts](../Art/Concept/Grove/prompts.md#transition-prompts) record the order and source hashes.
 
 All three PNGs matched the generated originals. The approach is 941 by 1672 pixels. The first arch and exit are 941 by 1671. Compared each at 324 by 576 in color and grayscale. The curled fern and red cap pass opposite edges of the camera. Ottie appears slightly larger at the exit and the lane seams lose contrast in bright sun. Repeat the comparison from the project root with the following command. Change `rgb24` to `gray` and use a new output name for grayscale.
 
@@ -486,19 +486,19 @@ ffmpeg -hide_banner -loglevel error -xerror -i Art/Concept/Grove/04-approach.png
 
 ## 2026-12-21 | Blender references approved
 
-Din approved [the glade, tunnel and all three transition images](reviews/phase-2.md#approved-blender-references) for Blender and paused Phase 2. The five PNGs match `aec7f57`. Cloudtop Crossing stays outside the build.
+Din approved [the glade, tunnel and all three transition images](reviews/phase-2.md#approved-blender-references) for Blender and paused Phase 2. The five PNGs match `37ba881`. Cloudtop Crossing stays outside the build.
 
 **Resume with `Build Phase 2`** at [step 1](PHASES.md#phase-2). Link the neutral Ottie for scale and block out the trail in reference order. Check all three lanes from the portrait camera, especially where the exit brightens. Review the blockout with Din before detailing.
 
 ## 2026-12-21 | Phase 1 full renders
 
-The [timing review](#tag--motion-review-in-progress) is at `d4ca90b`. Finished the 360 full-size orbit renders. All 180 whole poses matched the same frames in the draft more closely than their neighbors. Inspected the shoulder dip, raised paws, braking steps, gaze, grip and final head tilt. The full [three-second preview](../Art/Review/Ottie/Tag-loop.webp) replaced the timing copy. All 90 frames and timestamps matched over 3,000 ms. Peak RMS error was 0.654 grayscale levels out of 255 or less at 192 pixels square.
+The [timing review](#tag--motion-review-in-progress) is at `c3bc2f1`. Finished the 360 full-size orbit renders. All 180 whole poses matched the same frames in the draft more closely than their neighbors. Inspected the shoulder dip, raised paws, braking steps, gaze, grip and final head tilt. The full [three-second preview](../Art/Review/Ottie/Tag-loop.webp) replaced the timing copy. All 90 frames and timestamps matched over 3,000 ms. Peak RMS error was 0.654 grayscale levels out of 255 or less at 192 pixels square.
 
 **Resume Phase 1** with the `front` close-ups and both fixed cameras. Use the [Tag render ranges and replay checks](reviews/ottie-tag.md#render-the-views). Rebuild the [reel](reviews/phase-1.md#rebuild-the-reel) after the full Tag movie passes. Keep the [Phase 2 handoff](#2026-12-21--blender-references-approved) separate.
 
 ### Tag | Full movie and Phase 1 reel
 
-The final loop is at `8153e90`. Finished both 1280-pixel camera passes with 36 Cycles samples and a distinct pose every half frame. The [Tag movie](../Art/Review/Ottie/Tag.mp4) passed all 900 pose and timestamp comparisons at 60 fps. The maximum RMS error was below 0.668 grayscale levels out of 255 at 192 pixels square. Confirmed the cut to the second close-up at frame 978. The [still](../Art/Review/Ottie/Tag.png) matches `.work/tag/front/0275.png` at 1065, one frame before release. Use the [render commands](reviews/ottie-tag.md#render-the-views), then run the [replay check](reviews/ottie-tag.md#make-and-check-the-replays) with `tag`.
+The final loop is at `e389197`. Finished both 1280-pixel camera passes with 36 Cycles samples and a distinct pose every half frame. The [Tag movie](../Art/Review/Ottie/Tag.mp4) passed all 900 pose and timestamp comparisons at 60 fps. The maximum RMS error was below 0.668 grayscale levels out of 255 at 192 pixels square. Confirmed the cut to the second close-up at frame 978. The [still](../Art/Review/Ottie/Tag.png) matches `.work/tag/front/0275.png` at 1065, one frame before release. Use the [render commands](reviews/ottie-tag.md#render-the-views), then run the [replay check](reviews/ottie-tag.md#make-and-check-the-replays) with `tag`.
 
 Rebuilt the [Phase 1 reel](reviews/phase-1.md#rebuild-the-reel) from the full movie. All 1,180 frames and timestamps passed at 60 fps. Peak error was below 0.688 grayscale levels RMS. Both movies and the still decoded without errors. Inspected the cuts and expressions in the finished files.
 
@@ -506,10 +506,10 @@ Rebuilt the [Phase 1 reel](reviews/phase-1.md#rebuild-the-reel) from the full mo
 
 ### Phase 1 | Tag contact review and handoff
 
-The full [movie and still](reviews/ottie-tag.md) are at `44f81b0`. Finished the [side and rear replay](../Art/Review/Ottie/Tag-contacts.mp4) and [eight pairs of poses](../Art/Review/Ottie/Tag-poses.png) from 720 quarter-frame renders per camera. Inspected the heels against the orange marks, the tail through the turn, the paw on the frames and the tilt into the final grin. The last two foot plants hold through the turn. Both views matched all 900 poses and timestamps, with a maximum RMS error below 0.653 grayscale levels at 192 pixels square. All 16 tiles matched their source images.
+The full [movie and still](reviews/ottie-tag.md) are at `16bb3db`. Finished the [side and rear replay](../Art/Review/Ottie/Tag-contacts.mp4) and [eight pairs of poses](../Art/Review/Ottie/Tag-poses.png) from 720 quarter-frame renders per camera. Inspected the heels against the orange marks, the tail through the turn, the paw on the frames and the tilt into the final grin. The last two foot plants hold through the turn. Both views matched all 900 poses and timestamps, with a maximum RMS error below 0.653 grayscale levels at 192 pixels square. All 16 tiles matched their source images.
 
 - Reproduce from [Ottie-Animation.blend](../Art/Characters/Ottie-Animation.blend) with the [seven motion checks](reviews/ottie-tag.md#verification), [four renders](reviews/ottie-tag.md#render-the-views) and [three replay commands](reviews/ottie-tag.md#make-and-check-the-replays). The [reel command](reviews/phase-1.md#rebuild-the-reel) uses the finished movies in `Art/Review/Ottie/`.
-- Reopened the saved file at frame 928. Layout and Animation use the Tag camera. Confirmed the seven tracks, eleven named motion actions, 60 fps timing and right-shoulder marker at 946. The neutral model, posing rig and USDZ still match `6f62f8a` byte for byte.
+- Reopened the saved file at frame 928. Layout and Animation use the Tag camera. Confirmed the seven tracks, eleven named motion actions, 60 fps timing and right-shoulder marker at 946. The neutral model, posing rig and USDZ still match `6fc7faa` byte for byte.
 - Decoded all 42 files in `Art/Review/Ottie/` with `ffmpeg -nostdin -v error -xerror -i "$file" -f null -`. Checked the six new delivery files against their source copies and verified the movie and WebP timestamps with ffprobe. Ruff 0.17.0 lint and formatting, document links, shell syntax and whitespace checks passed.
 - The shoulder tap is a cue. [Luna's actual contact](reviews/ottie-tag.md#timing-for-integration), the exported mouth shapes, entry on either foot and retry still need testing with the two characters in Unity. The review ends on the grin and cuts back to the run. It does not prescribe a gameplay delay.
 
@@ -517,7 +517,7 @@ The full [movie and still](reviews/ottie-tag.md) are at `44f81b0`. Finished the 
 
 ## 2026-12-21 | Phase 1 approved
 
-Din approved the full [Phase 1 delivery](reviews/phase-1.md) at `5f23077`, including Ottie's model, rig, skinning and all eleven actions. Recorded acceptance for all nine [Phase 1 tasks](TASKS.md). No asset changes.
+Din approved the full [Phase 1 delivery](reviews/phase-1.md) at `8c97b00`, including Ottie's model, rig, skinning and all eleven actions. Recorded acceptance for all nine [Phase 1 tasks](TASKS.md). No asset changes.
 
 **Resume in a fresh conversation with `Build Phase 2`.** Start at [step 1](PHASES.md#phase-2) with the [five approved grove references](reviews/phase-2.md#approved-blender-references). Link the [neutral Ottie collection](reviews/phase-1.md#measurements-for-the-grove) for scale. Check all three lanes from the portrait camera, especially at the bright tunnel exit. Review the blockout with Din before detailing.
 
@@ -533,7 +533,7 @@ Checked the six command links, finish criteria and tracker rows. Parsed the loca
 
 ## 2026-12-21 | Phase 2A in progress
 
-Din requested the [blockout and camera](PHASES.md#phase-2a) at `46c66be`. The [grove checks](PHASES.md#grove-checks) matched the neutral model to `00283d7` and all five views to `aec7f57`. The [source check](reviews/phase-1.md#verification) passed in Blender 5.2.2 LTS. Ottie stands 1.195 m tall including the coat, with both feet at Z = 0. The tail extends toward +X, screen left in the chase view.
+Din requested the [blockout and camera](PHASES.md#phase-2a) at `554296a`. The [grove checks](PHASES.md#grove-checks) matched the neutral model to `2fe9e08` and all five views to `37ba881`. The [source check](reviews/phase-1.md#verification) passed in Blender 5.2.2 LTS. Ottie stands 1.195 m tall including the coat, with both feet at Z = 0. The tail extends toward +X, screen left in the chase view.
 
 **Resume** with one straight trail in Blender and a relative link to the neutral collection. Use `.work/grove-2a/` for drafts. Compare centered and following cameras on both sides, measure the three targets 12 m ahead and reopen the scene before rendering the five portraits and travel pass. Stop at Din's composition review.
 
@@ -551,7 +551,7 @@ The [reopen and rebuild commands](reviews/phase-2.md#reopen-and-reproduce-2a) pa
 
 ### Phase 2A | Portraits and lane checks
 
-Scene checkpoint `bb29d2c`. Rendered all [five portraits](../Art/Review/Grove/2A/Trail.png) and [25 lane views](reviews/phase-2.md#five-stops) from that file. The [daylight comparison](../Art/Review/Grove/2A/Daylight-lanes.png) shows why the 1.25 m lateral movement matters. A fixed camera loses most of Ottie at both edges. The saved camera keeps the tail clear and all three posts distinct. Inspected the three lane positions and both fixed views at every stop. At the exit the seams fade beyond the posts. The posts still read in grayscale.
+Scene checkpoint `421924b`. Rendered all [five portraits](../Art/Review/Grove/2A/Trail.png) and [25 lane views](reviews/phase-2.md#five-stops) from that file. The [daylight comparison](../Art/Review/Grove/2A/Daylight-lanes.png) shows why the 1.25 m lateral movement matters. A fixed camera loses most of Ottie at both edges. The saved camera keeps the tail clear and all three posts distinct. Inspected the three lane positions and both fixed views at every stop. At the exit the seams fade beyond the posts. The posts still read in grayscale.
 
 Ran the [render and review commands](reviews/phase-2.md#reopen-and-reproduce-2a) with Blender 5.2.2 LTS and FFmpeg 9.0.2. Sampled the stripes and bases on all 75 posts at 324 pixels wide. Decoded all eleven sRGB PNGs again, including every panel in order. All portrait and lane pixels matched the Cycles renders. The five smaller views matched their resized originals.
 
@@ -559,9 +559,9 @@ Ran the [render and review commands](reviews/phase-2.md#reopen-and-reproduce-2a)
 
 ### Phase 2A | Timeline and continuous sightlines
 
-Stills checkpoint `02bb084`. A fresh Blender window hid the stop labels below the time ruler. Raised the Timeline's top edge in Layout, saved a copy and reopened it in a separate project folder with only the two Blender files and check scripts. The relative link resolved there, all five labels fit and the full 9:16 frame stayed visible.
+Stills checkpoint `40a5a8a`. A fresh Blender window hid the stop labels below the time ruler. Raised the Timeline's top edge in Layout, saved a copy and reopened it in a separate project folder with only the two Blender files and check scripts. The relative link resolved there, all five labels fit and the full 9:16 frame stayed visible.
 
-Compared the two versions before replacing the original blockout. Camera settings, transforms, 122 local meshes, lights, shader graphs, render settings and marker positions matched. In five small 216 × 384 CPU rerenders, at most five pixels per view differed by one code value. Repeating the unmodified original varied by up to seven pixels at the same magnitude. Kept the new workspace. The review images and movie use the camera from `bb29d2c`.
+Compared the two versions before replacing the original blockout. Camera settings, transforms, 122 local meshes, lights, shader graphs, render settings and marker positions matched. In five small 216 × 384 CPU rerenders, at most five pixels per view differed by one code value. Repeating the unmodified original varied by up to seven pixels at the same magnitude. Kept the new workspace. The review images and movie use the camera from `421924b`.
 
 Extended the [scene check](../Art/Tools/check_grove.py) from the five stops to all 481 frame positions. All 38,961 rays passed. A temporary blocker that crossed the left marker for one frame between stops failed at frame 64 as expected. Reopened the [saved scene](../Art/World/Grove.blend) after the layout change and repeated the check.
 
@@ -569,7 +569,7 @@ Extended the [scene check](../Art/Tools/check_grove.py) from the five stops to a
 
 ### Phase 2A | Camera pass
 
-Timeline checkpoint `a9f509b`. A clean rebuild reproduced the scene data checked above. Added a [paired comparison](../Art/Review/Grove/2A/Comparison.png) with the five approved views above the corresponding renders. Verified the pairings, the original stills and the first 160 frames of travel. The checker rejected an incomplete sequence, repeated frames, an unmarked view and a wrong lane assignment in disposable tests.
+Timeline checkpoint `9fb19f6`. A clean rebuild reproduced the scene data checked above. Added a [paired comparison](../Art/Review/Grove/2A/Comparison.png) with the five approved views above the corresponding renders. Verified the pairings, the original stills and the first 160 frames of travel. The checker rejected an incomplete sequence, repeated frames, an unmarked view and a wrong lane assignment in disposable tests.
 
 **Resume** when the [travel render](../Art/Tools/render_grove.py) reaches `0480.png`. Run the [review script](../Art/Tools/review_grove.py) in background Blender with `-- travel`. Inspect the transitions and copy the verified `Travel.mp4` from `.work/grove-2a/review/` to `Art/Review/Grove/2A/`. Run `-- check` against that folder before the final 2A handoff.
 
@@ -577,13 +577,13 @@ Timeline checkpoint `a9f509b`. A clean rebuild reproduced the scene data checked
 
 The [camera pass](../Art/Review/Grove/2A/Travel.mp4) covers 64 m in eight seconds. The [five stops and lane comparisons](reviews/phase-2.md#five-stops) use the same [editable scene](../Art/World/Grove.blend). The [paired views](../Art/Review/Grove/2A/Comparison.png) show the wider tunnel opening in the blockout. The next clearing is visible through the roots, the last bells stay on the right at 58 m and the roof clears the top of the frame by the end. Ottie stays in his neutral pose. His tail covers part of one heel.
 
-Ran the [saved scene and media checks](reviews/phase-2.md#reopen-and-reproduce-2a) with Blender 5.2.2 LTS and FFmpeg 9.0.2. The neutral source passed again. Git matched Ottie to `00283d7` and all five approved PNGs to `aec7f57`. The [results](reviews/phase-2.md#verification-for-2a) cover 38,961 clear marker rays, 75 rendered posts and all 480 movie frames. Each frame matched its timestamp and source. A separate full-resolution decode found 480 distinct pictures. Reviewed the entrance, shaded stretch, exit and final clearing. Ruff checks and formatting passed for all 53 tools. Checked local links and shell examples in the changed documents.
+Ran the [saved scene and media checks](reviews/phase-2.md#reopen-and-reproduce-2a) with Blender 5.2.2 LTS and FFmpeg 9.0.2. The neutral source passed again. Git matched Ottie to `2fe9e08` and all five approved PNGs to `37ba881`. The [results](reviews/phase-2.md#verification-for-2a) cover 38,961 clear marker rays, 75 rendered posts and all 480 movie frames. Each frame matched its timestamp and source. A separate full-resolution decode found 480 distinct pictures. Reviewed the entrance, shaded stretch, exit and final clearing. Ruff checks and formatting passed for all 53 tools. Checked local links and shell examples in the changed documents.
 
 **Resume** with Din's [composition review](reviews/phase-2.md#phase-2a--blockout-and-camera). Acceptance is pending. Use `Build Phase 2A` for changes. After Din approves, use `Build Phase 2B` in a fresh conversation for [ground and landscape](PHASES.md#phase-2b). Reopen `Art/World/Grove.blend` and repeat the two saved checks before editing. The bands on the flat strip are temporary. No section joins, asset library, hazards or Unity work started.
 
 ## 2026-12-21 | Phase 2A approved
 
-Din approved the [camera and layout](reviews/phase-2.md#phase-2a--blockout-and-camera) at `463539a`. Keep the 30 mm chase camera, 62.5% lateral follow, three lanes and five stops. The blockout is a 3D prototype. The [approved illustrations](reviews/phase-2.md#approved-blender-references) guide the finished terrain, scenery, materials and lighting.
+Din approved the [camera and layout](reviews/phase-2.md#phase-2a--blockout-and-camera) at `b7fbdf9`. Keep the 30 mm chase camera, 62.5% lateral follow, three lanes and five stops. The blockout is a 3D prototype. The [approved illustrations](reviews/phase-2.md#approved-blender-references) guide the finished terrain, scenery, materials and lighting.
 
 Repeated the [saved scene and media checks](reviews/phase-2.md#reopen-and-reproduce-2a). All 38,961 sightlines passed, the five portraits matched and the movie retained all 480 timestamps. The scene and review media are unchanged.
 
@@ -591,7 +591,7 @@ Repeated the [saved scene and media checks](reviews/phase-2.md#reopen-and-reprod
 
 ## 2026-12-21 | Phase 2B in progress
 
-Din requested [ground and landscape](PHASES.md#phase-2b) at `4a92821`. Git matched all five approved views and the neutral model. Blender 5.2.2 LTS passed the neutral check and reopened the approved 2A scene with the 23 maps, 19 landmarks and 38,961 sightlines intact. The media check passed for the five views, 75 posts and 480 timestamps.
+Din requested [ground and landscape](PHASES.md#phase-2b) at `87d520d`. Git matched all five approved views and the neutral model. Blender 5.2.2 LTS passed the neutral check and reopened the approved 2A scene with the 23 maps, 19 landmarks and 38,961 sightlines intact. The media check passed for the five views, 75 posts and 480 timestamps.
 
 **Resume** in `.work/grove-2b/` from the [approved scene](../Art/World/Grove.blend). Test four 16 m sections over the 64 m pass. Preserve the camera, landmarks, lights and flat six-meter play area. Check the banks, joins and two worn seams on the saved geometry and in renders before replacing the working scene. Stop at Din's ground review.
 
@@ -607,7 +607,7 @@ Ran the [rebuild and scene checks](reviews/phase-2.md#reopen-and-reproduce-2b) i
 
 ### Phase 2B | Ground stills
 
-Ground checkpoint `6c375cb`. Reopened the saved Blender window at frames 1, 121, 211, 301 and 436. The vertex colors show the seams while scrubbing and the skyline closes the view. Rendered and inspected the [seven portraits](reviews/phase-2.md#phase-2b--ground-and-landscape), [plan](../Art/Review/Grove/2B/Plan.png), [joins](../Art/Review/Grove/2B/Joins.png) and [hills](../Art/Review/Grove/2B/Hills.png). The plan makes the linked repeats after 64 m visible. They sit beyond the camera pass.
+Ground checkpoint `fef8087`. Reopened the saved Blender window at frames 1, 121, 211, 301 and 436. The vertex colors show the seams while scrubbing and the skyline closes the view. Rendered and inspected the [seven portraits](reviews/phase-2.md#phase-2b--ground-and-landscape), [plan](../Art/Review/Grove/2B/Plan.png), [joins](../Art/Review/Grove/2B/Joins.png) and [hills](../Art/Review/Grove/2B/Hills.png). The plan makes the linked repeats after 64 m visible. They sit beyond the camera pass.
 
 Ran the [stills commands](reviews/phase-2.md#reopen-and-reproduce-2b). All 12 join images matched their place on the plan. Kept the first of each of six different transitions at full resolution. Both lines stayed darker than the surrounding earth from 2 to 12 m ahead across all seven portraits at 324 × 576. The [review script](../Art/Tools/review_grove_ground.py) caught a misplaced join, missing seam, line across a boundary, swapped exit views, incomplete sequence and duplicate movie frame in disposable tests. The first 40 encoded frames matched their sources.
 
@@ -615,7 +615,7 @@ Ran the [stills commands](reviews/phase-2.md#reopen-and-reproduce-2b). All 12 jo
 
 ### Phase 2B | Reuse and portability
 
-Stills checkpoint `0bedc5d`. Exported the two Blender files, tools and 2B images from the commit into an empty folder. Restored the approved 2A scene there from `4a92821`. Followed the [clean rebuild](reviews/phase-2.md#reopen-and-reproduce-2b). The rebuilt geometry, topology, UVs, corner colors, material graphs, packed images, transforms, timeline and camera matched the working scene. The clean copy passed the scene and stills checks.
+Stills checkpoint `a5e0d03`. Exported the two Blender files, tools and 2B images from the commit into an empty folder. Restored the approved 2A scene there from `87d520d`. Followed the [clean rebuild](reviews/phase-2.md#reopen-and-reproduce-2b). The rebuilt geometry, topology, UVs, corner colors, material graphs, packed images, transforms, timeline and camera matched the working scene. The clean copy passed the scene and stills checks.
 
 In an unsaved session, rendered all [25 ordered pairs](reviews/phase-2.md#verification-for-2b) using linked copies. The change in brightness across the join stayed below the median change between rows for every pair. Checked the bottom rim of each tree trunk and both main feet of each arch with downward rays against the ground. All 1,152 rim vertices of the 72 trees were at least 98 cm below the surface. All 288 rim vertices at the 12 arch feet were at least 47 cm below. No changes to the 2A scenery.
 
@@ -623,7 +623,7 @@ In an unsaved session, rendered all [25 ordered pairs](reviews/phase-2.md#verifi
 
 ### Phase 2B | Camera pass checkpoint
 
-The [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape) is available at `1578c9c`. The extra camera pass paused for power after frame 234. All 234 numbered images in `.work/grove-2b/travel/` have complete PNG headers and end markers. The seam measurements passed through frame 231, including the approach to the 32 m join.
+The [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape) is available at `ee91883`. The extra camera pass paused for power after frame 234. All 234 numbered images in `.work/grove-2b/travel/` have complete PNG headers and end markers. The seam measurements passed through frame 231, including the approach to the 32 m join.
 
 **Resume** the existing render on external power. If that process has ended, start from disk with the command below. Then run the [travel check](#phase-2b--ground-stills). Keep the saved scene and review stills.
 
@@ -634,9 +634,9 @@ B=/Applications/Blender.app/Contents/MacOS/Blender
 
 ## 2026-12-21 | Phase 2B ready for ground review
 
-Resumed after `afe47d4` and finished the [eight-second camera pass](../Art/Review/Grove/2B/Travel.mp4). Inspected the frames on either side of the pause, the three section changes during playback and the clearing at the end. The seam check passed through all 480 frames. FFmpeg 9.0.2 decoded 480 distinct full-resolution images. Every frame matched its own render more closely than either neighbor. All five portrait comparisons passed. The [results](reviews/phase-2.md#verification-for-2b) include the smallest measured difference at phone width.
+Resumed after `3b0e023` and finished the [eight-second camera pass](../Art/Review/Grove/2B/Travel.mp4). Inspected the frames on either side of the pause, the three section changes during playback and the clearing at the end. The seam check passed through all 480 frames. FFmpeg 9.0.2 decoded 480 distinct full-resolution images. Every frame matched its own render more closely than either neighbor. All five portrait comparisons passed. The [results](reviews/phase-2.md#verification-for-2b) include the smallest measured difference at phone width.
 
-Repeated the [input checks](PHASES.md#grove-checks), neutral Ottie check, 2A media check and [saved scene and review checks](reviews/phase-2.md#reopen-and-reproduce-2b) in Blender 5.2.2 LTS. The character files, approved references and 2A media are unchanged. Ruff and formatting checks passed for 59 tools. Checked local links and shell examples. The [scene](../Art/World/Grove.blend) at `6c375cb` and [stills](../Art/Review/Grove/2B/) at `0bedc5d` are unchanged. The temporary renders are no longer needed.
+Repeated the [input checks](PHASES.md#grove-checks), neutral Ottie check, 2A media check and [saved scene and review checks](reviews/phase-2.md#reopen-and-reproduce-2b) in Blender 5.2.2 LTS. The character files, approved references and 2A media are unchanged. Ruff and formatting checks passed for 59 tools. Checked local links and shell examples. The [scene](../Art/World/Grove.blend) at `fef8087` and [stills](../Art/Review/Grove/2B/) at `a5e0d03` are unchanged. The temporary renders are no longer needed.
 
 **Resume** with Din's [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape). Acceptance is pending. Use `Build Phase 2B` for revisions. After approval, use `Build Phase 2C` in a fresh chat for the [forest asset library](PHASES.md#phase-2c). Reopen the saved scene and repeat the 2B checks before placing scenery. Keep the 30 mm camera, three lane centers, 16 m ground sections and linked neutral Ottie. No 2C or Unity work started.
 
@@ -662,7 +662,7 @@ Rejected two drafts. Thin fingers looked unsettling, so the hands are chubby. Fl
 
 ## 2026-12-21 | Film character is the default Ottie
 
-Din approved the full body and asked to lock it in as the default. Committed at `593c38f`. The [film character](reviews/ottie-film.md) replaced `Ottie.blend` and `Ottie.usdz`. The original moved unchanged to [Ottie-Storybook.blend](../Art/Characters/Ottie-Storybook.blend). The scripts that build and check the original model and rig now use that name, so they cannot overwrite the default. Links in the two entries above follow the renamed files.
+Din approved the full body and asked to lock it in as the default. Committed at `ed51b95`. The [film character](reviews/ottie-film.md) replaced `Ottie.blend` and `Ottie.usdz`. The original moved unchanged to [Ottie-Storybook.blend](../Art/Characters/Ottie-Storybook.blend). The scripts that build and check the original model and rig now use that name, so they cannot overwrite the default. Links in the two entries above follow the renamed files.
 
 Closed the open surfaces on the paws, nose, lids and eyes, seated every hair root and set the pads exactly on the floor. The [checks](reviews/ottie-film.md#verification) passed for the model, grove, USDZ, original model and rig. A first USDZ draft had blank white eyes because Blender exports clear shells as opaque. The export now leaves them out and the check requires a visible iris.
 
@@ -739,13 +739,13 @@ Din asked for ground that looks as good as the film Ottie, approved the proposed
 - **Checks.** The scene, stills and all 480 frames passed, along with the input checks, Ruff and formatting. The join test now compares pattern and position, for the reason given in the [review](reviews/phase-2.md#verification-for-2b).
 - **Open.** The materials and grass have not run on an iPhone. The ruts are softer than the old lane lines, with a minimum of 8.17 out of 255 in motion, so judge them in the movie.
 
-The scene, stills and tools are in `963a4ee`. Rebuild with the [recorded commands](reviews/phase-2.md#reopen-and-reproduce-2b).
+The scene, stills and tools are in `78a664b`. Rebuild with the [recorded commands](reviews/phase-2.md#reopen-and-reproduce-2b).
 
 **Resume** with Din's [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape). Use `Build Phase 2B` for changes. After approval, use `Build Phase 2C` in a fresh chat for the [forest asset library](PHASES.md#phase-2c).
 
 ## 2026-12-21 | Phase 2B approved
 
-Din approved the revised [ground and landscape](reviews/phase-2.md#phase-2b--ground-and-landscape) from `963a4ee` and said, "2B looks good." This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
+Din approved the revised [ground and landscape](reviews/phase-2.md#phase-2b--ground-and-landscape) from `78a664b` and said, "2B looks good." This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
 
 The materials and grass still need an iPhone test. See the [limits](reviews/phase-2.md#verification-for-2b).
 
@@ -766,7 +766,7 @@ Din asked to build 2C in the same chat as the 2B approval and approved Codex for
 
 ## 2026-12-21 | Phase 2C approved
 
-Din approved the [forest asset library](reviews/phase-2.md#phase-2c--forest-asset-library) from `e5a398b` and said, "Let's approve 2C." This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
+Din approved the [forest asset library](reviews/phase-2.md#phase-2c--forest-asset-library) from `2e7c1a2` and said, "Let's approve 2C." This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
 
 Din also asked for more realistic, film-like surroundings. The proposed [film look](PHASES.md#film-look) is now in the 2D brief. It adds moss tufts, looser treetops, ground litter and new clouds to the original materials and lighting work. Its cost on an iPhone is unknown. See the [2C limits](reviews/phase-2.md#verification-for-2c).
 
@@ -785,11 +785,11 @@ Din approved the 2D plan and one sun ahead and to the left. The Strawberry Glade
 
 ## 2026-12-21 | Materials and lighting ready for review
 
-Din reviewed the glade from `7186356` and said, "Build the tunnel." The approved look now runs along the whole trail. Acceptance of the full milestone is pending.
+Din reviewed the glade from `9487c2a` and said, "Build the tunnel." The approved look now runs along the whole trail. Acceptance of the full milestone is pending.
 
 - **Tunnel.** Bluer roots with sunlit moss, open shade trees, paler bells and ten sunbeams. See the [settings](reviews/phase-2.md#materials-and-light-settings).
 - **Decision.** The sunbeams are flat sheets that end 3.12 m above the trail, so none can cover an obstacle. They stand in for a real volume, which would be costly on a phone.
-- **Scene.** [Grove.blend](../Art/World/Grove.blend) now holds 2D. The approved 2C scene is in Git at `e5a398b`.
+- **Scene.** [Grove.blend](../Art/World/Grove.blend) now holds 2D. The approved 2C scene is in Git at `2e7c1a2`.
 - **Checks.** All scene, seam, grayscale and media checks passed. See the [results](reviews/phase-2.md#verification-for-2d).
 - **Open.** 11.88 million placed triangles, no phone test and no travel movie. The scene file is 93 MiB, close to GitHub's 100 MiB limit.
 
@@ -800,7 +800,7 @@ Din reviewed the glade from `7186356` and said, "Build the tunnel." The approved
 Din approved Phase 2D and asked to finish all of Phase 2 before testing the grove on an iPhone. Din also asked for Git LFS and a push.
 
 - **Storage.** Every `.blend`, `.usdz` and `.mp4` file is now in Git LFS. Images stay in normal Git.
-- **History.** The 81 commits waiting to be pushed, plus this approval, were converted before anyone else had them. Their contents are the same but their commit IDs changed. The IDs in these documents were updated to match.
+- **History.** The 81 commits waiting to be pushed, plus this approval, were converted before anyone else had them. Their contents are the same but their commit IDs changed. The commit and file IDs in these documents were updated to match.
 - **Restoring an old scene.** Pipe it through LFS, as in `git show <commit>:Art/World/Grove.blend | git lfs smudge > Grove.blend`.
 
 **Resume** with `Build Phase 2E` in a fresh chat for [gameplay obstacles](PHASES.md#phase-2e). Phase 2E has not started. The triangle count and the untested phone effects in the [2D review](reviews/phase-2.md#phone-cost) carry over to the iPhone test after 2F.

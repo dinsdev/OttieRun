@@ -102,7 +102,7 @@ Blender 5.2.2 reopened the file with 23 packed textures. The 74 editable meshes 
 
 A clean rebuild produced the same geometry, UVs, groom data and packed images. The [checker](../../Art/Tools/check_ottie.py) verified closed surfaces, winding, UV data, attachment and contact. It found no self-intersections or collisions across 70 frame and eye pairs. Both rims join their respective temple and the bridge. The checker tested every strand root against its own mesh and checked taper, tint and UVs. All 110 mesh and groom objects rotated together in 15 degree steps. The 120 orbit frames have a conservative margin of at least 4.6 percent.
 
-The original USDZ, in Git at `b008294`, passed strict ARKit validation and opened with its coat in Finder Quick Look. Blender reimported all 25 maps, including two color tables for the tapered tips. Every tip touched a mesh and cleared the frames, eyes and details of the smile. The automated pointer could not drag the Quick Look window. Keyboard orbiting worked in Blender.
+The original USDZ, in Git at `b346713`, passed strict ARKit validation and opened with its coat in Finder Quick Look. Blender reimported all 25 maps, including two color tables for the tapered tips. Every tip touched a mesh and cleared the frames, eyes and details of the smile. The automated pointer could not drag the Quick Look window. Keyboard orbiting worked in Blender.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender

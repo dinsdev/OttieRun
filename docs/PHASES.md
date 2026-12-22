@@ -198,11 +198,11 @@ Run from the repository root. Verify the [approved inputs](reviews/phase-2.md#ap
 (
   set -e
   test -r Art/Characters/Ottie.blend
-  git diff --exit-code 593c38f -- Art/Characters/Ottie.blend
+  git diff --exit-code ed51b95 -- Art/Characters/Ottie.blend
   for view in 01-strawberry-glade 04-approach 05-first-arch 02-root-cathedral 06-daylight
   do
     test -r "Art/Concept/Grove/$view.png"
-    git diff --exit-code aec7f57 -- "Art/Concept/Grove/$view.png"
+    git diff --exit-code 37ba881 -- "Art/Concept/Grove/$view.png"
   done
 )
 ```
