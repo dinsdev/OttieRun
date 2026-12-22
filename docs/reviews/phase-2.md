@@ -2,7 +2,7 @@
 
 ## Phase 2E | Gameplay obstacles
 
-**Ready for Din's review.** A trunk to dodge, a log to jump and a branch to slide under now stand in the [grove](../../Art/World/Grove.blend).
+**Approved by Din on 22 December 2026.** A trunk to dodge, a log to jump and a branch to slide under now stand in the [grove](../../Art/World/Grove.blend).
 
 ![The three obstacles 12 m ahead in the glade, the tunnel and the exit](../../Art/Review/Grove/2E/Lights.png)
 

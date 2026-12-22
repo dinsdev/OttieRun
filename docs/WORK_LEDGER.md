@@ -827,3 +827,9 @@ Din reviewed the references and said, "Model them." The trunk, log and branch ar
 - **Scene.** The approved 2D scene is in Git at `cf6727c`.
 
 **Resume** with Din's [2E review](reviews/phase-2.md#phase-2e--gameplay-obstacles). Use `Build Phase 2E` for changes. After approval, use `Build Phase 2F` in a fresh chat for [assembly](PHASES.md#phase-2f). Phase 2F has not started.
+
+## 2026-12-22 | Phase 2E approved
+
+Din approved the [obstacles](reviews/phase-2.md#phase-2e--gameplay-obstacles) from `6e1be2a` and said, "Approve 2E." This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
+
+**Resume** with `Build Phase 2F` in a fresh chat for [assembly and verification](PHASES.md#phase-2f). Run the [grove checks](PHASES.md#grove-checks) and the [saved 2E checks](reviews/phase-2.md#reopen-and-reproduce-2e) before editing [Grove.blend](../Art/World/Grove.blend). Vary the obstacle order, lanes and combinations along the route, as Din [asked](PLAN.md#fair-endless-ground). Check that no trunk hides a second hazard in its lane. The [open movement questions](reviews/phase-2.md#open-for-phase-3) stay with Phase 3. Phase 2F has not started.
