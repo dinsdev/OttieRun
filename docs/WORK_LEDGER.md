@@ -715,3 +715,16 @@ Din asked to finish the Ottie redesign completely and make sure he looks amazing
 Din reviewed the rigged Ottie and said, "Ottie is approved. Looks amazing for a phone game character." The five minute live run is still open. Recheck sustained heat and face close-ups in Unity.
 
 **Resume** with Din's Phase 2B [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape). After approval, start a fresh chat with `Build Phase 2C`.
+
+## 2026-12-21 | Grove ground notes for the next chat
+
+Din looked at the Phase 2B views and will continue in a new chat. No decision yet, and no grove file changed.
+
+Claude's suggestions, not approved by Din:
+
+- Repaint the trail a paler, sandier color. Its orange sits close to Ottie's reddish brown, most of all in shade.
+- Add pebbles, worn patches and stray grass at the edges. The large smooth areas look plain beside his fur.
+- Keep the shape, lanes and layout.
+- Render the review views again with the film Ottie. The current ones show the Storybook model.
+
+**Resume** with `Build Phase 2B` to revise the ground, or approve it and use `Build Phase 2C`.
