@@ -1,5 +1,136 @@
 # Phase 2 | From glade to tunnel and back
 
+## Phase 2F | The finished grove
+
+**Ready for Din's world review.** The ground, forest, light and obstacles now make one trail in [Grove.blend](../../Art/World/Grove.blend). The clearing past the tunnel is fully planted, and the obstacles change order along the way.
+
+[**Watch the eight-second pass**](../../Art/Review/Grove/2F/Travel.mp4). Ottie moves around the obstacles and back to the center for each stop.
+
+![Five views along the finished trail with obstacles in changing lanes](../../Art/Review/Grove/2F/Run.png)
+
+![The grove from above, then cut below the canopy to show the sections, stops and obstacles](../../Art/Review/Grove/2F/Map.png)
+
+| View | Look for |
+| --- | --- |
+| [Travel movie](../../Art/Review/Grove/2F/Travel.mp4) | Entry into shade from 2 to 4 seconds and return to daylight from 6. Watch for flicker, sudden pops or a break in the ruts. |
+| [Clear trail beside the concepts](../../Art/Review/Grove/2F/Concepts.png) | The same five stops without obstacles, under the approved images. |
+| [Joins from above](../../Art/Review/Grove/2F/Joins.png) and [from the trail](../../Art/Review/Grove/2F/Joins-ahead.png) | No line, step or change of color where sections meet. |
+| [Light test in color](../../Art/Review/Grove/2F/Lights.png) and [grayscale](../../Art/Review/Grove/2F/Lights-gray.png) | Can you name each move at a glance? |
+| [Glade](../../Art/Review/Grove/2F/Glade-lanes.png), [Cathedral](../../Art/Review/Grove/2F/Cathedral-lanes.png) and [Daylight](../../Art/Review/Grove/2F/Daylight-lanes.png) lanes | The same test from all three lanes. |
+
+### What changed in 2F
+
+- **Clearing.** 191 more plants between 65 and 122 m, and moss tufts on two more sections. These use the approved 2C sources.
+- **Varied run.** Five rows at 20, 34, 50, 68 and 84 m. No two share an order. The gaps are 14, 16, 18 and 16 m.
+- **Light test.** The nine approved 2E copies are hidden in `11 | Light test rows`. Hide `10 | Obstacles` and show that collection to repeat the test.
+- **Unchanged.** All 733 objects from the approved 2E scene kept their shape, position, materials and light.
+
+| Distance | Left | Center | Right |
+| ---: | --- | --- | --- |
+| 20 m | Trunk | Log | Open |
+| 34 m | Open | Branch | Log |
+| 50 m | Trunk | Open | Branch |
+| 68 m | Branch | Log | Trunk |
+| 84 m | Open | Branch | Trunk |
+
+### Measurements for Unity
+
+One Blender unit is one meter. Travel follows −Y, up is +Z, and screen left is +X.
+
+| Item | Value |
+| --- | --- |
+| Lanes | Centers at X = +2, 0 and −2 m from screen left. The flat trail is 6 m wide at Z = 0. |
+| Sections | Glade, Approach, Cathedral and Daylight, 16 m each. The clearing repeats beyond. Two seconds per section at 8 m/s. |
+| Join points | Y = 0, −16, −32, −48 and −64 m, at X = Z = 0. The next piece starts at local (0, −16, 0). |
+| Camera | 30 mm lens on a 36 mm vertical sensor, 9:16, 5.5° down. 2.89 m up and 5.30 m behind Ottie. |
+| Side follow | 62.5% of Ottie's sideways move, or 1.25 m in an outer lane |
+| Headroom | Nearest plant 3.05 m from the center below 3 m. Arches at least 4.17 m up, sunbeams 3.12 m. |
+| Trunk | 1.70 x 1.60 x 2.60 m. Dodge only. |
+| Log | 1.80 x 0.42 x 0.42 m. Ottie clears it by 26.6 cm. |
+| Branch | 2.00 x 1.03 x 2.30 m, with an opening 1.59 m wide and 1.00 m high. Ottie clears it by 13.1 cm. |
+| Row spacing | 14, 16 or 18 m, with 16 m or more after a center trunk |
+
+**Center trunks need more room.** With a 14 m gap, a center trunk Ottie has just passed hides up to 99% of a center log 12 m ahead when he returns to the middle. At 16 m it hides nothing. The [scene check](../../Art/Tools/check_grove_run.py) now rejects the short gap.
+
+### Assets and dependencies
+
+| Family | Placed | Family | Placed | Family | Placed |
+| --- | ---: | --- | ---: | --- | ---: |
+| Broadleaf | 17 | Red cap | 8 | Daisy | 124 |
+| Shade tree | 12 | Blue bells | 10 | Bush | 76 |
+| Root arch | 6 | Fern | 87 | Moss | 104 |
+| Root | 4 | Clover | 208 | Canopy | 150 |
+
+The [asset sheet](#asset-sheet) lists all 30 plants with sizes and origins. The scene also holds 13 ground sections, 13 grass verges, eight stretches of moss, ten sunbeams and the three obstacle sources.
+
+The only external file is [Ottie.blend](../../Art/Characters/Ottie.blend), linked by a relative path. All textures are packed. It needs Blender 5.2.2 LTS.
+
+### Verification for 2F
+
+Checked on the saved scene, 22 December 2026.
+
+| Check | Result |
+| --- | --- |
+| Reopen | The scene opens with its Ottie link and packed textures. The approved 2E objects are unchanged. |
+| Sight | Every obstacle is at least 98% clear at 12 m from all three lanes. Nothing Ottie passes hides him from the camera. |
+| Clearance | 38,961 sightline checks passed. Jump clears the log by 26.6 cm. Slide clears the branch by 13.1 cm. |
+| Light test | The 2E contrast test passes again in the finished grove, from every lane. The weakest reading is 71.5 of 255, on trunk bark in the Cathedral. |
+| Joins from above | Both ruts run unbroken through all six joins. The step at a join is never larger than a normal row. |
+| Joins in motion | The three joins in the movie change 1.00 to 1.02 times as much as the frames around them. |
+| Movie | 480 frames at 60 fps, none missing or repeated. Brightness never jumps by more than 0.33 of 255 in one frame. |
+| Ruts in motion | 41,904 samples. Ten read no darker than the soil, all within the 0.1% limit. |
+
+Three tests changed during this phase:
+
+- **Shadow edges.** The older rut test averages the soil on both sides. That fails where a tree shadow ends exactly on a rut. The new test uses the sunny side there.
+- **Lane changes.** The first flash test tripped when the camera slid sideways. Those frames are now compared with each other, and every frame gets a direct brightness test.
+- **Movie against stills.** The limit rose from 3 to 3.5 because the lighter movie setting makes leaves about 1.4 of 255 brighter. The frame at 16 m reads 3.20. In return, each still must now match its own frame better than any other nearby. The next best is at least three times further off.
+
+**Movie render setting.** Plants glow faintly, and Blender was treating every leaf as a lamp. The movie skips that, which halves the render time. The glow still shows. The stills use the full setting.
+
+**Limits.** Ottie holds his neutral pose and glides past obstacles, so this shows the route and framing, not gameplay. Placed plants rose from 11.88 to 13.86 million triangles, still far too heavy for a phone. Nothing here has run on an iPhone.
+
+### Movement questions for Phase 3
+
+- Timed swipes, steering in the air or while low, and simplified collision shapes. The [2E questions](#open-for-phase-3) still stand.
+- Whether the branch stems count as a hit when Ottie drifts sideways.
+- How fast the camera should follow a lane change. The movie moves with Ottie and adds no delay.
+- What to do when Ottie steps in behind something he just passed. It then stands between him and the camera. The first route hid him for up to 14 frames at the 34 m branch, so the movie waits until 38 m. A player will not wait, so the game needs to fade the obstacle or adjust the camera.
+- Whether a player can name each move in time. No fresh reviewer has tried.
+
+### Reopen and reproduce 2F
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/review_grove_run.py -- check
+for move in jump slide
+do
+  "$B" --factory-startup -b Art/Characters/Ottie-Film-Animation.blend --python-exit-code 1 -P Art/Tools/check_obstacle_moves.py -- "$move" || break
+done
+```
+
+To rebuild from the approved 2E scene, restore it in scratch space. The [builder](../../Art/Tools/build_grove_run.py) saves a draft in `.work/grove-2f/`. Run the [renders](../../Art/Tools/render_grove_run.py) one at a time. Two at once fill 16 GB of memory and are no faster.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+BASE=.work/grove-2f/base
+D=.work/grove-2f/Grove.blend
+mkdir -p "$BASE/World"
+git show 6e1be2a:Art/World/Grove.blend | git lfs smudge > "$BASE/World/Grove.blend"
+ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
+"$B" --factory-startup -b "$BASE/World/Grove.blend" --python-exit-code 1 -P Art/Tools/build_grove_run.py
+for pass in portraits lanes above travel
+do
+  "$B" --factory-startup -b "$D" --python-exit-code 1 -P Art/Tools/render_grove_run.py -- "$pass" || break
+done
+"$B" --factory-startup -b "$D" --python-exit-code 1 -P Art/Tools/review_grove_run.py -- stills
+"$B" --factory-startup -b "$D" --python-exit-code 1 -P Art/Tools/review_grove_run.py -- travel
+```
+
+The camera pass takes about 40 minutes on an M5. To resume it, add `--frames FIRST 480` with the first missing frame.
+
 ## Phase 2E | Gameplay obstacles
 
 **Approved by Din on 22 December 2026.** A trunk to dodge, a log to jump and a branch to slide under now stand in the [grove](../../Art/World/Grove.blend).
@@ -51,6 +182,8 @@ The branch grew from the proposed 2.1 m to 2.3 m because the flatter crown looke
 - No fresh reviewer has tried to name the moves, and nothing has run on an iPhone.
 
 ### Reopen and reproduce 2E
+
+The current scene also holds the 2F run. For these checks, use the scene from Git at `6e1be2a` as `G`.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
@@ -185,7 +318,7 @@ ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
 "$B" --factory-startup -b .work/grove-2d/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
 ```
 
-The current scene also holds the 2E obstacles. For the 2D images, use the scene from Git at `cf6727c` as `G` below. To regenerate the images, run each pass of the [renderer](../../Art/Tools/render_grove_light.py), then the [review script](../../Art/Tools/review_grove_light.py). It writes to `.work/grove-2d/review/`.
+The current scene also holds the 2E obstacles and the 2F run. For the 2D images, use the scene from Git at `cf6727c` as `G` below. To regenerate the images, run each pass of the [renderer](../../Art/Tools/render_grove_light.py), then the [review script](../../Art/Tools/review_grove_light.py). It writes to `.work/grove-2d/review/`.
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender

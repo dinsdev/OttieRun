@@ -29,7 +29,7 @@ RUN_Y, ROUTE_Y = 184, 1426
 SLIDES = (-12, -6, -3, 0, 3, 6, 12)
 
 
-def study(name, pixels, labels):
+def study(name, pixels, labels, folder=OUT):
     """Use top-left image coordinates for both the panels and the text baselines."""
     h, w, _ = pixels.shape
     image = imbuf.new((w, h))
@@ -49,7 +49,7 @@ def study(name, pixels, labels):
             blf.position(0, left, h - y, 0)
             blf.draw_buffer(0, text)
     with image.with_buffer() as data:
-        write(name, np.asarray(data)[::-1, :, :3], OUT)
+        write(name, np.asarray(data)[::-1, :, :3], folder)
 
 
 def plan():

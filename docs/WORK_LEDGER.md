@@ -833,3 +833,15 @@ Din reviewed the references and said, "Model them." The trunk, log and branch ar
 Din approved the [obstacles](reviews/phase-2.md#phase-2e--gameplay-obstacles) from `6e1be2a` and said, "Approve 2E." This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
 
 **Resume** with `Build Phase 2F` in a fresh chat for [assembly and verification](PHASES.md#phase-2f). Run the [grove checks](PHASES.md#grove-checks) and the [saved 2E checks](reviews/phase-2.md#reopen-and-reproduce-2e) before editing [Grove.blend](../Art/World/Grove.blend). Vary the obstacle order, lanes and combinations along the route, as Din [asked](PLAN.md#fair-endless-ground). Check that no trunk hides a second hazard in its lane. The [open movement questions](reviews/phase-2.md#open-for-phase-3) stay with Phase 3. Phase 2F has not started.
+
+## 2026-12-22 | Finished grove ready for world review
+
+Din started Phase 2F with "Just cook" and went to bed. The assembled grove is in [Grove.blend](../Art/World/Grove.blend). Acceptance is pending.
+
+- **Built.** A fully planted clearing after the tunnel, five varied obstacle rows and an eight-second [travel movie](../Art/Review/Grove/2F/Travel.mp4).
+- **Decision.** A center trunk needs at least 16 m after it. At 14 m it hides the next center obstacle. The rule is in the [plan](PLAN.md#fair-endless-ground) and the scene check.
+- **Fix.** In the first route, the 34 m branch came between Ottie and the camera and hid him for up to 14 frames. He now steps back at 38 m. Frames 268 to 298 were rendered again and a new check covers it.
+- **Checks.** Scene, light, joins, moves and movie passed. Three review tests were corrected, as listed with the [results](reviews/phase-2.md#verification-for-2f).
+- **Scene.** The approved 2E scene is in Git at `6e1be2a`.
+
+**Resume** with Din's [world review](reviews/phase-2.md#phase-2f--the-finished-grove). Use `Build Phase 2F` for changes. After approval, use `Build Phase 3` in a fresh chat for the [Unity movement prototype](PHASES.md#phase-3) with its [open movement questions](reviews/phase-2.md#movement-questions-for-phase-3). Phase 3 has not started.

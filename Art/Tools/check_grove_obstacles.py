@@ -64,11 +64,10 @@ def shapes():
             print(f"  Opening {gap:.3f} m wide and {low:.3f} m high")
 
 
-def placed(scene):
+def placed(where, rows):
     """Each copy stands alone in its lane and touches nothing but the soil."""
-    group = bpy.data.collections[HAZARDS]
-    check(not group.hide_render, "Hidden obstacles")
-    want = {name: (source, x, s) for name, source, x, s in spots()}
+    group = bpy.data.collections[where]
+    want = {name: (source, x, s) for name, source, x, s in rows}
     check({o.name for o in group.objects} == set(want), "Obstacle rows")
     ground = surface(bpy.data.collections[TRAIL].objects)
     for ob in group.objects:
@@ -76,7 +75,7 @@ def placed(scene):
         check(
             ob.data == bpy.data.objects[source].data
             and still(ob)
-            and [c.name for c in ob.users_collection] == [HAZARDS]
+            and [c.name for c in ob.users_collection] == [where]
             and np.allclose(
                 ob.matrix_world,
                 np.array([[1, 0, 0, x], [0, 1, 0, -s], [0, 0, 1, 0], [0, 0, 0, 1]]),
@@ -89,7 +88,8 @@ def placed(scene):
         for p in foot:
             hit, *_ = ground.ray_cast(Vector((p[0], p[1], 5)), Vector((0, 0, -1)))
             check(hit and hit.z > p[2], f"Exposed footing on {ob.name}")
-    print(f"{len(group.objects)} separate copies in three matching rows, all grounded")
+    count = len({s for *_, s in want.values()})
+    print(f"{where}: {len(want)} separate copies in {count} rows, all grounded")
 
 
 def moves(scene):
@@ -108,11 +108,16 @@ def moves(scene):
     print("Moved every copy alone")
 
 
-def obstacles(scene):
+def cut_wood():
     (link,) = (
         bpy.data.materials[WOOD].node_tree.nodes["Material Output"].inputs[0].links
     )
     check(link.from_node.node_tree.name == AIR, "Air on the cut wood")
+
+
+def obstacles(scene):
+    cut_wood()
     shapes()
-    placed(scene)
+    check(not bpy.data.collections[HAZARDS].hide_render, "Hidden obstacles")
+    placed(HAZARDS, spots())
     moves(scene)

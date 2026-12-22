@@ -230,7 +230,7 @@ def compare(decoded, original):
     )
 
 
-def check_stops(movie, portraits):
+def check_stops(movie, portraits, limit=3):
     """Compare the movie to five independent, higher-resolution renders."""
     check_movie(movie, frame(LENGTH) - 1)
     decoded = frames(["-xerror", "-i", str(movie)], width=108)
@@ -241,7 +241,7 @@ def check_stops(movie, portraits):
         still = frames(["-xerror", "-i", str(path)], width=108, png=True)[0]
         f = frame(distance)
         rms = np.sqrt(np.mean((decoded[f - 1].astype(np.float32) - still) ** 2))
-        check(rms < 3, f"Frame {f} differs from {name}, RMS {rms:.4f}")
+        check(rms < limit, f"Frame {f} differs from {name}, RMS {rms:.4f}")
         print(f"{name} | frame {f}, portrait RMS {rms:.4f}/255")
     return decoded
 

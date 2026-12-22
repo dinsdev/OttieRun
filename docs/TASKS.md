@@ -23,7 +23,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [2C. Forest asset library](PHASES.md#phase-2c) | Yes | No | [Editable library and planted grove](../Art/World/Grove.blend), [asset sheet](../Art/Review/Grove/2C/Assets.png), [glade lanes](../Art/Review/Grove/2C/Glade-lanes.png), [cathedral lanes](../Art/Review/Grove/2C/Cathedral-lanes.png) and [five views](../Art/Review/Grove/2C/Forest.png) | [Sources, copies, roots, clearance, landmarks, sightlines and stills](reviews/phase-2.md#verification-for-2c) | Yes, 21 Dec 2026 |
 | [2D. Materials and lighting](PHASES.md#phase-2d) | Yes | No | [Finished light and materials](../Art/World/Grove.blend), [five views](../Art/Review/Grove/2D/Film.png), [grayscale](../Art/Review/Grove/2D/Film-gray.png), [into the tunnel](../Art/Review/Grove/2D/Into-tunnel.png) and [back out](../Art/Review/Grove/2D/Out-of-tunnel.png) | [Scene, light, sunbeams, clearance, sightlines, seams and stills](reviews/phase-2.md#verification-for-2d) | Yes, 21 Dec 2026 |
 | [2E. Gameplay obstacles](PHASES.md#phase-2e) | Yes | No | [Obstacles in the grove](../Art/World/Grove.blend), [measured shapes](../Art/Review/Grove/2E/Shapes.png), [three lights](../Art/Review/Grove/2E/Lights.png), [grayscale](../Art/Review/Grove/2E/Lights-gray.png) and [mixed layout](../Art/Review/Grove/2E/Mixed.png) | [Sizes, openings, placement, contrast from every lane, jump and slide clearance](reviews/phase-2.md#verification-for-2e) | Yes, 22 Dec 2026 |
-| [2F. Assembly and verification](PHASES.md#phase-2f) | Yes | No | No | No | Pending |
+| [2F. Assembly and verification](PHASES.md#phase-2f) | Yes | No | [Finished grove](../Art/World/Grove.blend), [travel movie](../Art/Review/Grove/2F/Travel.mp4), [map](../Art/Review/Grove/2F/Map.png), [five views](../Art/Review/Grove/2F/Run.png) and [measurements](reviews/phase-2.md#measurements-for-unity) | [Scene, joins, light, sightlines, row order, stills and movie](reviews/phase-2.md#verification-for-2f) | Pending |
 | [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | No | No | Pending |
 | [4. Endless chase](PHASES.md#phase-4) | Yes | No | No | No | Pending |
 | [5. Luna and Unity character integration](PHASES.md#phase-5) | Yes | No | No | No | Pending |
@@ -41,4 +41,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [Phase 2E obstacles](reviews/phase-2.md#phase-2e--gameplay-obstacles) on 22 December 2026.**
 
-**Next step** is [Phase 2F assembly and verification](PHASES.md#phase-2f). Start a fresh chat with `Build Phase 2F` and follow the [handoff](WORK_LEDGER.md#2026-12-22--phase-2e-approved). Din wants all of Phase 2 finished before the grove is tested on an iPhone.
+**Next step** is Din's [world review](reviews/phase-2.md#phase-2f--the-finished-grove). Use `Build Phase 2F` for changes. After approval, use `Build Phase 3` in a fresh chat for the [Unity movement prototype](PHASES.md#phase-3).

@@ -7,8 +7,6 @@ import bpy
 import numpy as np
 from check_ottie import check, read_values
 from grove_forest import BARK, FELT, SCENE
-from grove_light import SCENE as LIT
-from grove_obstacles import SCENE as PLAYED
 from grove_ground import (
     BLADE,
     DETAIL,
@@ -34,6 +32,9 @@ from grove_ground import (
     tile_name,
     verge_name,
 )
+from grove_light import SCENE as LIT
+from grove_obstacles import SCENE as PLAYED
+from grove_run import SCENE as ASSEMBLED
 
 Borders = namedtuple("Borders", "entry exit right left peak")
 
@@ -390,7 +391,7 @@ def verge(scene, blades):
 
 
 def ground(scene):
-    forest = scene.name in (SCENE, LIT, PLAYED)
+    forest = scene.name in (SCENE, LIT, PLAYED, ASSEMBLED)
     group = bpy.data.collections[TRAIL]
     tiles = {s: scene.objects[tile_name(s)] for s in TILES}
     hills = [scene.objects[f"{HILLS} | {side}"] for side in ("Right", "Left")]

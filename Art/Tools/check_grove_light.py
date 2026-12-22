@@ -7,6 +7,7 @@ from check_ottie import check
 from grove_forest import HEADROOM
 from grove_ground import TRAIL
 from grove_light import AIR, BEAMS, CARPET, GRADE, INNER, SUNWARD
+from grove_run import SCENE as ASSEMBLED
 from mathutils import Vector
 
 THIN = ("Leaves", "Moss pile", "Petal", "Lining", "Flesh", "Wool")
@@ -47,7 +48,8 @@ def paint():
 def moss(scene):
     """Tufts and litter sit on the banks and never lean over the trail edge."""
     group = bpy.data.collections[CARPET]
-    check(len(group.objects) == 6 and not group.hide_render, "Six stretches of moss")
+    count = 8 if scene.name == ASSEMBLED else 6
+    check(len(group.objects) == count and not group.hide_render, "Stretches of moss")
     ground = surface(bpy.data.collections[TRAIL].objects)
     nearest, high, low, total = np.inf, -np.inf, np.inf, 0
     rng = np.random.default_rng(5)
