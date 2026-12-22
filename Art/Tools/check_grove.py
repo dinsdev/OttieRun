@@ -1,4 +1,4 @@
-"""Reopen the 2A, 2B or 2C grove in background mode. Never save the test poses."""
+"""Reopen the 2A, 2B, 2C or 2D grove in background mode. Never save the test poses."""
 
 import sys
 from collections import Counter
@@ -29,6 +29,7 @@ from grove import (
     show_guides,
 )
 from grove_forest import SCENE
+from grove_light import SCENE as LIT
 
 
 def close(actual, expected, what, tolerance=1e-5):
@@ -445,10 +446,14 @@ if __name__ == "__main__":
     setup(scene)
     source(scene, actor)
     trail(scene)
-    if scene.name == SCENE:
+    if scene.name in (SCENE, LIT):
         from check_grove_forest import forest
 
         forest(scene)
+        if scene.name == LIT:
+            from check_grove_light import film
+
+            film(scene)
     else:
         landmarks(scene)
     show_guides(bpy.context)

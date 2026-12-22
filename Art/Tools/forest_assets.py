@@ -230,7 +230,17 @@ def shade_tree(kind):
 
 
 def rope(
-    clay, main, strands, twist, paint, moss, seed, girth=0.62, count=110, ease=160
+    clay,
+    main,
+    strands,
+    twist,
+    paint,
+    moss,
+    seed,
+    girth=0.62,
+    count=110,
+    ease=160,
+    groove=None,
 ):
     """Wind several roots around one shared arch. Feet splay as they reach the bank."""
     path = spline(main, count)
@@ -258,16 +268,13 @@ def rope(
             paint,
             "Bark",
             count=count,
-            sides=26,
-            flutes=4,
-            twist=0.8,
-            rough=0.13,
             moss=moss,
             seed=seed + 7 * i,
+            **(groove or {"sides": 26, "flutes": 4, "twist": 0.8, "rough": 0.13}),
         )
 
 
-def arch(kind):
+def arch(kind, paint=blue_bark, plush=None, groove=None, slim=1.0):
     """High weight-bearing roots. The low branch in 2E needs a different outline."""
     h, skew, seed = {
         "Entrance": (7.25, -0.48, 31),
@@ -300,6 +307,7 @@ def arch(kind):
             (-6.7, 5.8, -1.2, 1.8),
         ]
     main = [(x, -s, z, r) for x, s, z, r in main]
+    girth = 0.62 * slim
     moss = dict(
         SUN_MOSS if first else SHADE_MOSS,
         thick=0.15,
@@ -307,7 +315,8 @@ def arch(kind):
         cover=-0.05 if first else 0.22,
         spill=0.42,
     )
-    rope(clay, main, 5, 0.62, blue_bark, moss, seed)
+    moss.update(plush or {})
+    rope(clay, main, 5, 0.62, paint, moss, seed, girth, groove=groove)
     second = [
         (-6.6, 1.2, -1.2, 1.25),
         (-5.8, 0.4, 2.6, 0.95),
@@ -327,7 +336,7 @@ def arch(kind):
             (-5.6, -3.4, 5.6, 0.72),
             (-3.4, -1.0, h + 0.5, 0.58),
         ]
-    rope(clay, second, 2, 1.3, blue_bark, moss, seed + 60, 0.7, 90, 40)
+    rope(clay, second, 2, 1.3, paint, moss, seed + 60, 0.7 * slim, 90, 40, groove)
     return clay
 
 

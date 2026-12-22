@@ -1,5 +1,54 @@
 # Phase 2 | From glade to tunnel and back
 
+## Phase 2D | Materials and lighting
+
+**The Strawberry Glade look is ready for Din's review.** The tunnel, both transitions and the exit come next, after Din approves this look. Phase 2D is still in progress.
+
+![The glade before and after the film look, beside its approved concept](../../Art/Review/Grove/2D/Glade-before-after.png)
+
+See the glade at full size in [color](../../Art/Review/Grove/2D/Glade.png) and [grayscale](../../Art/Review/Grove/2D/Glade-gray.png), and from [all three lanes](../../Art/Review/Grove/2D/Glade-lanes.png).
+
+| Part | Change |
+| --- | --- |
+| Light | One sun for the whole trail, 54° high, ahead of Ottie and 37° to screen left. It was 65° high. The approach, cathedral and daylight concepts are lit from this side. The glade concept has its sun on the right, so its shadows fall the other way. |
+| Glow | Leaves, petals, moss, gills and wool let sunlight through. |
+| Air | Haze shifts from soft green to pale blue-green with distance and warms toward the sun. |
+| Surfaces | Moss sprigs on the banks, pads and arches. Deeper bark, brown over blue. Short red wool on the caps. |
+| Variety | Open treetops with visible branches, mixed leaf colors, fallen leaves, twigs, small roots and new clouds. |
+| Camera | A gentle highlight glow and a warm grade. No background blur. |
+
+### Checks for the glade
+
+- The [scene check](../../Art/Tools/check_grove.py) passed on the 2D draft with the new [film checks](../../Art/Tools/check_grove_light.py). The approved 2C scene also passes with the updated scripts.
+- The nearest plant below 3 m is 3.051 m from the center. The bank moss stops at 3.011 m. All 38,961 sightline rays reached their markers and all 24,481 root vertices stay buried.
+- Fuller plants would have crossed the trail edge, so 13 stepped back. The bells at 41.1 m and the last curl moved by up to 20 cm to clear the roots.
+- Both lane seams stay darker than the trail at phone size in all three lanes, by at least 13.79 levels out of 255.
+- One extra tree stands out of frame at 1 m to shade the foreground.
+
+### Phone cost
+
+Nothing here has run on an iPhone. The placed plants rose from 6.70 to 12.04 million triangles, plus 0.63 million for the bank moss. This scene is the visual target. It is too heavy for the game as it stands.
+
+| Can be baked or painted | Needs a device test |
+| --- | --- |
+| Tree shadows on the trail, bark and moss shading, sky, clouds, color grade | See-through leaves, moss and wool sprigs near the trail, distance haze, highlight glow, Ottie's moving shadow |
+
+**Limits.** The shade trees, bells, ferns, clover and daisies keep their 2C shapes. The tunnel still has its 2A spotlights and has not been reviewed under the new sun. Sunbeams are not built yet.
+
+### Reopen and reproduce the glade
+
+[Grove.blend](../../Art/World/Grove.blend) still holds the approved 2C scene. The [builder](../../Art/Tools/build_grove_light.py) makes the 2D draft from it in a few seconds. The draft replaces the working scene once the look is approved, because each saved version adds about 100 MB to the repository. GitHub's limit is 100 MiB per file, and the draft is 96 MiB.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+D=.work/grove-2d/Grove.blend
+"$B" --factory-startup -b Art/World/Grove.blend --python-exit-code 1 -P Art/Tools/build_grove_light.py
+"$B" --factory-startup -b "$D" --python-exit-code 1 -P Art/Tools/check_grove.py
+"$B" --factory-startup -b "$D" --python-exit-code 1 -P Art/Tools/render_grove_light.py -- --lanes Left Center Right
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_light.py -- stills
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_light.py -- check
+```
+
 ## Phase 2C | Forest asset library
 
 **Din approved the forest asset library on 21 December 2026** and asked for a more film-like forest. That [look](../PHASES.md#film-look) is part of 2D. The blockout trees, mushrooms, bells and arches are now modeled plants. Thirty editable sources in 12 families fill the grove as 614 linked copies. The approved [ground](#phase-2b--ground-and-landscape), [camera and lanes](#phase-2a--blockout-and-camera) are unchanged. The lights are still the 2A blockout. Final painting and light belong to [2D](../PHASES.md#phase-2d).

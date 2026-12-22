@@ -771,3 +771,14 @@ Din approved the [forest asset library](reviews/phase-2.md#phase-2c--forest-asse
 Din also asked for more realistic, film-like surroundings. The proposed [film look](PHASES.md#film-look) is now in the 2D brief. It adds moss tufts, looser treetops, ground litter and new clouds to the original materials and lighting work. Its cost on an iPhone is unknown. See the [2C limits](reviews/phase-2.md#verification-for-2c).
 
 **Resume** in a fresh chat with `Build Phase 2D` for [materials and lighting](PHASES.md#phase-2d). Run the [grove checks](PHASES.md#grove-checks) and the [saved 2C checks](reviews/phase-2.md#reopen-and-reproduce-2c) before editing [Grove.blend](../Art/World/Grove.blend). Start with the glade and show Din the before and after. Phase 2D has not started.
+
+## 2026-12-21 | Glade film look ready for review
+
+Din approved the 2D plan and one sun ahead and to the left. The Strawberry Glade is finished to that look. Acceptance is pending, and the tunnel has not started.
+
+- **Look.** See the [before, after and concept](reviews/phase-2.md#phase-2d--materials-and-lighting).
+- **Decision.** Claude kept the approved 2C scene in [Grove.blend](../Art/World/Grove.blend). The 2D draft builds from it into `.work/grove-2d/`, so each revision does not add about 100 MB to Git.
+- **Checks.** All scene checks passed on the draft and on the 2C scene. Both lane seams passed at phone size in all three lanes.
+- **Open.** 12.04 million placed triangles and no phone test. See the [phone cost](reviews/phase-2.md#phone-cost).
+
+**Resume** with Din's review of the glade. After approval, use `Build Phase 2D` to rebuild the draft, carry the look through both transitions, the tunnel and the exit, then save it as the working scene.

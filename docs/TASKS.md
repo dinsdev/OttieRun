@@ -21,7 +21,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [2A. Blockout and camera](PHASES.md#phase-2a) | Yes | No | [Editable grove](../Art/World/Grove.blend), [camera pass](../Art/Review/Grove/2A/Travel.mp4), [five portraits and lane comparisons](reviews/phase-2.md#five-stops) | [Reopen, source, scale, clearance, framing, sightlines, stills and movie](reviews/phase-2.md#verification-for-2a) | Yes, 21 Dec 2026 |
 | [2B. Ground and landscape](PHASES.md#phase-2b) | Yes | No | [Editable ground](../Art/World/Grove.blend), [plan](../Art/Review/Grove/2B/Plan.png), [joins](../Art/Review/Grove/2B/Joins.png), [hills](../Art/Review/Grove/2B/Hills.png), [phone views](reviews/phase-2.md#phase-2b--ground-and-landscape) and [camera pass](../Art/Review/Grove/2B/Travel.mp4) | [Mesh, paint, relief, grass, joins, contacts, camera, stills and movie](reviews/phase-2.md#verification-for-2b) | Yes, 21 Dec 2026 |
 | [2C. Forest asset library](PHASES.md#phase-2c) | Yes | No | [Editable library and planted grove](../Art/World/Grove.blend), [asset sheet](../Art/Review/Grove/2C/Assets.png), [glade lanes](../Art/Review/Grove/2C/Glade-lanes.png), [cathedral lanes](../Art/Review/Grove/2C/Cathedral-lanes.png) and [five views](../Art/Review/Grove/2C/Forest.png) | [Sources, copies, roots, clearance, landmarks, sightlines and stills](reviews/phase-2.md#verification-for-2c) | Yes, 21 Dec 2026 |
-| [2D. Materials and lighting](PHASES.md#phase-2d) | Yes | No | No | No | Pending |
+| [2D. Materials and lighting](PHASES.md#phase-2d) | Yes | Yes, glade look awaiting review | [Glade only](reviews/phase-2.md#phase-2d--materials-and-lighting) | [Glade scene, seams and stills](reviews/phase-2.md#checks-for-the-glade) | Pending |
 | [2E. Gameplay obstacles](PHASES.md#phase-2e) | Yes | No | No | No | Pending |
 | [2F. Assembly and verification](PHASES.md#phase-2f) | Yes | No | No | No | Pending |
 | [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | No | No | Pending |
@@ -37,4 +37,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [Phase 2C forest asset library](reviews/phase-2.md#phase-2c--forest-asset-library) on 21 December 2026.**
 
-**Next command in a fresh chat** is `Build Phase 2D` for [materials and lighting](PHASES.md#phase-2d), including the [film look](PHASES.md#film-look). Follow the [handoff](WORK_LEDGER.md#2026-12-21--phase-2c-approved) and continue from [Grove.blend](../Art/World/Grove.blend).
+**Next step** is Din's review of the [glade look](reviews/phase-2.md#phase-2d--materials-and-lighting). After approval, `Build Phase 2D` continues into the tunnel from this [handoff](WORK_LEDGER.md#2026-12-21--glade-film-look-ready-for-review).
