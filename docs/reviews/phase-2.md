@@ -1,5 +1,122 @@
 # Phase 2 | From glade to tunnel and back
 
+## Phase 2C | Forest asset library
+
+**Ready for Din's review.** The blockout trees, mushrooms, bells and arches are now modeled plants. Thirty editable sources in 12 families fill the grove as 614 linked copies. The approved [ground](#phase-2b--ground-and-landscape), [camera and lanes](#phase-2a--blockout-and-camera) are unchanged. The lights are still the 2A blockout. Final painting and light belong to [2D](../PHASES.md#phase-2d).
+
+![Five views of the planted grove from Strawberry Glade through Root Cathedral and back into daylight](../../Art/Review/Grove/2C/Forest.png)
+
+Judge the shapes and the framing first. [Strawberry Glade](../../Art/Review/Grove/2C/Glade.png) and the [Root Cathedral](../../Art/Review/Grove/2C/Cathedral.png) are the two dressed samples. Compare them with the [glade](../../Art/Concept/Grove/01-strawberry-glade.png) and [cathedral](../../Art/Concept/Grove/02-root-cathedral.png) references.
+
+| View | Look for |
+| --- | --- |
+| [Glade lanes](../../Art/Review/Grove/2C/Glade-lanes.png) | The big cap frames the left side without covering the trail in any lane. |
+| [Cathedral lanes](../../Art/Review/Grove/2C/Cathedral-lanes.png) | Bells and curls stand clear of the roots, and the exit stays open. |
+| [Approach](../../Art/Review/Grove/2C/Approach.png) | A thin root loops over the first arch. Clover grows on top. |
+| [First arch](../../Art/Review/Grove/2C/First-arch.png) | The first bells and curl sit at the left edge. A sliver of the last red cap stays on the right, as in the [reference](../../Art/Concept/Grove/05-first-arch.png). |
+| [Daylight](../../Art/Review/Grove/2C/Daylight.png) | The last arch opens onto the red caps. Planting here is lighter until [2F](../PHASES.md#phase-2f). |
+
+### Asset sheet
+
+![Thirty plants with their names, dimensions, triangle counts, origins and scale bars](../../Art/Review/Grove/2C/Assets.png)
+
+Dimensions are above the origin, which sits where the plant meets the ground. Stems and roots continue below it to stay buried on a slope.
+
+| Family | Asset | Width × depth × height | Triangles |
+| --- | --- | ---: | ---: |
+| Broadleaf | Broad | 9.67 × 6.68 × 12.27 m | 70,604 |
+|  | Leaning | 9.54 × 5.58 × 11.70 m | 54,300 |
+|  | Tall | 8.00 × 5.49 × 15.02 m | 55,418 |
+| Shade tree | Buttress | 10.71 × 6.43 × 12.15 m | 58,866 |
+|  | Twist | 10.69 × 6.71 × 12.21 m | 58,866 |
+| Root arch | Entrance | 17.82 × 13.08 × 9.71 m | 37,778 |
+|  | Crossing | 17.53 × 10.39 × 10.98 m | 37,778 |
+|  | Bow | 17.59 × 10.27 × 10.26 m | 37,778 |
+| Root | Runner | 1.36 × 4.08 × 1.16 m | 5,928 |
+| Red cap | Parasol | 6.35 × 6.33 × 8.82 m | 37,436 |
+|  | Dome | 3.67 × 3.64 × 4.52 m | 36,464 |
+|  | Button | 1.90 × 1.90 × 2.60 m | 35,492 |
+| Blue bells | Trio | 2.32 × 2.66 × 4.53 m | 14,610 |
+|  | Pair | 1.89 × 1.65 × 2.79 m | 9,788 |
+| Fern | Curl | 1.26 × 1.23 × 2.37 m | 5,797 |
+|  | Curl pair | 1.32 × 1.24 × 2.37 m | 9,959 |
+|  | Crown | 2.97 × 3.11 × 0.85 m | 5,314 |
+|  | Low | 1.76 × 1.76 × 0.43 m | 2,401 |
+| Clover | Tall | 1.45 × 1.64 × 1.22 m | 1,490 |
+|  | Patch | 1.16 × 1.60 × 0.40 m | 3,544 |
+| Daisy | Trio | 0.76 × 1.09 × 0.84 m | 2,238 |
+|  | Pair | 0.69 × 1.12 × 0.67 m | 1,556 |
+| Bush | Sun | 2.09 × 2.18 × 1.30 m | 12,168 |
+|  | Shade | 2.14 × 2.23 × 1.30 m | 12,168 |
+| Moss | Cushion | 1.54 × 2.49 × 0.66 m | 12,588 |
+|  | Jade cushion | 1.54 × 2.49 × 0.65 m | 12,588 |
+|  | Knoll | 1.52 × 2.64 × 1.07 m | 9,698 |
+| Canopy | Rounded | 8.41 × 6.40 × 11.28 m | 16,418 |
+|  | Layered | 8.42 × 4.75 × 14.59 m | 16,114 |
+|  | Thicket | 7.82 × 4.18 × 2.98 m | 7,976 |
+
+### Edit and place plants
+
+Open [Grove.blend](../../Art/World/Grove.blend) and choose `Library | Forest` from the scene menu. Edit a source there and every copy in the grove changes with it. In the `Grove | Phase 2C` scene, use Alt+D to add another copy. Move, turn or scale it without affecting the rest. Each source is also marked as an asset for the Asset Browser.
+
+- Copies use one uniform scale and turn only around Z. Plants on the opposite bank face the trail with a half turn, so nothing is mirrored with a negative scale.
+- The `Roots` vertex group marks the points that must stay underground.
+- Color is painted into the `Forest wash` attribute. Its alpha blends bark into moss.
+- Bark, felt and moss grain come from three packed swatches. Din approved Codex for generated textures, and it made the [bark and felt](../../Art/Textures/Grove/prompts.md#forest-swatches). The moss is the 2B swatch.
+
+The mossy arches are the only wood over the trail. Their undersides are at least 4.18 m up, against the [98 cm slide clearance](ottie-slide.md#timing-for-integration) planned for the 2E branch. None carries a hanging leaf fringe, which is reserved for that branch.
+
+### Landmarks that moved
+
+All six arches, all seven red caps and three of the six bell groups kept their 2A distances. The new roots are thicker than the blockout, so the other three bell groups moved 1, 1.6 and 2 m farther along the trail, near 41, 65 and 52 m. The six curls moved by 0.2 to 1.8 m. No landmark moved more than 60 cm sideways. One small red cap at 15.9 m is new.
+
+### Verification for 2C
+
+The [scene check](../../Art/Tools/check_grove.py) now runs the [forest checks](../../Art/Tools/check_grove_forest.py) along with every earlier ground and camera test.
+
+- All 30 sources are used in the grove. Both samples contain the families their references call for. Moving one of 94 copies of the same clover left the others and the source in place.
+- Below 3 m, the nearest plant is 3.060 m from the center. The trail edge is at 3 m and the outer lane centers are at 2 m.
+- All 38,961 sightline rays from the three lanes reached their 12 m markers.
+- All 23,169 marked root vertices are buried, by at least 2 cm.
+- The 20 caps, bells and curls clear the six arches and one another.
+- The 60 kept objects, including the ground, camera, lights, clouds and packed maps, match the approved 2B file exactly.
+- The media check found all 30 plants on the asset sheet. Both lane seams stay darker than the trail in all nine views at phone size, by at least 12.07 levels out of 255.
+
+**Limits.** The placed plants total 6.70 million triangles, on top of the ground. That is a Blender figure and too heavy for an iPhone as it stands. The trees need lighter versions and the far rows need simple stand-ins before Unity. Nothing here has run on a phone. No travel movie was rendered for this milestone. The clouds are still blockout shapes. The cathedral is bluer and brighter than its reference until 2D.
+
+### Reopen and reproduce 2C
+
+Run the [grove input checks](../PHASES.md#grove-checks), then check the saved scene and review.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_forest.py -- check
+```
+
+To rebuild from the approved 2B scene, restore it in scratch space. The [builder](../../Art/Tools/build_grove_forest.py) saves a separate draft in `.work/grove-2c/`. Continue manual edits in the working scene.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+BASE=.work/grove-2c/base
+mkdir -p "$BASE/World"
+git show 963a4ee:Art/World/Grove.blend > "$BASE/World/Grove.blend"
+ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
+"$B" --factory-startup -b "$BASE/World/Grove.blend" --python-exit-code 1 -P Art/Tools/build_grove_forest.py
+"$B" --factory-startup -b .work/grove-2c/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
+```
+
+To regenerate the images, run both passes of the [renderer](../../Art/Tools/render_grove_forest.py), then the [review script](../../Art/Tools/review_grove_forest.py). It writes to `.work/grove-2c/review/` and leaves the saved review untouched.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+G=Art/World/Grove.blend
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove_forest.py -- portraits
+"$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/render_grove_forest.py -- assets
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_forest.py -- stills
+```
+
 ## Phase 2B | Ground and landscape
 
 **Din approved the ground and landscape on 21 December 2026.** Din had asked for ground that looks as good as the film Ottie. The trail is now sandy earth with two worn ruts, pebbles, plush moss banks and a short grass verge. Follow the ruts from the glade through the cool shade and out into daylight. The six-meter trail runs between low, rolling banks. The [camera and landmarks](#phase-2a--blockout-and-camera) stay where Din approved them.
@@ -80,6 +197,8 @@ The [scene check](../../Art/Tools/check_grove.py) runs the [ground checks](../..
 **Limits.** The pebble and rut layout repeats every 16 m. Scenery and lighting still use the 2A blockout, including its smooth, rounded shadows. Ottie stands in his neutral pose. Each section has up to 26,305 triangles of grass and stones on top of 28,160 for the ground. These are Blender renders. The materials have not run on an iPhone, so their cost, obstacle recognition and lane changes still need device tests.
 
 ### Reopen and reproduce 2B
+
+The working scene has moved on to [2C](#phase-2c--forest-asset-library). For the renders below, use the 2B file from its [rebuild steps](#reopen-and-reproduce-2c) as `G`.
 
 From the project root, run the [grove input checks](../PHASES.md#grove-checks) and then check the saved scene and review. The checks use Blender 5.2.2 LTS, FFmpeg and ffprobe. They work without the temporary render files.
 

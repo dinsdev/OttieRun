@@ -233,6 +233,8 @@ def trail():
 class Shader:
     """Small helpers for a readable node tree with the shared air at the end."""
 
+    chart, tint = "Ground UV", TINT
+
     def __init__(self, name, viewport):
         self.mat = bpy.data.materials.new(name)
         self.mat.diffuse_color = (*rgb(viewport) ** 2.2, 1)
@@ -277,7 +279,7 @@ class Shader:
         if uv:
             mapping = self.node("ShaderNodeMapping", f"{image.name} scale")
             coords = self.node("ShaderNodeUVMap", f"{image.name} chart")
-            coords.uv_map = "Ground UV"
+            coords.uv_map = self.chart
             mapping.inputs["Scale"].default_value = (*uv[:2], 1)
             mapping.inputs["Location"].default_value = (uv[2], 0, 0)
             self.link(coords.outputs[0], mapping.inputs[0])
@@ -285,7 +287,7 @@ class Shader:
         return n.outputs["Color"]
 
     def dye(self):
-        n = self.node("ShaderNodeVertexColor", TINT, layer_name=TINT)
+        n = self.node("ShaderNodeVertexColor", self.tint, layer_name=self.tint)
         return n.outputs["Color"]
 
     def detail(self, name, color, swatch, amount=1.0):

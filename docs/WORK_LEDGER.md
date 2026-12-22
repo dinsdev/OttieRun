@@ -750,3 +750,16 @@ Din approved the revised [ground and landscape](reviews/phase-2.md#phase-2b--gro
 The materials and grass still need an iPhone test. See the [limits](reviews/phase-2.md#verification-for-2b).
 
 **Resume** in a fresh chat with `Build Phase 2C` for the [forest asset library](PHASES.md#phase-2c). Run the [grove checks](PHASES.md#grove-checks) and the [saved 2B checks](reviews/phase-2.md#reopen-and-reproduce-2b) before editing [Grove.blend](../Art/World/Grove.blend). Phase 2C has not started.
+
+## 2026-12-21 | Forest asset library ready for review
+
+Din asked to build 2C in the same chat as the 2B approval and approved Codex for texture and image generation. Acceptance is pending.
+
+- **Library.** 30 editable sources in 12 families live in the `Library | Forest` scene of [Grove.blend](../Art/World/Grove.blend). The grove uses 614 linked copies. See the [asset sheet](../Art/Review/Grove/2C/Assets.png).
+- **Scope.** The glade and cathedral samples are fully dressed. The remaining blockout trees, caps, bells, curls and arches were replaced too, so the five views stay coherent. Lights, camera, ground and clouds are unchanged. Painting and light wait for 2D.
+- **Codex.** It made the [bark and felt swatches](../Art/Textures/Grove/prompts.md#forest-swatches). The moss swatch is reused from 2B.
+- **Landmarks.** The first draft pushed the last red cap out of the first-arch view. The arch now sweeps back and every cap keeps its 2A distance. Three bell groups and the curls [moved](reviews/phase-2.md#landmarks-that-moved).
+- **Checks.** The new [forest checks](../Art/Tools/check_grove_forest.py), all earlier scene checks and the media check passed. The 2B scene still passes with the updated scripts.
+- **Open.** 6.70 million placed triangles need lighter versions before Unity. No phone test and no new travel movie.
+
+**Resume** with Din's [2C review](reviews/phase-2.md#phase-2c--forest-asset-library). Use `Build Phase 2C` for changes. After approval, use `Build Phase 2D` in a fresh chat for [materials and lighting](PHASES.md#phase-2d). Phase 2D has not started.

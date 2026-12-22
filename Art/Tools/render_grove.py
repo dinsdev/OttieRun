@@ -68,6 +68,10 @@ def main():
         from grove_ground import WORK as ground_work
 
         folder = ground_work
+    elif scene.name == "Grove | Phase 2C":
+        from grove_forest import WORK as forest_work
+
+        folder = forest_work
     out = folder / "quick" / args.mode if args.quick else folder / args.mode
     cycles(scene)
     size, samples = {"portraits": (120, 48), "lanes": (60, 24), "travel": (80, 24)}[

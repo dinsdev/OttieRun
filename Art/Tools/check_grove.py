@@ -1,4 +1,4 @@
-"""Reopen the 2A or 2B grove in background mode. Never save the test poses."""
+"""Reopen the 2A, 2B or 2C grove in background mode. Never save the test poses."""
 
 import sys
 from collections import Counter
@@ -28,6 +28,7 @@ from grove import (
     frame,
     show_guides,
 )
+from grove_forest import SCENE
 
 
 def close(actual, expected, what, tolerance=1e-5):
@@ -173,7 +174,7 @@ def blockout(scene):
 
 def trail(scene):
     """Test the ground and every other triangle in the camera-to-marker corridor."""
-    if scene.name == "Grove | Phase 2B":
+    if scene.name != "Grove | Phase 2A":
         from check_grove_ground import ground
 
         # The trail check holds the grass to its own, tighter limits.
@@ -444,7 +445,12 @@ if __name__ == "__main__":
     setup(scene)
     source(scene, actor)
     trail(scene)
-    landmarks(scene)
+    if scene.name == SCENE:
+        from check_grove_forest import forest
+
+        forest(scene)
+    else:
+        landmarks(scene)
     show_guides(bpy.context)
     graph = bpy.context.evaluated_depsgraph_get()
     views(scene, actor, graph, *neutral_points(actor, graph))

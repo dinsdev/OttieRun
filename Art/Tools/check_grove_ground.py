@@ -6,6 +6,7 @@ from itertools import product
 import bpy
 import numpy as np
 from check_ottie import check, read_values
+from grove_forest import BARK, FELT, SCENE
 from grove_ground import (
     BLADE,
     DETAIL,
@@ -387,6 +388,7 @@ def verge(scene, blades):
 
 
 def ground(scene):
+    forest = scene.name == SCENE
     group = bpy.data.collections[TRAIL]
     tiles = {s: scene.objects[tile_name(s)] for s in TILES}
     hills = [scene.objects[f"{HILLS} | {side}"] for side in ("Right", "Left")]
@@ -398,8 +400,8 @@ def ground(scene):
     )
     check(
         {im.name for im in bpy.data.images if im.source == "FILE" and not im.library}
-        == {EARTH, RELIEF, GRAIN, PILE},
-        "Expected exactly four local packed maps",
+        == {EARTH, RELIEF, GRAIN, PILE} | ({BARK, FELT} if forest else set()),
+        "Unexpected or missing local packed map",
     )
     *mats, blades = paint()
     check(list(tiles) == list(range(-16, 192, 16)) and STEP == 16, "Ground coverage")
@@ -439,5 +441,6 @@ def ground(scene):
     moss = abs(terminal[:, :, 0].mean(axis=0)) > 3
     profile_equal(terminal[:, moss], far.entry[:, moss], RIDGE)
     print(f"Back ridge meets all three surfaces at 192 m, crest Z = {far.peak:.3f} m")
-    contacts(scene)
+    if not forest:
+        contacts(scene)
     return surfaces | verge(scene, blades)
