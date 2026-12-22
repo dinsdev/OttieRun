@@ -2,7 +2,7 @@
 
 ## Phase 2D | Materials and lighting
 
-**Ready for Din's review.** Din approved the glade look on 21 December 2026. The same light and materials now run through both transitions, the tunnel and the exit. The [ground](#phase-2b--ground-and-landscape), [camera and lanes](#phase-2a--blockout-and-camera) are unchanged.
+**Approved by Din on 21 December 2026.** The same light and materials now run through both transitions, the tunnel and the exit. The [ground](#phase-2b--ground-and-landscape), [camera and lanes](#phase-2a--blockout-and-camera) are unchanged.
 
 ![Five views of the finished grove from Strawberry Glade through Root Cathedral and back into daylight](../../Art/Review/Grove/2D/Film.png)
 
@@ -66,7 +66,7 @@ To rebuild from the approved 2C scene, restore it in scratch space. The [builder
 B=/Applications/Blender.app/Contents/MacOS/Blender
 BASE=.work/grove-2d/base
 mkdir -p "$BASE/World"
-git show e5a398b:Art/World/Grove.blend > "$BASE/World/Grove.blend"
+git show e5a398b:Art/World/Grove.blend | git lfs smudge > "$BASE/World/Grove.blend"
 ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
 "$B" --factory-startup -b "$BASE/World/Grove.blend" --python-exit-code 1 -P Art/Tools/build_grove_light.py
 "$B" --factory-startup -b .work/grove-2d/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
@@ -84,7 +84,7 @@ R=Art/Tools/render_grove_light.py
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove_light.py -- stills
 ```
 
-The saved scene is 93 MiB. GitHub rejects files over 100 MiB, so consider Git LFS before 2E or 2F adds much more.
+The saved scene is 93 MiB and lives in Git LFS. Run `git lfs install --local` and `git lfs pull` after a fresh clone.
 
 ## Phase 2C | Forest asset library
 
@@ -189,7 +189,7 @@ To rebuild from the approved 2B scene, restore it in scratch space. The [builder
 B=/Applications/Blender.app/Contents/MacOS/Blender
 BASE=.work/grove-2c/base
 mkdir -p "$BASE/World"
-git show 963a4ee:Art/World/Grove.blend > "$BASE/World/Grove.blend"
+git show 963a4ee:Art/World/Grove.blend | git lfs smudge > "$BASE/World/Grove.blend"
 ln -sfn "$PWD/Art/Characters" "$BASE/Characters"
 "$B" --factory-startup -b "$BASE/World/Grove.blend" --python-exit-code 1 -P Art/Tools/build_grove_forest.py
 "$B" --factory-startup -b .work/grove-2c/Grove.blend --python-exit-code 1 -P Art/Tools/check_grove.py
@@ -392,7 +392,7 @@ BASE=.work/grove-2b/base
 mkdir -p "$BASE/World"
 test -d "$BASE/Characters" || ln -s "$PWD/Art/Characters" "$BASE/Characters"
 G="$BASE/World/Grove.blend"
-git show 4a92821:Art/World/Grove.blend > "$G"
+git show 4a92821:Art/World/Grove.blend | git lfs smudge > "$G"
 "$B" --factory-startup -b "$G" --python-exit-code 1 -P Art/Tools/check_grove.py
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/review_grove.py -- check
 ```

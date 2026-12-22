@@ -794,3 +794,13 @@ Din reviewed the glade from `7186356` and said, "Build the tunnel." The approved
 - **Open.** 11.88 million placed triangles, no phone test and no travel movie. The scene file is 93 MiB, close to GitHub's 100 MiB limit.
 
 **Resume** with Din's [2D review](reviews/phase-2.md#phase-2d--materials-and-lighting). Use `Build Phase 2D` for changes. After approval, use `Build Phase 2E` in a fresh chat for [gameplay obstacles](PHASES.md#phase-2e). Phase 2E has not started.
+
+## 2026-12-21 | Phase 2D approved and large files in Git LFS
+
+Din approved Phase 2D and asked to finish all of Phase 2 before testing the grove on an iPhone. Din also asked for Git LFS and a push.
+
+- **Storage.** Every `.blend`, `.usdz` and `.mp4` file is now in Git LFS. Images stay in normal Git.
+- **History.** The 81 commits waiting to be pushed, plus this approval, were converted before anyone else had them. Their contents are the same but their commit IDs changed. The IDs in these documents were updated to match.
+- **Restoring an old scene.** Pipe it through LFS, as in `git show <commit>:Art/World/Grove.blend | git lfs smudge > Grove.blend`.
+
+**Resume** with `Build Phase 2E` in a fresh chat for [gameplay obstacles](PHASES.md#phase-2e). Phase 2E has not started. The triangle count and the untested phone effects in the [2D review](reviews/phase-2.md#phone-cost) carry over to the iPhone test after 2F.
