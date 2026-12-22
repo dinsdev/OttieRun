@@ -80,9 +80,22 @@ Create `Art/World/Grove.blend` in 2A and continue from that editable scene in ea
 
 **Build Phase 2D | Materials and lighting.** Finish the [2C](#phase-2c) glade sample first. Use it to judge the tunnel and [both transitions](reviews/phase-2.md#trail-transitions). Paint bark, moss and foliage gradients. Balance warm earth and soft sunlight against jade shade. Keep Ottie's contact shadow small and the clearing visible through the arches.
 
+#### Film look
+
+Din asked on 21 December 2026 for surroundings that feel more like a film. Aim for a realistic animated film that suits Ottie, close to the [glade](../Art/Concept/Grove/01-strawberry-glade.png) and [cathedral](../Art/Concept/Grove/02-root-cathedral.png) images. Photorealism is not the goal.
+
+1. **Light.** Use a low, warm sun from one side and cool shade opposite. Dapple the trail with leaf shadows and send a few sunbeams through the roots.
+2. **Glow.** Let sunlight pass through leaves, petals and mushroom gills.
+3. **Air.** Separate the rows of trees with soft blue-green haze. Replace the flat pale glow at the end of the trail.
+4. **Surfaces.** Give moss real tufts, bark deeper grooves with brown under the blue, and red caps a fuzzy felt edge. Vary the leaf colors and add a few worn or curled leaves.
+5. **Variety.** Loosen the treetops to show branches and sky. Add fallen leaves, twigs and small roots where plants meet the ground. Replace the blockout clouds.
+6. **Camera.** Add a gentle glow on highlights and a color grade. Keep background blur very light so players can see what's ahead.
+
+Show Din a glade before and after beside its concept image before carrying the look into the tunnel. Keep tufts and see-through leaves close to the trail. Record which effects can be baked for the iPhone and which need a device test.
+
 **Review** matched color and grayscale phone views at the five saved positions alongside the approved images. Record supporting textures and lighting settings.
 
-**Finish when** every texture resolves on reopen, Ottie's silhouette separates from the ground and both lane seams survive the darkest arch and brightest exit. Inspect the approach and first arch together for continuity of light and landmarks.
+**Finish when** every texture resolves on reopen, Ottie's silhouette separates from the ground and both lane seams survive the darkest arch and brightest exit. Inspect the approach and first arch together for continuity of light and landmarks. The [2C checks](reviews/phase-2.md#verification-for-2c) for clearance, buried roots and sightlines still pass after any change to the plants.
 
 ### Phase 2E
 

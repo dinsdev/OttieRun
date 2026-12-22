@@ -763,3 +763,11 @@ Din asked to build 2C in the same chat as the 2B approval and approved Codex for
 - **Open.** 6.70 million placed triangles need lighter versions before Unity. No phone test and no new travel movie.
 
 **Resume** with Din's [2C review](reviews/phase-2.md#phase-2c--forest-asset-library). Use `Build Phase 2C` for changes. After approval, use `Build Phase 2D` in a fresh chat for [materials and lighting](PHASES.md#phase-2d). Phase 2D has not started.
+
+## 2026-12-21 | Phase 2C approved
+
+Din approved the [forest asset library](reviews/phase-2.md#phase-2c--forest-asset-library) from `e5a398b` and said, "Let's approve 2C." This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
+
+Din also asked for more realistic, film-like surroundings. The proposed [film look](PHASES.md#film-look) is now in the 2D brief. It adds moss tufts, looser treetops, ground litter and new clouds to the original materials and lighting work. Its cost on an iPhone is unknown. See the [2C limits](reviews/phase-2.md#verification-for-2c).
+
+**Resume** in a fresh chat with `Build Phase 2D` for [materials and lighting](PHASES.md#phase-2d). Run the [grove checks](PHASES.md#grove-checks) and the [saved 2C checks](reviews/phase-2.md#reopen-and-reproduce-2c) before editing [Grove.blend](../Art/World/Grove.blend). Start with the glade and show Din the before and after. Phase 2D has not started.

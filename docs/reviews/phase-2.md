@@ -2,7 +2,7 @@
 
 ## Phase 2C | Forest asset library
 
-**Ready for Din's review.** The blockout trees, mushrooms, bells and arches are now modeled plants. Thirty editable sources in 12 families fill the grove as 614 linked copies. The approved [ground](#phase-2b--ground-and-landscape), [camera and lanes](#phase-2a--blockout-and-camera) are unchanged. The lights are still the 2A blockout. Final painting and light belong to [2D](../PHASES.md#phase-2d).
+**Din approved the forest asset library on 21 December 2026** and asked for a more film-like forest. That [look](../PHASES.md#film-look) is part of 2D. The blockout trees, mushrooms, bells and arches are now modeled plants. Thirty editable sources in 12 families fill the grove as 614 linked copies. The approved [ground](#phase-2b--ground-and-landscape), [camera and lanes](#phase-2a--blockout-and-camera) are unchanged. The lights are still the 2A blockout. Final painting and light belong to [2D](../PHASES.md#phase-2d).
 
 ![Five views of the planted grove from Strawberry Glade through Root Cathedral and back into daylight](../../Art/Review/Grove/2C/Forest.png)
 
