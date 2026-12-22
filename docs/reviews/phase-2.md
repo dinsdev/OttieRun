@@ -1,5 +1,36 @@
 # Phase 2 | From glade to tunnel and back
 
+## Phase 2E | Gameplay obstacles
+
+**Reference images ready for Din's review.** No obstacle has been modeled yet. Codex made these from the finished grove with [these prompts](../../Art/Concept/Obstacles/prompts.md).
+
+| Sun | Shade |
+| --- | --- |
+| ![Trunk, log and branch across three lanes in the sunny glade](../../Art/Concept/Obstacles/06-sun.png) | ![The same three obstacles in the shaded root tunnel](../../Art/Concept/Obstacles/07-shade.png) |
+
+| Obstacle | Move | Follow for the model |
+| --- | --- | --- |
+| [Trunk](../../Art/Concept/Obstacles/01-trunk.png) | Dodge | Pale splintered crown, dark ridged bark and moss on one shoulder. Turn or trim the side knot so it stays inside the lane. |
+| [Log](../../Art/Concept/Obstacles/02-log.png) | Jump | Pale ringed ends turned slightly toward the player. The [slim version](../../Art/Concept/Obstacles/03-log-slim.png) has the flatter moss. |
+| [Branch](../../Art/Concept/Obstacles/05-branch-tall.png) | Slide | The tall opening from this sheet with the gnarled stems from the [first version](../../Art/Concept/Obstacles/04-branch.png). |
+
+### Starting sizes
+
+Use these numbers wherever a picture differs. Only the 42 cm and 98 cm limits come from the [jump](ottie-jump.md#timing-for-integration) and [slide](ottie-slide.md#timing-for-integration) studies. The rest are proposals to test in the scene.
+
+| Obstacle | Width | Height | Opening |
+| --- | --- | --- | --- |
+| Trunk | 1.7 m at the roots, 1.3 m at the shaft | 2.6 m | None |
+| Log | 1.8 m | 0.42 m including moss | None |
+| Branch | 2.0 m | 2.1 m | 1.65 m wide with every leaf at least 0.98 m above the ground |
+
+### What the pictures show
+
+- Scaled to the proposed widths, the first log is about 0.56 m tall and the slim one about 0.30 m. The target sits between them.
+- On the same basis, the first branch opening is about 0.7 m high and the taller one about 1.1 m. Both grove views show it too low.
+- In the [grayscale pair](../../Art/Concept/Obstacles/08-grayscale.png), the pale leaf fringe nearly matches the trail. Keep the dark bough visible just above it, or deepen the fringe.
+- The grove views are painted edits. They do not measure the 12 m sight distance or cover the outside lanes and the bright exit. The Blender models still need those checks.
+
 ## Phase 2D | Materials and lighting
 
 **Approved by Din on 21 December 2026.** The same light and materials now run through both transitions, the tunnel and the exit. The [ground](#phase-2b--ground-and-landscape), [camera and lanes](#phase-2a--blockout-and-camera) are unchanged.

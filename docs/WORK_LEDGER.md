@@ -804,3 +804,14 @@ Din approved Phase 2D and asked to finish all of Phase 2 before testing the grov
 - **Restoring an old scene.** Pipe it through LFS, as in `git show <commit>:Art/World/Grove.blend | git lfs smudge > Grove.blend`.
 
 **Resume** with `Build Phase 2E` in a fresh chat for [gameplay obstacles](PHASES.md#phase-2e). Phase 2E has not started. The triangle count and the untested phone effects in the [2D review](reviews/phase-2.md#phone-cost) carry over to the iPhone test after 2F.
+
+## 2026-12-21 | Obstacle references ready for review
+
+Din started Phase 2E and asked for Codex to generate obstacle images to model from. Acceptance is pending.
+
+- **Images.** Trunk, log and branch each have a three-view sheet. Two more views place them in the glade and the cathedral. See the [review](reviews/phase-2.md#phase-2e--gameplay-obstacles) and [prompts](../Art/Concept/Obstacles/prompts.md).
+- **Decision.** The branch stands on its own two stems so it can move to any lane as one piece.
+- **Proportions.** The generated sizes drift. Model from the [starting sizes](reviews/phase-2.md#starting-sizes).
+- **Checks.** Inspected every image and a grayscale pair. The scene is unchanged and its checks were not run.
+
+**Resume** with Din's choice on the references, then `Build Phase 2E`. Run the [grove checks](PHASES.md#grove-checks) and the [saved 2D checks](reviews/phase-2.md#reopen-and-reproduce-2d) before editing [Grove.blend](../Art/World/Grove.blend).
