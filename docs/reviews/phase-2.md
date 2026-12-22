@@ -2,7 +2,7 @@
 
 ## Phase 2B | Ground and landscape
 
-**Ready for Din's ground review.** Follow the two worn lines from the glade through the cool shade and out into daylight. The six-meter trail runs between low, rolling banks. The [camera and landmarks](#phase-2a--blockout-and-camera) stay where Din approved them.
+**Revised and ready for Din's ground review.** Din asked on 21 December 2026 for ground that looks as good as the film Ottie. The trail is now sandy earth with two worn ruts, pebbles, plush moss banks and a short grass verge. Follow the ruts from the glade through the cool shade and out into daylight. The six-meter trail runs between low, rolling banks. The [camera and landmarks](#phase-2a--blockout-and-camera) stay where Din approved them.
 
 ![Five views of the painted trail in sun, under the roots and at the exit](../../Art/Review/Grove/2B/Ground.png)
 
@@ -18,7 +18,7 @@ Open [Grove.blend](../../Art/World/Grove.blend) and scrub the five Timeline mark
 | [Root Cathedral](../../Art/Review/Grove/2B/Cathedral.png) | 301 | Look 8 m ahead where the ground changes from Cathedral to Daylight. |
 | [Daylight](../../Art/Review/Grove/2B/Daylight.png) | 436 | Look for both seams where the trail meets the clearing 6 m ahead. |
 
-[Compare all three lanes at the exit](../../Art/Review/Grove/2B/Exit-lanes.png). In the [left](../../Art/Review/Grove/2B/Daylight-Left.png) and [right](../../Art/Review/Grove/2B/Daylight-Right.png) views the camera moves 1.25 m with Ottie. The opposite seam leaves the frame in the near foreground. Both lines remain visible ahead of him, including in the brightest stretch.
+[Compare all three lanes at the exit](../../Art/Review/Grove/2B/Exit-lanes.png). In the [left](../../Art/Review/Grove/2B/Daylight-Left.png) and [right](../../Art/Review/Grove/2B/Daylight-Right.png) views the camera moves 1.25 m with Ottie. The opposite rut leaves the frame in the near foreground. Both lines remain visible ahead of him, including in the brightest stretch.
 
 ### Sections and joins
 
@@ -39,30 +39,45 @@ On the [close-ups](../../Art/Review/Grove/2B/Joins.png), travel runs upward. Eac
 
 In the Outliner, select a section by its starting distance. Each is one mesh with `Start`, `End` and `Trail` vertex groups. The origin is the center of the near edge. The next piece starts at local (0, −16, 0). In a working copy, use Alt+D, Y, −16, Enter to repeat a section into an empty space. Linked duplicates share mesh edits. The five shapes can meet in any order on the ground. Scenery placement and gameplay patterns have separate checks in later milestones.
 
-The trail stays level at Z = 0 between X = −3 and +3 m. From screen left to right, the lane centers are +2, 0 and −2 m. The banks share the edge vertices with the trail. The first raised vertices are 10 cm outside each edge. The banks reach X = ±10 m. The two long slopes continue to ±48 m, with a distant ridge from 192 to 224 m beyond the section run. These three background meshes stay in place when a section moves.
+The trail stays level at Z = 0 between X = −3 and +3 m. From screen left to right, the lane centers are +2, 0 and −2 m. The banks share the edge vertices with the trail and start to rise just outside it. The banks reach X = ±10 m. The two long slopes continue to ±48 m, with a distant ridge from 192 to 224 m beyond the section run. These three background meshes stay in place when a section moves.
 
 [See the hills with the trees and arches hidden](../../Art/Review/Grove/2B/Hills.png). The landscape, plan and join views use the same meshes and paint as the portraits. They keep the morning sun and sky and hide the local lights to make the surface easier to read.
 
-### Ground paint
+### Ground surface
 
-The [paint script](../../Art/Tools/grove_paint.py) builds two packed sRGB images. `Honey earth` covers 6 × 16 m at 1536 × 4096 pixels. Each seam has a narrow brown core around X = ±1 m with scattered grains and a softer ochre edge. `Moss banks` repeats every 4 m in both map directions at 1024 × 1024. The `Ground wash` color attribute carries the larger patches of lime and jade. Both materials use bump shading. The surface under Ottie's feet remains flat.
+Pebbles, ruts and grit are shading on a flat trail, so they cannot affect Ottie's feet or the gameplay.
+
+| Part | How it is made |
+| --- | --- |
+| Soil | The [paint script](../../Art/Tools/grove_paint.py) paints `Honey earth`, 6 × 16 m at 1536 × 4096. It holds the pale packed lanes, dust, 620 pebbles and damp edges. |
+| Relief | `Trail relief` stores the matching heights, moss cover and stones. The ruts read 2.4 cm deep and wander by up to 1.6 cm around X = ±1 m. |
+| Fine grain | `Soil grain` repeats every 2 m and `Moss pile` every 1.33 m, both at 1024 × 1024. They multiply the paint around middle gray. |
+| Moss banks | Round pads up to 27 cm high, lime on top and blue-green in the creases. Tufts soften from 9 to 40 m away so their repeat does not show. |
+| Border | Soil gives way to moss along an uneven line 2.71 to 3 m from the center. |
+| Verge | Grass and small stones in `02 \| Verge`, one mesh per section type. Hide or replace it without touching the ground. |
+
+Din asked for Codex to make any generated textures. The [soil](../../Art/Textures/Grove/Soil.png) and [moss](../../Art/Textures/Grove/Moss.png) swatches came from its imagegen tool with [these prompts](../../Art/Textures/Grove/prompts.md). Codex also declined a pebble sheet at its own approval gate, so the pebbles are painted in code.
+
+The soil used to glow at 0.29, which hid its shading. It is now 0.10. The `Ground wash` color attribute still carries the larger patches of lime and jade.
 
 ### Verification for 2B
 
 The [scene check](../../Art/Tools/check_grove.py) runs the [ground checks](../../Art/Tools/check_grove_ground.py) before repeating the camera and visibility tests. Blender 5.2.2 LTS reopened the scene from a separate folder with only [Ottie.blend](../../Art/Characters/Ottie.blend) as an external asset. All 23 linked character maps and both new local maps resolved.
 
-- All 12 placed joins and 25 ordered combinations of the five ground meshes matched at all 99 vertices across each end. Positions, colors and UVs modulo the repeat matched exactly. The largest difference in any normal component was below 0.000002. Both long edges meet the hills, and all three surfaces meet the skyline at 192 m.
-- All 4,096 rows of the earth texture have a darker core on both seams than the soil 13 to 21 cm to either side. All ground quads cover the expected grid, with no holes, duplicate faces or raised trail vertices.
-- The 31 stem bases sit in the banks. All 364 vertices around their bottom faces are at least 6.3 cm below the supporting surface. The 19 landmarks still clear each other and the six vaults. All 38,961 sightline rays passed from the three lanes.
-- The [media check](../../Art/Tools/review_grove_ground.py) compared each of the 12 rendered close-ups with its position on the plan. In each view both seams continue across all 480 rows. The average brightness change across the join was smaller than the median change between adjacent rows elsewhere in that view.
-- At 324 × 576, the check projected both seams onto 106 rows from 2 to 12 m ahead of Ottie. It compared the middle 6 cm with the average of the earth 10 to 21 cm to either side. In all seven portraits the cores were darker on every row. The smallest difference was 15.65 out of 255 in the glade and 17.32 across the three exit views.
-- The 720 × 1280 H.264 pass contains 480 distinct pictures at 60 fps. Every timestamp matched. At 108 × 192, each frame was closer to its source than either neighbor. The largest root mean square luma difference was 0.8097 out of 255 against the source frames and 1.3790 against the five portraits. At 324 × 576, both seams were darker on every sampled row in every frame. The smallest difference was 12.67 out of 255 at frame 7.
+- All 12 placed joins and 25 ordered combinations of the five ground meshes matched at every vertex across each end, including positions, normals, colors and UVs modulo the repeat. Both long edges meet the hills, and all three surfaces meet the skyline at 192 m.
+- All 4,096 rows of the soil paint are darker in both ruts than the soil 13 to 21 cm to either side. The trail mesh is flat with no holes or duplicate faces.
+- No moss is painted within 2.71 m of the center. The nearest grass blade is 2.72 m out and the tallest stands 24 cm above the ground below it. The outer lane centers are at 2 m.
+- The 31 stem bases sit in the banks, at least 18 cm below the surface. The 19 landmarks still clear each other and the six vaults. All 38,961 sightline rays passed from the three lanes with the grass in place.
+- All 123 objects outside the ground collections have the same transforms, shapes, materials and lights as before the revision.
+- The [media check](../../Art/Tools/review_grove_ground.py) found both ruts on every row of the 12 rendered joins and no line across any join. Each join matched its own place on the plan better than a shift of 25 cm or any different pair.
+- At 324 × 576 both ruts were darker on every sampled row from 2 to 12 m ahead of Ottie in all seven portraits. The smallest difference was 11.68 out of 255, in the glade.
+- The 720 × 1280 H.264 pass has 480 frames in order at 60 fps, and its five stops match the portraits. Both ruts were darker on every sampled row in every frame. The smallest difference was 8.17 out of 255 at frame 229, compared with 12.67 before the revision.
 
-In a separate Blender session I placed linked copies of each pair at Y = +16 and 0 m. The two edges coincided at all 99 vertices. I rendered each join looking down on a 9 × 3.75 m area at 576 × 240. Both seams continued across all 25 pairs, including the five cases where a piece repeats itself. I also checked the three exit views in grayscale at phone width.
+**Changed checks.** The earlier join test compared colors between two render scales and allowed 2 out of 255. Real relief shades more softly in the smaller render, by about 11, so the test now compares pattern and position. The scene check gained limits for the grass, moss cover, rut depth, glow and texture repeats.
 
-**Ottie.** The scene links `Ottie.blend`, so it now shows the [film character](ottie-film.md). The saved 2A and 2B stills and movies were rendered with the Storybook model and were not rerendered. Counts of 23 maps, 74 meshes and 36 hair objects below describe that earlier link.
+**Ottie.** All 2B media shows the [film character](ottie-film.md). The saved 2A stills and movie still show the Storybook model.
 
-**Limits.** The earth grain repeats every 16 m. The larger color patches and mounds vary by section. The alternating bank shapes beyond 64 m are easiest to spot from above. Scenery and lighting still use the 2A blockout. Ottie stands in his neutral pose with his tail over part of one heel. These are Blender renders. Device performance, obstacle recognition and lane changes still need gameplay tests.
+**Limits.** The pebble and rut layout repeats every 16 m. Scenery and lighting still use the 2A blockout, including its smooth, rounded shadows. Ottie stands in his neutral pose. Each section has up to 26,305 triangles of grass and stones on top of 28,160 for the ground. These are Blender renders. The materials have not run on an iPhone, so their cost, obstacle recognition and lane changes still need device tests.
 
 ### Reopen and reproduce 2B
 

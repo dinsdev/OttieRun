@@ -728,3 +728,17 @@ Claude's suggestions, not approved by Din:
 - Render the review views again with the film Ottie. The current ones show the Storybook model.
 
 **Resume** with `Build Phase 2B` to revise the ground, or approve it and use `Build Phase 2C`.
+
+## 2026-12-21 | Grove ground revised
+
+Din asked for ground that looks as good as the film Ottie, approved the proposed revision and asked for Codex to generate any textures. He was sent the stills and the camera pass. Acceptance is pending.
+
+- **Surface.** Sandy soil, worn ruts, pebbles, an uneven moss border, round moss pads and a short grass verge. The trail mesh stays flat. The camera, lanes, 16 m sections and all 123 objects outside the ground are unchanged. See the [review](reviews/phase-2.md#ground-surface).
+- **Scope.** Din approved moving the short verge grass forward from 2C. Clover, ferns and daisies stay in 2C.
+- **Codex.** It made the [soil and moss swatches](../Art/Textures/Grove/prompts.md) after Claude relayed Din's approval word for word. It declined the pebble sheet at its approval gate, so the pebbles are painted in code.
+- **Checks.** The scene, stills and all 480 frames passed, along with the input checks, Ruff and formatting. The join test now compares pattern and position, for the reason given in the [review](reviews/phase-2.md#verification-for-2b).
+- **Open.** The materials and grass have not run on an iPhone. The ruts are softer than the old lane lines, with a minimum of 8.17 out of 255 in motion, so judge them in the movie.
+
+The scene, stills and tools are in `963a4ee`. Rebuild with the [recorded commands](reviews/phase-2.md#reopen-and-reproduce-2b).
+
+**Resume** with Din's [ground review](reviews/phase-2.md#phase-2b--ground-and-landscape). Use `Build Phase 2B` for changes. After approval, use `Build Phase 2C` in a fresh chat for the [forest asset library](PHASES.md#phase-2c).
