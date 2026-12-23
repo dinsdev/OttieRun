@@ -2,7 +2,8 @@
 
 `head_field` covers the skull, face and neck collar for the skin that the
 assembler joins to `luna_body.body_field`. `parts` adds ears, eyes, brows,
-nose, mouth line and whiskers. The cheek and crown locks are part of the skin. `region` and `comb` guide the fur.
+nose and mouth line. The cheek and crown locks are part of the skin.
+`region` and `comb` guide the fur.
 Everything is measured from the front and side views of the turnaround, whose
 face heights differ by 15 units. This head sits midway between them.
 """
@@ -32,31 +33,33 @@ from build_ottie_film import (
 )
 from luna import SIDES, UNIT
 from ottie_coat import mix, packed_image, rgb, soft
-from ottie_groom import attach, normalize
+from ottie_groom import normalize
 
 # Each eye is a true sphere, so gaze is a plain turn about its center. The
 # sclera, iris and cornea objects have their origins there.
 EYE_CENTER = np.array([36.0, -181.0, 400.0])
 EYE_RADIUS = 38.0
-IRIS_RADIUS = 19.2
-GAZE = (4.5, -5.8)  # Resting turn in degrees, outward and up.
+IRIS_RADIUS = 20.0
+GAZE = (3.8, -4.4)  # Resting turn in degrees, outward and up.
 # Visible opening as (turn outward from straight ahead in degrees, height above
 # the center), inner corner first. It wraps well round to the side of the head.
 UPPER = (
-    (-20, -21),
-    (-15, -7),
-    (-8.5, 3.6),
-    (0, 11.8),
-    (12, 17.8),
-    (28, 21.4),
+    (-20.5, -17.5),
+    (-18, -9.5),
+    (-15, -1),
+    (-9.5, 7.5),
+    (0, 14.8),
+    (12, 19.4),
+    (28, 22),
     (46, 22),
     (64, 19.6),
     (80, 14.5),
     (91, 6.5),
 )
 LOWER = (
-    (-20, -21),
-    (-4, -22),
+    (-20.5, -17.5),
+    (-15.5, -21),
+    (-4, -22.2),
     (13, -21),
     (30, -17.8),
     (46, -13),
@@ -65,32 +68,40 @@ LOWER = (
     (87, 1.5),
     (91, 6.5),
 )
-BROW = ((26.5, 428), (34, 438), (45, 447), (57, 450.5), (70, 446), (83, 434))
+BROW = (
+    (28.5, 434),
+    (37, 442.5),
+    (48, 449.5),
+    (60, 453.5),
+    (73, 451),
+    (84, 443),
+    (92.5, 432.5),
+)
 SMILE = (
-    (0, 342.5),
-    (8, 339.6),
-    (17, 338),
-    (28, 340),
-    (37.5, 345),
-    (44, 352.5),
-    (48.5, 359.5),
-    (52, 362.5),
+    (0, 339.5),
+    (8, 336.2),
+    (18, 334.6),
+    (28, 336.2),
+    (37, 341.2),
+    (44, 348.2),
+    (48.7, 355.4),
+    (51.4, 363),
 )
 # The ear opening lies in a plane that faces halfway between front and side.
-EAR_TURN = np.radians(41)  # How far the opening faces out to the side.
-EAR_ORIGIN = np.array([98.0, -107.0, 470.0])
+EAR_TURN = np.radians(35)  # How far the opening faces out to the side.
+EAR_ORIGIN = np.array([97.0, -98.0, 469.5])
 EAR_NORMAL = normalize(np.array([[np.sin(EAR_TURN), -np.cos(EAR_TURN), 0.065]]))[0]
 EAR_ACROSS = np.array([np.cos(EAR_TURN), np.sin(EAR_TURN), 0.0])
 EAR_UP = np.cross(EAR_NORMAL, EAR_ACROSS)
 # Outer edge of the rim as (across, height). The last points close inside the skull.
 EAR_EDGE = (
     (-63, 484),
-    (-28, 513),
-    (4, 529),
-    (28, 535),
-    (45, 527),
-    (54, 510),
-    (58, 486),
+    (-28, 509),
+    (3, 524),
+    (25, 530),
+    (42, 523),
+    (52, 507),
+    (56, 484),
     (57, 468),
     (48, 439),
     (25, 401),
@@ -100,7 +111,7 @@ EAR_EDGE = (
     (-76, 430),
     (-77, 462),
 )
-EAR_PIVOT = np.array([84.0, -104.0, 440.0])
+EAR_PIVOT = np.array([83.0, -95.0, 439.5])
 RIM = 5.4
 
 
@@ -235,8 +246,8 @@ def _outline():
 def rim_width(s, e):
     """Width of the dark rim around an open eye, in units."""
     above = soft(-0.1, 0.16, e)
-    low = 1.8 + 0.6 * soft(0.4, 1, s)
-    high = 2.2 + 3.6 * soft(-1.0, -0.1, s)
+    low = 1.0 + 1.0 * soft(0.4, 1, s)
+    high = 1.4 + 5.4 * soft(-1.0, 0.1, s)
     # A small soft corner instead of a wing.
     corner = 2.2 * np.exp(-(((s - 1) / 0.12) ** 2) - ((e - 0.05) / 0.12) ** 2)
     return low + (high - low) * above + corner
@@ -244,14 +255,13 @@ def rim_width(s, e):
 
 def past_lids(p):
     """Distance outside the eye opening, on a sphere through each point."""
-    q = np.asarray(p, float) - EYE_CENTER
-    r = np.linalg.norm(q, axis=-1)
-    loop, out = _outline()
-    ray = q / np.maximum(r, 1e-6)[:, None]
-    away = _track(ray, loop, out, full=True)
-    # The loop may run either way round. The middle of the opening is inside.
-    middle = _track(loop.mean(0)[None] / np.linalg.norm(loop.mean(0)), loop, out)
-    return away * -np.sign(middle[0]) * np.clip(r, 20, 60)
+    r, s, e = eye_angles(p)
+    ray = (np.asarray(p, float) - EYE_CENTER) / np.maximum(r, 1e-6)[:, None]
+    away = np.abs(_track(ray, *_outline(), full=True)) * np.clip(r, 20, 60)
+    # The lids decide which side a point is on. The loop alone is unsure of that
+    # near its sharp inner corner.
+    inside = (np.abs(s) < 1) & (e < lid_edge(s)) & (e > lid_edge(s, False))
+    return np.where(inside, -away, away)
 
 
 # Skin
@@ -259,37 +269,50 @@ def past_lids(p):
 
 def _form(p):
     """Skull, cheeks, muzzle and neck before the mouth and eyes are cut."""
-    d = ellipsoid(p, (0, -131, 414), (101, 88, 76))
-    # A broad flat crown and a rounded forehead over a straight bridge.
-    d = smin(d, ellipsoid(p, (0, -140, 455), (83, 66, 40)), 16)
-    d = smin(d, ellipsoid(p, (0, -172, 437), (68, 62, 45)), 16)
-    d = smin(d, capsule(p, (0, -213, 436), (0, -217, 402), 26, 24.5), 14)
-    d = smin(d, capsule(p, (0, -219, 402), (0, -236, 378), 23, 20), 10)
-    d = smin(d, ellipsoid(p, (0, -234, 370), (25, 22, 12)), 7)
-    # Full cheeks that carry the tufts, over a wide soft jaw.
-    d = smin(d, ellipsoid(p, (52, -150, 362), (52, 50, 42)), 22)
-    d = smin(d, ellipsoid(p, (66, -170, 369), (24, 24, 17)), 16)
-    d = smin(d, capsule(p, (0, -126, 372), (0, -118, 300), 58, 50), 14)
-    # A short broad muzzle over a round chin.
-    d = smin(d, ellipsoid(p, (0, -192, 351), (62, 48, 30)), 14)
-    d = smin(d, ellipsoid(p, (0, -200, 335), (52, 42, 17)), 16)
-    pads = ellipsoid(p, (14, -229.5, 356), (25, 29, 20))
-    pads = smin(pads, ellipsoid(p, (31, -205, 358), (26, 27, 19)), 12)
-    d = smin(d, pads, 5)
-    # A little fur laps over the foot of the ear rim.
-    d = smin(d, ellipsoid(p, (47, -146, 484), (17, 15, 10)), 9)
+    d = ellipsoid(p, (0, -135, 415), (104, 79, 74))
+    d = smin(d, ellipsoid(p, (0, -131, 451), (78, 58, 46)), 16)
+    # A round forehead that stands nearly upright over the eyes.
+    d = smin(d, ellipsoid(p, (0, -162, 425), (71, 73, 60)), 14)
+    d = smin(d, capsule(p, (0, -211, 424), (0, -215, 396), 26, 22.5), 14)
+    # The bridge leaves it at a clear stop and runs level to the nose.
+    d = smin(d, capsule(p, (0, -216, 373.5), (0, -247, 368.5), 15.5, 13), 14)
+    # Full round cheeks that bulge past the eyes and carry the locks.
+    d = smin(d, ellipsoid(p, (64, -150, 362), (42, 45, 38)), 20)
+    d = smin(d, ellipsoid(p, (76, -162, 366), (28, 29, 25)), 20)
+    # Behind the locks the head fills in, so they lie on it and never overhang.
+    d = smin(d, ellipsoid(p, (92, -112, 370), (28, 32, 30)), 18)
+    d = smin(d, ellipsoid(p, (109, -106, 385), (12, 16, 16)), 14)
+    # A soft temple fills the hollow between the brow and the top lock.
+    d = smin(d, ellipsoid(p, (76, -148, 408), (22, 22, 17)), 16)
+    # A soft slope under the eye carries the cheek forward to the muzzle.
+    d = smin(d, ellipsoid(p, (65, -183, 370), (21, 18, 13)), 16)
+    d = smin(d, capsule(p, (0, -126, 372), (0, -118, 300), 60, 57), 14)
+    # The jaw backs the lowest lock and stops short of its tip.
+    d = smin(d, ellipsoid(p, (70, -158, 338), (22, 26, 16)), 14)
+    d = smin(d, ellipsoid(p, (56, -176, 353), (27, 29, 25)), 20)
+    # A deep round chin under two full whisker pads.
+    d = smin(d, ellipsoid(p, (0, -203, 337), (53, 41, 26)), 13)
+    d = smin(d, ellipsoid(p, (0, -222, 329), (32, 24, 17)), 12)
+    pads = ellipsoid(p, (15, -227, 354), (23, 32, 19.5))
+    pads = smin(pads, ellipsoid(p, (28.5, -205, 355.5), (22.5, 21, 18.5)), 12)
+    # The cheek stays full above the corners, so the smile turns up and not back.
+    pads = smin(pads, ellipsoid(p, (45, -187, 362), (20, 20, 17)), 14)
+    d = smin(d, pads, 8)
+    # A soft collar laps over each foot of the ear rim.
+    d = smin(d, ellipsoid(p, (52, -130, 474), (17, 17, 11)), 16)
+    d = smin(d, ellipsoid(p, (98, -102, 399), (14, 17, 17)), 14)
     # The mane fills out the back of the skull.
-    return smin(d, ellipsoid(p, (0, -98, 398), (80, 51, 62)), 18)
+    return smin(d, ellipsoid(p, (0, -101, 388), (86, 49, 64)), 18)
 
 
 def _ridge(p, d):
     """The brow ridge rises above each eye and falls toward the temple."""
     line = _brow_path()
     ridge = np.full(d.shape, 1e3)
-    size = 9 - 5 * np.abs(np.linspace(-1, 1, len(line))) ** 2
+    size = 9 - 4 * np.abs(np.linspace(-1, 1, len(line))) ** 2
     for a, b, ra, rb in zip(line, line[1:], size, size[1:]):
         ridge = np.minimum(ridge, capsule(p, a, b, ra, rb))
-    return smin(d, ridge, 9)
+    return smin(d, ridge, 16)
 
 
 @lru_cache(1)
@@ -299,7 +322,7 @@ def _brow_path():
     line = np.column_stack((path[:, 0], y, path[:, 1]))
     # Both ends sink so the ridge melts into the forehead.
     t = np.linspace(-1, 1, 11)
-    sink = 5.5 + np.where(t > 0, 11, 6) * np.abs(t) ** 2.5
+    sink = 8.5 + np.where(t > 0, 9, 6) * np.abs(t) ** 2.5
     return line - slope(_form, line) * sink[:, None]
 
 
@@ -315,8 +338,17 @@ def _depth(field, x, z, start=-330.0, way=-1):
 @lru_cache(1)
 def _smile_path():
     """The mouth line laid on the skin."""
-    line = spline(SMILE, 26)
-    return np.column_stack((line[:, 0], _depth(bare_field, *line.T), line[:, 1]))
+    line = spline(SMILE, 90)
+    y = even(_depth(bare_field, *line.T), 60)
+    return np.column_stack((line[:, 0], y, line[:, 1]))
+
+
+def even(v, passes):
+    """Smooth values along a line that meets its mirror image at the start."""
+    for _ in range(passes):
+        v = np.concatenate([v[1:2], v, 2 * v[-1:] - v[-2:-1]])
+        v = (v[:-2] + 2 * v[1:-1] + v[2:]) / 4
+    return v
 
 
 def _smile_distance(p):
@@ -324,7 +356,16 @@ def _smile_distance(p):
     line = _smile_path()
     along = np.gradient(line, axis=0)
     up = normalize(np.cross(slope(bare_field, line), along))
-    return _track(p, line, up * np.sign(up[:, 2:]))
+    up = normalize(even(up * np.sign(up[:, 2:]), 60))
+    # Average over the nearest stretch, so no facet of the line shows in the skin.
+    total, weight = np.zeros(len(p)), np.zeros(len(p))
+    near = np.min([np.sum((p - q) ** 2, axis=1) for q in line], axis=0) ** 0.5
+    for q, n in zip(line, up):
+        v = p - q
+        w = np.exp((near - np.sqrt(np.einsum("ij,ij->i", v, v))) / 1.2)
+        total += w * (v @ n)
+        weight += w
+    return total / weight
 
 
 def _mouth(p, d):
@@ -333,33 +374,42 @@ def _mouth(p, d):
     if not mask.any():
         return d
     q, d = p[mask], d.copy()
-    gap = _smile_distance(q)
+    # Rounding the fold at the center keeps the bow of the lip from creasing.
+    gap = _smile_distance(np.column_stack((np.hypot(q[:, 0], 2.0), q[:, 1:])))
     fade = soft(51.5, 36, q[:, 0]) * soft(-170, -190, q[:, 1])
-    lip = soft(-18, -3, gap) * soft(3.4, -2.6, gap) * fade
-    crease = np.exp(-((gap / 2.6) ** 2)) * soft(57, 48, q[:, 0])
+    lip = soft(-18, -3, gap) * soft(9.5, -4, gap) * fade
+    # The line fades out along its own way, so nothing nicks the cheek past it.
+    line = _smile_path()
+    past = (q - line[-1]) @ normalize(line[-1:] - line[-7:-6])[0]
+    crease = np.exp(-((gap / 3.2) ** 2)) * soft(1, -12, past)
     crease *= soft(-170, -190, q[:, 1])
-    philtrum = np.exp(-((q[:, 0] / 2.6) ** 2)) * soft(341, 344, q[:, 2])
+    philtrum = np.exp(-((q[:, 0] / 3.2) ** 2)) * soft(341.5, 348, q[:, 2])
     philtrum *= soft(362, 356, q[:, 2]) * soft(-225, -240, q[:, 1])
     # A dimple where the line turns up into the cheek.
-    dimple = np.exp(-(np.sum((q - _smile_path()[-1]) ** 2, axis=1) / 40))
-    d[mask] += 2.0 * lip + 1.5 * crease + 1.4 * philtrum + 1.8 * dimple
+    dimple = np.exp(-(np.sum((q - line[-1]) ** 2, axis=1) / 90))
+    d[mask] += 2.0 * lip + 1.5 * crease + 1.1 * philtrum + 0.5 * dimple
     return d
 
 
 def _eyes(p, d):
     """Wrap the lids over each ball, then open them."""
-    mask = near(p, (-1, -260, 340), (112, -110, 462))
+    mask = near(p, (-1, -260, 340), (140, -90, 470))
     if not mask.any():
         return d
     q, d = p[mask], d.copy()
     r, s, e = eye_angles(q)
-    face = smin(d[mask], r - (EYE_RADIUS + 4.4), 8)
     past = past_lids(q)
+    # Past the outer corner the cheek and temple rise from the lids in a soft ramp,
+    # so the opening never cuts a pit into them.
+    far = np.maximum(past - 3, 0)
+    ramp = EYE_RADIUS + 4 + 0.8 * far + 0.3 * far**2 + 90 * soft(0.75, 0.15, s)
+    face = smax(d[mask], r - ramp, 7)
+    face = smin(face, r - (EYE_RADIUS + 4.4), 8)
     # The dark rim lies over this edge, so it stops short under it.
     gap = past - np.maximum(rim_width(s, e) - 1.6, 0.6)
     # A soft fold follows the upper lid just above its dark margin.
     fold = past - 11.5
-    face = face + 0.9 * np.exp(-((fold / 2.0) ** 2)) * soft(1.0, 0.6, s) * soft(
+    face = face + 0.9 * np.exp(-((fold / 2.0) ** 2)) * soft(0.75, 0.2, s) * soft(
         -0.9, -0.3, s
     ) * soft(0, 0.25, e)
     # Leave the back of the socket solid.
@@ -377,8 +427,7 @@ def head_field(p):
     p = p.reshape(-1, 3) * [1, 1, 1]
     p[:, 0] = np.abs(p[:, 0])
     d = _ridge(p, _form(p))
-    for lock in paired_locks():
-        d = lock.join(p, d)
+    d = join(p, d, paired_locks(), 14, 9, 7)
     d = _mouth(p, d)
     return _eyes(p, d).reshape(shape)
 
@@ -428,73 +477,127 @@ def relax(points, faces, field=head_field, steps=4):
 
 
 # Locks. Each is a fat curved mass, sculpted into the skin so its root melts away
-# and only its rounded tip stands clear. Rows are a path, half width, half
-# thickness and how the tip curls off the coat.
+# and only its rounded tip stands clear. Rows are a path, half width and half
+# thickness.
 
 CHEEKS = (
     (
         (
-            (74, -178, 393),
-            (97, -153, 402),
-            (115, -124, 400),
-            (125, -100, 387),
-            (128, -80, 366),
+            (70, -192, 381),
+            (96, -170, 392),
+            (116, -140, 395),
+            (129, -108, 385),
+            (137, -77, 365),
         ),
-        15,
+        21,
         14,
     ),
     (
         (
-            (66, -190, 373),
-            (92, -167, 378),
-            (108, -142, 370),
-            (115, -120, 353),
-            (108, -107, 332),
+            (61, -204, 362),
+            (83, -191, 370),
+            (107, -165, 367),
+            (121, -137, 355),
+            (130, -107, 340),
         ),
-        17,
+        22,
         15,
     ),
     (
         (
-            (54, -196, 350),
-            (77, -182, 354),
-            (90, -164, 346),
-            (93, -148, 333),
-            (83, -138, 316),
+            (57, -204, 344),
+            (75, -196, 347),
+            (94, -178, 341),
+            (105, -155, 332),
+            (111, -129, 321),
         ),
-        17,
+        20,
         14,
     ),
 )
-# Seen from behind, lowest layer first. All of it streams out of one whorl.
-# (x, z), lift at the tip, half width, half thickness, melt at the tip.
+# Seen from behind as (x, z). All stream from one whorl left of the center line,
+# lowest layer first: a broad fall down each side, then a sweep across to her left.
+# Then the height of the crest over the skull midway and at the tip, half width
+# and half thickness.
 CROWN = (
-    (((-46, 432), (-52, 404), (-38, 374), (-10, 350), (20, 334)), 14, 24, 12, 7),
-    (((44, 424), (63, 396), (71, 370), (68, 345)), 3, 20, 11, 10),
-    (((-32, 484), (-64, 456), (-82, 420), (-84, 384), (-74, 348)), 11, 24, 11, 5),
-    (((26, 478), (54, 456), (74, 430), (84, 402)), 2, 19, 10, 10),
+    (((0, 489), (48, 470), (82, 434), (92, 394), (84, 354)), 11, 9, 27, 14),
+    (((-10, 489), (-50, 468), (-83, 432), (-93, 392), (-86, 352)), 11, 9, 27, 14),
+    (((2, 486), (30, 454), (51, 416), (56, 378), (44, 340)), 13, 15, 26, 15),
+    (((-8, 484), (-20, 450), (-26, 412), (-22, 376), (-10, 342)), 14, 14, 29, 16),
+    (((-10, 486), (-38, 458), (-58, 424), (-62, 392), (-50, 362)), 17, 22, 27, 16),
     (
-        ((-20, 488), (-37, 460), (-28, 424), (8, 397), (46, 381), (80, 360)),
+        ((-8, 487), (-26, 464), (-24, 434), (2, 406), (36, 386), (68, 362)),
+        20,
+        22,
+        26,
         17,
-        24,
-        12,
-        5,
     ),
-    (((2, 492), (20, 470), (40, 440), (58, 408)), 12, 18, 10, 6),
-    (((10, 494), (40, 486), (72, 464)), 5, 14, 8, 5),
-    (((-12, 491), (-24, 474), (-15, 455), (10, 436)), 9, 14, 9, 8),
+    (((-10, 487), (-36, 466), (-48, 440), (-42, 414), (-26, 394)), 21, 28, 25, 17),
+    (((1, 489), (0, 466), (13, 440), (33, 419), (57, 400)), 25, 25, 24, 17),
+    (((-4, 489), (25, 480), (53, 463), (76, 440)), 19, 15, 22, 14),
 )
-TUFTS = (
-    # Two small tufts on top, seen from the front.
-    (((34, -98, 480), (18, -112, 491), (-2, -124, 497), (-23, -134, 501)), 15, 8),
-    (((0, -92, 480), (18, -108, 489), (36, -121, 492), (53, -131, 488)), 14, 8),
+# Over the top, as (x, y, z) near the skull: shallow locks that run down onto the
+# forehead and melt there, then one tuft that lifts back to her right.
+BROWLOCKS = (
+    (
+        ((-3, -128, 497), (-32, -146, 492), (-47, -168, 478), (-52, -188, 458)),
+        5,
+        0,
+        17,
+        10,
+    ),
+    (
+        ((-1, -128, 497), (30, -144, 492), (44, -168, 478), (48, -190, 458)),
+        5,
+        0,
+        17,
+        10,
+    ),
+    (
+        ((-1, -128, 497), (11, -152, 494), (17, -180, 478), (15, -206, 455)),
+        6,
+        0,
+        16,
+        10,
+    ),
+    (
+        ((-3, -128, 497), (-12, -152, 494), (-20, -180, 478), (-20, -206, 455)),
+        6.5,
+        0,
+        16,
+        10,
+    ),
 )
+TUFT = (
+    (
+        (17, -146, 481),
+        (6, -149, 489),
+        (-7, -146, 497),
+        (-21, -138, 502),
+        (-34, -129, 502),
+    ),
+    13,
+    8,
+)
+
+
+def taper(t, root):
+    """Share of a lock's full size: it swells, then narrows steadily."""
+    body = root + (1 - root) * soft(-0.05, 0.42, t)
+    return body * (1 - np.clip((t - 0.42) / 0.58, 0, 1) ** 3)
 
 
 class Lock:
-    """Distance to one tapered mass along a curve, oval across it."""
+    """Distance to one leaf-shaped mass along a curve, oval across it.
 
-    def __init__(self, path, face, width, thick, blend=9, crisp=1.6, rows=22):
+    It ends in a round point `TIP` in radius that the sides meet smoothly.
+    `root` is the size of the start, as a share of the full width.
+    """
+
+    TIP = 5.5
+
+    def __init__(self, path, face, width, thick, root=0.5):
+        rows = 28
         self.line = spline(path, rows)
         t = np.linspace(0, 1, rows)
         self.along = normalize(np.gradient(self.line, axis=0))
@@ -502,63 +605,79 @@ class Lock:
         face = face - np.sum(face * self.along, axis=1, keepdims=True) * self.along
         self.face = normalize(face)
         self.across = np.cross(self.along, self.face)
-        # Broad to past the middle, then a quick round taper to a blunt tip.
-        body = np.sqrt(np.clip(1 - np.clip((t - 0.45) / 0.55, 0, 1) ** 2.3, 0, 1))
-        self.wide = np.maximum(width * (0.8 + 0.2 * soft(0, 0.4, t)) * body, 3.4)
-        self.thick = np.maximum(thick * body**0.85, 3.0)
-        self.cap = np.maximum(thick * body, 1.4)  # Reach past the end, kept short.
-        self.blend, self.crisp = blend, crisp
-        reach = max(width, thick) + blend + 6
+        self.wide = self.TIP + (width - self.TIP) * taper(t, root)
+        self.thick = self.TIP + (thick - self.TIP) * taper(t, root)
+        self.step = np.linalg.norm(self.line[1] - self.line[0])
+        reach = max(width, thick) + 24
         self.low, self.high = self.line.min(0) - reach, self.line.max(0) + reach
 
     def __call__(self, p):
         """Distance, and how far along the lock each point lies."""
         best = np.full(len(p), np.inf)
         at = np.zeros(len(p))
+        last = len(self.line) - 1
         for i, (a, b) in enumerate(zip(self.line, self.line[1:])):
             d = b - a
-            t = np.clip((p - a) @ d / (d @ d), 0, 1)
+            free = (p - a) @ d / (d @ d)
+            t = np.clip(free, 0, 1)
             v = p - a - t[:, None] * d
             far = np.einsum("ij,ij->i", v, v)
             closer = far < best
             best = np.where(closer, far, best)
-            at = np.where(closer, i + t, at)
-        i = np.minimum(at.astype(int), len(self.line) - 2)
-        f = (at - i)[:, None]
+            # Keep how far a point lies past the tip.
+            at = np.where(closer, i + (np.maximum(free, 0) if i == last - 1 else t), at)
 
-        def here(rows):
+        def here(rows, at):
+            i = np.minimum(at.astype(int), last - 1)
+            f = np.clip(at - i, 0, 1)[:, None]
             return rows[i] * (1 - f) + rows[i + 1] * f
 
-        v = p - here(self.line)
-        size = here(np.column_stack((self.wide, self.thick, self.cap)))
-        q = np.stack(
-            [
-                np.einsum("ij,ij->i", v, here(k))
-                for k in (self.across, self.face, self.along)
-            ],
-            -1,
-        )
+        sizes = np.column_stack((self.wide, self.thick))
+        frame = np.concatenate((self.across, self.face, self.along), 1)
+
+        def section(at):
+            """Offsets from the curve in the lock's own axes, and its size there."""
+            v = p - here(self.line, at)
+            axes = here(frame, at).reshape(-1, 3, 3)
+            q = np.einsum("ij,ikj->ik", v, axes)
+            size = here(sizes, at)
+            flat = np.linalg.norm(q[:, :2], axis=1)
+            k = np.linalg.norm(q[:, :2] / size, axis=1)
+            round_ = np.where(k > 1e-4, flat / np.maximum(k, 1e-4), size[:, 1])
+            return q, size, round_, flat
+
+        # The sides slope, so a point belongs to a slice a little further back.
+        q, _, round_, flat = section(at)
+        share = np.clip((q[:, 0] / np.maximum(flat, 1e-6)) ** 2, 0, 1)
+        fall = here(np.gradient(sizes, axis=0) / self.step, np.minimum(at, last))
+        fall = fall[:, 0] * share + fall[:, 1] * (1 - share)
+        at = np.clip(at + flat * np.minimum(fall, 0) / self.step, 0, last)
+        q, size, round_, _ = section(at)
+        size = np.column_stack((size, round_))
         k0 = np.linalg.norm(q / size, axis=1)
         k1 = np.linalg.norm(q / size**2, axis=1)
         d = np.where(k0 < 1e-3, -size[:, 1], k0 * (k0 - 1) / np.maximum(k1, 1e-6))
-        t = at / (len(self.line) - 1)
-        # Two shallow grooves part the outer face into strands.
-        groove = np.cos(q[:, 0] / size[:, 0] * 4.6 + 1.2 * t)
-        d = d + 0.7 * groove * soft(0.15, 0.5, t) * soft(
-            -0.2, 0.4, q[:, 1] / size[:, 1]
-        )
-        return 0.92 * d, t
+        return d, at / last
 
-    def join(self, p, d):
-        """Melt the root into `d` and leave the tip crisp."""
-        mask = near(p, self.low, self.high)
-        if not mask.any():
-            return d
-        gap, t = self(p[mask])
-        d = d.copy()
-        k = self.blend + (self.crisp - self.blend) * soft(0.05, 0.42, t)
-        d[mask] = smin(d[mask], gap, k)
-        return d
+
+def join(p, d, locks, root, body, crisp):
+    """Union locks with a skin distance.
+
+    They meet each other with a `crisp` blend. Each melts into the skin over
+    `root` units where it starts and `body` units further along.
+    """
+    hair = np.full(len(p), 1e3)
+    blend, weight = np.zeros(len(p)), np.full(len(p), 1e-12)
+    for lock in locks:
+        where = np.flatnonzero(near(p, lock.low, lock.high))
+        if not len(where):
+            continue
+        gap, t = lock(p[where])
+        hair[where] = smin(hair[where], gap, crisp)
+        w = np.exp(-np.clip(gap, -40, 60) / 4)
+        blend[where] += w * (root + (body - root) * soft(0.0, 0.4, t))
+        weight[where] += w
+    return smin(d, hair, np.maximum(blend / weight, body))
 
 
 @lru_cache(1)
@@ -568,7 +687,10 @@ def paired_locks():
     for path, width, thick in reversed(CHEEKS):
         # Turned partly forward, so they read broad from the front and the side.
         path = np.array(path, float)
-        face = normalize(slope(bare_field, path) + [0.25, -0.45, 0.1])
+        n = slope(bare_field, path)
+        # The root starts deep, so the lock rises out of the face without an edge.
+        path -= n * np.array([7, 2.5, 0, 0, 0])[:, None]
+        face = normalize(n + [0.25, -0.35, 0.4])
         made.append(Lock(path, face, width, thick))
     return made
 
@@ -577,19 +699,27 @@ def paired_locks():
 def crown_locks():
     """The swept crown. These are the only forms that differ side to side."""
     made = []
-    t = np.linspace(0, 1, 20)[:, None]
-    for path, lift, width, thick, melt in CROWN:
-        path = np.array(path, float)
+    t = np.linspace(0, 1, 20)
+
+    def lay(guide, middle, tip, width, thick):
+        """Rest a lock on the skull with its crest at the given heights."""
+        seat, n = land(guide)
+        crest = middle * soft(-0.15, 0.4, t) + (tip - middle) * t**3
+        deep = Lock.TIP + (thick - Lock.TIP) * taper(t, 0.5)
+        made.append(Lock(seat + n * (crest - deep)[:, None], n, width, thick))
+
+    for path, *shape in CROWN:
         guide = spline(path, 20)
-        seat = np.column_stack(
-            (guide[:, 0], _depth(bare_field, *guide.T, 60.0, 1), guide[:, 1])
-        )
-        n = slope(bare_field, seat)
-        rise = lift * t**1.4 - 0.55 * thick
-        made.append(Lock(seat + n * rise, n, width, thick, 8, melt))
-    for path, width, thick in TUFTS:
-        face = np.tile([0.0, -0.4, 0.92], (len(path), 1))
-        made.append(Lock(path, face, width, thick, 12, 4.0))
+        # Against the nape, or resting over the top of the head.
+        back = _depth(bare_field, guide[:, 0], np.minimum(guide[:, 1], 470), 60.0, 1)
+        back -= 1.7 * np.maximum(guide[:, 1] - 470, 0)
+        lay(np.column_stack((guide[:, 0], back, guide[:, 1])), *shape)
+    for path, *shape in BROWLOCKS:
+        lay(spline(path, 20), *shape)
+    path, width, thick = TUFT
+    made.append(
+        Lock(path, np.tile([0.0, -0.4, 0.92], (len(path), 1)), width, thick, 0.35)
+    )
     return made
 
 
@@ -598,9 +728,7 @@ def crown(p, d):
     p = np.asarray(p, float)
     shape = np.shape(d)
     p, d = p.reshape(-1, 3), np.array(d, float).reshape(-1)
-    for lock in crown_locks():
-        d = lock.join(p, d)
-    return d.reshape(shape)
+    return join(p, d, crown_locks(), 18, 9, 8).reshape(shape)
 
 
 def lock_flow(p):
@@ -728,7 +856,7 @@ def grid_uv(rows, columns):
 def ear_space(uv, w=0.0):
     """(across, height) in the plane of the opening to units."""
     uv = np.asarray(uv, float)
-    curl = 5.0 * ((uv[..., 0] + 4) / 70) ** 2
+    curl = 8.0 * ((uv[..., 0] + 4) / 70) ** 2
     return (
         EAR_ORIGIN
         + uv[..., :1] * EAR_ACROSS
@@ -740,6 +868,8 @@ def ear_space(uv, w=0.0):
 def ears(group, mats):
     n = 140
     edge = spline(EAR_EDGE, n, loop=True)
+    for _ in range(40):  # Round off the corners between the measured points.
+        edge = (np.roll(edge, 1, 0) + 2 * edge + np.roll(edge, -1, 0)) / 4
     step = normalize(np.roll(edge, -1, 0) - np.roll(edge, 1, 0))
     line = edge - RIM * np.column_stack((-step[:, 1], step[:, 0])) * np.sign(
         np.cross(edge[1] - edge[0], edge[n // 2] - edge[0])
@@ -764,7 +894,7 @@ def ears(group, mats):
     shell = np.concatenate(rings)
     rows = len(rings)
     tone = np.repeat(np.r_[np.ones(len(cup)), np.zeros(len(back))], n)
-    shade = mix(linear("2a2a44"), linear("15162a"), tone)
+    shade = mix(linear("2a2a44"), linear("16182b"), tone)
     height = (shell[:, 2] - 384) / 151
     uv = np.column_stack(
         (
@@ -778,13 +908,18 @@ def ears(group, mats):
     along = normalize(np.gradient(track, axis=0))
     out = normalize(np.cross(along, EAR_NORMAL))
     up = np.cross(out, along)
+    # Toward each foot it narrows to a soft point before it dips under the skin.
+    bare = np.flatnonzero(bare_field(track) > 0)
+    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(track, axis=0), axis=1))]
+    left = np.minimum(far - far[bare[0]], far[bare[-1]] - far)
+    size = (0.5 + 0.5 * soft(-3, 24, left))[:, None, None]
     m = 28
     a = np.arange(m) * 2 * pi / m
     c, s = [np.sign(f) * np.abs(f) ** 0.88 for f in (np.cos(a), np.sin(a))]
     rim = (
         track[:, None]
-        + RIM * c[None, :, None] * out[:, None]
-        + 5.2 * s[None, :, None] * up[:, None]
+        + size * RIM * c[None, :, None] * out[:, None]
+        + size * 5.2 * s[None, :, None] * up[:, None]
     ).reshape(-1, 3)
     for sign, side in SIDES:
         flip = np.array([sign, 1, 1])
@@ -834,14 +969,16 @@ def brows(group, mat):
     normal = normalize(normal)
     along = normalize(np.gradient(line, axis=0))
     across = np.cross(along, normal)
-    size = (0.7 + 0.3 * soft(0, 0.45, t)) * np.clip(1 - t**4, 0, 1) ** 0.8
+    size = (0.62 + 0.38 * soft(0, 0.4, t)) * (1 - 0.97 * soft(0.4, 1.02, t))
     round_end = np.clip(1 - np.clip(1 - t / 0.07, 0, 1) ** 2, 0, 1) ** 0.5
     size = np.maximum(size * round_end, 0.03)
     a = np.arange(m) * 2 * pi / m
+    # A flat pad with soft shoulders. It breaks no outline where it turns away.
+    wide, high = [np.sign(f) * np.abs(f) ** 0.8 for f in (np.cos(a), np.sin(a))]
     points = (
         line[:, None]
-        + across[:, None] * (4.9 * size[:, None] * np.cos(a)[None])[..., None]
-        + normal[:, None] * (2.6 * size[:, None] * np.sin(a)[None] + 0.4)[..., None]
+        + across[:, None] * (5.4 * size[:, None] * wide[None])[..., None]
+        + normal[:, None] * (2.4 * size[:, None] * (high[None] - 0.4))[..., None]
     ).reshape(-1, 3)
     return [
         mesh(
@@ -875,13 +1012,13 @@ def iris_paint():
     hue = mix(hue, rgb("dc9c14"), 0.5 * soft(0.10, 0.0, abs(r - 0.78 + ragged)))
     hue = hue * (1 + 0.06 * fiber * soft(0.5, 0.66, r))[..., None]
     # Light pools at the bottom of the iris, opposite the brow.
-    hue = hue * (0.98 - 0.34 * np.clip(y, -1, 1))[..., None]
+    hue = hue * (0.95 - 0.46 * np.clip(y, -1, 1))[..., None]
     hue = mix(hue, rgb("1c0d06"), soft(0.88, 1.0, r + 0.4 * ragged))
     pupil = np.hypot(x, y / 1.05)
     dark = mix(
-        rgb("060405"), rgb("2c1406"), soft(0.1, -0.62, y) * soft(0.2, 0.6, pupil)
+        rgb("080506"), rgb("3a1c0a"), soft(0.1, -0.62, y) * soft(0.2, 0.6, pupil)
     )
-    hue = mix(dark, hue, soft(0.645, 0.675, pupil + 0.2 * ragged))
+    hue = mix(dark, hue, soft(0.515, 0.545, pupil + 0.2 * ragged))
     return packed_image("Luna iris", np.clip(hue, 0, 1))
 
 
@@ -926,7 +1063,7 @@ def eyes(group, mats):
     ball = white - EYE_CENTER
     off = np.arccos(np.clip(normalize(ball) @ axis, -1, 1)) * EYE_RADIUS
     start = limbus * EYE_RADIUS
-    shade = mix(linear("54382c"), linear("eee0d0"), soft(start - 0.3, start + 2.6, off))
+    shade = mix(linear("54382c"), linear("f2ddd1"), soft(start - 0.3, start + 2.6, off))
     _, s, _ = eye_angles(white)
     shade = mix(shade, linear("d9a18f"), 0.22 * soft(0.72, 1.1, np.abs(s)))
     cups = np.concatenate(
@@ -958,11 +1095,11 @@ def eyes(group, mats):
     away = np.linspace(54, 5, 16)
     profile = (
         *((1.1, far) for far in away),
-        (0.8, 1.4),
-        (1.0, 0.7),
-        (1.7, 0.5),
-        (2.4, 1.0),
-        (2.8, 2.5),
+        (0.8, 1.0),
+        (1.0, 0.1),
+        (1.7, -0.25),
+        (2.4, 0.2),
+        (2.8, 1.8),
         *((2.8 - 0.4 * soft(14, 24, far), far) for far in away[::-1]),
     )
     lids = {}
@@ -978,7 +1115,7 @@ def eyes(group, mats):
         reach = np.repeat([soft(2, 5, far) for _, far in profile], len(cols))
         lids[name] = (
             np.concatenate(points),
-            mix(linear("0b0a11"), linear("2e2e4a"), reach),
+            mix(linear("0b0a11"), tone(np.concatenate(points)), reach),
         )
     rim, rim_faces = lid_rim(axis)
     s = np.linspace(-0.94, 0.95, 60)
@@ -1026,14 +1163,14 @@ def eyes(group, mats):
                 pivot=center,
             )
         )
-        for name, (points, tone) in lids.items():
+        for name, (points, tint) in lids.items():
             obj = mesh(
                 f"{name}.{side}",
                 points * flip,
                 lid_faces(len(profile), len(cols)),
                 mats["lid"],
                 group,
-                tone,
+                tint,
                 center=center,
                 pivot=center,
             )
@@ -1066,6 +1203,7 @@ def eyes(group, mats):
 def over_cornea(points, k, axis):
     """Points `k` above the ball, lifted where the cornea bulges higher."""
     ray = normalize(points - EYE_CENTER)
+    k = np.broadcast_to(k, len(ray))
     clear = dome(np.arccos(np.clip(ray @ axis, -1, 1))) + 0.35 + 0.15 * k
     return EYE_CENTER + ray * np.maximum(EYE_RADIUS + k, clear)[:, None]
 
@@ -1118,11 +1256,13 @@ def lid_rim(axis):
         (3.0, 1, 0.3),
         (1.4, 0.8, 0),
     )
+    # Below, only its thin dark margin shows. The rest lies under the skin.
+    low = 0.58 + 0.42 * soft(1.6, 4.5, width)
     rings = []
     for k, share, off in section:
         a = (share * width + off) / EYE_RADIUS
         ray = normalize(loop * np.cos(a)[:, None] + out * np.sin(a)[:, None])
-        rings.append(over_cornea(EYE_CENTER + ray, k, axis))
+        rings.append(over_cornea(EYE_CENTER + ray, k * low, axis))
     m = len(section)
     points = np.stack(rings, axis=1).reshape(-1, 3)
     i, j = np.meshgrid(np.arange(n), np.arange(m), indexing="ij")
@@ -1133,20 +1273,27 @@ def lid_rim(axis):
 
 def catchlight(group, mat, axis):
     """A soft round glint lying in the wet surface, above and outside the pupil."""
-    n, rings = 40, 9
-    aim = normalize(axis[None] + [[0.17, 0, 0.25]])[0]
-    right = normalize(np.cross([0, 0, 1.0], aim)[None])[0]
-    up = np.cross(aim, right)
+    n, rings = 40, 13
     a = np.arange(n) * 2 * pi / n
-    around = np.cos(a)[:, None] * right + np.sin(a)[:, None] * up
-    points, glow = [], []
-    for lift in (0.10, 0.05):
-        ks = np.linspace(0.02, 1, rings)
-        for k in ks if lift > 0.07 else ks[::-1]:
-            ray = normalize(aim + around * 3.2 * k / EYE_RADIUS)
-            far = dome(np.arccos(np.clip(ray @ axis, -1, 1))) + lift
-            points.append(EYE_CENTER + ray * far[:, None])
-            glow.append(np.full(n, soft(1.0, 0.62, k)))
+    points, glow, faces = [], [], []
+    # A second, much fainter glint answers it from low on the other side.
+    for spot, radius, bright in (
+        ([0.2, 0, 0.25], 3.9, 1.0),
+        ([-0.2, 0, -0.24], 1.9, 0.15),
+    ):
+        aim = normalize(axis[None] + [spot])[0]
+        right = normalize(np.cross([0, 0, 1.0], aim)[None])[0]
+        up = np.cross(aim, right)
+        around = np.cos(a)[:, None] * right + np.sin(a)[:, None] * up
+        first = len(points) * n
+        faces += [tuple(i + first for i in f) for f in closed(2 * rings, n)]
+        for lift in (0.10, 0.05):
+            ks = np.linspace(0.02, 1, rings)
+            for k in ks if lift > 0.07 else ks[::-1]:
+                ray = normalize(aim + around * radius * k / EYE_RADIUS)
+                far = dome(np.arccos(np.clip(ray @ axis, -1, 1))) + lift
+                points.append(EYE_CENTER + ray * far[:, None])
+                glow.append(np.full(n, bright * soft(1.0, 0.3, k)))
     points, glow = np.concatenate(points), np.concatenate(glow)
     rgba = np.column_stack((np.ones((len(glow), 3)), glow)).astype(np.float32)
     made = []
@@ -1155,7 +1302,7 @@ def catchlight(group, mat, axis):
         obj = mesh(
             f"Catchlight.{side}",
             points * flip,
-            closed(2 * rings, n),
+            faces,
             mat,
             group,
             rgba[:, :3],
@@ -1187,21 +1334,30 @@ def close_lids(points, amount, upper=True):
     """Slide lid points toward a blink. `amount` 1 meets the other lid.
 
     Takes points on her left side. The margin travels all the way and the top of
-    the lid stays in the socket, so the lid stretches over the ball. It also
-    swells a little to clear the bulge of the cornea. Hide the catchlight once
+    the lid stays in the socket, so the lid stretches over the ball. It rides
+    over the bulge of the cornea at its own height. Hide the catchlight once
     the lid passes it.
     """
+    axis = gaze_axis()
+
+    def bulge(q, slack=0.0):
+        ray = normalize(q - EYE_CENTER)
+        return dome(np.maximum(np.arccos(np.clip(ray @ axis, -1, 1)) - slack, 0))
+
     r, s, e = eye_angles(points)
     top, low = lid_edge(s), lid_edge(s, False)
-    meet = low + 0.12 * (top - low)
+    meet = low + 0.06 * (top - low)
     edge = top if upper else low
-    follow = np.clip((LID_END - np.abs(e)) / (LID_END - np.abs(edge)), 0, 1)
+    # The margin and its rim travel whole. The lid behind them stretches.
+    follow = np.clip((LID_END - np.abs(e)) / (LID_END - 0.2 - np.abs(edge)), 0, 1)
     travel = np.where(np.abs(s) < 1, meet - edge, 0) * follow
-    middle = np.clip(1 - s**2, 0, 1) * follow * (r > EYE_RADIUS + 1.5)
-    return eye_points(s, e + amount * travel, r + 1.6 * amount * middle)
+    moved = eye_points(s, e + amount * travel, np.ones_like(r))
+    # Keep each point's height over the eye, with room for a small turn of gaze.
+    height = r - bulge(points)
+    return eye_points(s, e + amount * travel, bulge(moved, 0.12 * amount) + height)
 
 
-# Nose, mouth and whiskers
+# Nose and mouth
 
 
 NOSTRIL = ((9.4, 357.6), (11.6, 359.8), (14.2, 361.0), (17.0, 360.8))
@@ -1210,9 +1366,9 @@ NOSTRIL = ((9.4, 357.6), (11.6, 359.8), (14.2, 361.0), (17.0, 360.8))
 def _leather(p):
     """A small soft heart: two rounded wings that meet in a blunt lower tip."""
     p = np.stack((np.abs(p[..., 0]), p[..., 1], p[..., 2]), -1)
-    d = ellipsoid(p, (0, -253.5, 368.5), (18, 14.5, 7.8))
-    d = smin(d, ellipsoid(p, (14, -253, 367), (9, 12.5, 8.3)), 5)
-    d = smin(d, ellipsoid(p, (0, -254, 360), (8.6, 12.5, 9)), 7)
+    d = ellipsoid(p, (0, -251, 367), (19, 14, 8.8))
+    d = smin(d, ellipsoid(p, (13.5, -249, 365), (8.8, 12, 7.8)), 5)
+    d = smin(d, ellipsoid(p, (0, -251.5, 358.5), (8.8, 13.6, 9.5)), 7)
     # A shallow dip between the wings and a crease running into the lip.
     d = d + 0.8 * np.exp(-((p[..., 0] / 7) ** 2)) * soft(369, 375, p[..., 2])
     crease = np.exp(-((p[..., 0] / 1.7) ** 2)) * soft(362, 355, p[..., 2])
@@ -1247,10 +1403,17 @@ def nose_field(p):
 
 
 def nose(group, mat):
-    points, faces = extract(nose_field, (-27, -273, 346), (27, -232, 382), 0.65)
+    for step in (0.5, 0.71, 0.59, 0.75, 0.65):
+        try:
+            points, faces = extract(nose_field, (-27, -273, 344), (27, -230, 382), step)
+            break
+        except RuntimeError:  # This spacing folds a cell. Try the next.
+            continue
+    else:
+        raise RuntimeError("No watertight sampling for the nose")
     z = points[:, 2]
     hole = soft(0.7, -0.1, _slot_distance(points))
-    shade = mix(linear("26233a"), linear("3a3653"), soft(353, 372, z))
+    shade = mix(linear("1b192a"), linear("2c293f"), soft(353, 372, z))
     shade = mix(shade, linear("07060c"), hole)
     obj = mesh(
         "Nose",
@@ -1280,63 +1443,27 @@ def smile(group, mat):
     line = spline(SMILE, 40)
     line = np.concatenate([line[::-1] * [-1, 1], line[1:]])
     y = _depth(lambda p: _mouth(p, bare_field(p)), line[:, 0], line[:, 1])
+    # The crease is finer than the pen. Even it out without sinking the line.
+    for passes in (14, 4):
+        level = y.copy()
+        for _ in range(passes):
+            level[1:-1] = (level[:-2] + 2 * level[1:-1] + level[2:]) / 4
+        y = np.minimum(y, level) if passes > 4 else level
     t = np.abs(np.linspace(-1, 1, len(line)))
     size = 0.95 * np.sqrt(np.clip(1 - t**4, 0.01, 1))
-    a = sweep(np.column_stack((line[:, 0], y - 0.25, line[:, 1])), size)
-    z = np.linspace(342.5, 355, 12)
+    a = sweep(np.column_stack((line[:, 0], y - 0.5, line[:, 1])), size)
+    z = np.linspace(339.6, 354, 12)
     y = _depth(lambda p: _mouth(p, bare_field(p)), np.zeros(12), z)
     y = np.minimum(y, np.polyval(np.polyfit(z, y, 2), z))
-    b = sweep(np.column_stack((np.zeros(12), y - 1.0, z)), np.full(12, 0.9))
+    b = sweep(np.column_stack((np.zeros(12), y - 1.0, z)), np.full(12, 0.75))
     points = np.concatenate([a[0], b[0]])
     faces = a[1] + [tuple(i + len(a[0]) for i in f) for f in b[1]]
     return mesh("Smile", points, faces, mat, group)
 
 
-WHISKERS = (
-    # x, z, length, lift
-    (28, 363, 62, 0.34),
-    (35, 361, 70, 0.18),
-    (26, 357.5, 74, 0.11),
-    (33, 355.5, 78, 0.03),
-    (40, 357, 60, -0.02),
-    (29, 351, 70, -0.07),
-    (37, 350.5, 60, -0.15),
-)
-
-
-def whiskers(host, group, mat, dot):
-    rng = np.random.default_rng(23)
-    strands, radii, made = [], [], []
-    for i, (x, z, length, lift) in enumerate(WHISKERS):
-        x, z = x + rng.normal(0, 0.4), z + rng.normal(0, 0.3)
-        root = np.array([x, float(_depth(bare_field, x, z)) + 0.9, z])
-        t = np.linspace(0, 1, 11)[:, None]
-        out = normalize(np.array([[1, -0.5, lift + rng.normal(0, 0.015)]]))
-        bend = np.array([[0.0, 0.42, -0.32 + rng.normal(0, 0.02)]])
-        line = root + length * rng.uniform(0.82, 0.96) * (out * t + bend * t**2)
-        stem = root + np.array([[0, 0.5, 0], [0, -0.9, 0], [0, -1.2, 0]])
-        points, faces = sweep(stem, [0.7, 0.62, 0.2], 10)
-        for s, side in SIDES:
-            flip = np.array([s, 1, 1])
-            strands.append(line * flip)
-            radii.append(0.16 * (1 - 0.9 * t[:, 0] ** 1.2))
-            made.append(
-                mesh(f"Follicle {i + 1}.{side}", points * flip, faces, dot, group)
-            )
-    strands = np.array(strands)
-    attach(
-        host,
-        group,
-        mat,
-        strands,
-        np.array(radii),
-        np.tile(linear("54587c"), (len(strands), 1)),
-        np.full((len(strands), 2), 0.5),
-        np.tile([0.0, -1.0, 0.0], (len(strands), 1)),
-    )
-    hair = bpy.data.objects["Fur | Nose"]
-    hair.name = hair.data.name = "Whiskers"
-    return [*made, hair]
+# Whiskers are left out, as in the approved picture: against the dark cheek they
+# read as scratches. This is the middle of the pad they would grow from, for rigs.
+WHISKER_PAD = np.array([35.0, -224.0, 355.0])
 
 
 # Assembly
@@ -1354,13 +1481,13 @@ def cornea():
 def materials():
     mats = {
         "fur": surface("Velvet | ears", Roughness=0.85, Specular_IOR_Level=0.2),
-        "cup": surface("Midnight | inner ear", Roughness=0.8),
+        "cup": surface("Midnight | inner ear", Roughness=0.85, Specular_IOR_Level=0.15),
         "rim": surface(
             "Periwinkle | ear rim", "7d80d8", Roughness=0.62, Subsurface_Weight=0.12
         ),
         "brow": surface("Ink | brows", "15152a", Roughness=0.7),
         "ink": surface("Ink | lid rim", "0b0a11", Roughness=0.7),
-        "lid": surface("Velvet | lids", Roughness=0.8, Subsurface_Weight=0.04),
+        "lid": surface("Velvet | lids", Roughness=0.85, Specular_IOR_Level=0.2),
         "white": surface(
             "Porcelain | Luna sclera", Roughness=0.34, Subsurface_Weight=0.16, IOR=1.4
         ),
@@ -1375,14 +1502,11 @@ def materials():
             Subsurface_Weight=0.08,
         ),
         "mouth": surface("Ink | mouth line", "0f0d18", Roughness=0.6),
-        "dot": surface("Ink | follicles", "2a2840", Roughness=0.7),
-        "whisker": surface("Slate | whiskers", "5c6085", Roughness=0.5),
     }
     for key, scale in (
         ("rim", 0.005),
         ("white", 0.006),
         ("nose", 0.004),
-        ("lid", 0.003),
     ):
         mats[key].node_tree.nodes["Principled BSDF"].inputs[
             "Subsurface Scale"
@@ -1401,7 +1525,7 @@ def materials():
     tree = spark.node_tree
     glow = tree.nodes.new("ShaderNodeEmission")
     glow.inputs["Color"].default_value = (1, 0.95, 0.88, 1)
-    glow.inputs["Strength"].default_value = 3.0
+    glow.inputs["Strength"].default_value = 1.3
     edge = tree.nodes.new("ShaderNodeAttribute")
     edge.attribute_name = "Shade"
     blend = tree.nodes.new("ShaderNodeMixShader")
@@ -1421,9 +1545,7 @@ def parts(group_face, group_eyes):
     mats = materials()
     made = ears(face, mats) + brows(face, mats["brow"])
     made += eyes(eye, mats)
-    snout = nose(face, mats["nose"])
-    made += [snout, smile(face, mats["mouth"])]
-    made += whiskers(snout, face, mats["whisker"], mats["dot"])
+    made += [nose(face, mats["nose"]), smile(face, mats["mouth"])]
     return made
 
 
@@ -1431,9 +1553,9 @@ def tone(p):
     """Suggested linear skin color: blue-black with a paler muzzle."""
     p = np.asarray(p, float)
     x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]
-    pale = soft(1.35, 0.75, np.hypot(x / 52, (z - 338) / 30)) * soft(-185, -215, y)
+    pale = soft(1.65, 0.6, np.hypot(x / 52, (z - 338) / 30)) * soft(-185, -215, y)
     pale *= soft(376, 362, z + 0.1 * x)
-    color = mix(linear("2a2a44"), linear("46425f"), pale)
+    color = mix(linear("2a2a44"), linear("4a4c67"), pale)
     _, s, e = eye_angles(np.stack((x, y, z), -1))
     r = np.linalg.norm(np.stack((x, y, z), -1) - EYE_CENTER, axis=-1)
     lid = soft(56, 46, r) * soft(1.3, 1.0, np.abs(s)) * soft(-0.1, 0.3, e)

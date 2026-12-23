@@ -27,7 +27,8 @@ from ottie_groom import normalize
 
 DRAFT = WORK / "Luna.blend"
 SKIN = "Luna | continuous coat"
-JOIN = 10.0  # Softness of the neck join.
+JOIN = 10.0  # Softness of the neck join in front.
+NAPE = 26.0  # And where it runs into the back.
 
 
 # The joined sculpt
@@ -45,7 +46,7 @@ def skin_field(p):
     high = (z > 255) & (y < 30)
     head = np.full(len(p), 1e3)
     head[high] = luna_head.head_field(p[high])
-    d = smin(d, head, JOIN)
+    d = smin(d, head, JOIN + (NAPE - JOIN) * soft(-120, -80, y) * soft(345, 315, z))
     d[high] = luna_head.crown(p[high], d[high])
     return d.reshape(shape)
 
@@ -78,8 +79,8 @@ def grid(detail=1.0, shift=0.0):
     def axis(*knots):
         return spaced([(a, step * detail) for a, step in knots])
 
-    half = axis((0, 2.7), (75, 2.7), (110, 3.4), (148, 4.0))
-    y = axis((-282, 2.6), (-130, 2.6), (-50, 5.3), (30, 5.3), (75, 3.7), (330, 4.8))
+    half = axis((0, 2.7), (75, 2.7), (140, 3.0), (152, 4.0))
+    y = axis((-282, 2.6), (-90, 2.7), (-10, 4.0), (30, 5.3), (75, 3.7), (330, 4.8))
     z = axis((-7, 2.6), (50, 2.6), (105, 5.5), (280, 5.0), (325, 2.6), (525, 2.6))
     return np.concatenate([-half[:0:-1], half]), y + shift, z + 0.7 * shift
 
@@ -215,7 +216,7 @@ def settle(points, faces):
     start = np.concatenate([faces.T.ravel()] * 2)
     end = np.concatenate([np.roll(faces, k, 1).T.ravel() for k in (-1, 1)])
     count = np.bincount(start, minlength=len(points))[:, None]
-    for step in range(8):
+    for step in range(14):
         n, steep = slope(points)
         if step > 1:
             total = np.column_stack(
@@ -497,6 +498,36 @@ def centered(folder, view):
     return max((mine & q).sum() / (mine | q).sum() for q in slid)
 
 
+def blink(side):
+    """Shut one eye on paper. Counts rays from its center that miss both lids.
+
+    Also returns the least and greatest height of the lids over the cornea,
+    measured where the eye would otherwise show.
+    """
+    flip = np.array([1 if side == "L" else -1, 1, 1])
+    lids = []
+    for name, upper in (("Upper lid", True), ("Lower lid", False)):
+        points, faces = points_of(bpy.data.objects[f"{name}.{side}"])
+        shut = luna_head.close_lids(points * flip, 1.0, upper)
+        lids.append(BVHTree.FromPolygons((shut / UNIT).tolist(), faces))
+    shell = points_of(bpy.data.objects[f"Cornea.{side}"])[0] * flip
+    q = shell[luna_head.past_lids(shell) < 0.5]
+    # A finer fan over the same opening finds slits between the shell's points.
+    fan = np.stack(np.meshgrid(np.linspace(-1, 1, 161), np.linspace(-1, 1, 321)), -1)
+    fan = luna_head.eye_points(*fan.reshape(-1, 2).T, 1.0)
+    fan = fan[luna_head.past_lids(fan) < 0.5]
+    axis, center = luna_head.gaze_axis(), luna_head.EYE_CENTER
+    bare, gaps = 0, []
+    for ray in normalize(np.concatenate([q, fan]) - center):
+        start = Vector(center / UNIT)
+        hits = [t.ray_cast(start, Vector(ray))[3] for t in lids]
+        hits = [h * UNIT for h in hits if h is not None]
+        bare += not hits
+        if hits:
+            gaps.append(min(hits) - luna_head.dome(np.arccos(ray @ axis)))
+    return bare, min(gaps), max(gaps)
+
+
 def check():
     """Test the draft and print what was measured."""
     failed = []
@@ -525,6 +556,22 @@ def check():
     expect(
         np.percentile(off, 99.9) < 0.05 and off.max() < 1,
         f"Skin lies on the field: worst {off.max():.3f} units, {far} vertices past 0.05",
+    )
+
+    # A quad that leans away from the field would send its hairs the wrong way.
+    middle = points[quads].mean(axis=1)
+    lean = np.sum(normalize(np.cross(c - a, d - b)) * slope(middle)[0], axis=1)
+    lean = np.degrees(np.arccos(np.clip(lean, -1, 1)))
+    left = middle * np.where(middle[:, :1] < 0, -1, 1) ** [1, 0, 0]
+    # The cut edge of the lids is sharp, but the dark rim covers it.
+    _, across, up = luna_head.eye_angles(left)
+    bald = luna_head.past_lids(left) < luna_head.rim_width(across, up)
+    bald &= np.linalg.norm(left - luna_head.EYE_CENTER, axis=1) < 60
+    head = (middle[:, 2] > 300) & (middle[:, 1] < 20) & ~bald
+    expect(
+        lean[head].max() < 25,
+        f"Head quads follow the field: worst {lean[head].max():.1f} degrees, "
+        f"{np.count_nonzero(lean[head] > 25)} of {head.sum():,} past 25",
     )
 
     lowest = {}
@@ -589,6 +636,14 @@ def check():
         print(
             "     Cornea to lids in mm:",
             {k: round(v * 1000, 2) for k, v in gaps.items()},
+        )
+
+    for side in ("L", "R"):
+        bare, near, far = blink(side)
+        expect(
+            bare == 0 and near > 0,
+            f"Eye.{side} shuts fully: {bare} of its rays escape, "
+            f"lids {near:.2f} to {far:.2f} units over the cornea",
         )
 
     data = skin.data

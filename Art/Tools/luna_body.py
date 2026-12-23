@@ -35,8 +35,8 @@ TRUNK = (
 THROAT = (
     (0, -114, 228, 73.1, 53.4),
     (0, -116, 262, 84.9, 61.5),
-    (0, -119, 296, 77, 60.1),
-    (0, -123, 330, 57.5, 59.2),
+    (0, -119, 296, 78, 62),
+    (0, -123, 330, 63, 61.5),
     (0, -127, 362, 60.6, 60.4),
 )
 ARM = (
@@ -81,6 +81,7 @@ CURL = (
 CHEST = ((0, -118.6, 250.4), (53, 60.5, 65.4), -8)
 KEEL = ((0, -90, 191.4), (38, 48.3, 32.4), 6)
 SHOULDER = ((60.7, -93.1, 216), (30.1, 50, 64), 12)
+WITHERS = ((42, -64, 271), (38, 46, 28), 0)
 RUMP = ((0, 80, 254.4), (70.5, 42.1, 50.6), 0)
 HAUNCH = ((57.7, 84.5, 209.9), (45.2, 55.7, 62), -14)
 KNEE = ((60, 65.2, 159.8), (34, 20.1, 30), 35)
@@ -303,6 +304,8 @@ def body_field(p):
     q, soft = left(p), left(p, 14)
     d = smin(part(q, "trunk"), part(q, "throat"), 30)
     d = smin(d, mass(soft, SHOULDER), 24)
+    # Fill the hollow where the neck meets the shoulder blade.
+    d = smin(d, mass(soft, WITHERS), 34)
     d = smin(d, mass(soft, HAUNCH), 24)
     d = smin(d, part(q, "front"), 9)
     d = smin(d, part(q, "hind"), 20)
