@@ -29,6 +29,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1409,6 +1410,9 @@ def creases(rig, skin, share):
 # A front paw reaching forward, its wrist folded nearly straight.
 REACHING = {"move": (0, -110, 95), "turn": (38, 0, 0)}
 WRIST_START = 0.5  # Share of that fold before the heel gives way.
+# Lying on her forearms she folds it further. The Run and Idle stay below 43 degrees.
+LYING = {"move": (0, -110, 95), "turn": (46, 0, 0)}
+LYING_FROM, LYING_FULL = 43.0, 49.0
 
 
 def heels(rig, skin, share):
@@ -1416,24 +1420,55 @@ def heels(rig, skin, share):
 
     The heel stands out behind the leg. Turned in line with the leg, plain
     skinning leaves it sticking out as a thorn. This evens the skin there in a
-    reaching pose, the same way as `creases`. The sole keeps its shape.
+    reaching pose, the same way as `creases`. The sole keeps its shape until she
+    lies on her forearms. Then the back of the sole tucks in as well and takes the
+    main pad with it, or it would be the next thorn.
     """
     rest = points_of(skin)
     edges = np.empty(len(skin.data.edges) * 2, np.int32)
     skin.data.edges.foreach_get("vertices", edges)
     edges = edges.reshape(-1, 2)
+    y, z = rest[:, 1], rest[:, 2]
+    heel = fade(-118, -98, y) * fade(-20, -40, y) * fade(90, 66, z)
+    reaching = f"clamp((bend/{{bend:.6f}}-{WRIST_START})/{1 - WRIST_START},0,1.1)"
+    lying = (
+        f"clamp((bend-{radians(LYING_FROM):.6f})"
+        f"/{radians(LYING_FULL - LYING_FROM):.6f},0,1)"
+    )
+    for name, pose, soft, text in (
+        ("Front heel", REACHING, heel * fade(4, 14, z), reaching),
+        ("Front sole", LYING, heel, lying),
+    ):
+        tuck(rig, skin, share, rest, edges, name, pose, soft, text)
+
+
+def follow(pad, rest, move):
+    """The same move for a pad, taken from the skin right around each point."""
+    here = points_of(pad)
+    low = np.flatnonzero(rest[:, 2] < 40)
+    tree = KDTree(len(low))
+    for i, q in zip(low.tolist(), rest[low].tolist(), strict=True):
+        tree.insert(q, i)
+    tree.balance()
+    for row, q in enumerate(here.tolist()):
+        _, index, away = zip(*tree.find_n(q, 12), strict=True)
+        near = 1 / (np.array(away) + 1)
+        here[row] += near @ move[list(index)] / near.sum()
+    return here
+
+
+def tuck(rig, skin, share, rest, edges, name, pose, where, text):
+    """One shape for each front paw that evens the skin `where` it folds in a pose."""
     graph = bpy.context.evaluated_depsgraph_get()
-    apply(rig, {f"Front paw.{side}": REACHING for _, side in SIDES})
+    apply(rig, {f"Front paw.{side}": pose for _, side in SIDES})
     folded = points_of(skin.evaluated_get(graph))
     turn = np.zeros((len(rest), 3, 3))
     for k in np.flatnonzero((share.w > 0).any(axis=0)):
         pb = rig.pose.bones[share.names[k]]
         m = np.array(pb.matrix @ pb.bone.matrix_local.inverted())[:3, :3]
         turn += share.w[:, k, None, None] * m
-    y, z = rest[:, 1], rest[:, 2]
-    heel = fade(-118, -98, y) * fade(-20, -40, y) * fade(4, 14, z) * fade(90, 66, z)
     soft = folded.copy()
-    smooth(soft, edges, 0.9 * heel, 330)
+    smooth(soft, edges, 0.9 * where, 330)
     move = np.linalg.solve(turn, (soft - folded)[:, :, None])[:, :, 0]
     bends = {}
     for _, side in SIDES:
@@ -1446,9 +1481,13 @@ def heels(rig, skin, share):
     refresh(rig)
     for s, side in SIDES:
         own = fade(-4, 4, rest[:, 0] * s)[:, None]
-        text = f"clamp((bend/{bends[side]:.6f}-{WRIST_START})/{1 - WRIST_START},0,1.1)"
-        driver = shape(rig, skin, f"Front heel.{side}", rest + move * own, text, {})
+        rule = text.format(bend=bends[side])
+        driver = shape(rig, skin, f"{name}.{side}", rest + move * own, rule, {})
         channel(driver, rig, "bend", f"DEF-Carpus.{side}", "ROT_X")
+        if pose is LYING:
+            pad = bpy.data.objects[f"Pad main.F{side}"]
+            driver = shape(rig, pad, name, follow(pad, rest, move * own), rule, {})
+            channel(driver, rig, "bend", f"DEF-Carpus.{side}", "ROT_X")
 
 
 def expressions(rig, share):
