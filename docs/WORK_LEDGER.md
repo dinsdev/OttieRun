@@ -934,3 +934,19 @@ Phase 5 has started with Luna's look. Din asked for three black panther images f
 - **Open.** Din has not picked one. No photo of his cat was used. No Luna model, rig or Unity work exists yet.
 
 **Resume** with Din's pick. Then make a neutral turnaround of it and model `Art/Characters/Luna.blend`.
+
+## 2026-12-23 | Luna sculpt ready for review
+
+Din picked [Velvet with Button's ears](../Art/Concept/Luna/04-velvet-v2.png) and asked to see the sculpt before any fur. The [turnaround](../Art/Concept/Luna/05-velvet-v2-turnaround.png) sets her measurements.
+
+- **Built.** [The builder](../Art/Tools/build_luna.py) joins her head and body into one skin and saves a draft to `.work/luna/Luna.blend`. She is 1.06 m to the ear tips in Ottie's studio and scale. No fur, rig or published `Luna.blend` yet.
+- **Checks.** Closed skin, floor contact, symmetry, eye clearance and texture map pass. Her outline overlaps the sheet by 93% from the front, 93% from the side and 88% from behind, below the 94% target.
+- **Open.** From three-quarters her muzzle, smile and chest are smaller than the approved look, her forehead is taller, and the cheek tufts leave gaps. Din has not approved the sculpt.
+
+**Resume** with Din's answer. Build and check the draft with the commands below, then start the coat only after he approves.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_luna.py -- build
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_luna.py -- check
+```
