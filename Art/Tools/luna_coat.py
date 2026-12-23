@@ -757,7 +757,9 @@ def skin_guide(s, keepout, brows):
     )
     # Her back view carries the game, so it gets the sheet's deeper shade.
     behind = soft(0.0, 0.75, n[:, 1])
-    tint = mix(tint, SHADE, 0.85 * behind * (1 - 0.3 * paw))
+    # The locks on the back of her head already shade each other.
+    back = behind * (1 - 0.7 * head)
+    tint = mix(tint, SHADE, 0.85 * back * (1 - 0.3 * paw))
     calf = soft(170, 90, z) * soft(20, 60, z)
     tint = tint * (1 - 0.2 * calf * behind - 0.08 * head - 0.16 * toes)[:, None]
     tint = mix(tint, BELLY, 0.7 * soft(0.0, -0.8, n[:, 2]) * (1 - 0.6 * head))
@@ -777,17 +779,17 @@ def skin_guide(s, keepout, brows):
     shut = np.maximum(shut * (1 - 0.8 * fore), 0.62 * part_line * (1 - 0.8 * fore))
     shut = np.minimum(shut, 0.68) * (1 - 0.6 * root)
     # From behind, the hollow under the cheek locks is dark enough by itself.
-    shut = shut * (1 - 0.55 * lock * behind * soft(0.2, 0.5, cover))
-    proud = (0.4 - 0.15 * behind) * (1 - 0.7 * fore) * ridge * soft(0.4, 0.1, cover)
+    shut = shut * (1 - 0.7 * lock * behind * soft(0.1, 0.4, cover))
+    proud = (0.4 - 0.15 * back) * (1 - 0.7 * fore) * ridge * soft(0.4, 0.1, cover)
     cheek = 0.2 * lock * (1 - behind) * (1 - fore)
     tint = tint * (1 - shut + 0.12 * crest + proud + cheek)[:, None]
     # Tips that catch the sky, least where the studio lights already reach.
     up = soft(-0.25, 0.85, n[:, 2])
     frost = (
         0.13
-        - 0.06 * behind
+        - 0.06 * back
         + (0.06 + 0.06 * head) * up * (1 - 0.5 * fore)
-        + (0.22 - 0.1 * behind) * (1 - 0.7 * fore) * ridge
+        + (0.22 - 0.1 * back) * (1 - 0.7 * fore) * ridge
         + 0.05 * tail * (1 - behind)
         + 0.07 * ruff
     )

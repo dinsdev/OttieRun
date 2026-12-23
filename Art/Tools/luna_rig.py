@@ -65,6 +65,9 @@ FOLD = 64  # Smallest knee or elbow angle in degrees. Below it the leg shortens.
 ROLL_LIMIT = 55  # Degrees of roll on the ball before the paw tips onto its toes.
 EASE = 6.0  # Units of reach over which a leg eases from bent to stretching.
 GAZE_LIMIT = (20, 18, 13)  # Degrees outward, inward, and up or down.
+# Looking straight ahead, half closed lids hide the outer eye and she seems to
+# squint at her nose. Both actions part the eyes by this much, 7 degrees each.
+SPLAY = 37.0  # Units of each gaze target, 300 units ahead.
 LID_STEPS = 6
 LID_SLANT = 0.9
 # Joints per point. Four left ripples in the armpit of a full stretch. Reduce it
@@ -1403,6 +1406,51 @@ def creases(rig, skin, share):
         channel(driver, rig, "bend", low, "ROT_X")
 
 
+# A front paw reaching forward, its wrist folded nearly straight.
+REACHING = {"move": (0, -110, 95), "turn": (38, 0, 0)}
+WRIST_START = 0.5  # Share of that fold before the heel gives way.
+
+
+def heels(rig, skin, share):
+    """Tuck the heel of a front paw into the wrist as the paw folds down.
+
+    The heel stands out behind the leg. Turned in line with the leg, plain
+    skinning leaves it sticking out as a thorn. This evens the skin there in a
+    reaching pose, the same way as `creases`. The sole keeps its shape.
+    """
+    rest = points_of(skin)
+    edges = np.empty(len(skin.data.edges) * 2, np.int32)
+    skin.data.edges.foreach_get("vertices", edges)
+    edges = edges.reshape(-1, 2)
+    graph = bpy.context.evaluated_depsgraph_get()
+    apply(rig, {f"Front paw.{side}": REACHING for _, side in SIDES})
+    folded = points_of(skin.evaluated_get(graph))
+    turn = np.zeros((len(rest), 3, 3))
+    for k in np.flatnonzero((share.w > 0).any(axis=0)):
+        pb = rig.pose.bones[share.names[k]]
+        m = np.array(pb.matrix @ pb.bone.matrix_local.inverted())[:3, :3]
+        turn += share.w[:, k, None, None] * m
+    y, z = rest[:, 1], rest[:, 2]
+    heel = fade(-118, -98, y) * fade(-20, -40, y) * fade(4, 14, z) * fade(90, 66, z)
+    soft = folded.copy()
+    smooth(soft, edges, 0.9 * heel, 330)
+    move = np.linalg.solve(turn, (soft - folded)[:, :, None])[:, :, 0]
+    bends = {}
+    for _, side in SIDES:
+        pb = rig.pose.bones[f"DEF-Carpus.{side}"]
+        local = rig.convert_space(
+            pose_bone=pb, matrix=pb.matrix, from_space="POSE", to_space="LOCAL"
+        )
+        bends[side] = local.to_euler("XYZ").x
+    reset(rig)
+    refresh(rig)
+    for s, side in SIDES:
+        own = fade(-4, 4, rest[:, 0] * s)[:, None]
+        text = f"clamp((bend/{bends[side]:.6f}-{WRIST_START})/{1 - WRIST_START},0,1.1)"
+        driver = shape(rig, skin, f"Front heel.{side}", rest + move * own, text, {})
+        channel(driver, rig, "bend", f"DEF-Carpus.{side}", "ROT_X")
+
+
 def expressions(rig, share):
     skin = bpy.data.objects[SKIN]
     lids(rig)
@@ -1410,6 +1458,7 @@ def expressions(rig, share):
     sockets(rig, skin)
     breath(rig, skin)
     creases(rig, skin, share)
+    heels(rig, skin, share)
     rig.update_tag()
     bpy.context.view_layer.update()
 

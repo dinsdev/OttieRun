@@ -191,14 +191,14 @@ def tracks():
 
     # Gaze in the world, degrees. Yaw is to her left, pitch is down. The eyes
     # jump, then stay on the target while the head catches up.
-    yaw = route((17, 21, 5), (44, 48, 1), (84, 89, 21), (106, 110, 26), (141, 145, 23), (196, 202, -15),
+    yaw = route((17, 21, 5), (44, 48, 1), (84, 89, 21), (106, 110, 26), (141, 145, 23), (196, 204, -15),
                 (222, 226, -19), (244, 248, -16), (276, 281, -2), (318, 322, 1), (352, 356, -1))  # fmt: skip
-    pitch = route((17, 21, 2.5), (44, 48, 0.5), (84, 89, -2), (106, 110, 1), (196, 202, 4), (222, 226, 3), (276, 281, 1),
+    pitch = route((17, 21, 2.5), (44, 48, 0.5), (84, 89, -2), (106, 110, 1), (196, 204, 4), (222, 226, 3), (276, 281, 1),
                   (318, 322, 0), (352, 356, 1.5))  # fmt: skip
     aim = route(
         (17, 44, 2.5),
-        (84, 99, 21),
-        (128, 160, 19),
+        (84, 99, 11),
+        (128, 160, 9),
         (196, 213, -14),
         (240, 262, -13),
         (276, 294, 0),
@@ -226,7 +226,7 @@ def tracks():
     turn("Head", x=nod, y=tilt, z=0.78 * head + drift)
     move("Head", x=-1.2 * later(ribs, 4))
     world = head + drift
-    limit = 13.0
+    limit = 11.0
     eye_yaw = limit * np.tanh((yaw - world) / limit)
     eye_pitch = 8 * np.tanh((pitch - nod) / 8)
     move(
@@ -234,6 +234,8 @@ def tracks():
         x=300 * np.tan(np.radians(eye_yaw)),
         z=-300 * np.tan(np.radians(eye_pitch)),
     )
+    for side, sign in (("L", 1), ("R", -1)):
+        move(f"Look aim.{side}", x=sign * lr.SPLAY)
 
     # Lids. One quick blink, one on the turn, and a slow smug one.
     lids = (
@@ -278,7 +280,7 @@ def tracks():
     # Ears. Each turns toward what she watches, and drags behind the head.
     heed = follow(yaw, 12, 0.7) / 25
     drag = 2.2 * (later(speed, 3))
-    left, right = flick(66, -41, 9), flick(233, -42, -9)
+    left, right = flick(66, -30, 7), flick(233, -42, -9)
     for side, sign, (back, twist, tip) in (("L", 1, left), ("R", -1, right)):
         turn(f"Ear.{side}", x=1.5 + 4 * sign * heed - 2 * later(shut, 3) + back - 0.6 * later(air, 10),
              y=5 * later(heed, 2 if side == "L" else 5) + twist, z=0.8 * drag)  # fmt: skip

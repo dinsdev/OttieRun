@@ -248,6 +248,8 @@ HOLD = {
     ("Tail", "Curl"): -0.15,
     ("Face", "Smile"): 0.9,
     ("Face", "Squint"): 0.2,
+    ("Look aim.L", "x"): lr.SPLAY,
+    ("Look aim.R", "x"): -lr.SPLAY,
     # A lopsided smirk under one raised brow, so the hunt reads as a game.
     ("Mouth.R", "z"): 9.5,
     ("Mouth.R", "x"): -5.0,
