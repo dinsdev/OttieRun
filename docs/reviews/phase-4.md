@@ -37,7 +37,7 @@ The new build is installed on the iPhone 17 Pro. In Unity, open `Assets/Scenes/R
 
 All 70 rule tests and 19 scene tests pass. The Phase 3 movement tests are unchanged. Its swipe and scene tests now start on the practice trail, because the game opens on the new screen. Three more only save review pictures and are skipped unless asked for.
 
-**Scenery is reused.** The game made its last new object in the eighth minute. After that it only recycled. This check runs faster than real time in Unity. A real-time run on the simulator covered 800 m without a hit, then a tap paused it at 100 seconds.
+**Scenery is reused.** The Unity check runs faster than real time and made its last new object in the eighth minute. The iPhone app also ran for a full ten minutes in real time on the simulator. It covered 4,800 m with no hits and made its last new object by the seventh minute. Memory grew by 43 KB, from 88,049 to 88,092 KB.
 
 ## Replay a run
 
@@ -59,7 +59,7 @@ After leaving the app, "Keep running" could stop working. Unity forgets where th
 
 ## Limits
 
-- **Not yet run on the iPhone.** The build installed, but the phone was locked. Phase 4 has no frame times, heat or memory from a real phone. A full ten minutes in real time is also still to do.
+- **Not yet run on the iPhone.** The build installed, but the phone was locked. Phase 4 has no frame times, heat or memory from a real phone.
 - No full run played by hand has been checked. Whether 6 seconds feels right is Din's call.
 - Keep running starts at once, with no countdown.
 - Luna leaves the screen for about a third of a second when Ottie dodges, because she follows his path. Her tap lands on his side.
