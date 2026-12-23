@@ -847,3 +847,14 @@ Din started Phase 2F with "Just cook" and went to bed. The assembled grove is in
 **Also built overnight.** Din asked for the grove live in the simulator, better graphics where possible and a comparison with *Subway Surfers*. The [live grove](reviews/grove-phone.md) runs in the existing Metal test app with the film light stored in the scenery. The [comparison](reviews/grove-phone.md#against-subway-surfers) is by eye from store screenshots. Din asked for the simulator only, so nothing ran on the iPhone. Speed, heat and memory there are unmeasured, and up to 2.7 million triangles in a frame is a real risk.
 
 **Resume** with Din's [world review](reviews/phase-2.md#phase-2f--the-finished-grove). Use `Build Phase 2F` for changes. After approval, use `Build Phase 3` in a fresh chat for the [Unity movement prototype](PHASES.md#phase-3) with its [open movement questions](reviews/phase-2.md#movement-questions-for-phase-3). Phase 3 has not started.
+
+## 2026-12-22 | Grove running on Din's iPhone
+
+Din looked at the grove, said "I love it" and asked for it on his iPhone to test before approving the whole of Phase 2. Acceptance is still pending.
+
+- **Built.** The [live grove](reviews/grove-phone.md#on-the-iphone) is installed as "Ottie test" on his iPhone 17 Pro. It is a looping run to watch, with no swipe controls. Those start in Phase 3.
+- **Result.** It held 60 fps for a minute, but GPU time rose from 12.00 to 15.17 ms of the 16.67 ms allowed. Triangles need cutting before Luna, effects and the interface are added.
+- **Fix.** The frame counter in the test app ignored frames that never reached the screen. It now counts them.
+- **Open.** No five-minute heat run, no memory reading and no older iPhone. One early run on the old counter took longer than it should have and was not explained.
+
+**Resume** with Din's phone test and [world review](reviews/phase-2.md#phase-2f--the-finished-grove). Use `Build Phase 2F` for changes. After approval, use `Build Phase 3` in a fresh chat for the [Unity movement prototype](PHASES.md#phase-3) with its [open movement questions](reviews/phase-2.md#movement-questions-for-phase-3). Phase 3 has not started.

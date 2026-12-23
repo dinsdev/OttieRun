@@ -20,6 +20,7 @@ final class Stage: NSObject, MTKViewDelegate {
     @ObservationIgnored private var gpu: [Double] = []
     @ObservationIgnored private var last = 0.0
     @ObservationIgnored private var skip = 20
+    @ObservationIgnored private var unseen = 0
     @ObservationIgnored private let started = CACurrentMediaTime()
     @ObservationIgnored private var minute = 0
 
@@ -32,7 +33,7 @@ final class Stage: NSObject, MTKViewDelegate {
     var shots: [Shot] { Shot.allCases.filter { $0 != .grove || renderer.world != nil } }
 
     private func reset() {
-        intervals = []; gpu = []; skip = 20
+        intervals = []; gpu = []; skip = 20; unseen = 0; last = 0
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -59,19 +60,23 @@ final class Stage: NSObject, MTKViewDelegate {
     }
 
     private func presented(_ time: Double) {
+        // A frame that never reached the screen reports zero. Its gap belongs to the next one shown.
+        guard time > 0 else { unseen += 1; return }
         defer { last = time }
-        if skip > 0 { skip -= 1; gpu = []; return }
-        guard time > 0, last > 0 else { return }
+        if skip > 0 { skip -= 1; gpu = []; unseen = 0; return }
+        guard last > 0 else { return }
         intervals.append((time - last) * 1000)
         let window = soak == nil ? 120 : 1800
         guard intervals.count >= window, !gpu.isEmpty else { return }
         let i = intervals.sorted(), g = gpu.sorted()
         let late = i.filter { $0 > 20 }.count
-        reading = String(format: "%.0f fps   GPU %.1f ms   late %d/%d", 1000 / i[i.count / 2], g[g.count / 2], late, i.count)
+        let fps = 1000 * Double(i.count) / i.reduce(0, +)
+        reading = String(format: "%.0f fps   GPU %.1f ms   late %d/%d", fps, g[g.count / 2], late, i.count)
         if let soak {
             minute += 1
-            say(String(format: "SOAK %.1f min frame median %.2f p95 %.2f, late %d of %d, GPU median %.2f p95 %.2f, heat %d, %@ %@",
-                       (CACurrentMediaTime() - started) / 60, i[i.count / 2], i[i.count * 95 / 100], late, i.count,
+            say(String(format: "SOAK %.1f min, %.1f fps shown, frame median %.2f p95 %.2f longest %.0f, late %d of %d, never shown %d, GPU median %.2f p95 %.2f, heat %d, %@ %@",
+                       (CACurrentMediaTime() - started) / 60, fps, i[i.count / 2], i[i.count * 95 / 100], i[i.count - 1],
+                       late, i.count, unseen,
                        g[g.count / 2], g[g.count * 95 / 100], ProcessInfo.processInfo.thermalState.rawValue,
                        shot.rawValue, coat.rawValue))
             if CACurrentMediaTime() - started > soak * 60 {
@@ -85,7 +90,7 @@ final class Stage: NSObject, MTKViewDelegate {
                 }
             }
         }
-        intervals = []; gpu = []
+        intervals = []; gpu = []; unseen = 0
     }
 }
 
