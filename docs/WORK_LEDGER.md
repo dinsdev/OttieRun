@@ -925,3 +925,12 @@ After trying it on the simulator, Din said, "Approve Phase 4." That accepts the 
 **Carried forward.** The build is installed on the iPhone 17 Pro but has not run there, so frame times, heat and memory are [not measured](reviews/phase-4.md#limits). The [ten-minute command](reviews/phase-4.md#reproduce) needs the phone unlocked. Phase 5 has to retime the Blender slide to 0.72 s, add the stumble and the braking at a tag, and decide whether Luna stays on screen during a dodge.
 
 **Resume** with `Build Phase 5` in a fresh chat for [Luna and the characters](PHASES.md#phase-5). It can reuse the chase timing and the seed 7 [replay log](../Art/Review/Run/Chase-log.csv). Phase 5 has not started.
+
+## 2026-12-22 | Luna directions ready to pick
+
+Phase 5 has started with Luna's look. Din asked for three black panther images from Codex before any modeling.
+
+- **Made.** [Velvet](../Art/Concept/Luna/01-velvet.png), [Button](../Art/Concept/Luna/02-button.png) and [Ribbon](../Art/Concept/Luna/03-ribbon.png), each showing Luna from behind, bounding, crouching and tapping. The [prompts](../Art/Concept/Luna/prompts.md) are saved.
+- **Open.** Din has not picked one. No photo of his cat was used. No Luna model, rig or Unity work exists yet.
+
+**Resume** with Din's pick. Then make a neutral turnaround of it and model `Art/Characters/Luna.blend`.
