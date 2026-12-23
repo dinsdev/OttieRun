@@ -44,4 +44,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [finished grove](reviews/phase-2.md#phase-2f--the-finished-grove), and with it all of Phase 2, on 22 December 2026.**
 
-**Next step** is Din's [Phase 3 review](reviews/phase-3.md), including whether the [slide should last longer](reviews/phase-3.md#for-din-to-decide). After approval, start a fresh chat with `Build Phase 4` and follow the [handoff](WORK_LEDGER.md#2026-12-22--movement-prototype-ready-for-review).
+**Next step** is Din's [Phase 3 review](reviews/phase-3.md), including a hand test of the [longer slide](reviews/phase-3.md#slide-length). After approval, start a fresh chat with `Build Phase 4` and follow the [handoff](WORK_LEDGER.md#2026-12-22--longer-slide).

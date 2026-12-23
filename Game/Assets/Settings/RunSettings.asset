@@ -19,7 +19,7 @@ MonoBehaviour:
     CrossRamp: 0.05
     JumpTime: 0.72
     JumpHeight: 0.69
-    SlideTime: 0.62
+    SlideTime: 0.72
     SlideDrop: 0.06
     SlideRise: 0.12
     BodyWidth: 0.5

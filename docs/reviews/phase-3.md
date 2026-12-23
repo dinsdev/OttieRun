@@ -40,14 +40,14 @@ All 48 movement tests and 9 scene tests pass. Two more save the review pictures 
 | iPhone 17 Pro, iOS 27.2.1, 1206 x 2622 | 60 fps | 30 fps |
 | --- | --- | --- |
 | Median frame | 16.67 ms | 33.34 ms |
-| 95th percentile | 16.74 ms | 33.43 ms |
-| Longest | 16.96 ms | 33.57 ms |
+| 95th percentile | 16.74 ms | 33.40 ms |
+| Longest | 18.53 ms | 33.61 ms |
 
 Saving screenshots during a run causes single frames of up to 215 ms, so these runs saved none. These are simple shapes, so this says nothing about the grove.
 
 ![Five moments of the practice run on the iPhone](../../Art/Review/Run/Phone.png)
 
-**Hand-played runs.** Someone was playing on the phone during setup, and the app logged both runs of about 47 seconds. The first had three hits. The second cleared all 22 rows. Both logs are now [test](../../Game/Assets/Traces/Phone-1.csv) [traces](../../Game/Assets/Traces/Phone-2.csv) and replay exactly.
+**Hand-played runs.** Someone was playing on the phone during setup, and the app logged both runs of about 47 seconds. The first had three hits. The second cleared all 22 rows. Those runs used the first slide, 0.62 s long. Both logs are now [test](../../Game/Assets/Traces/Phone-1.csv) [traces](../../Game/Assets/Traces/Phone-2.csv) and replay exactly.
 
 All three hits were branches. Two slides started 0.66 and 0.58 s early and ended before the branch. The third had no slide. No log or trunk was hit.
 
@@ -55,7 +55,7 @@ All three hits were branches. Two slides started 0.66 and 0.58 s early and ended
 
 | Question | Answer |
 | --- | --- |
-| When to swipe | Jump 0.54 to 0.18 s before a log. Slide 0.49 to 0.09 s before a branch. Dodge at least 0.18 s before a trunk. |
+| When to swipe | Jump 0.54 to 0.18 s before a log. Slide 0.59 to 0.09 s before a branch. Dodge at least 0.18 s before a trunk. |
 | Do the branch stems count? | No. Only the leafy part is solid, so steering out from under it is always safe. |
 | How fast should the camera follow? | It trails by 0.03 s. At 0.06 s, Ottie's tail leaves the iPhone screen in a fast two-lane dodge. |
 | What if he steps behind something he passed? | It turns see-through. In the practice run it hid him for at most 2 frames in a row. |
@@ -75,9 +75,20 @@ The camera and sizes match Blender. Across 15 views and 108 obstacles, no edge i
 - **Tuning.** Select `Assets/Settings/RunSettings.asset`. Solid sizes and timings apply on the next Play. After changing a visible size, choose Ottie Run > Rebuild Run Scene.
 - **Log.** Each launch writes touches, swipes, moves and hits to `run-log.csv`, replacing the last one.
 
-## For Din to decide
+## Slide length
 
-**Should the slide last longer?** It is 0.62 s, as planned. Two of the three hits came from sliding too early. Try 0.72 s, the same as the jump, by changing `SlideTime`. This is a small sample from one or two runs.
+Din chose to try 0.72 s, up from the planned 0.62 s, on 22 December 2026. It now matches the jump.
+
+| | 0.62 s | 0.72 s |
+| --- | --- | --- |
+| Slide before a branch | 0.49 to 0.09 s | 0.59 to 0.09 s |
+| Room for error | 408 ms | 508 ms |
+| Hits, first hand-played run | 3 | 2 |
+| Hits, second hand-played run | 0 | 0 |
+
+The hits come from replaying the same touches. The slide that began 0.58 s early now clears. The one at 0.66 s still ends too soon, and the third hit had no slide. A real player would adjust, so the next test is by hand.
+
+Ottie's slide in Blender was animated for 0.62 s. [Phase 5](../PHASES.md#phase-5) needs to stretch it.
 
 ## Limits
 

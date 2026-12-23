@@ -8,7 +8,7 @@ namespace OttieRun.Tests
     public class HazardTests
     {
         // The row's middle reaches Ottie at tick 360. These start halfway through each move.
-        const int Contact = 360, JumpAt = Contact - 43, SlideAt = Contact - 35, DodgeAt = Contact - 60;
+        const int Contact = 360, JumpAt = Contact - 43, SlideAt = Contact - 43, DodgeAt = Contact - 60;
 
         [TestCase(Hazard.Trunk, null, 1)]
         [TestCase(Hazard.Trunk, Swipe.Up, 1)]
@@ -67,7 +67,7 @@ namespace OttieRun.Tests
         [Test]
         public void Steering_out_from_under_a_branch_never_hits_the_stems()
         {
-            for (var at = SlideAt - 20; at <= SlideAt + 74; at++)
+            for (var at = SlideAt - 20; at <= SlideAt + 86; at++)
                 foreach (var way in new[] { Swipe.Left, Swipe.Right })
                     Assert.That(Row(None, Branch, None).Play(Order((SlideAt, Swipe.Down), (at, way))).Hits,
                         Is.Zero, $"{way} at {at}");

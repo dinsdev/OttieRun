@@ -90,7 +90,7 @@ namespace OttieRun.Tests
         [Test]
         public void Jump_and_slide_last_their_planned_time()
         {
-            foreach (var (swipe, seconds) in new[] { (Swipe.Up, 0.72), (Swipe.Down, 0.62) })
+            foreach (var (swipe, seconds) in new[] { (Swipe.Up, 0.72), (Swipe.Down, 0.72) })
             {
                 var sim = Runs.Clear();
                 sim.Apply(swipe);
@@ -108,7 +108,7 @@ namespace OttieRun.Tests
         [Test]
         public void Dodges_work_at_every_moment_of_a_jump_or_slide()
         {
-            foreach (var (move, ticks) in new[] { (Swipe.Up, 86), (Swipe.Down, 74) })
+            foreach (var (move, ticks) in new[] { (Swipe.Up, 86), (Swipe.Down, 86) })
                 for (var at = 0; at <= ticks; at++)
                 {
                     var sim = Runs.Clear();

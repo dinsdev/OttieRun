@@ -17,7 +17,7 @@ namespace OttieRun
         public double JumpTime = 0.72;
         public double JumpHeight = 0.69;
 
-        public double SlideTime = 0.62;
+        public double SlideTime = 0.72;
         public double SlideDrop = 0.06;
         public double SlideRise = 0.12;
 

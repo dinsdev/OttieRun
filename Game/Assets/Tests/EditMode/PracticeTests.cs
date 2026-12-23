@@ -52,7 +52,10 @@ namespace OttieRun.Tests
                 Is.EqualTo(new[] { "Hit,0,9,Trunk", "Hit,0,10,Log", "Hit,0,11,Branch" }));
         }
 
-        /// <summary>Two runs played by hand on an iPhone 17 Pro. The logs hold touches and results.</summary>
+        /// <summary>
+        /// Two runs played by hand on an iPhone 17 Pro, when the slide lasted 0.62 s. The logs
+        /// hold touches and results. The same touches are then tried with today's slide.
+        /// </summary>
         [TestCase("Phone-1", 28, 3)]
         [TestCase("Phone-2", 29, 0)]
         public void A_run_recorded_on_the_phone_replays_exactly(string name, int strokes, int hits)
@@ -63,7 +66,7 @@ namespace OttieRun.Tests
             var last = int.Parse(lines.Last().Split(',')[0]);
             foreach (var fps in new[] { 30, 60 })
             {
-                var session = new RunSession(new MoveSettings(), Course.Practice(), 0.07);
+                var session = new RunSession(new MoveSettings { SlideTime = 0.62 }, Course.Practice(), 0.07);
                 var swipes = 0;
                 session.Used += (_, swipe) => swipes += swipe == null ? 0 : 1;
                 foreach (var touch in touches) session.Add(touch);
@@ -74,6 +77,12 @@ namespace OttieRun.Tests
                 Assert.That(swipes, Is.EqualTo(strokes));
                 Assert.That(session.Sim.Hits, Is.EqualTo(hits));
             }
+            var now = new RunSession(new MoveSettings(), Course.Practice(), 0.07);
+            foreach (var touch in touches) now.Add(touch);
+            while (now.Sim.Tick < last + 8) now.Advance(1.0 / 60);
+            var struck = now.Sim.Events.Where(e => e.Kind == EventKind.Hit && e.Tick <= last);
+            TestContext.WriteLine($"Same touches today: hits [{string.Join("; ", struck)}]");
+            Assert.That(struck.Count(), Is.LessThanOrEqualTo(hits));
         }
 
         [Test]

@@ -5,7 +5,7 @@
 645,Land,-1,-1,None
 807,Slide,-1,-1,None
 848,Clear,-1,2,None
-881,Land,-1,-1,None
+893,Land,-1,-1,None
 987,Dodge,0,-1,None
 1091,Clear,0,3,None
 1277,Jump,0,-1,None
@@ -21,9 +21,9 @@
 1737,Slide,1,-1,None
 1767,Held,1,-1,None
 1781,Clear,1,6,None
-1811,Land,1,-1,None
-1811,Jump,1,-1,None
-1897,Land,1,-1,None
+1823,Land,1,-1,None
+1823,Jump,1,-1,None
+1909,Land,1,-1,None
 1947,Dodge,0,-1,None
 1997,Jump,0,-1,None
 2051,Clear,0,7,None
@@ -31,7 +31,7 @@
 2245,Slide,0,-1,None
 2291,Clear,0,8,None
 2301,Dodge,-1,-1,None
-2319,Land,-1,-1,None
+2331,Land,-1,-1,None
 2523,Dodge,0,-1,None
 2630,Hit,0,9,Trunk
 2875,Hit,0,10,Log

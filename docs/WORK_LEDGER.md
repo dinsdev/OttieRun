@@ -880,3 +880,14 @@ Phase 3 is built in [Game](../Game), the first Unity work. Acceptance is pending
 - **Open.** Touch delay, heat, memory, older iPhones and a fresh reviewer.
 
 **Resume** with Din's [review](reviews/phase-3.md). Use `Build Phase 3` for changes. After approval, use `Build Phase 4` in a fresh chat for the [endless loop](PHASES.md#phase-4). It can reuse the [simulation](../Game/Assets/Scripts/Sim) and the practice trace. Phase 4 has not started.
+
+## 2026-12-22 | Longer slide
+
+Din reviewed the slide question and said, "Try 0.72 s." It was 0.62 s. Phase 3 acceptance is still pending.
+
+- **Result.** The [slide window](reviews/phase-3.md#slide-length) grew from 408 to 508 ms. Replaying the hand-played runs, one of the two early slides now clears.
+- **Checks.** All 48 movement tests and 9 scene tests pass. The new build is on the iPhone 17 Pro. Its practice run gave the same 41 events as the Editor at 30 and 60 fps, with longest frames of 33.61 and 18.53 ms. The review clip and pictures are new, except the iPhone screenshots.
+- **Open.** Nobody has played the longer slide by hand yet.
+- **Carried forward.** The Blender slide lasts 0.62 s, so Phase 5 has to retime it.
+
+**Resume** with Din's [review](reviews/phase-3.md). Use `Build Phase 3` for changes. After approval, use `Build Phase 4` in a fresh chat for the [endless loop](PHASES.md#phase-4). Phase 4 has not started.
