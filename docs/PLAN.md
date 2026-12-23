@@ -8,6 +8,7 @@ The [product brief](PRD.md) records Din's choices. The numbers below are startin
 2. [Build the forest](PHASES.md#phase-2) in six Blender milestones, one chat each. Start with [2A](PHASES.md#phase-2a) for scale and camera framing. Review the connected trail in [2F](PHASES.md#phase-2f) before starting gameplay.
 3. [Prototype movement](PHASES.md#phase-3) in Unity, then [build the endless loop](PHASES.md#phase-4). Use the prototype to test reaction times and clearances. Keep the art modular so individual hazards can be resized without rebuilding the grove.
 4. [Finish Luna and integrate both characters in Unity](PHASES.md#phase-5), then [integrate the forest and verify on iPhone](PHASES.md#phase-6).
+5. [Design the HUD and screens](PHASES.md#phase-7) over the finished game.
 
 ## Opening sequence
 

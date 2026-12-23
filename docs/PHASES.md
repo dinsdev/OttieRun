@@ -13,6 +13,7 @@
 | [Build Phase 4](#phase-4) | Complete the endless game loop | Repeatable runs, chase, scoring and retry | [Phase 3](#phase-3) controller and hazards |
 | [Build Phase 5](#phase-5) | Model, rig and animate Luna, then integrate both characters | Blender rigs, Unity clips and motion review | [Phase 1](#phase-1) Ottie, [Phase 4](#phase-4) timing |
 | [Build Phase 6](#phase-6) | Integrate the grove and verify on iPhone | Local iPhone build, video and device report | [Phase 2F](#phase-2f) grove, [Phase 4](#phase-4) loop, [Phase 5](#phase-5) actors |
+| [Build Phase 7](#phase-7) | Design the HUD and screens | Chosen design, finished screens in Unity and iPhone captures | [Phase 4](#phase-4) screens, [Phase 6](#phase-6) iPhone build |
 
 Run one requested phase or lettered milestone per chat. Stop after each for Din's review. Unity work begins in Phase 3.
 
@@ -159,6 +160,18 @@ Show Din a glade before and after beside its concept image before carrying the l
 **Review** in `docs/reviews/phase-6.md` with a local iPhone recording, test counts, frame-time and memory results, reproduction steps and unresolved issues.
 
 **Finish when** [checks A through F](PRD.md#what-the-build-needs-to-prove) have recorded results on the intended hardware and pass. Keep any missed target visible. A simulator-only result leaves device verification open. Stop before distribution.
+
+## Phase 7
+
+**Build Phase 7** replaces the simple [Phase 4 screens](reviews/phase-4.md#try-it) with a finished design. It covers the distance counter, the pause button and the opening, paused and tagged screens. Use the finished grove and characters from [Phase 6](#phase-6) as the background, and follow the [first run](PRD.md#a-first-run).
+
+- Show Din two or three directions as still pictures over real game views, in the glade and under the roots. Build only the one he picks. Record its type, colors, spacing and button shapes in `DESIGN.md`.
+- Build it in the existing UI Toolkit files in `Game/Assets/UI`. The screens only show the game's state, so leave the chase, scoring and controls alone. Keep the distance and pause at the top, one large action per screen, and the lane ahead and thumb area clear.
+- Add motion only where it explains a change, such as pausing, a new best or the tag. Respect Reduce Motion. Keep retry as quick as it is now.
+
+**Review** in `docs/reviews/phase-7.md` with the directions Din compared, before and after pictures, an iPhone recording of a full run and the test results.
+
+**Finish when** Din has picked the direction and every screen matches it. Text and buttons read clearly in full sun and under the roots, at the narrowest and widest iPhone sizes, with nothing under the Dynamic Island or home indicator. Every button is at least 44 points across. Nothing covers Ottie, Luna's approach or the next obstacle during a run. The [Unity checks](#unity-checks) pass, the same replay gives the same distance and tag, and frame times on the iPhone stay within the Phase 6 result.
 
 ## Checks
 

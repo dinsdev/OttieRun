@@ -29,6 +29,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [4. Endless chase](PHASES.md#phase-4) | Yes | No | [Playable loop](../Game), [30-second chase](../Art/Review/Run/Chase.mp4) and [four screens](../Art/Review/Run/Screens.png) | [Every join, 100 long runs, chase rules, ten retries and a ten-minute run](reviews/phase-4.md#finish-checks). Not yet run on the iPhone | Pending |
 | [5. Luna and Unity character integration](PHASES.md#phase-5) | Yes | No | No | No | Pending |
 | [6. Grove integration and iPhone verification](PHASES.md#phase-6) | Yes | No | No | No | Pending |
+| [7. HUD and screen design](PHASES.md#phase-7) | Yes | No | No | No | Pending |
 
 **Din approved Phase 1 on 21 December 2026.** The [Phase 1 reel](../Art/Review/Ottie/Phase-1.mp4) shows all eleven actions. The [review guide](reviews/phase-1.md#motion-previews) lists their playback ranges and verification steps.
 

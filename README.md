@@ -72,7 +72,7 @@ git lfs pull
 | [First playable](docs/PRD.md) | Controls, chase rules and what the MVP needs to prove |
 | [Reference study](docs/RESEARCH.md) | Character design, animation and how to keep the trail readable |
 | [Implementation plan](docs/PLAN.md) | Opening sequence, obstacle spacing and the Blender to Unity workflow |
-| [Build guide](docs/PHASES.md) | Six phases with deliverables and review checks |
+| [Build guide](docs/PHASES.md) | Seven phases with deliverables and review checks |
 | [Task tracker](docs/TASKS.md) | Current status and next steps |
 | [Work ledger](docs/WORK_LEDGER.md) | Decisions, evidence and handoffs |
 
