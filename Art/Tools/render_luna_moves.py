@@ -109,19 +109,17 @@ def main():
     film.backdrop()
     scene.camera, marks = eye, film.ground()
     power = {n: bpy.data.objects[n].data.energy for n in film.BACK_LIGHTS}
-    ottie = None
-    for shot in args.shots.split(","):
+    ottie = False
+    # Luna's own shots come first, before Ottie is in the scene and she stands by him.
+    for shot in sorted(args.shots.split(","), key=lambda s: SHOTS[s][0] == "Tag"):
         name, place, aim, lens, first, last, step = SHOTS[shot]
         for light in film.BACK_LIGHTS:
             dim = film.BEHIND if place[1] > 0 else 1
             bpy.data.objects[light].data.energy = power[light] * dim
         pair = name == "Tag"
-        if pair and ottie is None:
-            _, ottie = partner.bring(luna_tag.TAP, coat=True)
-        if ottie:
-            for obj in ottie.all_objects:
-                if not pair:
-                    obj.hide_render = True
+        if pair and not ottie:
+            partner.bring(luna_tag.TAP, coat=True)
+            ottie = True
         chain(rig, name)
         root = travel(name)
         marks.hide_render = name == "Crouch"

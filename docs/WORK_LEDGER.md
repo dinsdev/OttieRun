@@ -988,3 +988,17 @@ Din said, "Luna is looking amazing and the details are beautiful. Mark it as app
 **Carried forward.** The [known flaws](reviews/phase-5.md#known-flaws) stay listed. Her coat of about 674,000 hairs needs a game version, and her eye, lid and fold shapes must be baked for Unity. GPU time on the iPhone 17 Pro was already [close to the 60 fps limit](reviews/grove-phone.md#on-the-iphone) before she was added.
 
 **Resume** with `Build Phase 5` for [Luna and the characters](PHASES.md#phase-5). Animate her crouch, bound and tag from [Luna.blend](../Art/Characters/Luna.blend), then bake her shapes and test one stride in Unity. The [review notes](reviews/phase-5.md#reproduce) list every build command.
+
+## 2026-12-23 | Luna's crouch, bound and tag ready for review
+
+Din said, "Start them," when asked about these three moves. Watch [the film](../Art/Review/Luna/Moves.mp4) with [the review notes](reviews/luna-moves.md). Din has not approved the new motion.
+
+- **Built.** [Luna.blend](../Art/Characters/Luna.blend) now holds Crouch, Bound and Tag beside the approved Idle and Run. The crouch loops for four seconds. The bound takes 56 frames and runs into her gallop. The tag starts from her gallop, pats Ottie and ends in her idle.
+- **Rig.** Lying on her forearms bent her wrists further than the run does and pinched the back of the paw into a thorn. The heel and main pad now tuck in beyond 43 degrees. Her approved idle and run stay below that, and her skin in them is unchanged.
+- **Checks.** The [new checks](../Art/Tools/check_luna_moves.py) pass for all three moves. The rig, run and idle checks pass again on the changed rig. The check first reported paws slipping because it sampled between frames, so its sampling was fixed and the limits were kept.
+- **Film.** Crouch and Stare were drawn a second time. The first set came after the tag shots in one run and still had Ottie in them. The script now always draws Luna's own shots first.
+- **Limits.** The motion was judged from frames and measurements, not live. The [known flaws](reviews/luna-moves.md#known-flaws) are listed with the film. Nothing is in Unity.
+
+**Carried forward.** The game puts Luna on either side of Ottie, but she tags only his right shoulder. Both of them need a mirrored tag. Start Ottie's Tag 21 frames after hers. Her clips play in place, so the game needs their paths over the ground. Her eye, lid, fold and heel shapes must be baked, and her coat needs a game version.
+
+**Resume** with Din's notes on the film. Then bake her shapes and test one stride in Unity. The [review notes](reviews/luna-moves.md#reproduce) list every build command.
