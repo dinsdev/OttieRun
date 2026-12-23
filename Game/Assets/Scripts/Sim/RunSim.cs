@@ -5,7 +5,7 @@ namespace OttieRun
 {
     public enum Swipe { Left, Right, Up, Down }
     public enum Pose { Run, Jump, Slide }
-    public enum EventKind { Dodge, Edge, Jump, Slide, Held, Dropped, Land, Hit, Clear }
+    public enum EventKind { Dodge, Edge, Jump, Slide, Held, Dropped, Land, Hit, Clear, Chased, Safe, Tagged }
 
     /// <summary>Something the simulation decided, stamped with the tick it happened on.</summary>
     public readonly struct RunEvent : IEquatable<RunEvent>
@@ -48,9 +48,11 @@ namespace OttieRun
         int poseTick, nextRow;
         bool spent;
         Swipe? held;
+        // Where Ottie has just been, one entry a tick.
+        (double x, double lift)[] path = new (double x, double lift)[128];
 
         public readonly Course Course;
-        public readonly List<RunEvent> Events = new List<RunEvent>();
+        public List<RunEvent> Events { get; private set; } = new List<RunEvent>();
 
         public int Tick { get; private set; }
         public double X { get; private set; }
@@ -68,6 +70,23 @@ namespace OttieRun
             jumpTicks = Ticks(set.JumpTime);
             slideTicks = Ticks(set.SlideTime);
         }
+
+        /// <summary>A copy that can be played on without changing this one. It starts with no events.</summary>
+        public RunSim Fork()
+        {
+            var copy = (RunSim)MemberwiseClone();
+            copy.Events = new List<RunEvent>();
+            copy.path = ((double x, double lift)[])path.Clone();
+            return copy;
+        }
+
+        /// <summary>Everything that decides what happens next, apart from the trail and the time.</summary>
+        public (double x, double step, int lane, Pose pose, int tick, Swipe? held) State =>
+            (X, step, TargetLane, Pose, Pose == Pose.Run ? 0 : poseTick, held);
+
+        /// <summary>Where Ottie was a number of ticks ago, up to about a second.</summary>
+        public (double x, double lift) Past(int ticks) =>
+            path[Math.Max(0, Tick - Math.Min(ticks, path.Length - 1)) % path.Length];
 
         static int Ticks(double seconds) => (int)Math.Round(seconds * Rate);
 
@@ -135,6 +154,7 @@ namespace OttieRun
                     Begin(next);
                 }
             }
+            path[Tick % path.Length] = (X, Lift());
             Touch();
         }
 
@@ -195,6 +215,6 @@ namespace OttieRun
                 && bottom < size.SolidTop && top > size.SolidBottom;
         }
 
-        void Note(EventKind kind) => Events.Add(new RunEvent(Tick, kind, TargetLane));
+        internal void Note(EventKind kind) => Events.Add(new RunEvent(Tick, kind, TargetLane));
     }
 }

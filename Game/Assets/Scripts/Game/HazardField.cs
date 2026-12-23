@@ -59,6 +59,13 @@ namespace OttieRun
             }
         }
 
+        /// <summary>After the tag nothing moves, so what he ran into can be solid again.</summary>
+        public void Settle(float seconds)
+        {
+            foreach (var (_, z, view) in active)
+                if (z > 0) view.Fade(Mathf.MoveTowards(view.Alpha, 1, seconds / settings.FadeTime));
+        }
+
         /// <summary>Whether a hazard stands on the line from the camera to any part of Ottie.</summary>
         public bool Hides(HazardView view, float z, float ottieX, float cameraX)
         {

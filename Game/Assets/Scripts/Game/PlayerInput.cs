@@ -17,6 +17,11 @@ namespace OttieRun
         readonly InputActionMap keys = new InputActionMap("Run");
         readonly bool merging;
 
+        /// <summary>Space or Enter, for the large button on screen.</summary>
+        public event Action Primary;
+        /// <summary>Escape.</summary>
+        public event Action Pause;
+
         public PlayerInput()
         {
             merging = InputSystem.settings.disableRedundantEventsMerging;
@@ -29,6 +34,10 @@ namespace OttieRun
             Bind(Swipe.Right, "<Keyboard>/rightArrow");
             Bind(Swipe.Up, "<Keyboard>/upArrow");
             Bind(Swipe.Down, "<Keyboard>/downArrow");
+            var primary = keys.AddAction("Primary", InputActionType.Button, "<Keyboard>/space");
+            primary.AddBinding("<Keyboard>/enter");
+            primary.performed += _ => Primary?.Invoke();
+            keys.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape").performed += _ => Pause?.Invoke();
             keys.Enable();
         }
 
@@ -56,6 +65,17 @@ namespace OttieRun
         }
 
         public void Clear() => events.Clear();
+
+        /// <summary>
+        /// Forget where the last finger was. Unity's interface drops its touch positions when
+        /// the app goes away and waits for a new one, but a tap on the very same spot is no
+        /// change, so the tap would land in the corner and the button would seem dead.
+        /// </summary>
+        public void Reset()
+        {
+            if (Touchscreen.current != null) InputSystem.ResetDevice(Touchscreen.current, true);
+            Clear();
+        }
 
         void Bind(Swipe swipe, string path)
         {

@@ -23,11 +23,13 @@ namespace OttieRun
         public Hazard this[int lane] => lane < 0 ? Left : lane == 0 ? Center : Right;
     }
 
-    /// <summary>A fixed list of rows that repeats after a set distance.</summary>
-    public sealed class Course
+    /// <summary>A fixed list of rows that repeats after a set distance. Trail is the endless one.</summary>
+    public class Course
     {
         readonly Row[] rows;
         public readonly double Lap;
+
+        protected Course() { }
 
         public Course(double lap, params Row[] rows)
         {
@@ -38,7 +40,7 @@ namespace OttieRun
         public int RowsPerLap => rows.Length;
 
         /// <summary>Row by number, counting on through every lap.</summary>
-        public Row this[int index]
+        public virtual Row this[int index]
         {
             get
             {

@@ -1,0 +1,120 @@
+/* Sizes are points on a 390 point wide iPhone. Colors come from the grove's bark, honey soil,
+   red caps and mushroom stalks. */
+.screen {
+    flex-grow: 1;
+    -unity-font-definition: url("project://database/Assets/UI/BricolageGrotesque-ExtraBold.ttf");
+    color: #3A2114;
+}
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Filled in by GameScreen with the space the notch and home bar need. */
+.safe {
+    flex-grow: 1;
+    padding: 8px 20px 12px 20px;
+}
+
+/* While running */
+.bar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.distance {
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 24px;
+    background-color: #FFF4DA;
+    font-size: 26px;
+    -unity-text-align: middle-center;
+}
+
+.pause {
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 24px;
+    background-color: #FFF4DA;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.pause-bar {
+    width: 6px;
+    height: 18px;
+    margin: 0 3px;
+    border-radius: 2px;
+    background-color: #3A2114;
+}
+
+/* Ready, paused and caught share one sheet that hangs from the top, clear of Ottie and Luna,
+   and one button in the same place under the thumb. */
+.space {
+    flex-grow: 1;
+}
+
+.sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    padding: 8px 24px 28px 24px;
+    border-bottom-left-radius: 32px;
+    border-bottom-right-radius: 32px;
+    background-color: #FFF4DA;
+}
+
+.small {
+    font-size: 26px;
+    -unity-text-align: upper-center;
+}
+
+.large {
+    font-size: 88px;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: upper-center;
+}
+
+.name {
+    font-size: 66px;
+}
+
+.note {
+    font-size: 22px;
+    -unity-text-align: upper-center;
+}
+
+.primary {
+    height: 60px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 30px;
+    background-color: #B82A25;
+    color: #FFF4DA;
+    font-size: 24px;
+    -unity-text-align: middle-center;
+}
+
+.primary:active {
+    background-color: #931F1B;
+}
+
+.pause:active {
+    background-color: #EBD9AF;
+}

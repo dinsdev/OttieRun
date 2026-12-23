@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="Run.uss" />
+  <ui:VisualElement name="screen" class="screen" picking-mode="Ignore">
+    <ui:VisualElement name="hud" class="layer hidden" picking-mode="Ignore">
+      <ui:VisualElement name="hudSafe" class="safe" picking-mode="Ignore">
+        <ui:VisualElement class="bar" picking-mode="Ignore">
+          <ui:Label name="distance" class="distance" text="0 m" picking-mode="Ignore" />
+          <ui:Button name="pause" class="pause" focusable="false">
+            <ui:VisualElement class="pause-bar" picking-mode="Ignore" />
+            <ui:VisualElement class="pause-bar" picking-mode="Ignore" />
+          </ui:Button>
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="card" class="layer hidden">
+      <ui:VisualElement name="cardSafe" class="safe" picking-mode="Ignore">
+        <ui:VisualElement class="space" picking-mode="Ignore" />
+        <ui:Button name="primary" class="primary" focusable="false" />
+      </ui:VisualElement>
+      <ui:VisualElement name="sheet" class="sheet" picking-mode="Ignore">
+        <ui:Label name="small" class="small" picking-mode="Ignore" />
+        <ui:Label name="large" class="large" picking-mode="Ignore" />
+        <ui:Label name="note" class="note" picking-mode="Ignore" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

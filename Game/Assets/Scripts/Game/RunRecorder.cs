@@ -5,26 +5,33 @@ using UnityEngine;
 namespace OttieRun
 {
     /// <summary>
-    /// Writes the latest run to run-log.csv: every touch, the swipe it became, what Ottie
-    /// did and what he hit. The touch lines can be replayed as a trace.
+    /// Writes the latest run to run-log.csv: the trail's seed, every touch, the swipe it
+    /// became, what Ottie did and what he hit. The seed and swipes are enough to replay it.
+    /// The run before it is kept beside it.
     /// </summary>
     public sealed class RunRecorder : IDisposable
     {
         const float FlushEvery = 1;
         readonly RunSession session;
         readonly StreamWriter file;
-        int written;
+        readonly Trail trail;
+        int written, sections;
         float flushed;
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, "run-log.csv");
+        static string PreviousPath => Path.Combine(Application.persistentDataPath, "run-log-previous.csv");
 
         public RunRecorder(RunSession session)
         {
             this.session = session;
+            if (File.Exists(FilePath)) File.Copy(FilePath, PreviousPath, true);
             file = new StreamWriter(FilePath, false);
+            trail = session.Sim.Course as Trail;
             file.WriteLine("# touch,seconds,kind,finger,x,y (screen widths)");
             file.WriteLine("# swipe,tick,direction");
             file.WriteLine("# event,tick,kind,lane,row,hazard (120 ticks per second)");
+            file.WriteLine("# section,number,start in meters,first row,pattern");
+            if (trail != null) file.WriteLine(Trace.WriteSeed(trail.Seed));
             session.Used += Note;
         }
 
@@ -32,11 +39,12 @@ namespace OttieRun
         {
             Write();
             if (touch is TouchSample t) file.WriteLine(Trace.Write(t));
-            if (swipe is Swipe s) file.WriteLine(FormattableString.Invariant($"swipe,{session.Sim.Tick},{s}"));
+            if (swipe is Swipe s) file.WriteLine(Trace.Write(session.Sim.Tick, s));
         }
 
         public void Write()
         {
+            for (; trail != null && sections < trail.Sections.Count; sections++) file.WriteLine(trail.Sections[sections]);
             var events = session.Sim.Events;
             for (; written < events.Count; written++) file.WriteLine($"event,{events[written]}");
             if (Time.unscaledTime - flushed > FlushEvery) Flush();

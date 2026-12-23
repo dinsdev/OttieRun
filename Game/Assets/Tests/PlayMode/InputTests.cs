@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace OttieRun.Tests
 {
@@ -25,6 +26,8 @@ namespace OttieRun.Tests
             game = Object.FindAnyObjectByType<RunGame>();
             Application.targetFrameRate = -1;
             yield return null;
+            // The app now opens on the ready screen. These checks are about swipes.
+            game.Practise();
         }
 
         // The fixture resets the input system next, so the game has to let go of it first.
@@ -138,6 +141,104 @@ namespace OttieRun.Tests
             yield return null;
             yield return null;
             Assert.That(game.Session.Sim.TargetLane, Is.Zero);
+        }
+
+        /// <summary>
+        /// On a phone this left "Keep running" dead. Unity's buttons only learn where a finger
+        /// is when that position changes, and they forget it when the app goes away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_same_spot_counts_as_a_new_touch_after_leaving_the_app()
+        {
+            yield return Open();
+            var heard = Vector2.zero;
+            using var point = new InputAction("Point", InputActionType.PassThrough, "<Touchscreen>/touch*/position");
+            point.performed += c => heard = c.ReadValue<Vector2>();
+            point.Enable();
+            var spot = new Vector2(Screen.width * 0.5f, Screen.height * 0.1f);
+            for (var visit = 1; visit <= 3; visit++)
+            {
+                heard = Vector2.zero;
+                BeginTouch(visit, spot, queueEventOnly: true);
+                yield return null;
+                yield return null;
+                Assert.That(heard, Is.EqualTo(spot), $"Visit {visit}");
+                EndTouch(visit, spot, queueEventOnly: true);
+                yield return null;
+                yield return null;
+                game.SendMessage("OnApplicationFocus", false);
+                game.SendMessage("OnApplicationPause", true);
+                game.SendMessage("OnApplicationPause", false);
+                game.SendMessage("OnApplicationFocus", true);
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// Press the screen at the middle of an element. The input fixture cuts UI Toolkit off
+        /// from its devices, so this goes in at the panel, which still picks what is on top.
+        /// </summary>
+        IEnumerator Tap(string name)
+        {
+            var root = game.Overlay.Document.rootVisualElement;
+            var at = root.Q(name).worldBound.center;
+            using (var down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = at }))
+                root.panel.visualTree.SendEvent(down);
+            yield return null;
+            using (var up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = at }))
+                root.panel.visualTree.SendEvent(up);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Taps_start_pause_resume_and_retry()
+        {
+            var key = Best.Key;
+            Best.Key = "test-best";
+            yield return Open();
+            game.Open();
+            yield return null;
+            yield return null;
+            yield return Tap("sheet");
+            Assert.That(game.Stage, Is.EqualTo(Stage.Running), "A tap anywhere starts the first run");
+            yield return Swipe(Vector2.left);
+            yield return null;
+            Assert.That(game.Session.Sim.TargetLane, Is.EqualTo(-1));
+            yield return Tap("pause");
+            Assert.That(game.Stage, Is.EqualTo(Stage.Paused));
+            var tick = game.Session.Sim.Tick;
+            yield return Swipe(Vector2.right);
+            yield return Tap("sheet");
+            Assert.That(game.Stage, Is.EqualTo(Stage.Paused), "Only the button resumes");
+            yield return Tap("primary");
+            Assert.That(game.Stage, Is.EqualTo(Stage.Running));
+            Assert.That(game.Session.Sim.Tick, Is.LessThan(tick + 12));
+            Assert.That(game.Session.Sim.TargetLane, Is.EqualTo(-1), "A swipe during the pause is dropped");
+            game.Autopilot(false, 0, 1, 2);
+            for (var i = 0; i < 1200 && !game.ResultShown; i++) yield return null;
+            Assert.That(game.ResultShown, Is.True);
+            yield return null;
+            yield return Tap("primary");
+            Assert.That(game.Stage, Is.EqualTo(Stage.Running));
+            Assert.That(game.Session.Meters, Is.LessThan(2));
+            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Key = key;
+        }
+
+        [UnityTest]
+        public IEnumerator The_keyboard_works_the_buttons_too()
+        {
+            yield return Open();
+            game.Open();
+            yield return null;
+            foreach (var (key, stage) in new[] { (keyboard.spaceKey, Stage.Running), (keyboard.escapeKey, Stage.Paused), (keyboard.enterKey, Stage.Running) })
+            {
+                Press(key, queueEventOnly: true);
+                yield return null;
+                Release(key, queueEventOnly: true);
+                yield return null;
+                Assert.That(game.Stage, Is.EqualTo(stage));
+            }
         }
     }
 }

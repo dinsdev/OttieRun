@@ -14,13 +14,16 @@ namespace OttieRun
         readonly SwipeRecognizer recognizer;
 
         public readonly RunSim Sim;
+        /// <summary>Null in the practice sequence, where hits have no consequence.</summary>
+        public readonly Chase Chase;
         public double Time { get; private set; }
 
         /// <summary>Raised for each touch or key as it is used, with the swipe it produced.</summary>
         public event Action<TouchSample?, Swipe?> Used;
 
-        public RunSession(MoveSettings settings, Course course, double swipeReach)
+        public RunSession(MoveSettings settings, Course course, double swipeReach, bool chased = false)
         {
+            if (chased) Chase = new Chase(settings);
             Sim = new RunSim(settings, course);
             recognizer = new SwipeRecognizer(swipeReach);
         }
@@ -28,11 +31,16 @@ namespace OttieRun
         /// <summary>Seconds between the last tick and the current frame.</summary>
         public double Ahead => Math.Max(0, Time - (double)Sim.Tick / RunSim.Rate);
 
+        /// <summary>Whole meters run. It stops counting at the tag.</summary>
+        public int Meters => (int)Math.Floor(Sim.Distance() + 1e-9);
+        public bool Over => Chase != null && Chase.Caught;
+
         public void Add(TouchSample touch) => waiting.Enqueue((touch.Time, touch, null));
         public void Add(Swipe key, double time) => waiting.Enqueue((time, null, key));
 
         public void Advance(double seconds)
         {
+            if (Over) return;
             Time += seconds;
             // The small allowance absorbs rounding when frame times are added up.
             var ticks = (int)Math.Floor(Time * RunSim.Rate + 1e-6);
@@ -40,6 +48,12 @@ namespace OttieRun
             {
                 Use((double)Sim.Tick / RunSim.Rate);
                 Sim.Step();
+                Chase?.Step(Sim);
+                if (!Over) continue;
+                // Later touches and the rest of this frame no longer count.
+                Time = (double)Sim.Tick / RunSim.Rate;
+                ClearTouches();
+                return;
             }
         }
 

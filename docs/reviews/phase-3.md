@@ -107,7 +107,7 @@ editor="/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity
 /Applications/Blender.app/Contents/MacOS/Blender --factory-startup -b Art/World/Grove.blend --python-exit-code 1 -P Art/Tools/export_run_framing.py
 # Review pictures, then the movie
 mkdir -p .work/run
-OTTIE_OUT="$PWD/.work/run" "$editor" -batchmode -projectPath "$PWD/Game" -runTests -testPlatform PlayMode -testFilter OttieRun.Tests.Recording -logFile .work/recording.log
+OTTIE_OUT="$PWD/.work/run" "$editor" -batchmode -projectPath "$PWD/Game" -runTests -testPlatform PlayMode -testFilter "OttieRun.Tests.Recording.Save_the_practice_run;OttieRun.Tests.Recording.Save_the_five_Blender_stops" -logFile .work/recording.log
 ffmpeg -framerate 60 -start_number 1 -i .work/run/%04d.jpg -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart Art/Review/Run/Practice.mp4
 ```
 

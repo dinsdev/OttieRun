@@ -24,6 +24,8 @@ namespace OttieRun.Tests
             // Game time comes from captureDeltaTime, so the test need not wait for real time.
             Application.targetFrameRate = -1;
             yield return null;
+            // The app now opens on the ready screen. These checks are about movement.
+            game.Practise();
         }
 
         [TearDown]

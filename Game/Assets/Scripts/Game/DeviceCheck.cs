@@ -3,12 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Profiling;
 
 namespace OttieRun
 {
     /// <summary>
-    /// Repeatable checks for a phone or simulator. Launch the app with OTTIE_TRACE set to a
-    /// frame rate to play the recorded touches, and OTTIE_SHOTS to save screenshots too.
+    /// Repeatable checks for a phone or simulator. OTTIE_TRACE set to a frame rate plays the
+    /// recorded practice touches, and OTTIE_SHOTS saves screenshots too. OTTIE_PILOT set to a
+    /// number of seconds plays one long clean run on the trail in OTTIE_SEED.
     /// iOS gives Unity no launch arguments, so these are environment variables.
     /// </summary>
     public sealed class DeviceCheck : MonoBehaviour
@@ -17,20 +19,29 @@ namespace OttieRun
         static readonly float[] Shots = { 1.5f, 3.5f, 5.5f, 7.6f, 13.2f };
         const float Seconds = 29;
 
+        static string Setting(string name) => Environment.GetEnvironmentVariable(name);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Launch()
         {
-            if (!int.TryParse(Environment.GetEnvironmentVariable("OTTIE_TRACE"), out var fps)) return;
-            Application.targetFrameRate = fps;
-            var check = new GameObject("Device check").AddComponent<DeviceCheck>();
-            check.StartCoroutine(check.Run(Environment.GetEnvironmentVariable("OTTIE_SHOTS") != null));
+            if (int.TryParse(Setting("OTTIE_TRACE"), out var fps))
+            {
+                Application.targetFrameRate = fps;
+                var check = new GameObject("Device check").AddComponent<DeviceCheck>();
+                check.StartCoroutine(check.Trace(Setting("OTTIE_SHOTS") != null));
+            }
+            else if (int.TryParse(Setting("OTTIE_PILOT"), out var seconds))
+            {
+                var check = new GameObject("Device check").AddComponent<DeviceCheck>();
+                check.StartCoroutine(check.Pilot(seconds));
+            }
         }
 
-        IEnumerator Run(bool shots)
+        IEnumerator Trace(bool shots)
         {
             var game = FindAnyObjectByType<RunGame>();
             yield return new WaitForSeconds(1);
-            game.Replay(Trace.Read(game.Practice.text));
+            game.Replay(OttieRun.Trace.Read(game.Practice.text));
             var frames = new List<float>();
             var next = 0;
             while (game.Session.Time < Seconds)
@@ -40,14 +51,48 @@ namespace OttieRun
                 if (shots && next < Shots.Length && game.Session.Time >= Shots[next])
                     ScreenCapture.CaptureScreenshot($"shot-{++next}.png");
             }
+            yield return Finish($"TRACE DONE hits {game.Session.Sim.Hits} {Summary(frames)}");
+        }
+
+        IEnumerator Pilot(int seconds)
+        {
+            var game = FindAnyObjectByType<RunGame>();
+            yield return new WaitForSeconds(1);
+            game.FixedSeed = int.TryParse(Setting("OTTIE_SEED"), out var seed) ? seed : 1;
+            game.Retry();
+            game.Autopilot(false);
+            var minutes = new List<string>();
+            var frames = new List<float>(4000);
+            var started = Time.unscaledTime;
+            while (game.Session.Time < seconds && game.Stage == Stage.Running)
+            {
+                yield return null;
+                frames.Add(Time.unscaledDeltaTime * 1000);
+                if (game.Session.Time < 60 * (minutes.Count + 1)) continue;
+                minutes.Add(FormattableString.Invariant($"minute {minutes.Count + 1},{Summary(frames)},")
+                    + $"active {game.Hazards.Active.Count}+{game.Scenery.Active.Count},"
+                    + $"made {game.Hazards.transform.childCount}+{game.Scenery.transform.childCount},"
+                    + $"memory {Profiler.GetTotalAllocatedMemoryLong() >> 10} KB,scripts {Profiler.GetMonoUsedSizeLong() >> 10} KB");
+                frames.Clear();
+            }
+            minutes.Add(FormattableString.Invariant(
+                $"PILOT DONE {game.Stage},{game.Session.Meters} m,hits {game.Session.Sim.Hits},")
+                + FormattableString.Invariant($"{game.Session.Time:F1} s played in {Time.unscaledTime - started:F1} s,")
+                + $"{Screen.width}x{Screen.height},{SystemInfo.deviceModel},{SystemInfo.operatingSystem}");
+            yield return Finish(string.Join("\n", minutes));
+        }
+
+        static string Summary(List<float> frames)
+        {
             frames.Sort();
-            var summary = FormattableString.Invariant(
-                $"frames,{frames.Count},median {frames[frames.Count / 2]:F2} ms,")
-                + FormattableString.Invariant(
-                $"p95 {frames[frames.Count * 95 / 100]:F2} ms,longest {frames[^1]:F2} ms,")
-                + $"{Screen.width}x{Screen.height},{SystemInfo.deviceModel},{SystemInfo.operatingSystem}";
-            File.WriteAllText(Path.Combine(Application.persistentDataPath, "frames.txt"), summary);
-            Debug.Log($"TRACE DONE hits {game.Session.Sim.Hits} {summary}");
+            return FormattableString.Invariant($"frames {frames.Count},median {frames[frames.Count / 2]:F2} ms,")
+                + FormattableString.Invariant($"p95 {frames[frames.Count * 95 / 100]:F2} ms,longest {frames[^1]:F2} ms");
+        }
+
+        static IEnumerator Finish(string result)
+        {
+            File.WriteAllText(Path.Combine(Application.persistentDataPath, "frames.txt"), result);
+            Debug.Log(result);
             yield return new WaitForSeconds(1);
             Application.Quit();
         }

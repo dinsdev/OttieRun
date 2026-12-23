@@ -1,38 +1,71 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace OttieRun
 {
-    /// <summary>Runs one endless practice: input, then simulation, then everything drawn.</summary>
+    public enum Stage { Ready, Running, Paused, Caught }
+
+    /// <summary>
+    /// The whole loop. Ready, run, pause, tag and retry, with input first, then the simulation,
+    /// then everything drawn. Nothing drawn can change the distance or the chase.
+    /// </summary>
     public sealed class RunGame : MonoBehaviour
     {
         [SerializeField] RunSettings settings;
         [SerializeField] OttieView ottie;
+        [SerializeField] LunaView luna;
         [SerializeField] ChaseCamera chase;
         [SerializeField] HazardField hazards;
         [SerializeField] TrailView trail;
+        [SerializeField] GameScreen screen;
         [SerializeField] TextAsset practice;
+        [Tooltip("Plays this trail every time. 0 picks a new one for each run.")]
+        [SerializeField] int seed;
 
         // A long stall slows the run down instead of throwing Ottie down the trail.
         const float LongestFrame = 0.1f;
+        // The tag plays before the result covers the sky.
+        const float ResultAfter = 0.9f;
 
         PlayerInput input;
         RunRecorder recorder;
-        bool replaying;
+        Pilot pilot;
+        bool replaying, counts, resultShown;
+        float clock;
+        int bestBefore;
 
+        public Stage Stage { get; private set; }
         public RunSession Session { get; private set; }
         public RunSettings Settings => settings;
         public HazardField Hazards => hazards;
+        public TrailView Scenery => trail;
         public ChaseCamera Chase => chase;
         public OttieView Ottie => ottie;
+        public LunaView Luna => luna;
+        public GameScreen Overlay => screen;
         public TextAsset Practice => practice;
+        /// <summary>The trail being run, or null in the practice sequence.</summary>
+        public Trail Trail => Session.Sim.Course as Trail;
+        public bool ResultShown => resultShown;
+        /// <summary>The trail to play from now on. 0 picks a new one for each run.</summary>
+        public int FixedSeed { get => seed; set => seed = value; }
 
         void Awake()
         {
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             input = new PlayerInput();
-            Restart();
+            input.Primary += Primary;
+            input.Pause += Pause;
+            screen.Primary += Primary;
+            screen.Pause += Pause;
+        }
+
+        void Start()
+        {
+            // A check may already have started a run of its own.
+            if (Session == null) Open();
         }
 
         void OnDestroy()
@@ -41,35 +74,170 @@ namespace OttieRun
             input.Dispose();
         }
 
-        /// <summary>Back to the start of the practice sequence.</summary>
-        public void Restart()
+        /// <summary>The first thing a player sees. Ottie waits, Luna crouches.</summary>
+        public void Open()
+        {
+            Prepare(new Trail(NextSeed()), true);
+            chase.Begin(settings, true);
+            luna.Begin(true);
+            Stage = Stage.Ready;
+            screen.ShowReady(Best.Meters);
+            DrawReady(0);
+        }
+
+        /// <summary>Straight into a fresh run from clear ground, with no close-up.</summary>
+        public void Retry()
+        {
+            Prepare(new Trail(NextSeed()), true);
+            Run();
+        }
+
+        /// <summary>The repeating practice sequence. Luna stays away and the best is not touched.</summary>
+        public void Practise()
+        {
+            Prepare(Course.Practice(), false);
+            Run();
+        }
+
+        /// <summary>The practice sequence with recorded touches in place of the player.</summary>
+        public void Replay(IEnumerable<TouchSample> touches)
+        {
+            Practise();
+            replaying = true;
+            foreach (var touch in touches) Session.Add(touch);
+        }
+
+        /// <summary>
+        /// Let the pilot play the run that is up now, getting the named rows wrong. Its runs
+        /// leave the best alone unless a check asks for it.
+        /// </summary>
+        public void Autopilot(bool counts, params int[] mistakes)
+        {
+            pilot = new Pilot(settings.Move, Trail.Seed, mistakes);
+            replaying = true;
+            this.counts = counts;
+        }
+
+        /// <summary>Play a saved run log again from its seed and swipes.</summary>
+        public void ReplayLog(string log)
+        {
+            var (saved, swipes) = Trace.ReadRun(log);
+            Prepare(new Trail(saved ?? throw new ArgumentException("The log has no seed")), true);
+            replaying = true;
+            counts = false;
+            foreach (var (tick, swipe) in swipes) Session.Add(swipe, (double)tick / RunSim.Rate);
+            Run();
+        }
+
+        public void Pause()
+        {
+            if (Stage != Stage.Running) return;
+            Stage = Stage.Paused;
+            DropTouches();
+            SaveBest();
+            screen.ShowPaused(Session.Meters);
+        }
+
+        /// <summary>Whatever the large button says right now.</summary>
+        public void Primary()
+        {
+            switch (Stage)
+            {
+                case Stage.Ready: Run(); break;
+                case Stage.Paused: Run(); break;
+                case Stage.Caught when resultShown: Retry(); break;
+            }
+        }
+
+        uint NextSeed() => seed != 0 ? (uint)seed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
+
+        void Prepare(Course course, bool chased)
         {
             recorder?.Dispose();
-            Session = new RunSession(settings.Move, Course.Practice(), settings.SwipeReach);
+            Session = new RunSession(settings.Move, course, settings.SwipeReach, chased);
             recorder = new RunRecorder(Session);
-            replaying = false;
+            pilot = null;
+            replaying = resultShown = false;
+            counts = chased;
+            clock = 0;
+            bestBefore = Best.Meters;
             input.Clear();
-            hazards.Begin(settings, Session.Sim.Course);
+            hazards.Begin(settings, course);
+            trail.Begin(new SceneryPlan(Trail?.Seed ?? 0));
             chase.Begin(settings);
+            luna.Begin(false);
+            screen.ShowMeters(0);
             Draw(0);
         }
 
-        /// <summary>Start again with recorded touches in place of the player.</summary>
-        public void Replay(IEnumerable<TouchSample> touches)
+        /// <summary>Start or carry on. A finger already on the glass belongs to the button.</summary>
+        void Run()
         {
-            Restart();
-            replaying = true;
-            foreach (var touch in touches) Session.Add(touch);
+            DropTouches();
+            Stage = Stage.Running;
+            screen.ShowRun();
         }
 
         void Update()
         {
             var seconds = Mathf.Min(Time.deltaTime, LongestFrame);
+            clock += seconds;
+            switch (Stage)
+            {
+                case Stage.Ready:
+                    input.Clear();
+                    DrawReady(clock);
+                    break;
+                case Stage.Paused:
+                    input.Clear();
+                    break;
+                case Stage.Running:
+                    Advance(seconds);
+                    break;
+                case Stage.Caught:
+                    input.Clear();
+                    DrawTag(seconds);
+                    break;
+            }
+        }
+
+        void Advance(float seconds)
+        {
             if (replaying) input.Clear();
             else input.Send(Session, Time.unscaledTimeAsDouble, seconds);
+            pilot?.Drive(Session);
             Session.Advance(seconds);
             recorder.Write();
+            screen.ShowMeters(Session.Meters);
             Draw(seconds);
+            if (!Session.Over) return;
+            Stage = Stage.Caught;
+            clock = 0;
+            SaveBest();
+            recorder.Flush();
+            screen.ShowNothing();
+        }
+
+        void SaveBest()
+        {
+            if (counts) Best.Offer(Session.Meters);
+        }
+
+        void DrawReady(float time)
+        {
+            ottie.ShowReady(time);
+            luna.ShowReady(time);
+        }
+
+        void DrawTag(float seconds)
+        {
+            ottie.ShowTag(Session.Sim, clock);
+            luna.ShowTag(Session.Sim, clock);
+            chase.Follow((float)Session.Sim.X, seconds);
+            hazards.Settle(seconds);
+            if (resultShown || clock < ResultAfter) return;
+            resultShown = true;
+            screen.ShowCaught(Session.Meters, Best.Meters, counts && Session.Meters > bestBefore);
         }
 
         void Draw(float seconds)
@@ -79,20 +247,28 @@ namespace OttieRun
             var x = (float)sim.DrawnX(ahead);
             var distance = sim.Distance(ahead);
             ottie.Show(sim, ahead);
+            luna.ShowRun(Session, ahead, seconds);
             chase.Follow(x, seconds);
             trail.Show(distance);
             hazards.Show(distance, x, (float)sim.TargetX, chase.X, seconds);
         }
 
-        void OnApplicationPause(bool paused) => DropTouches();
-        void OnApplicationFocus(bool focused) => DropTouches();
+        // A call, a notification or the app switcher. Only the button starts the run again.
+        void OnApplicationPause(bool paused) => Interrupt(paused);
+        void OnApplicationFocus(bool focused) => Interrupt(!focused);
+
+        void Interrupt(bool away)
+        {
+            recorder?.Flush();
+            if (away) Pause();
+            input?.Reset();
+            DropTouches();
+        }
 
         void DropTouches()
         {
-            recorder?.Flush();
-            if (replaying) return;
             input?.Clear();
-            Session?.ClearTouches();
+            if (!replaying) Session?.ClearTouches();
         }
     }
 }

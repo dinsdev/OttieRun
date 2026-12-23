@@ -899,3 +899,19 @@ With the 0.72 s slide installed on his iPhone, Din said, "Looks good! Approved."
 **Carried forward.** No hand-played run with the longer slide is logged. Touch delay, heat, memory and older iPhones are [not measured](reviews/phase-3.md#limits). Phase 5 has to retime the Blender slide and add the stumble after a hit.
 
 **Resume** with `Build Phase 4` in a fresh chat for the [endless loop](PHASES.md#phase-4). It can reuse the [simulation](../Game/Assets/Scripts/Sim) and the practice trace. Phase 4 has not started.
+
+## 2026-12-22 | Endless chase ready for review
+
+Phase 4 is built in [Game](../Game). Acceptance is pending. See the [review](reviews/phase-4.md).
+
+- **Built.** A seeded endless trail, Luna's chase, the opening, pause and result screens, retry, and a saved best distance. The practice trail stays as a test.
+- **Decision.** The trail uses twelve short patterns and their mirror images. Every join is checked with the real movement code.
+- **Decision.** The chase lasts exactly 6 seconds of game time. A hit on the last step before that is a tag. A hit at 6 seconds starts a new chase.
+- **Decision.** Only the button resumes a paused run, and it starts at once with no countdown.
+- **Checks.** 70 rule tests and 19 scene tests passed. 1,440 joins and 100 runs of 100 sections all have a safe route. Ten minutes in Unity covered 4,800 m with at most 21 obstacles active. A real-time run on the simulator stopped at 100 seconds and 800 m, when Din tapped pause to test it.
+- **Fixed.** Buttons could stop working after leaving the app, because Unity ignored a touch on the same spot as before. The game now clears the old touch. The failing taps work on the simulator, and a test covers it.
+- **Replaced.** `Trail section.prefab` from Phase 3 became `Glade section` and `Roots section`. The [Phase 3 recording command](reviews/phase-3.md#reproduce) now names its two recordings, so it does not mix in the new one.
+- **Open.** The new build is installed on the iPhone 17 Pro, but the phone was locked, so it has not run there. The [command](reviews/phase-4.md#reproduce) is ready. A full ten minutes in real time and a full run by hand are still to do. Touch delay, heat, memory and older iPhones are not measured.
+- **Carried forward.** Phase 5 replaces the stand-ins, stretches the Blender slide to 0.72 s and adds the stumble and the braking at a tag. It should also decide whether Luna stays on screen during a dodge.
+
+**Resume** with Din's [review](reviews/phase-4.md). Use `Build Phase 4` for changes. After approval, use `Build Phase 5` in a fresh chat for [Luna and the characters](PHASES.md#phase-5). Phase 5 has not started.

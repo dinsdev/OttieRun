@@ -23,6 +23,16 @@ namespace OttieRun
         [Tooltip("Seconds the camera trails behind a lane change.")]
         public float FollowDelay = 0.03f;
 
+        [Header("Close-up before the first run")]
+        [Tooltip("Degrees around Ottie. 0 is straight in front of him.")]
+        public float CloseUpAngle = 25;
+        public float CloseUpDistance = 4.2f;
+        public float CloseUpHeight = 1.0f;
+        public float CloseUpPitch = 2;
+        public float CloseUpFieldOfView = 46;
+        [Tooltip("Seconds from the tap until the view has settled behind him.")]
+        public float OpeningTime = 1.2f;
+
         [Header("Hazards between Ottie and the camera")]
         public float FadedAlpha = 0.10f;
         public float FadeTime = 0.08f;

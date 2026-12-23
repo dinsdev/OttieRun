@@ -21,6 +21,9 @@ namespace OttieRun
         public double SlideDrop = 0.06;
         public double SlideRise = 0.12;
 
+        // Luna stays close this long after a hit. A second hit inside it ends the run.
+        public double ChaseTime = 6;
+
         // The solid body is smaller than the fur. Paws, tail and frames never count.
         public double BodyWidth = 0.50;
         public double BodyDepth = 0.36;
