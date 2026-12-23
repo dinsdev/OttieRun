@@ -25,7 +25,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [2E. Gameplay obstacles](PHASES.md#phase-2e) | Yes | No | [Obstacles in the grove](../Art/World/Grove.blend), [measured shapes](../Art/Review/Grove/2E/Shapes.png), [three lights](../Art/Review/Grove/2E/Lights.png), [grayscale](../Art/Review/Grove/2E/Lights-gray.png) and [mixed layout](../Art/Review/Grove/2E/Mixed.png) | [Sizes, openings, placement, contrast from every lane, jump and slide clearance](reviews/phase-2.md#verification-for-2e) | Yes, 22 Dec 2026 |
 | [2F. Assembly and verification](PHASES.md#phase-2f) | Yes | No | [Finished grove](../Art/World/Grove.blend), [travel movie](../Art/Review/Grove/2F/Travel.mp4), [map](../Art/Review/Grove/2F/Map.png), [five views](../Art/Review/Grove/2F/Run.png) and [measurements](reviews/phase-2.md#measurements-for-unity) | [Scene, joins, light, sightlines, row order, stills and movie](reviews/phase-2.md#verification-for-2f) | Yes, 22 Dec 2026 |
 | [Live grove on the iPhone](reviews/grove-phone.md) | Yes | No | [Live movie](../Art/Review/Grove-Phone/Live.mp4), [film comparison](../Art/Review/Grove-Phone/Film-and-live.png), [exporter](../Art/Tools/export_grove_phone.py) and [test app](../Art/PhoneTest/project.yml) | Film color match, motion and [unchanged Ottie views](reviews/grove-phone.md#checks). [One minute at 60 fps](reviews/grove-phone.md#on-the-iphone) on an iPhone 17 Pro | Yes, 22 Dec 2026 |
-| [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | [Unity project](../Game), [29-second run](../Art/Review/Run/Practice.mp4) and [iPhone views](../Art/Review/Run/Phone.png) | [Swipes, hazards, 30 and 60 fps traces, Blender framing and iPhone replay](reviews/phase-3.md#finish-checks) | Pending |
+| [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | [Unity project](../Game), [29-second run](../Art/Review/Run/Practice.mp4) and [iPhone views](../Art/Review/Run/Phone.png) | [Swipes, hazards, 30 and 60 fps traces, Blender framing and iPhone replay](reviews/phase-3.md#finish-checks) | Yes, 22 Dec 2026 |
 | [4. Endless chase](PHASES.md#phase-4) | Yes | No | No | No | Pending |
 | [5. Luna and Unity character integration](PHASES.md#phase-5) | Yes | No | No | No | Pending |
 | [6. Grove integration and iPhone verification](PHASES.md#phase-6) | Yes | No | No | No | Pending |
@@ -44,4 +44,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [finished grove](reviews/phase-2.md#phase-2f--the-finished-grove), and with it all of Phase 2, on 22 December 2026.**
 
-**Next step** is Din's [Phase 3 review](reviews/phase-3.md), including a hand test of the [longer slide](reviews/phase-3.md#slide-length). After approval, start a fresh chat with `Build Phase 4` and follow the [handoff](WORK_LEDGER.md#2026-12-22--longer-slide).
+**Din approved the [Phase 3 movement prototype](reviews/phase-3.md), with the [longer slide](reviews/phase-3.md#slide-length), on 22 December 2026.**
+
+**Next step** is the [Phase 4 endless chase](PHASES.md#phase-4). Start a fresh chat with `Build Phase 4` and follow the [handoff](WORK_LEDGER.md#2026-12-22--phase-3-approved).

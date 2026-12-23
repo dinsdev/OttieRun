@@ -1,6 +1,6 @@
 # Phase 3 | Movement in Unity
 
-**Ready for Din's review, 22 December 2026.** Ottie's stand-in runs, dodges, jumps and slides through a repeating practice trail. It plays in Unity with the arrow keys and on the iPhone with swipes. The [Unity project](../../Game) is separate from the Metal test app.
+**Approved by Din on 22 December 2026.** Ottie's stand-in runs, dodges, jumps and slides through a repeating practice trail. It plays in Unity with the arrow keys and on the iPhone with swipes. The [Unity project](../../Game) is separate from the Metal test app.
 
 [**Watch the 29-second run**](../../Art/Review/Run/Practice.mp4). The first 19 seconds are clean. Then come three deliberate mistakes, a trunk, a log and a branch.
 

@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-The [movement prototype](docs/reviews/phase-3.md) is ready for review. [Watch a 29-second run](Art/Review/Run/Practice.mp4) with simple stand-ins for Ottie and the obstacles. It plays on an iPhone with swipes and in Unity with the arrow keys.
+The [movement prototype](docs/reviews/phase-3.md) is approved. [Watch a 29-second run](Art/Review/Run/Practice.mp4) with simple stand-ins for Ottie and the obstacles. It plays on an iPhone with swipes and in Unity with the arrow keys.
 
 The [finished grove](docs/reviews/phase-2.md#phase-2f--the-finished-grove) is approved. [Watch the eight-second pass](Art/Review/Grove/2F/Travel.mp4) along the honey trail, under six root arches and back into daylight. It also [runs live on an iPhone 17 Pro](docs/reviews/grove-phone.md). Trunks, logs and branches change lanes along the way. Ottie holds his neutral pose for scale.
 

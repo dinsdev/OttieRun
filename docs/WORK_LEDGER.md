@@ -891,3 +891,11 @@ Din reviewed the slide question and said, "Try 0.72 s." It was 0.62 s. Phase 3 a
 - **Carried forward.** The Blender slide lasts 0.62 s, so Phase 5 has to retime it.
 
 **Resume** with Din's [review](reviews/phase-3.md). Use `Build Phase 3` for changes. After approval, use `Build Phase 4` in a fresh chat for the [endless loop](PHASES.md#phase-4). Phase 4 has not started.
+
+## 2026-12-22 | Phase 3 approved
+
+With the 0.72 s slide installed on his iPhone, Din said, "Looks good! Approved." That accepts the [movement prototype](reviews/phase-3.md) from `d480989` and the longer slide from `45581cf`. This change updates the docs only. The game is unchanged, and the checks were not repeated.
+
+**Carried forward.** No hand-played run with the longer slide is logged. Touch delay, heat, memory and older iPhones are [not measured](reviews/phase-3.md#limits). Phase 5 has to retime the Blender slide and add the stumble after a hit.
+
+**Resume** with `Build Phase 4` in a fresh chat for the [endless loop](PHASES.md#phase-4). It can reuse the [simulation](../Game/Assets/Scripts/Sim) and the practice trace. Phase 4 has not started.
