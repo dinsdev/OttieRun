@@ -108,7 +108,9 @@ def camera(name, direction, target, scale):
     obj.data.type = "ORTHO"
     obj.data.ortho_scale = scale / UNIT
     goal = Vector(target) / UNIT
-    obj.location = goal + 4 * Vector(direction).normalized()
+    # Far enough back that a level view starts above the floor, not under it.
+    obj.location = goal + 10 * Vector(direction).normalized()
+    obj.data.clip_end = 200
     obj.rotation_euler = (goal - obj.location).to_track_quat("-Z", "Y").to_euler()
     return obj
 
@@ -246,3 +248,87 @@ def likeness(folder="likeness", fur=False):
     render_state.engine, render_state.film_transparent, scene.camera = saved
     print("Likeness", scores)
     return scores
+
+
+FACES = {
+    # Cell column and row, then the head's box in that cell: left, top, size.
+    "Front": (0, 0, (0, -1, 0), (155, 25, 310)),
+    "Side": (1, 0, (-1, 0, 0), (316, 25, 310)),
+    # Labelled a three-quarter view, but the drawing is turned about 37 degrees.
+    "Angle": (1, 1, (-0.602, -0.799, 0), (225, 20, 310)),
+}
+
+
+def faces(folder="faces", size=930, samples=16):
+    """Her head at the sheet's scale and angle, beside and over the drawing.
+
+    Each picture shows the sheet, the model, then both blended. The model is
+    slid to its best outline match first, so differences left are of shape.
+    """
+    scene = bpy.context.scene
+    gpu()
+    out = WORK / folder
+    out.mkdir(parents=True, exist_ok=True)
+    state = scene.render
+    state.engine = "CYCLES"
+    scene.cycles.samples = samples
+    state.resolution_percentage = 100
+    image = bpy.data.images.load(str(SHEET), check_existing=False)
+    sheet = pixels(image)[..., :3].copy()
+    bpy.data.images.remove(image)
+    floor = bpy.data.objects["Studio floor"]
+    for name, (c, r, direction, (left, top, box)) in FACES.items():
+        cell = sheet[r * CELL : (r + 1) * CELL, c * CELL : (c + 1) * CELL]
+        want = cell.sum(2) < 430 / 255
+        want |= abs(cell[..., 2] - cell[..., 0]) > 19 / 255
+        # An outline pass over the whole cell finds the sideways and up offset.
+        cam = camera("Face match", direction, (0, 0, CELL / 2 - 50), CELL)
+        scene.camera, floor.hide_render = cam, True
+        state.engine, state.film_transparent = "BLENDER_WORKBENCH", True
+        mode, state.image_settings.color_mode = (
+            state.image_settings.color_mode,
+            "RGBA",
+        )
+        state.resolution_x = state.resolution_y = CELL
+        path = out / f"{name}.png"
+        state.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        image = bpy.data.images.load(str(path), check_existing=False)
+        mine = pixels(image)[..., 3] > 0.5
+        bpy.data.images.remove(image)
+        best = max(
+            (
+                (np.roll(mine, (dy, dx), (0, 1)) & want)[: top + box].sum()
+                - (np.roll(mine, (dy, dx), (0, 1)) & ~want)[: top + box].sum(),
+                dx,
+                dy,
+            )
+            for dx in range(-60, 61, 2)
+            for dy in range(-12, 13, 2)
+        )
+        _, dx, dy = best
+        state.engine, state.film_transparent = "CYCLES", False
+        state.image_settings.color_mode = mode
+        floor.hide_render = False
+        # Aim at the middle of the head's box after undoing the offset.
+        axis = Vector(direction).normalized()
+        right = Vector((-axis.y, axis.x, 0))
+        across = left + box / 2 - dx - CELL / 2
+        up = CELL / 2 - 50 + CELL / 2 - (top + box / 2 - dy)
+        camera("Face match", direction, right * across + Vector((0, 0, up)), box)
+        state.resolution_x = state.resolution_y = size
+        bpy.ops.render.render(write_still=True)
+        image = bpy.data.images.load(str(path), check_existing=False)
+        drawn = pixels(image)[..., :3].copy()
+        bpy.data.images.remove(image)
+        step = (np.arange(size) * box / size).astype(int)
+        crop = cell[top : top + box, left : left + box][step][:, step]
+        row = np.concatenate((crop, drawn, (crop + drawn) / 2), axis=1)
+        rgba = np.dstack((row, np.ones(row.shape[:2], np.float32)))
+        image = bpy.data.images.new("Faces", size * 3, size)
+        image.pixels.foreach_set(rgba[::-1].astype(np.float32).ravel())
+        image.filepath_raw, image.file_format = str(path), "PNG"
+        image.save()
+        bpy.data.images.remove(image)
+        print(f"{name} face slid {dx} across and {dy} down")
+    bpy.data.objects.remove(bpy.data.objects["Face match"])
