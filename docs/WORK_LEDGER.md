@@ -913,6 +913,7 @@ Phase 4 is built in [Game](../Game). Acceptance is pending. See the [review](rev
 - **Replaced.** `Trail section.prefab` from Phase 3 became `Glade section` and `Roots section`. The [Phase 3 recording command](reviews/phase-3.md#reproduce) now names its two recordings, so it does not mix in the new one.
 - **Open.** The new build is installed on the iPhone 17 Pro, but the phone was locked, so it has not run there. The [command](reviews/phase-4.md#reproduce) is ready. A full ten minutes in real time and a full run by hand are still to do. Touch delay, heat, memory and older iPhones are not measured.
 - **Decision.** Din asked for a HUD design phase after Phase 6. [Phase 7](PHASES.md#phase-7) now covers the distance counter, pause button and screens. They only show the game's state, so they can change without touching the chase or scoring. Until then they stay simple.
+- **Decision.** Din also asked for a phase covering the loading screen, splash, app icon and settings, plus an open design session. That is [Phase 8](PHASES.md#phase-8). Sound is not planned in any phase, so Phase 8 asks Din about it before designing settings.
 - **Carried forward.** Phase 5 replaces the stand-ins, stretches the Blender slide to 0.72 s and adds the stumble and the braking at a tag. It should also decide whether Luna stays on screen during a dodge.
 
 **Resume** with Din's [review](reviews/phase-4.md). Use `Build Phase 4` for changes. After approval, use `Build Phase 5` in a fresh chat for [Luna and the characters](PHASES.md#phase-5). Phase 5 has not started.

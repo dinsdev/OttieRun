@@ -14,6 +14,7 @@
 | [Build Phase 5](#phase-5) | Model, rig and animate Luna, then integrate both characters | Blender rigs, Unity clips and motion review | [Phase 1](#phase-1) Ottie, [Phase 4](#phase-4) timing |
 | [Build Phase 6](#phase-6) | Integrate the grove and verify on iPhone | Local iPhone build, video and device report | [Phase 2F](#phase-2f) grove, [Phase 4](#phase-4) loop, [Phase 5](#phase-5) actors |
 | [Build Phase 7](#phase-7) | Design the HUD and screens | Chosen design, finished screens in Unity and iPhone captures | [Phase 4](#phase-4) screens, [Phase 6](#phase-6) iPhone build |
+| [Build Phase 8](#phase-8) | Design the splash, loading screen, app icon and settings, then review the whole game with Din | Finished screens and icon on the iPhone, plus a ranked list of improvements | [Phase 7](#phase-7) design |
 
 Run one requested phase or lettered milestone per chat. Stop after each for Din's review. Unity work begins in Phase 3.
 
@@ -172,6 +173,28 @@ Show Din a glade before and after beside its concept image before carrying the l
 **Review** in `docs/reviews/phase-7.md` with the directions Din compared, before and after pictures, an iPhone recording of a full run and the test results.
 
 **Finish when** Din has picked the direction and every screen matches it. Text and buttons read clearly in full sun and under the roots, at the narrowest and widest iPhone sizes, with nothing under the Dynamic Island or home indicator. Every button is at least 44 points across. Nothing covers Ottie, Luna's approach or the next obstacle during a run. The [Unity checks](#unity-checks) pass, the same replay gives the same distance and tag, and frame times on the iPhone stay within the Phase 6 result.
+
+## Phase 8
+
+**Build Phase 8** finishes everything around the run, then steps back to see what could be better. Use the type, colors and buttons recorded in `DESIGN.md` during [Phase 7](#phase-7).
+
+### First impressions and settings
+
+- **App icon.** Show Din two or three ideas at home screen size, next to other icons. Build the one he picks for the light, dark and tinted home screens.
+- **Splash and loading.** Time a cold launch on the iPhone first. Design a splash that leads into the opening screen without a jump. Design a loading screen for any wait that remains, and never add a delay to show it.
+- **Settings.** Agree the list with Din before designing. The game has no sound yet, so decide whether to add it. Until then, consider vibration, reduced motion and resetting the best distance. Ask before erasing the best. Keep settings one tap from the opening and paused screens, and never in the way of a run.
+
+### Open design session
+
+Work through this part with Din in the chat. It has no fixed answer.
+
+- Play the finished game together on the iPhone. Write down what feels slow, unclear, dull or especially good, from the icon to the retry.
+- Bring a few ideas for each, with quick pictures or small prototypes where words are not enough. The features saved for later in the [brief](PRD.md) are fair to discuss.
+- Rank the ideas with Din by how much they help the player and how much work they take. Build small ones he picks here. Give larger ones their own phase, and change the brief only if he agrees.
+
+**Review** in `docs/reviews/phase-8.md` with the ideas Din compared, iPhone captures of the icon, launch, loading and settings, launch times, and the ranked list with his decisions.
+
+**Finish when** Din has picked the icon, the splash and the settings list, and each is on the iPhone. The icon is easy to recognize at its smallest size. Launch goes from icon to opening screen with no blank or flashing frame. Every setting works at once and survives a relaunch. The [Unity checks](#unity-checks) pass. Every idea from the session is marked built, planned or dropped. Stop before distribution.
 
 ## Checks
 

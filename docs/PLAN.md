@@ -9,6 +9,7 @@ The [product brief](PRD.md) records Din's choices. The numbers below are startin
 3. [Prototype movement](PHASES.md#phase-3) in Unity, then [build the endless loop](PHASES.md#phase-4). Use the prototype to test reaction times and clearances. Keep the art modular so individual hazards can be resized without rebuilding the grove.
 4. [Finish Luna and integrate both characters in Unity](PHASES.md#phase-5), then [integrate the forest and verify on iPhone](PHASES.md#phase-6).
 5. [Design the HUD and screens](PHASES.md#phase-7) over the finished game.
+6. [Design the splash, loading screen, app icon and settings](PHASES.md#phase-8), then look for improvements together.
 
 ## Opening sequence
 
