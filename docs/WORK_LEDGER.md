@@ -969,3 +969,14 @@ B=/Applications/Blender.app/Contents/MacOS/Blender
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_luna_rig.py
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/check_luna_rig.py
 ```
+
+## 2026-12-23 | Luna's idle and run ready for review
+
+Din asked for the rig, idle and run to be finished overnight and for a film of both in the morning. Watch [the film](../Art/Review/Luna/Luna.mp4) with [the review notes](reviews/phase-5.md). Din has not approved the refined face, coat, rig or motion.
+
+- **Built.** [Luna.blend](../Art/Characters/Luna.blend) holds her rig, her coat of about 674,000 hairs and the Idle and Run actions. The run is an in-place gallop: 30 frames and 4 m a stride at 8 m/s. It lines up with Ottie's 24-frame stride every two seconds.
+- **Reviewed.** Fresh reviewers studied each shot of a first cut. They found her slightly cross-eyed from the front, a thorn at the heel of a reaching front paw, a blank eye in profile and a dark head from behind. The heel, profile and head were fixed, and her gaze was brought close to the approved sheet. Every shot was then drawn again.
+- **Checks.** The [rig](../Art/Tools/check_luna_rig.py), [run](../Art/Tools/check_luna_run.py) and [idle](../Art/Tools/luna_idle.py) checks pass. No hair crosses her eyes, nose, mouth or pads in the neutral pose. The idle check rejected the first version of the eye fix because a glance was too fast, so the glance was slowed and the limit kept.
+- **Limits.** The motion was judged from frames and measurements, not live. The [known flaws](reviews/phase-5.md#known-flaws) are listed with the film. Nothing is in Unity.
+
+**Resume** with Din's notes on the film. Then animate her crouch, bound and tag, and bake her shapes for Unity. The [review notes](reviews/phase-5.md#reproduce) list every build command.

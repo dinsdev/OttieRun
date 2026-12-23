@@ -50,4 +50,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [Phase 4 endless chase](reviews/phase-4.md) on 22 December 2026.**
 
-**In progress** is `Build Phase 5` for [Luna and the characters](PHASES.md#phase-5). Luna's sculpt and rig are built. Her coat, idle and run are underway. Follow the [handoff](WORK_LEDGER.md#2026-12-23--lunas-face-refined-and-rig-ready-to-animate).
+**In progress** is `Build Phase 5` for [Luna and the characters](PHASES.md#phase-5). Luna's sculpt, rig, coat, idle and run are built and ready for Din's [review](reviews/phase-5.md). Her crouch, bound and tag and all the Unity work remain. Follow the [handoff](WORK_LEDGER.md#2026-12-23--lunas-idle-and-run-ready-for-review).
