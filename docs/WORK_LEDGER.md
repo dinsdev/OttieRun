@@ -950,3 +950,22 @@ B=/Applications/Blender.app/Contents/MacOS/Blender
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_luna.py -- build
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_luna.py -- check
 ```
+
+## 2026-12-23 | Luna's face refined and rig ready to animate
+
+After seeing the sculpt, Din said, "Go with your gut and refine it," and then asked for a rig, a pleasing idle and run, and a film by morning. The film needs the coat, so work continues past the sculpt review. The sculpt before fur stays in Git at `09120ab`. Din has not approved the refined face, rig or coat.
+
+- **Face.** Three separate tries were compared with the approved sheet. The strongest was polished and reviewed twice. Her brows sit in the skin, her cheeks are fuller, the back of her head has broad swept locks and her eyes shut fully. She has no whiskers because they crossed her smile and read as scratches.
+- **Rig.** [The builder](../Art/Tools/build_luna_rig.py) adds 59 deform bones and 57 controls to any build of the sculpt. A separate review found skin crossing the eye on side glances and a hind leg that folded badly under the hip. Both are fixed and tested.
+- **Checks.** The sculpt check and every section of the [rig check](../Art/Tools/check_luna_rig.py) pass. Skin alone overlaps the sheet by 92% from the front, 92% from the side and 86% from behind. That is lower than the first sculpt from behind. The new shape was chosen by eye against the sheet.
+- **Limits.** A paw raised close under the hip stops short of its control. Legs stretch when the body rises more than 1 cm with the paws planted. Eye, lid and fold shapes must be baked for Unity, and each point uses up to eight joints.
+
+**Resume** by building the rig, then add the coat and the idle and run.
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_luna.py -- build
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_luna.py -- check
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/build_luna_rig.py
+"$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/check_luna_rig.py
+```
