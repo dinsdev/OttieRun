@@ -1187,6 +1187,10 @@ def materials():
     brow = matte(
         "Skin | brow", attribute="Under", Roughness=0.9, Specular_IOR_Level=0.05
     )
+    # The studio lights caught the tip of the lash line and left a white fleck.
+    ink = bpy.data.materials["Ink | lid rim"].node_tree.nodes["Principled BSDF"]
+    ink.inputs["Roughness"].default_value = 0.9
+    ink.inputs["Specular IOR Level"].default_value = 0.05
     lid = matte("Skin | lids", COAT * 0.85, Roughness=0.9, Specular_IOR_Level=0.05)
     pad = named("Pad main.FL")[0].active_material
     shader = next(q for q in pad.node_tree.nodes if q.type == "BSDF_PRINCIPLED")
