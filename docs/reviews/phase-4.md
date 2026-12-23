@@ -1,6 +1,6 @@
 # Phase 4 | Endless chase
 
-**Ready for Din's review.** The game now runs from the first tap to the tag and back again. The trail never ends, Luna chases, and your best distance is saved. Ottie, Luna and the forest are still simple stand-ins.
+**Approved by Din on 22 December 2026.** The game now runs from the first tap to the tag and back again. The trail never ends, Luna chases, and your best distance is saved. Ottie, Luna and the forest are still simple stand-ins.
 
 [**Watch the 30-second chase**](../../Art/Review/Run/Chase.mp4). Ottie hits a trunk, Luna closes in and he shakes her off. Two more mistakes and she tags him. Then he runs again.
 

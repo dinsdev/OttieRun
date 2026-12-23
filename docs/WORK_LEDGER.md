@@ -917,3 +917,11 @@ Phase 4 is built in [Game](../Game). Acceptance is pending. See the [review](rev
 - **Carried forward.** Phase 5 replaces the stand-ins, stretches the Blender slide to 0.72 s and adds the stumble and the braking at a tag. It should also decide whether Luna stays on screen during a dodge.
 
 **Resume** with Din's [review](reviews/phase-4.md). Use `Build Phase 4` for changes. After approval, use `Build Phase 5` in a fresh chat for [Luna and the characters](PHASES.md#phase-5). Phase 5 has not started.
+
+## 2026-12-22 | Phase 4 approved
+
+After trying it on the simulator, Din said, "Approve Phase 4." That accepts the [endless chase](reviews/phase-4.md) from `6e163fe` and the results in `7e3a41f`. This change updates the docs only. The game is unchanged, and the checks were not repeated.
+
+**Carried forward.** The build is installed on the iPhone 17 Pro but has not run there, so frame times, heat and memory are [not measured](reviews/phase-4.md#limits). The [ten-minute command](reviews/phase-4.md#reproduce) needs the phone unlocked. Phase 5 has to retime the Blender slide to 0.72 s, add the stumble and the braking at a tag, and decide whether Luna stays on screen during a dodge.
+
+**Resume** with `Build Phase 5` in a fresh chat for [Luna and the characters](PHASES.md#phase-5). It can reuse the chase timing and the seed 7 [replay log](../Art/Review/Run/Chase-log.csv). Phase 5 has not started.

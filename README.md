@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-The [endless chase](docs/reviews/phase-4.md) is ready for review. [Watch Luna chase, lose and tag Ottie](Art/Review/Run/Chase.mp4) in 30 seconds, with simple stand-ins for them and the forest. Every trail is new, every one has a safe way through, and your best distance is saved.
+The [endless chase](docs/reviews/phase-4.md) is approved. [Watch Luna chase, lose and tag Ottie](Art/Review/Run/Chase.mp4) in 30 seconds, with simple stand-ins for them and the forest. Every trail is new, every one has a safe way through, and your best distance is saved.
 
 ![Luna closes in, falls behind, tags Ottie and the run starts again](Art/Review/Run/Chase.png)
 
