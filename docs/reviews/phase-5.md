@@ -1,5 +1,7 @@
 # Luna's idle and run
 
+**Approved by Din on 23 December 2026.** This covers her look, rig, coat, idle and run. The rest of Phase 5 is still open.
+
 [Watch the film](../../Art/Review/Luna/Luna.mp4). It shows the [idle](../../Art/Review/Luna/Idle.mp4) once at full length and once close on her face, then the [run](../../Art/Review/Luna/Run.mp4) from the front, the side, in slow motion and from the chase camera. Her look follows the [approved sheet](../../Art/Concept/Luna/05-velvet-v2-turnaround.png).
 
 This is the first part of [Phase 5](../PHASES.md#phase-5). Her crouch, bound and tag, the Unity export and the swap with the stand-ins come later. Nothing here has been tested in the game.

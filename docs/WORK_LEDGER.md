@@ -980,3 +980,11 @@ Din asked for the rig, idle and run to be finished overnight and for a film of b
 - **Limits.** The motion was judged from frames and measurements, not live. The [known flaws](reviews/phase-5.md#known-flaws) are listed with the film. Nothing is in Unity.
 
 **Resume** with Din's notes on the film. Then animate her crouch, bound and tag, and bake her shapes for Unity. The [review notes](reviews/phase-5.md#reproduce) list every build command.
+
+## 2026-12-23 | Luna approved
+
+Din said, "Luna is looking amazing and the details are beautiful. Mark it as approved and push." That accepts [her look, rig, coat, idle and run](reviews/phase-5.md) from `b878adf`. Phase 5 itself is still open. This change updates the docs only. The model and film are unchanged, and the checks were not repeated.
+
+**Carried forward.** The [known flaws](reviews/phase-5.md#known-flaws) stay listed. Her coat of about 674,000 hairs needs a game version, and her eye, lid and fold shapes must be baked for Unity. GPU time on the iPhone 17 Pro was already [close to the 60 fps limit](reviews/grove-phone.md#on-the-iphone) before she was added.
+
+**Resume** with `Build Phase 5` for [Luna and the characters](PHASES.md#phase-5). Animate her crouch, bound and tag from [Luna.blend](../Art/Characters/Luna.blend), then bake her shapes and test one stride in Unity. The [review notes](reviews/phase-5.md#reproduce) list every build command.

@@ -12,6 +12,8 @@ The [endless chase](docs/reviews/phase-4.md) is approved. [Watch Luna chase, los
 
 ![Luna closes in, falls behind, tags Ottie and the run starts again](Art/Review/Run/Chase.png)
 
+Luna's finished look, idle and run are approved too. [Watch her film](Art/Review/Luna/Luna.mp4). She is not in the game yet.
+
 The [movement prototype](docs/reviews/phase-3.md) is approved. It plays on an iPhone with swipes and in Unity with the arrow keys.
 
 The [finished grove](docs/reviews/phase-2.md#phase-2f--the-finished-grove) is approved. [Watch the eight-second pass](Art/Review/Grove/2F/Travel.mp4) along the honey trail, under six root arches and back into daylight. It also [runs live on an iPhone 17 Pro](docs/reviews/grove-phone.md). Trunks, logs and branches change lanes along the way. Ottie holds his neutral pose for scale.
