@@ -2,7 +2,7 @@
 
 ## Phase 2F | The finished grove
 
-**Ready for Din's world review.** The ground, forest, light and obstacles now make one trail in [Grove.blend](../../Art/World/Grove.blend). The clearing past the tunnel is fully planted, and the obstacles change order along the way.
+**Approved by Din on 22 December 2026, completing Phase 2.** The ground, forest, light and obstacles now make one trail in [Grove.blend](../../Art/World/Grove.blend). The clearing past the tunnel is fully planted, and the obstacles change order along the way.
 
 [**Watch the eight-second pass**](../../Art/Review/Grove/2F/Travel.mp4). Ottie moves around the obstacles and back to the center for each stop.
 

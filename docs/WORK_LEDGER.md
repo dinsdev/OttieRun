@@ -858,3 +858,11 @@ Din looked at the grove, said "I love it" and asked for it on his iPhone to test
 - **Open.** No five-minute heat run, no memory reading and no older iPhone. One early run on the old counter took longer than it should have and was not explained.
 
 **Resume** with Din's phone test and [world review](reviews/phase-2.md#phase-2f--the-finished-grove). Use `Build Phase 2F` for changes. After approval, use `Build Phase 3` in a fresh chat for the [Unity movement prototype](PHASES.md#phase-3) with its [open movement questions](reviews/phase-2.md#movement-questions-for-phase-3). Phase 3 has not started.
+
+## 2026-12-22 | Phase 2 approved
+
+With the [live grove](reviews/grove-phone.md#on-the-iphone) installed on his iPhone, Din said, "Approve Phase 2." That accepts the [finished grove](reviews/phase-2.md#phase-2f--the-finished-grove) from `298832e` and the live version from `17df518`. This change updates the docs only. The scene and media are unchanged, and the checks were not repeated.
+
+**Carried forward.** GPU time on the iPhone 17 Pro is close to the 60 fps limit, so triangles need cutting before Luna, effects and the interface are added. A five-minute heat run, memory and older iPhones are [not measured](reviews/grove-phone.md#on-the-iphone).
+
+**Resume** with `Build Phase 3` in a fresh chat for the [Unity movement prototype](PHASES.md#phase-3) with its [open movement questions](reviews/phase-2.md#movement-questions-for-phase-3). Phase 3 has not started.

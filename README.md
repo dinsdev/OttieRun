@@ -8,7 +8,7 @@ Luna, a black panther, plays tag. One stumble brings her close. A second lets he
 
 ## Project status
 
-The grove is [assembled and waiting for Din's review](docs/reviews/phase-2.md#phase-2f--the-finished-grove). [Watch the eight-second pass](Art/Review/Grove/2F/Travel.mp4) along the honey trail, under six root arches and back into daylight. It also [runs live on an iPhone 17 Pro](docs/reviews/grove-phone.md). Trunks, logs and branches change lanes along the way. Ottie holds his neutral pose for scale.
+The [finished grove](docs/reviews/phase-2.md#phase-2f--the-finished-grove) is approved. [Watch the eight-second pass](Art/Review/Grove/2F/Travel.mp4) along the honey trail, under six root arches and back into daylight. It also [runs live on an iPhone 17 Pro](docs/reviews/grove-phone.md). Trunks, logs and branches change lanes along the way. Ottie holds his neutral pose for scale.
 
 ![Five views along the finished trail with obstacles in changing lanes](Art/Review/Grove/2F/Run.png)
 
