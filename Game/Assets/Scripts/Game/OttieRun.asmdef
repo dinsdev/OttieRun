@@ -1,0 +1,5 @@
+{
+    "name": "OttieRun",
+    "rootNamespace": "OttieRun",
+    "references": ["OttieRun.Sim", "Unity.InputSystem"]
+}

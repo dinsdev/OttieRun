@@ -1,0 +1,7 @@
+{
+    "name": "OttieRun.Editor",
+    "rootNamespace": "OttieRun",
+    "references": ["OttieRun", "OttieRun.Sim", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

@@ -2,11 +2,13 @@
 
 Ottie adjusts his glasses. Luna crouches. One tap and the chase is on.
 
-Ottie Run is a planned 3D endless runner for iPhone. Guide Ottie along three paths through a sunlit grove of giant mushrooms and arching roots. Swipe sideways to dodge trees, up to jump fallen logs and down to slide under branches.
+Ottie Run is a 3D endless runner in progress for iPhone. Guide Ottie along three paths through a sunlit grove of giant mushrooms and arching roots. Swipe sideways to dodge trees, up to jump fallen logs and down to slide under branches.
 
 Luna, a black panther, plays tag. One stumble brings her close. A second lets her catch Ottie. Run clean for a few seconds and she falls behind again.
 
 ## Project status
+
+The [movement prototype](docs/reviews/phase-3.md) is ready for review. [Watch a 29-second run](Art/Review/Run/Practice.mp4) with simple stand-ins for Ottie and the obstacles. It plays on an iPhone with swipes and in Unity with the arrow keys.
 
 The [finished grove](docs/reviews/phase-2.md#phase-2f--the-finished-grove) is approved. [Watch the eight-second pass](Art/Review/Grove/2F/Travel.mp4) along the honey trail, under six root arches and back into daylight. It also [runs live on an iPhone 17 Pro](docs/reviews/grove-phone.md). Trunks, logs and branches change lanes along the way. Ottie holds his neutral pose for scale.
 
@@ -14,7 +16,7 @@ The [finished grove](docs/reviews/phase-2.md#phase-2f--the-finished-grove) is ap
 
 Open [Grove.blend](Art/World/Grove.blend) and press Space to follow the camera, or [see the whole trail from above](Art/Review/Grove/2F/Map.png). Four 16 m sections carry it from the Strawberry Glade through the Root Cathedral.
 
-Din has approved [Phase 1](docs/reviews/phase-1.md) and [Phases 2A through 2E](docs/reviews/phase-2.md). The [tracker](docs/TASKS.md) shows what comes next.
+Din has approved [Phase 1](docs/reviews/phase-1.md) and [Phase 2](docs/reviews/phase-2.md). The [tracker](docs/TASKS.md) shows what comes next.
 
 [Watch all eleven Phase 1 actions](Art/Review/Ottie/Phase-1.mp4) in under 20 seconds. Near the start, Ottie straightens his glasses with both paws. Compare that with the [one-paw adjustment](Art/Review/Ottie/Tag.png) when he's been caught.
 
@@ -48,7 +50,7 @@ Open [Ottie's rig in Blender](Art/Characters/Ottie-Rig.blend) to try the eleven 
 
 The [film character](docs/reviews/ottie-film.md) is the default Ottie, with wet eyes, whiskers, furred paws and a layered coat. Open [Ottie.blend](Art/Characters/Ottie.blend) or [rotate him in Quick Look](Art/Characters/Ottie.usdz). The rig and the movies above still show the original [Storybook model](Art/Characters/Ottie-Storybook.blend). For that version, [watch the turntable](Art/Review/Ottie/Turntable.mp4) or [compare the model with the character sheet](docs/reviews/phase-1.md).
 
-The [Phase 1 guide](docs/reviews/phase-1.md#motion-previews) lists all eleven Blender actions. The forest is in progress in Blender. Unity development starts in Phase 3. There is no playable build yet.
+The [Phase 1 guide](docs/reviews/phase-1.md#motion-previews) lists all eleven Blender actions. The forest and Ottie join the Unity game in later phases.
 
 ## Get the large files
 

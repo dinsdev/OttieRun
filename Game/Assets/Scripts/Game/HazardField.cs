@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace OttieRun
+{
+    /// <summary>Places the hazards near Ottie, reuses them, and clears his view of anything he passed.</summary>
+    public sealed class HazardField : MonoBehaviour
+    {
+        [SerializeField] HazardView trunk, log, branch;
+
+        public const float Ahead = 110;     // Past the haze
+        const float Behind = 8;             // Past the camera
+        const float HalfOttie = 0.46f;      // Half his width with fur and tail
+
+        readonly Dictionary<Hazard, Stack<HazardView>> spare = new Dictionary<Hazard, Stack<HazardView>>();
+        readonly List<(int row, float z, HazardView view)> active = new List<(int row, float z, HazardView view)>();
+        RunSettings settings;
+        Course course;
+        int nextRow;
+
+        public IReadOnlyList<(int row, float z, HazardView view)> Active => active;
+
+        public void Begin(RunSettings settings, Course course)
+        {
+            this.settings = settings;
+            this.course = course;
+            nextRow = 0;
+            foreach (var (_, _, view) in active) Store(view);
+            active.Clear();
+        }
+
+        public void Show(double distance, float ottieX, float targetX, float cameraX, float seconds)
+        {
+            while (course[nextRow].Distance < distance + Ahead)
+            {
+                for (var lane = -1; lane <= 1; lane++)
+                    if (course[nextRow][lane] != Hazard.None)
+                        active.Add((nextRow, 0, Take(course[nextRow][lane], lane)));
+                nextRow++;
+            }
+            for (var i = active.Count - 1; i >= 0; i--)
+            {
+                var (row, _, view) = active[i];
+                var z = (float)(course[row].Distance - distance);
+                if (z < -Behind)
+                {
+                    Store(view);
+                    active.RemoveAt(i);
+                    continue;
+                }
+                active[i] = (row, z, view);
+                view.transform.localPosition =
+                    new Vector3(view.Lane * (float)settings.Move.LaneWidth, 0, z);
+                // Start early when Ottie is about to step behind something.
+                var hides = Hides(view, z, ottieX, cameraX)
+                    || Hides(view, z, targetX, targetX * settings.SideFollow);
+                view.Fade(Mathf.MoveTowards(view.Alpha, hides ? settings.FadedAlpha : 1,
+                    seconds / settings.FadeTime));
+            }
+        }
+
+        /// <summary>Whether a hazard stands on the line from the camera to any part of Ottie.</summary>
+        public bool Hides(HazardView view, float z, float ottieX, float cameraX)
+        {
+            var size = settings.Move.Size(view.Kind);
+            var near = z - (float)size.Depth / 2;
+            if (near >= 0 || z + size.Depth / 2 < -settings.CameraBack) return false;
+            // 0 at Ottie and 1 at the camera, at the hazard's far and near faces.
+            var from = Mathf.Clamp01(-(z + (float)size.Depth / 2) / settings.CameraBack);
+            var to = Mathf.Clamp01(-near / settings.CameraBack);
+            if (settings.CameraHeight * from > size.Height) return false;
+            var x = view.Lane * (float)settings.Move.LaneWidth;
+            var half = (float)size.Width / 2 + HalfOttie * (1 - from);
+            float a = Mathf.Lerp(ottieX, cameraX, from) - x, b = Mathf.Lerp(ottieX, cameraX, to) - x;
+            return Mathf.Min(a, b) < half && Mathf.Max(a, b) > -half;
+        }
+
+        HazardView Take(Hazard kind, int lane)
+        {
+            HazardView view;
+            if (spare.TryGetValue(kind, out var stack) && stack.Count > 0) view = stack.Pop();
+            else view = Instantiate(
+                kind == Hazard.Trunk ? trunk : kind == Hazard.Log ? log : branch, transform);
+            view.Kind = kind;
+            view.Lane = lane;
+            view.Fade(1);
+            view.gameObject.SetActive(true);
+            return view;
+        }
+
+        void Store(HazardView view)
+        {
+            view.gameObject.SetActive(false);
+            if (!spare.TryGetValue(view.Kind, out var stack)) spare[view.Kind] = stack = new Stack<HazardView>();
+            stack.Push(view);
+        }
+    }
+}

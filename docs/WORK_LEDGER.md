@@ -866,3 +866,17 @@ With the [live grove](reviews/grove-phone.md#on-the-iphone) installed on his iPh
 **Carried forward.** GPU time on the iPhone 17 Pro is close to the 60 fps limit, so triangles need cutting before Luna, effects and the interface are added. A five-minute heat run, memory and older iPhones are [not measured](reviews/grove-phone.md#on-the-iphone).
 
 **Resume** with `Build Phase 3` in a fresh chat for the [Unity movement prototype](PHASES.md#phase-3) with its [open movement questions](reviews/phase-2.md#movement-questions-for-phase-3). Phase 3 has not started.
+
+## 2026-12-22 | Movement prototype ready for review
+
+Phase 3 is built in [Game](../Game), the first Unity work. Acceptance is pending. See the [review](reviews/phase-3.md).
+
+- **Built.** A Unity 6000.7.1f1 project with the approved camera, swipes, arrow keys, three hazards and a repeating practice trail. Everything drawn is a stand-in.
+- **Decision.** A jump or slide swiped during another move waits for the ground. The [plan](PLAN.md#controls-before-animation) allows only one at a time, and the finish check says no swipe may be lost.
+- **Decision.** The branch stems do not count as a hit. A passed obstacle turns see-through when it would hide Ottie. The camera trails a lane change by 0.03 s.
+- **Checks.** 48 movement tests and 9 scene tests passed. The same touches gave identical results at 30 and 60 fps, in the Editor and on the iPhone 17 Pro. Two runs played by hand on the phone replay exactly.
+- **Finding.** The three hits in those runs were all branches, two from sliding too early. Din decides whether the slide should last longer.
+- **Setup.** Unity Cloud, analytics and unused packages are off or removed. Signing stays out of the project. iOS gives Unity no launch arguments, so device checks use environment variables.
+- **Open.** Touch delay, heat, memory, older iPhones and a fresh reviewer.
+
+**Resume** with Din's [review](reviews/phase-3.md). Use `Build Phase 3` for changes. After approval, use `Build Phase 4` in a fresh chat for the [endless loop](PHASES.md#phase-4). It can reuse the [simulation](../Game/Assets/Scripts/Sim) and the practice trace. Phase 4 has not started.

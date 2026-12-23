@@ -1,0 +1,6 @@
+{
+    "name": "OttieRun.Sim",
+    "rootNamespace": "OttieRun",
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

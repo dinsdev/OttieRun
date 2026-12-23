@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246e5b528c78d4f55bc0b9d8ee03c982, type: 3}
+  m_Name: RunSettings
+  m_EditorClassIdentifier: OttieRun::OttieRun.RunSettings
+  Move:
+    Speed: 8
+    LaneWidth: 2
+    CrossTime: 0.2
+    CrossRamp: 0.05
+    JumpTime: 0.72
+    JumpHeight: 0.69
+    SlideTime: 0.62
+    SlideDrop: 0.06
+    SlideRise: 0.12
+    BodyWidth: 0.5
+    BodyDepth: 0.36
+    StandHeight: 1.1
+    SlideHeight: 0.9
+    Trunk:
+      Width: 1.7
+      Depth: 1.6
+      Height: 2.6
+      SolidWidth: 1.3
+      SolidDepth: 1.1
+      SolidBottom: 0
+      SolidTop: 2.6
+    Log:
+      Width: 1.8
+      Depth: 0.42
+      Height: 0.42
+      SolidWidth: 1.6
+      SolidDepth: 0.34
+      SolidBottom: 0
+      SolidTop: 0.4
+    Branch:
+      Width: 2
+      Depth: 1.03
+      Height: 2.3
+      SolidWidth: 1.7
+      SolidDepth: 0.7
+      SolidBottom: 1
+      SolidTop: 2.3
+  SwipeReach: 0.07
+  CameraHeight: 2.89
+  CameraBack: 5.3
+  CameraPitch: 5.5
+  CameraFieldOfView: 61.93
+  SideFollow: 0.625
+  FollowDelay: 0.03
+  FadedAlpha: 0.1
+  FadeTime: 0.08

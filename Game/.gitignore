@@ -1,0 +1,22 @@
+# Unity rebuilds these
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]serSettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+# Builds, Xcode projects and signing stay on this Mac
+/[Bb]uild/
+/[Bb]uilds/
+*.xcodeproj/
+*.mobileprovision
+*.p12
+# Editor project files
+/.vscode/
+/.idea/
+*.csproj
+*.sln
+*.slnx
+# Opaque file the Editor writes for its own package policy
+/ProjectSettings/PackageManager.policy
