@@ -109,9 +109,9 @@ def backdrop():
         setattr(obj, f"visible_{ray}", False)
 
 
-def options():
+def options(shots=SHOTS):
     parser = argparse.ArgumentParser(prog="render_luna_film.py")
-    parser.add_argument("shots", nargs="?", default=",".join(SHOTS))
+    parser.add_argument("shots", nargs="?", default=",".join(shots))
     parser.add_argument("--every", type=int, default=1)
     parser.add_argument("--samples", type=int, default=24)
     parser.add_argument("--height", type=int, default=900)
