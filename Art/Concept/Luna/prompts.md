@@ -39,3 +39,36 @@ TOP RIGHT: FULL BOUND to screen right in strict side profile. A long, low feline
 BOTTOM LEFT: PLAYFUL CROUCH facing three-quarter toward screen left. Chest and elbows down, hips raised and ready to wiggle, tail up in a curve, wide bright eyes locked on a target just out of frame.
 BOTTOM RIGHT: PAW TAP, three-quarter front view facing screen right. Weight on her hind legs and one front paw, the other front paw lifted to shoulder height and reaching out softly as if to say "tag, you're it". Pads visible, claws hidden, cheeky winning grin.
 ```
+
+## [Velvet with Button's ears](04-velvet-v2.png)
+
+Din picked Velvet with Button's ears. Attach [Velvet](01-velvet.png) first and [Button](02-button.png) second. He approved the result on 22 December 2026.
+
+```text
+Use case: precise-object-edit
+Edit image 1 (Velvet, the plush blue-black panther on a warm peach background) in place for a direct before/after comparison. Image 2 (Button, the smooth cub on a mint background) is a reference ONLY for the ears. Return one square, full-bleed 2x2 grid of the same four Velvet poses as image 1. Preserve image 1 exactly except for the ears.
+
+Replace Velvet's round bear-like ears with Button's large, upright, softly pointed triangular cat ears in all four panels. Match Button's ear shape, wide-set placement and size relative to the head, scaled down only as needed to suit Velvet's smaller head. Give each ear a clean, clearly visible lighter periwinkle-blue rim along its outer edge, as on Button. Build the ears from Velvet's own short silky blue-black fur, with a soft darker inner ear, so they belong to this furry character and do not look like vinyl. In the straight back view the two pointed ears and their periwinkle rims must read clearly and symmetrically above the head, with the face still completely hidden.
+
+Lock everything else to image 1. Same head and body proportions, crown locks, cheek tufts, amber eyes, brows, sly closed smile, paws, pads, thick plush tail, blue-black coat, lighting, warm peach studio background and Blender-style finish. Keep the exact composition, cameras, scales and action in all four cells. Top left standing from directly behind, top right full bound to the right in side profile, bottom left playful crouch, bottom right paw tap. Do not copy Button's head, green eyes, pink nose, tooth, chin patch, smooth surface or mint background. Keep every ear, paw and tail inside its quadrant. No letters, borders, labels, comparison insets or new objects.
+```
+
+## [Neutral turnaround](05-velvet-v2-turnaround.png)
+
+Attach only [Velvet v2](04-velvet-v2.png). The Blender model is measured from this sheet, with one pixel as one drawing unit of 2 mm.
+
+```text
+Use case: identity-preserve
+Create ONE square 2x2 full-body character turnaround sheet for a Blender modeler, using the supplied sheet as the exact approved character design. Show this specific young panther, Luna, as if the same 3D sculpt in a single relaxed neutral standing pose were rotated on a turntable beneath a fixed, level, orthographic camera. Replace the action shots with these four angle studies. Reproduce the shape, proportions and finish in the reference with great fidelity.
+
+TOP LEFT: straight-on front, perfectly centered and symmetrical. Head level, both eyes fully visible looking straight ahead, both ears upright, chest and both front legs visible, back legs hidden or just visible behind them.
+TOP RIGHT: strict 90 degree side profile facing screen RIGHT. The whole body length, all four legs straight down under the shoulders and hips, one eye visible, and the entire thick tail extending behind her to the left.
+BOTTOM LEFT: exact 180 degree straight back. Head fully away, both pointed ears with their periwinkle rims, shoulders just visible past the round haunches, both hind legs, tail root centered on the rump.
+BOTTOM RIGHT: classic front three-quarter view, rotated 45 degrees toward screen RIGHT, both eyes visible. Head, body and legs all rotated together.
+
+Neutral stance for all four: standing square on FOUR legs, all paws flat on the floor, legs vertical and evenly spaced with clear air between them, back nearly level, head raised and level, soft friendly brows and the same small sly closed-mouth smile. Tail rooted at the midline at the top of the rump, leaving the body backward and slightly down, then curving up in a gentle S to a rounded tip, held clear of the floor and the legs. The tail stays on the body's center plane, without swinging to either side. Same pose throughout. No movement or head twist.
+
+Preserve EXACTLY the reference's large softly pointed triangular ears with a clean periwinkle-blue rim and dark inner ear, layered swept crown locks, chunky cheek tufts, warm amber eyes with white sclera and dark lids, sculpted brows, small dark nose, slightly lighter slate muzzle, thick rounded legs with big soft four-toed paws, round haunches, deep chest, thick plush tail of even width with a rounded tip, and silky blue-black sculpted fur. Keep the head-to-body ratio of the reference's lower right view.
+
+Production-quality crisp 3D render. Four equal square cells with the same model scale in every cell, matched ground lines and matched ear heights within each row, no perspective or camera tilt. Frame every figure completely including the tail with a little padding on every edge. Plain pale warm gray background, even neutral diffuse studio lighting that clearly shows the dark forms, faint contact shadows right under the paws. No scenery, platform, lines, text, labels, borders or watermark.
+```
