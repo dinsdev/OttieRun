@@ -40,6 +40,10 @@
     height: 80px;
 }
 
+.bare .line-shade {
+    display: none;
+}
+
 .words {
     margin: 0;
     padding: 0;

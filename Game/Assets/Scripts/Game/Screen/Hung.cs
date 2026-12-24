@@ -15,7 +15,7 @@ namespace OttieRun
 
         readonly VisualElement sign;
         readonly float above;
-        float y, speed, tilt, tiltSpeed, left;
+        float y, speed, tilt, tiltSpeed, left, wait;
         bool shown;
 
         /// <summary>The angle it comes to rest at, in degrees.</summary>
@@ -29,10 +29,16 @@ namespace OttieRun
             Hide();
         }
 
-        public void Drop()
+        /// <param name="after">Seconds to stay away first.</param>
+        public void Drop(float after = 0)
         {
             if (shown) return;
-            shown = true;
+            (shown, wait) = (true, after);
+            if (wait <= 0) Appear();
+        }
+
+        void Appear()
+        {
             sign.RemoveFromClassList("hidden");
             (y, speed, tilt, tiltSpeed) = Calm.Motion ? (0f, 0f, Rest, 0f) : (-above, 0f, Rest - 4, 0f);
             Place();
@@ -42,12 +48,12 @@ namespace OttieRun
         {
             if (!shown) return;
             (shown, left) = (false, 0);
-            if (Calm.Motion) Hide();
+            if (Calm.Motion || wait > 0) Hide();
         }
 
         public void Hide()
         {
-            (shown, left) = (false, LeaveTime);
+            (shown, left, wait) = (false, LeaveTime, 0);
             sign.AddToClassList("hidden");
         }
 
@@ -65,6 +71,12 @@ namespace OttieRun
                 y = -above * part * part;
                 Place();
                 return;
+            }
+            if (wait > 0)
+            {
+                wait -= seconds;
+                if (wait > 0) return;
+                Appear();
             }
             if (Calm.Motion) (y, speed, tilt, tiltSpeed) = (0, 0, Rest, 0);
             // Small steps, so a slow frame cannot throw it off.

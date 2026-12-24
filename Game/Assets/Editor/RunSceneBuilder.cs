@@ -71,8 +71,10 @@ namespace OttieRun
 
             var chaser = (GameObject)PrefabUtility.InstantiatePrefab(luna);
 
+            var sign = (OpeningSign)PrefabUtility.InstantiatePrefab(OpeningSignBuilder.Build());
+
             var game = new GameObject("Run").AddComponent<RunGame>();
-            Set(game, ("settings", settings), ("ottie", actor.GetComponent<OttieView>()),
+            Set(game, ("settings", settings), ("sign", sign), ("ottie", actor.GetComponent<OttieView>()),
                 ("luna", chaser.GetComponent<LunaView>()), ("screen", Words()),
                 ("chase", camera.GetComponent<ChaseCamera>()), ("hazards", hazards), ("trail", trail),
                 ("practice", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Traces/Practice.csv")),

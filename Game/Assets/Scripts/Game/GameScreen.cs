@@ -17,6 +17,7 @@ namespace OttieRun
         const float Slip = 24;
         const float Bright = 0.9f, Dim = 0.54f, Breath = 3.5f;
         const float Gone = 0.15f;
+        const string Opening = "Tap to run";
         const float StampAfter = 0.3f, StampTime = 0.13f;
 
         VisualElement root, tap, line, lunaHead, lunaPaws, bestTag, paw, bestPaw;
@@ -103,7 +104,7 @@ namespace OttieRun
         public void ShowReady()
         {
             Swap(null);
-            Say("Tap to run", 0.5f);
+            Say(Opening, 0.5f);
         }
 
         public void ShowPaused(int distance)
@@ -145,14 +146,15 @@ namespace OttieRun
         public void DropTouch() => finger = -1;
 
         /// <param name="bestDistance">Hidden until there is one.</param>
-        public void ShowRun(int bestDistance)
+        /// <param name="after">Seconds to wait, so the trail sign has left before this one drops in.</param>
+        public void ShowRun(int bestDistance, float after = 0)
         {
             loading.Skip();
             best.Words = $"Best {bestDistance} m";
             best.Size = Fit(bestDistance, 16, 16);
             bestTag.EnableInClassList("hidden", bestDistance == 0);
-            Swap(run);
-            button.Drop();
+            Swap(run, after);
+            button.Drop(after);
             Say(null);
         }
 
@@ -182,12 +184,12 @@ namespace OttieRun
         static float Fit(int distance, float three, float four) =>
             distance < 1000 ? three : distance < 10000 ? four : four * 0.84f;
 
-        void Swap(Hung up)
+        void Swap(Hung up, float after = 0)
         {
             counted = 0;
             foreach (var sign in new[] { run, button, paused, result, log })
                 if (sign != up) sign.Lift();
-            up?.Drop();
+            up?.Drop(after);
         }
 
         /// <summary>
@@ -202,6 +204,8 @@ namespace OttieRun
             if (silent) return;
             (words.text, breath, appear, appearTime) = (text, 0, 0, fade);
             line.RemoveFromClassList("hidden");
+            // The opening has leaf shade on the trail itself.
+            line.EnableInClassList("bare", text == Opening);
             line.style.opacity = 0;
             area = default;
         }
@@ -286,7 +290,7 @@ namespace OttieRun
             // To the middle of the line. The paused one keeps its place on the path ahead of Ottie.
             line.style.bottom = words.text switch
             {
-                "Tap to run" => bottom + 81,
+                Opening => bottom + 81,
                 "Tap to keep running" => tall * 0.363f,
                 _ => Mathf.Max(28, bottom + 10),
             };

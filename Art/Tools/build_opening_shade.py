@@ -1,6 +1,6 @@
 """Paint the leaf shade that lies on the trail under "Tap to run".
 
-    .work/p7/venv/bin/python Art/Tools/build_opening_shade.py
+    uv run --no-project --python 3.12 --with-requirements Art/Tools/ui-requirements.txt Art/Tools/build_opening_shade.py
 
 It is the shade of a branch above the camera, with soft flecks of sun between the leaves. The
 picture holds what is left of the light, so the game multiplies the trail by it. It covers 6 m

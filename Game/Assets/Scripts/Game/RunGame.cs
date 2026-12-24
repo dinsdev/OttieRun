@@ -19,6 +19,7 @@ namespace OttieRun
         [SerializeField] ChaseCamera chase;
         [SerializeField] HazardField hazards;
         [SerializeField] TrailView trail;
+        [SerializeField] OpeningSign sign;
         [SerializeField] GameScreen screen;
         [SerializeField] TextAsset practice;
         [Tooltip("What the iPhone has to compile before it can draw the run. DeviceCheck records it.")]
@@ -32,6 +33,8 @@ namespace OttieRun
         const float ResultAfter = 0.9f;
         // How long 3, 2 and 1 each stay before a paused run moves again.
         const float Beat = 0.65f;
+        // The distance sign comes in once the trail sign has swung out of view.
+        const float SignAfter = 0.25f;
 
         PlayerInput input;
         RunRecorder recorder;
@@ -48,6 +51,7 @@ namespace OttieRun
         public ChaseCamera Chase => chase;
         public OttieView Ottie => ottie;
         public LunaView Luna => luna;
+        public OpeningSign Sign => sign;
         public GameScreen Overlay => screen;
         public TextAsset Practice => practice;
         /// <summary>The trail being run, or null in the practice sequence.</summary>
@@ -93,6 +97,7 @@ namespace OttieRun
             Prepare(new Trail(NextSeed()), true);
             chase.Begin(settings, true);
             luna.Begin(true);
+            sign.Begin(true, Best.Meters);
             Stage = Stage.Ready;
             screen.ShowReady();
             // The close-up looks the other way, at tiles the run would hide.
@@ -191,6 +196,7 @@ namespace OttieRun
             chase.Begin(settings);
             ottie.Begin(settings.Move);
             luna.Begin(false);
+            sign.Begin(false, 0);
             screen.ShowMeters(0);
             screen.ShowLuna(false);
             Draw(0);
@@ -200,8 +206,10 @@ namespace OttieRun
         void Run()
         {
             DropTouches();
+            // The first run swings away from the trail sign, and two signs at once would be a muddle.
+            var opening = Stage == Stage.Ready && sign.gameObject.activeSelf;
             Stage = Stage.Running;
-            screen.ShowRun(bestBefore);
+            screen.ShowRun(bestBefore, opening ? SignAfter : 0);
         }
 
         void Count()
@@ -308,6 +316,7 @@ namespace OttieRun
             luna.ShowRun(Session, ahead, seconds);
             chase.Follow(x, seconds);
             trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
+            sign.Place(distance);
             hazards.Show(distance, x, (float)sim.TargetX, chase.X, seconds);
         }
 

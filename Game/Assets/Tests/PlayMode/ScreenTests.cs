@@ -115,6 +115,33 @@ namespace OttieRun.Tests
             Assert.That(Root.Q<Engraved>("best").Words, Is.EqualTo("Best 240 m"));
         }
 
+        /// <summary>The name stands in the grove, and leaves with the trail before the distance drops in.</summary>
+        [UnityTest]
+        public IEnumerator The_trail_sign_greets_the_player_and_leaves()
+        {
+            yield return Launch();
+            yield return null;
+            var arrow = game.Sign.transform.Find("Arrow").gameObject;
+            Assert.That(game.Sign.gameObject.activeInHierarchy, Is.True);
+            Assert.That(arrow.activeSelf, Is.False, "There is no best yet");
+            Best.Offer(240);
+            game.Open();
+            Assert.That(arrow.activeInHierarchy, Is.True);
+            game.Primary();
+            game.Autopilot(false);
+            yield return Seconds(0.2f);
+            Assert.That(Up("runSign"), Is.False, "One sign at a time");
+            yield return Seconds(0.2f);
+            Assert.That(Up("runSign"), Is.True);
+            yield return Seconds(2.5f);
+            Assert.That(game.Sign.gameObject.activeSelf, Is.False);
+            game.Retry();
+            yield return null;
+            yield return null;
+            Assert.That(game.Sign.gameObject.activeSelf, Is.False, "A retry goes straight to the run");
+            Assert.That(Up("runSign"), Is.True);
+        }
+
         [UnityTest]
         public IEnumerator The_distance_keeps_its_size_and_place_while_digits_roll()
         {
