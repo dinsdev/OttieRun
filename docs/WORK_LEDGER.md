@@ -1316,3 +1316,11 @@ The whole approved design is in the game and on the iPhone 17 Pro. Din has not r
 - All 140 tests pass. The final build ran a minute on the iPhone without a late frame, and the replay still ends at 131 m.
 
 **Resume** with Din's review of [Phase 7](reviews/phase-7.md#try-it), above all the 3, 2, 1 count. Run `Build Phase 8` only when Din says so.
+
+## 2026-12-24 | Phase 7 is approved
+
+Din said, "Accept Phase 7". That accepts the [finished screens, launch and app icon](reviews/phase-7.md) from `c1bae50`, with the four fixes and the 3, 2, 1 count that never had its own picture.
+
+These were [not checked](reviews/phase-7.md#not-checked) and stay open for Phase 8: the launch filmed on the iPhone, the icon styles on Din's iPhone, iOS before 27 and a new player with these screens. The cause of the [four late frames](reviews/phase-7.md#speed) in ten minutes is also unknown.
+
+**Resume** with `Build Phase 8`, the [review and improvement list](PHASES.md#phase-8), when Din asks for it.

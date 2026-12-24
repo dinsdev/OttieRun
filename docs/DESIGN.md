@@ -129,7 +129,7 @@ Sizes and positions are points on a 402 by 874 point iPhone, including moss and 
 | Tag | On a tall iPhone the view turns up to 3 degrees toward a side lane, so Ottie's whole tail shows |
 | Luna close behind | Her ears and paws rise over the distance sign, then drop when she falls back |
 
-[Phase 7](reviews/phase-7.md) built all of it. Din has not reviewed the motion yet. Retry must stay as quick as it is now.
+[Phase 7](reviews/phase-7.md) built all of it, and Din approved it on 24 December 2026. Retry must stay as quick as it is now.
 
 **Reduce Motion.** Keep tap lines solid at 90 percent. Swap signs without movement. Keep the honey filling, since it shows progress. The game reads this setting live.
 
@@ -165,6 +165,6 @@ Short, warm and plain. Sentence case. No full stops on signs. Say "Tag! Luna got
 
 ## Still open
 
-- The 3, 2, 1 count was built without an approved picture: a slice of log with the number carved in, where the paused sign was. It is in the [Phase 7 review](reviews/phase-7.md#every-size) for Din to judge.
-- The layout table and the picture disagree about the [result sign](reviews/phase-7.md#where-it-differs). The game follows the picture.
+- The 3, 2, 1 count was built without an approved picture: a slice of log with the number carved in, where the paused sign was. It is in the [Phase 7 review](reviews/phase-7.md#every-size), which Din approved.
+- The layout table and the picture disagree about the [result sign](reviews/phase-7.md#where-it-differs). The game follows the picture, and Din approved Phase 7 that way.
 - Settings and sound are not designed. They are topics for the [Phase 8](PHASES.md#phase-8) review.

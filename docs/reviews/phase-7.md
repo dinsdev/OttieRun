@@ -1,6 +1,6 @@
 # Phase 7 | The design in the game
 
-**Waiting for Din's review.** The whole [approved design](../DESIGN.md) is now in the game: carved signs with engraved words, the Ottie Run trail sign, the splash, the honey loading bar and the app icon. The run itself has not changed.
+**Approved by Din on 24 December 2026.** The whole [approved design](../DESIGN.md) is now in the game: carved signs with engraved words, the Ottie Run trail sign, the splash, the honey loading bar and the app icon. The run itself has not changed.
 
 [**Watch the game in 32 seconds**](../../Art/Review/Screens/Game.mp4), filmed from Unity. [The other film](../../Art/Review/Screens/Launch.mp4) starts at the app icon and goes through a run and a retry in the iPhone simulator.
 
