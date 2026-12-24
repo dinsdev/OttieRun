@@ -186,7 +186,7 @@ namespace OttieRun
             block.SetFloat("_RootShade", Mathf.Lerp(0.92f, 0.74f, close));
             // The game's light is warmer than her film studio, so her coat leans back to blue.
             block.SetVector("_Velvet", Info.velvet == 0 ? Vector4.zero
-                : Vector4.Lerp(new Vector4(1.22f, 1.16f, 1.30f, 1), new Vector4(1.02f, 1.0f, 1.12f, 1), close));
+                : Vector4.Lerp(new Vector4(1.02f, 0.96f, 1.10f, 1), new Vector4(1.02f, 1.0f, 1.12f, 1), close));
             block.SetVector("_Flash", new Vector4(1, 0.72f, 0.30f, Flash));
 
             var head = Quaternion.Inverse(turns[Info.head]);

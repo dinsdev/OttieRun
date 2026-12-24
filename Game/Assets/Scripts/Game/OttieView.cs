@@ -15,7 +15,7 @@ namespace OttieRun
         // He idles for two seconds, then pushes up his glasses and looks back at Luna.
         const float ReadyFrom = 132, Shift = 30, Fps = 60;
 
-        const float TurnLess = 0.4f;
+        const float TurnLess = 0.85f;
         static readonly string[] Turning = { "DEF-Spine", "DEF-Chest", "DEF-Neck", "DEF-Head" };
 
         OttieMoves moves;
@@ -62,7 +62,7 @@ namespace OttieRun
                 // mirrored, and he shifts his weight across at each end.
                 body.Motion.Sample(look, since, true, into);
                 // The clip turns so far that the camera would see only the back of his head. This
-                // much of the turn leaves him in profile, facing her, with the wink in view.
+                // much less of a turn keeps his grin and the wink in view while his eyes find her.
                 foreach (var name in Turning)
                 {
                     var bone = body.Info.Bone(name);

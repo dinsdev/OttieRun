@@ -122,9 +122,10 @@ namespace OttieRun
 
         static string Summary(List<float> frames)
         {
+            var worst = frames.IndexOf(frames.Max());
             frames.Sort();
             return FormattableString.Invariant($"frames {frames.Count},median {frames[frames.Count / 2]:F2} ms,")
-                + FormattableString.Invariant($"p95 {frames[frames.Count * 95 / 100]:F2} ms,longest {frames[^1]:F2} ms");
+                + FormattableString.Invariant($"p95 {frames[frames.Count * 95 / 100]:F2} ms,longest {frames[^1]:F2} ms at frame {worst}");
         }
 
         static IEnumerator Finish(string result)
