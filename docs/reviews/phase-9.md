@@ -72,6 +72,8 @@ Playing the run faster to match the ground would give Ottie 6.9 steps a second a
 
 The toes already dragged in the approved run. It grows with the speed and no faster.
 
+**A test limit that is looser than it reads.** The test for snapping joints, `Nothing_snaps_when_the_clips_change`, allows a change of 200 mm from one frame to the next. Feet have to catch ground that moves faster, so it first multiplies their change by 8 and divides it by the speed. At 11 m/s the real limit for feet and toes is therefore 275 mm. Without that scaling the sharpest change at 11 m/s is **226 mm**, a toe going into a slide. Of 49,664 foot and toe readings at that speed, 73 are over 200 mm, all in slides and landings. Near 8 m/s the sharpest is 204 mm, in the same move. So it is 11% sharper while the ground is 38% faster. This was measured on 24 December 2026 while building Phase 10. It was not judged by eye.
+
 Two smaller changes. His legs take 0.10 seconds to sweep into a slide, where it was 0.06, because at top speed they snapped. The approved game did that now and then too. And Ottie brakes over a longer stretch when Luna tags him at speed.
 
 ## Limits
