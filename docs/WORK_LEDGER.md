@@ -1164,3 +1164,16 @@ Codex made [three loading screens](../Art/Concept/Loading/00-on-a-phone.png): fi
 The game is unchanged and no Unity tests were run.
 
 **Resume** with Din's pick. The paused and tagged screens still wait.
+
+## 2026-12-24 | The chase, with three progress bars
+
+Din picked [the chase](../Art/Concept/Loading/03-chase.png) for the loading screen because it "gives the player a glimpse into what the game is". He asked for a progress bar that matches the forest.
+
+Codex painted [three bars](../Art/Concept/Loading/07-bars-on-a-phone.png): honey in a branch, a growing vine and carved wood with leaf green. They sit on the original picture, so the characters are unchanged. Checked by eye only.
+
+- **For the build.** The bar must reach the end just as the screen changes and never move backward. The game loads in about half a second on his iPhone, so the bar mostly follows the chosen time, and must wait near the end if loading takes longer.
+- **Approval.** Din asked for his approval to be passed along to Codex "for all images in this conversation". It covers pictures only.
+
+The game is unchanged and no Unity tests were run.
+
+**Resume** with Din's pick of bar, then show it filling.

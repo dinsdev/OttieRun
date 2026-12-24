@@ -45,3 +45,35 @@ A cozy, tender close scene in the blue hour just before dawn. Ottie sleeps curle
 SCENE: THE CHASE.
 Pure joy and speed. A low camera on the trail looks up as Ottie sprints straight toward us, mid-stride, one foot nearly in the lens, arms pumping, tuft blown back, glasses slightly bouncing, with a huge, delighted, toothy grin, glancing up and back over his shoulder. Close behind him Luna is caught at the top of a playful leap, front paws stretched wide, amber eyes bright, with a mischievous smile, never scary. She is above and behind him, so both faces are clearly visible. A giant mossy root arch frames them, bright midday sun bursts through the leaves behind, and dust and a few loose leaves and daisy petals fly up from the path with a gentle sense of motion at the edges. The trail stretches back between giant red toadstools. The lower part is honey-colored path in soft leaf shade. Mood: a movie poster that makes you want to run.
 ```
+
+## Progress bars
+
+Din picked the chase because it "gives the player a glimpse into what the game is", and asked for "a nice loading progress bar that matches the forest vibe". Codex painted three, each at 60 percent: [honey](04-bar-honey.png), [growing vine](05-bar-vine.png) and [carved wood](06-bar-carved.png). [All three on a phone](07-bars-on-a-phone.png) compares them.
+
+Only the bars come from these runs. They are placed on the original chase picture, cropped to the iPhone's shape, so Ottie and Luna are unchanged. "Loading" is real type in Lilita One.
+
+Attach the cropped chase picture, then the [approved carved sign](../HUD/04-carved-grove-small.png). Combine this with one bar, separated by a blank line.
+
+```text
+Use case: precise edit of image 1, adding ONE game progress bar.
+Image 1 is the edit target: the finished loading screen artwork of Ottie Run. Image 2 shows the approved interface style and is a STYLE REFERENCE ONLY for its carved wood, bark rim, pale heartwood, moss and white daisy. Copy none of its text, layout or characters.
+KEEP UNCHANGED: the canvas shape, Ottie, Luna, their faces and poses, the arch, toadstools, path, light, colors and camera, exactly as in image 1.
+ADD: one slim horizontal progress bar, lying perfectly level and facing the viewer, centered left to right. It spans about 62 percent of the picture width and is only about 3 percent of the picture height. Its center is about 89 percent of the way down, on the quiet dark path below Ottie's foot. It is a small, beautifully crafted storybook 3D object, lit by the same warm sun, with one soft contact shadow. It shows 60 percent progress: the filled part on the left and the empty part on the right must be clearly different at a glance, even at thumbnail size.
+Leave the path directly above the bar clear, because a small word is added there later.
+NO text, letters, numbers, percent sign, icons, buttons, coins, gems, sparkles, neon, glassy shine, extra characters, phone frame or watermark.
+```
+
+```text
+THE BAR: HOLLOW BRANCH AND HONEY.
+A straight, slim branch with rounded ends and a dark bark rim, its front carved into a long smooth groove. The empty groove is deep, dark brown wood. The filled part is warm, opaque golden honey with a soft rounded leading edge. One tiny tuft of moss sits on the left end. Nothing else.
+```
+
+```text
+THE BAR: GROWING VINE.
+A straight, slim, bare dark branch with rounded ends. Progress is a lush green vine growing along it from the left: the filled part is fully wrapped in small, bright, fresh leaves and soft moss, and one small white daisy with a golden center opens at the leading tip. The remaining part on the right is plain, dark, bare wood. The leaves stay compact, so the bar keeps a clean, readable shape.
+```
+
+```text
+THE BAR: CARVED WOOD AND LEAF GREEN.
+A slim, rounded bar carved from the same wood as the sign in image 2: a neat bark rim around a recessed channel. The empty channel is pale, cream heartwood in soft shade. The filled part is a smooth, solid, painted leaf green with a rounded leading edge and a gentle matte highlight, like a glossy leaf. One small white daisy with two leaves is tucked on the left end. Clean, bold and simple.
+```
