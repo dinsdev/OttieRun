@@ -1144,3 +1144,9 @@ Din asked for "One more step down in size and strength, same font". The [picture
 The game is unchanged and no tests were run.
 
 **Resume** with Din's notes on this version. The paused and tagged screens still wait.
+
+## 2026-12-24 | Opening screen approved as a reference
+
+Din said, "approved! Mark this as reference for when we build it." That accepts the [trail sign with plain "Tap to run"](../Art/Concept/Opening/04-trail-sign-tap.png) and its [slow pulse](../Art/Concept/Opening/04-trail-sign-tap.mp4) from `bb3f37e` as a picture to build from. The build notes in the entries above still apply. Phase 7 is still open and nothing is built in Unity.
+
+He then asked for three loading screen pictures. That is [Phase 8](PHASES.md#phase-8) work, brought forward for the design only.
