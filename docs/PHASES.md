@@ -181,7 +181,7 @@ Show Din a glade before and after beside its concept image before carrying the l
 ### First impressions and settings
 
 - **App icon.** Show Din two or three ideas at home screen size, next to other icons. Build the one he picks for the light, dark and tinted home screens.
-- **Splash and loading.** Time a cold launch on the iPhone first. Design a splash that leads into the opening screen without a jump. Design a loading screen for any wait that remains, and never add a delay to show it.
+- **Splash and loading.** Time a cold launch on the iPhone first. Design a splash that leads into the opening screen without a jump. Show a loading screen on every launch, even when the game is ready sooner. Din decided this on 24 December 2026, because it feels better than being dropped straight into the game. Agree how long it stays with him.
 - **Settings.** Agree the list with Din before designing. The game has no sound yet, so decide whether to add it. Until then, consider vibration, reduced motion and resetting the best distance. Ask before erasing the best. Keep settings one tap from the opening and paused screens, and never in the way of a run.
 
 ### Open design session

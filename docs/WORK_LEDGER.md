@@ -1150,3 +1150,17 @@ The game is unchanged and no tests were run.
 Din said, "approved! Mark this as reference for when we build it." That accepts the [trail sign with plain "Tap to run"](../Art/Concept/Opening/04-trail-sign-tap.png) and its [slow pulse](../Art/Concept/Opening/04-trail-sign-tap.mp4) from `bb3f37e` as a picture to build from. The build notes in the entries above still apply. Phase 7 is still open and nothing is built in Unity.
 
 He then asked for three loading screen pictures. That is [Phase 8](PHASES.md#phase-8) work, brought forward for the design only.
+
+## 2026-12-24 | Three loading screens and the launch time
+
+Codex made [three loading screens](../Art/Concept/Loading/00-on-a-phone.png): first light, a nap before the run and the chase. The [prompts](../Art/Concept/Loading/prompts.md) are saved. They were checked by eye only.
+
+**Launch time.** Din asked for it on his iPhone 17 Pro, using the installed Phase 6 build. Seven launches in a row, each after the app was closed, reached "app active" 0.49 to 0.51 seconds after the phone reported the launch. The check finished its first message in 1.14 to 1.46 seconds, and that includes a one second wait of its own. So the game is ready in roughly half a second.
+
+- **Not covered.** The first launch after an install or a restart, older iPhones, and the exact moment the first picture appears. An App Launch trace in Instruments ran for over three minutes without finishing and was stopped.
+- **Decision.** Din said, "Even if the launch is instant a loading screen, even tho fake, is a better experience than being sent straight into the game". [Phase 8](PHASES.md#phase-8) used to say never to add a delay for it, and now records his choice.
+- **Open.** How long it stays, and whether it moves. Din asked about using a film. iOS shows only a still at first, so a film would have to start from a matching picture.
+
+The game is unchanged and no Unity tests were run.
+
+**Resume** with Din's pick. The paused and tagged screens still wait.
