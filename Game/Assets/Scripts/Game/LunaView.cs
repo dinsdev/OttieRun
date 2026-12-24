@@ -12,7 +12,8 @@ namespace OttieRun
 
         const float Waiting = -2.7f, Aside = -2.2f, WaitingTurn = 30;   // Off his shoulder before the start
         const float Far = -10, Close = -2.38f;          // Meters behind Ottie while running
-        const float CatchUp = 0.45f, DropBack = 1.3f;   // Seconds to cover that
+        const float CatchUp = 0.6f, DropBack = 1.3f;    // Seconds to cover that
+        const float BoundFrom = 14;                     // She is already coiled, so the leap starts close to the push
         const float Leaving = 1.25f;                    // From the tap until she is out of sight
         const float Speed = 8, Fps = 60;
         // She stays low and a little inside his line, so his feet and the next row stay clear.
@@ -21,9 +22,11 @@ namespace OttieRun
         Clip idle, run, crouch, bound, tag;
         ActorPose pose, from;
         float z = Far, step, waited, left = -1;
-        float x, yaw;       // As last drawn
+        float x, yaw, roll, lift;   // As last drawn
+        float near;                 // 0 far behind and 1 on his heels
         bool tagging;
         Vector3 start;
+        float startYaw;
 
         /// <summary>How far behind Ottie she is drawn, in meters.</summary>
         public float Behind => -z;
@@ -43,7 +46,7 @@ namespace OttieRun
             }
             z = waiting ? Waiting : Far;
             left = waiting ? 0 : -1;
-            (step, waited, tagging) = (0, 0, false);
+            (step, waited, tagging, near) = (0, 0, false, 0);
             body.Cut();
             gameObject.SetActive(waiting);
         }
@@ -65,8 +68,10 @@ namespace OttieRun
             }
             var close = game.Chase != null && game.Chase.Close;
             var before = z;
-            z = Mathf.MoveTowards(z, close ? Close : Far, (Close - Far) / (close ? CatchUp : DropBack) * seconds);
-            var shown = close || z > Far;
+            // She rushes up out of sight, then takes the last meter slowly. She loses ground the same way.
+            near = Mathf.MoveTowards(near, close ? 1 : 0, seconds / (close ? CatchUp : DropBack));
+            z = Mathf.Lerp(Far, Close, 1 - (1 - near) * (1 - near) * (1 - near));
+            var shown = close || near > 0;
             if (gameObject.activeSelf != shown)
             {
                 gameObject.SetActive(shown);
@@ -92,11 +97,11 @@ namespace OttieRun
             left += seconds;
             if (left >= Leaving)
             {
-                (left, z) = (-1, Far);
+                (left, z, near) = (-1, Far, 0);
                 gameObject.SetActive(false);
                 return;
             }
-            var frame = left * Fps;
+            var frame = BoundFrom + left * Fps;
             var over = frame - bound.frames;
             if (over < 0) body.Motion.Sample(bound, frame, false, pose);
             else body.Motion.Sample(run, over, false, pose);
@@ -104,7 +109,7 @@ namespace OttieRun
             // The bound starts from the first frame of the wiggle, so a tap in the middle of one is mixed in.
             body.Motion.Sample(crouch, (waited + left) * Fps, false, from);
             pose.Mix(from, 1 - Mathf.SmoothStep(0, 1, left / 0.15f));
-            var way = body.Motion.Travel(bound, frame) + Mathf.Max(0, over) / Fps * Speed;
+            var way = body.Motion.Travel(bound, frame) - body.Motion.Travel(bound, BoundFrom) + Mathf.Max(0, over) / Fps * Speed;
             var straight = Mathf.SmoothStep(0, 1, way / 3);
             z = Waiting + way - Speed * left;
             Place(Mathf.Lerp(Aside, -1.7f, straight), 0, z, WaitingTurn * (1 - straight), 0, seconds, Speed);
@@ -138,7 +143,8 @@ namespace OttieRun
                 gameObject.SetActive(true);
                 body.Motion.Sample(tag, 0, mirror, pose);
                 // In Unity her place beside him is the clip's root with both signs turned.
-                start = new Vector3(x - ottie + pose.Root.x, yaw, z + pose.Root.y);
+                start = new Vector3(x - ottie + pose.Root.x, lift, z + pose.Root.y);
+                startYaw = yaw;
             }
             body.Motion.Sample(tag, frame, mirror, pose);
             var (root, turn) = (pose.Root, pose.Yaw);
@@ -155,7 +161,10 @@ namespace OttieRun
             }
             // The clip starts straight behind him. She may be a little to one side or still catching up.
             var rest = 1 - Mathf.SmoothStep(0, 1, sinceHit / 0.3f);
-            body.Draw(pose, new Vector3(ottie + start.x * rest, 0, start.z * rest), start.y * rest, 0, seconds, 0);
+            // She is drawn from where she stands. Turning about Ottie would swing her sideways.
+            var at = new Vector3(ottie - pose.Root.x, 0, -pose.Root.y) + start * rest;
+            pose.Root = Vector3.zero;
+            body.Draw(pose, at, startYaw * rest, roll * rest, seconds, 0);
             transform.localPosition = Vector3.zero;
             z = body.Place.GetColumn(3).z;
         }
@@ -165,7 +174,7 @@ namespace OttieRun
 
         void Place(float x, float lift, float z, float turn, float roll, float seconds, float speed)
         {
-            (this.x, yaw) = (x, turn);
+            (this.x, yaw, this.roll, this.lift) = (x, turn, roll, lift);
             pose.Root = Vector3.zero;
             pose.Yaw = 0;
             body.Draw(pose, new Vector3(x, lift, z), turn, roll, seconds, speed);

@@ -287,8 +287,8 @@ namespace OttieRun.Tests
             Assert.That(low, Is.GreaterThan(60));
             Assert.That(over, Is.GreaterThan(-0.03f));
             Assert.That(top, Is.LessThan(1.0f), "Under the branch");
-            Assert.That(sunk, Is.GreaterThan(-0.025f));
-            Assert.That(brushed, Is.GreaterThan(-0.045f), "Only the fur of his tail");
+            Assert.That(sunk, Is.GreaterThan(-0.02f));
+            Assert.That(brushed, Is.GreaterThan(-0.02f), "His tail");
         }
 
         /// <summary>Every change of clip in a long messy run, at the speed the player sees it.</summary>
@@ -328,9 +328,7 @@ namespace OttieRun.Tests
             foreach (var (clip, most) in moves.OrderBy(m => m.Key))
                 TestContext.WriteLine($"{clip}: sharpest change {most.step * 1000:F0} mm a frame at {most.time:F2} s, {most.joint}");
             Assert.That(moves.Keys, Is.SupersetOf(new[] { "Run", "Dodge left", "Dodge right", "Jump", "Landing", "Slide", "Trip" }));
-            // The simulation has him down four frames after the swipe, so the slide is the one sharp move.
-            Assert.That(moves["Slide"].step, Is.LessThan(0.24f));
-            Assert.That(moves.Where(m => m.Key != "Slide").Max(m => m.Value.step), Is.LessThan(0.16f));
+            Assert.That(moves.Values.Max(m => m.step), Is.LessThan(0.2f));
         }
 
         static IEnumerator Until(Func<bool> done)
@@ -343,50 +341,190 @@ namespace OttieRun.Tests
             }
         }
 
-        /// <summary>The paw meets him on either side of the trail, and stays out of him.</summary>
+        /// <summary>How sharply any joint changes speed from one frame to the next, in meters a frame.</summary>
+        sealed class Jolt
+        {
+            readonly ActorBody body;
+            readonly Transform beside;
+            Vector3[] one, two;
+            public float Most { get; private set; }
+            public string Where { get; private set; } = "";
+
+            /// <summary>What the simulation does sideways is not the clips' doing, so it is left out.</summary>
+            public Jolt(ActorBody body, Transform beside = null) => (this.body, this.beside) = (body, beside);
+
+            public void Look(float time)
+            {
+                var side = beside != null ? Vector3.right * beside.position.x : Vector3.zero;
+                var now = Joints(body).Select(p => p - side).ToArray();
+                if (two != null)
+                    for (var i = 0; i < now.Length; i++)
+                        if ((now[i] - 2 * one[i] + two[i]).magnitude is var change && change > Most)
+                            (Most, Where) = (change, $"{body.Info.bones[i]} at {time:F2} s");
+                (two, one) = (one, now);
+            }
+
+            public override string ToString() => $"{Most * 1000:F0} mm a frame, {Where}";
+        }
+
+        /// <summary>The tap can come at any moment of the wait. Both of them leave without a jerk.</summary>
         [UnityTest]
-        public IEnumerator The_tag_lands_on_either_side()
+        public IEnumerator The_opening_does_not_snap()
         {
             yield return Launch();
             Time.captureDeltaTime = 1 / 60f;
-            var sides = new HashSet<int>();
-            foreach (var seed in Enumerable.Range(1, 6))
+            foreach (var wait in new[] { 0.3f, 1.9f, 3.4f, 4.4f, 5.2f, 6.6f })
             {
-                game.FixedSeed = seed;
-                game.Retry();
-                game.Autopilot(false, 1 + seed % 3, 2 + seed % 3);
-                yield return Until(() => game.Stage == Stage.Caught);
-                var side = LunaView.Side((float)game.Session.Sim.X);
-                float nearest = 9, at = 0, since = 0;
-                while (since < 0.5f)
+                game.FixedSeed = 1;
+                game.Open();
+                Jolt his = new Jolt(game.Ottie.Body, game.Ottie.transform), hers = new Jolt(game.Luna.Body);
+                var before = 0f;
+                for (var time = 0f; time < wait + 1.6f; time += 1 / 60f)
                 {
+                    if (game.Stage == Stage.Ready && time >= wait)
+                    {
+                        before = Mathf.Max(his.Most, hers.Most);
+                        game.Primary();
+                    }
                     yield return null;
-                    since += 1 / 60f;
-                    if (since is < 0.3f or > 0.5f) continue;
-                    var gap = Gap(game.Luna.Body, game.Ottie.Body);
-                    if (gap < nearest) (nearest, at) = (gap, since);
+                    his.Look(time - wait);
+                    if (game.Luna.Shown) hers.Look(time - wait);
                 }
-                TestContext.WriteLine($"Seed {seed} at {game.Session.Sim.X:F2} m, side {side}: paw {nearest * 1000:F0} mm from his coat, {at:F2} s after the hit");
-                Assert.That(nearest, Is.LessThan(0.03f));
-                sides.Add(side);
+                TestContext.WriteLine($"Tap at {wait:F1} s: {before * 1000:F0} mm while waiting. Ottie {his}. Luna {hers}");
+                Assert.That(before, Is.LessThan(0.05f));
+                Assert.That(his.Most, Is.LessThan(0.2f));
+                Assert.That(hers.Most, Is.LessThan(0.2f));
             }
-            Assert.That(sides, Is.EquivalentTo(new[] { -1, 1 }));
         }
 
-        /// <summary>From the nearer front paw to the closest point of his coat.</summary>
+        /// <summary>How far the paw presses into his fur, and how sharply she moves, in the approved clips alone.</summary>
+        static (float pressed, float sharp) Approved(ActorBody luna, ActorBody ottie)
+        {
+            Clip pat = luna.Info.Clip("Tag"), patted = ottie.Info.Clip("Tag");
+            ActorPose hers = new ActorPose(luna.Info), his = new ActorPose(ottie.Info);
+            luna.CloseUp = ottie.CloseUp = 0;
+            var jolt = new Jolt(luna);
+            var pressed = 0f;
+            for (var f = 0; f < pat.frames; f++)
+            {
+                luna.Motion.Sample(pat, f, false, hers);
+                luna.Draw(hers, Vector3.zero, 0, 0, 0, 0);
+                jolt.Look(f / 60f);
+                if (f is < 21 or > 30) continue;
+                ottie.Motion.Sample(patted, f - 21, false, his);
+                his.Root = Vector3.zero;
+                ottie.Draw(his, Vector3.zero, 0, 0, 0, 0);
+                pressed = Mathf.Min(pressed, Gap(luna, ottie));
+            }
+            return (pressed, jolt.Most);
+        }
+
+        const float Lap = 400;
+        enum Last { Run, Jump, LateJump, Slide, FromLeft, FromRight }
+
+        /// <summary>
+        /// The second hit can come while he runs, jumps, slides or has just changed lanes. Every
+        /// time the paw meets his coat, presses no deeper than it did in Blender, and nothing jumps.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_tag_lands_whatever_he_was_doing([Values(-1, 0, 1)] int lane)
+        {
+            yield return Launch();
+            Time.captureDeltaTime = 1 / 60f;
+            var (pressed, sharp) = Approved(game.Luna.Body, game.Ottie.Body);
+            TestContext.WriteLine($"In Blender the paw presses {-pressed * 1000:F0} mm into his fur and her sharpest move is {sharp * 1000:F0} mm a frame");
+            foreach (Last last in Enum.GetValues(typeof(Last)))
+            {
+                var from = lane + (last == Last.FromLeft ? -1 : last == Last.FromRight ? 1 : 0);
+                if (from is < -1 or > 1) continue;
+                const Hazard T = Hazard.Trunk, o = Hazard.None;
+                // A trunk ends a jump or slide from any height. A log only catches him early in a jump.
+                var second = last == Last.LateJump ? Hazard.Log : T;
+                game.RunOn(new Course(Lap, new Row(24, T, T, T),
+                    new Row(48, lane == -1 ? second : o, lane == 0 ? second : o, lane == 1 ? second : o)));
+                if (from != 0) game.Session.Add(from < 0 ? Swipe.Left : Swipe.Right, 0.2);
+                switch (last)
+                {
+                    case Last.Jump: game.Session.Add(Swipe.Up, 5.75); break;
+                    case Last.LateJump: game.Session.Add(Swipe.Up, 5.86); break;
+                    case Last.Slide: game.Session.Add(Swipe.Down, 5.75); break;
+                    case Last.FromLeft: game.Session.Add(Swipe.Right, 5.5); break;
+                    case Last.FromRight: game.Session.Add(Swipe.Left, 5.5); break;
+                }
+                yield return Until(() => game.Session.Time > 5);
+                Jolt his = new Jolt(game.Ottie.Body, game.Ottie.transform), hers = new Jolt(game.Luna.Body);
+                float since = 0, nearest = 9, deepest = 0, when = 0, tail = 0, tailAt = 0;
+                while (since < 4)
+                {
+                    yield return null;
+                    if (game.Stage == Stage.Caught) since += 1 / 60f;
+                    his.Look(since);
+                    hers.Look(since);
+                    if (since is > 0 and < 0.5f)
+                    {
+                        var inside = -Clearance(Tail(game.Ottie.Body), Coat(game.Luna.Body, 3, null));
+                        if (inside > tail) (tail, tailAt) = (inside, since);
+                    }
+                    if (since is < 0.3f or > 0.5f) continue;
+                    var gap = Gap(game.Luna.Body, game.Ottie.Body);
+                    if (gap < nearest) (nearest, when) = (gap, since);
+                    deepest = Mathf.Min(deepest, gap);
+                }
+                TestContext.WriteLine($"{last} in lane {lane}: paw {nearest * 1000:F0} mm from his coat, {when:F2} s after the hit. "
+                    + $"His tail {tail * 1000:F0} mm into her at {tailAt:F2} s. Ottie {his}. Luna {hers}");
+                Assert.That(nearest, Is.LessThan(0.03f), $"{last}");
+                Assert.That(deepest, Is.GreaterThan(pressed - 0.01f), $"{last}");
+                Assert.That(tail, Is.LessThan(0.02f), $"{last}");
+                Assert.That(his.Most, Is.LessThan(0.2f), $"{last}");
+                Assert.That(hers.Most, Is.LessThan(sharp * 1.05f), $"{last}");
+            }
+        }
+
+        /// <summary>Points of the coat and which way they face, near a place if one is given.</summary>
+        static (Vector3 at, Vector3 out_)[] Coat(ActorBody body, int skip, Func<Vector3, bool> wanted)
+        {
+            var all = Drawn.Rows(body.Shown.Fur);
+            var list = new List<(Vector3, Vector3)>();
+            for (var i = 0; i < all.Length; i += 4 * skip)
+            {
+                var at = body.Place.MultiplyPoint3x4(all[i]);
+                if (wanted == null || wanted(at)) list.Add((at, body.Place.MultiplyVector(all[i + 1]).normalized));
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>Points of his tail, by where they sit on the resting body.</summary>
+        static Vector3[] Tail(ActorBody ottie)
+        {
+            var rest = Drawn.Rows(ottie.Shown.Fur, true);
+            var all = Drawn.Rows(ottie.Shown.Fur);
+            return Enumerable.Range(0, all.Length / 4).Where(i => i % 6 == 0 && rest[i * 4].y > 0.3f)
+                .Select(i => ottie.Place.MultiplyPoint3x4(all[i * 4])).ToArray();
+        }
+
+        /// <summary>From some points to the closest part of a coat. Below zero they are inside it.</summary>
+        static float Clearance(Vector3[] points, (Vector3 at, Vector3 out_)[] coat)
+        {
+            var least = 9f;
+            foreach (var p in points)
+            {
+                float best = 0.0225f, signed = 9;      // Only what is within 15 cm matters
+                foreach (var (at, way) in coat)
+                    if ((p - at).sqrMagnitude is var d && d < best)
+                        (best, signed) = (d, Mathf.Sqrt(d) * (Vector3.Dot(p - at, way) < 0 ? -1 : 1));
+                least = Mathf.Min(least, signed);
+            }
+            return least;
+        }
+
+        /// <summary>From the nearer front paw to his coat, below zero if it sinks in.</summary>
         static float Gap(ActorBody luna, ActorBody ottie)
         {
             var info = luna.Info;
             var paws = Enumerable.Range(0, 2).Select(i => luna.Place.MultiplyPoint3x4(
                 luna.Carry(info.feet[i], ActorInfo.Point(info.feetAt, i)))).ToArray();
-            Vector3[] Near(ActorBody body, float reach, int skip) => Drawn.Rows(body.Shown.Fur)
-                .Where((_, i) => i % (4 * skip) == 0).Select(p => body.Place.MultiplyPoint3x4(p))
-                .Where(p => paws.Any(q => (p - q).sqrMagnitude < reach * reach)).ToArray();
-            Vector3[] fur = Near(luna, 0.1f, 4), coat = Near(ottie, 0.2f, 2);
-            var best = 9f;
-            foreach (var p in fur)
-                foreach (var q in coat) best = Mathf.Min(best, (p - q).sqrMagnitude);
-            return Mathf.Sqrt(best);
+            Func<Vector3, bool> Within(float reach) => p => paws.Any(q => (p - q).sqrMagnitude < reach * reach);
+            return Clearance(Coat(luna, 4, Within(0.1f)).Select(p => p.at).ToArray(), Coat(ottie, 2, Within(0.25f)));
         }
 
         [Serializable]

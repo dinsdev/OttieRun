@@ -24,7 +24,8 @@ Shader "Ottie Run/Actor Solid"
                 float ao = f.light.x, gloss = f.light.y;
                 float lit = saturate((dot(n, _Sun.xyz) + 0.2) / 1.2) * smoothstep(0.05, 0.5, ao) * f.light.w;
                 float power = exp2(2 + 9 * gloss);
-                float fresnel = 0.04 + 0.96 * pow(1 - saturate(dot(n, v)), 5.0);
+                // Capped, because a rim thinner than a pixel would sparkle.
+                float fresnel = 0.04 + 0.30 * pow(1 - saturate(dot(n, v)), 5.0);
                 float3 spec = (power + 8) / 25 * pow(saturate(dot(n, h)), power) * 0.04 * lit * _Key.rgb;
                 spec += fresnel * gloss * Sky(reflect(-v, n)) * ao;
                 return Tone(f.color * (_Key.rgb * lit + Sky(n) * ao) + spec, 1);

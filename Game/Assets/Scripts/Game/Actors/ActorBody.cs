@@ -19,6 +19,8 @@ namespace OttieRun
         [SerializeField] float shadowBox = 2;   // Meters covered by the character's own shadow map
 
         const int ShadowSize = 1024;
+        // He is almost at his chase size by then, so the change to the lighter model does not show.
+        const float NearUntil = 0.12f;
         /// <summary>Blender's axes in Unity. Forward -Y becomes +Z and up stays up.</summary>
         static readonly Matrix4x4 FromBlender = new Matrix4x4(
             new Vector4(-1, 0, 0, 0), new Vector4(0, 0, -1, 0), new Vector4(0, 1, 0, 0), new Vector4(0, 0, 0, 1));
@@ -63,7 +65,6 @@ namespace OttieRun
             bones = new GraphicsBuffer(GraphicsBuffer.Target.Structured, boneRows.Length, 16);
             shapes = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.Max(1, Info.shapes.Length), 4);
             far = new Level(this, "Far", data.far);
-            near = new Level(this, "Near", data.near);
             tone = new Texture3D(33, 33, 33, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB, 0)
             { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = $"{name} tone" };
             tone.SetPixelData(data.tone.GetData<byte>(), 0);
@@ -135,8 +136,15 @@ namespace OttieRun
 
             var hips = Carry(Info.hips, ActorInfo.Point(Info.hipsAt));
             Lag(hips, seconds, speed);
-            near.On = CloseUp > 0.4f;
-            far.On = !near.On;
+            // The fuller model is only for the opening, and is let go once the view is behind him.
+            if (CloseUp <= 0)
+            {
+                near?.Dispose();
+                near = null;
+            }
+            else if (CloseUp > NearUntil) near ??= new Level(this, "Near", data.near);
+            if (near != null) near.On = CloseUp > NearUntil;
+            far.On = near is not { On: true };
             Uniforms(pose, hips);
             Shown.Draw(commands);
         }
@@ -179,7 +187,7 @@ namespace OttieRun
             // The game's light is warmer than her film studio, so her coat leans back to blue.
             block.SetVector("_Velvet", Info.velvet == 0 ? Vector4.zero
                 : Vector4.Lerp(new Vector4(1.22f, 1.16f, 1.30f, 1), new Vector4(1.02f, 1.0f, 1.12f, 1), close));
-            block.SetVector("_Flash", new Vector4(1, 0.72f, 0.30f, Flash * 0.45f));
+            block.SetVector("_Flash", new Vector4(1, 0.72f, 0.30f, Flash));
 
             var head = Quaternion.Inverse(turns[Info.head]);
             block.SetVector("_Head", new Vector4(head.x, head.y, head.z, head.w));
@@ -283,6 +291,7 @@ namespace OttieRun
             public void Dispose()
             {
                 foreach (var part in parts) part?.Dispose();
+                if (root != null) Destroy(root);
             }
         }
 
@@ -292,6 +301,9 @@ namespace OttieRun
             readonly Mesh mesh;
             readonly MeshRenderer look;
             readonly bool hair;
+            readonly Material first;
+            readonly int shade;
+            int kernel = -1;
             public readonly int Rows;
 
             /// <summary>The posed points, 16 numbers for a vertex and 20 for a hair.</summary>
@@ -327,6 +339,8 @@ namespace OttieRun
                 holder.AddComponent<MeshFilter>().sharedMesh = mesh;
                 look = holder.AddComponent<MeshRenderer>();
                 look.sharedMaterials = materials;
+                first = materials[0];
+                shade = first.FindPass("SelfShadow");
                 look.shadowCastingMode = name is "Fur" or "Bare" ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 look.receiveShadows = false;
                 look.lightProbeUsage = LightProbeUsage.Off;
@@ -363,7 +377,7 @@ namespace OttieRun
             public void Pose(CommandBuffer commands, ComputeShader poser, bool linear, GraphicsBuffer bones, GraphicsBuffer shapes)
             {
                 if (Rows == 0) return;
-                var kernel = poser.FindKernel((hair ? "Hairs" : "Vertices") + (linear ? "Linear" : "Dual"));
+                if (kernel < 0) kernel = poser.FindKernel((hair ? "Hairs" : "Vertices") + (linear ? "Linear" : "Dual"));
                 commands.SetComputeIntParam(poser, "_Rows", Rows);
                 commands.SetComputeBufferParam(poser, kernel, hair ? "_RestHairs" : "_RestVertices", rest);
                 commands.SetComputeBufferParam(poser, kernel, "_Skins", skins);
@@ -385,8 +399,7 @@ namespace OttieRun
             {
                 if (Rows == 0) return;
                 Point(block);
-                var material = look.sharedMaterials[0];
-                commands.DrawMesh(mesh, Matrix4x4.identity, material, 0, material.FindPass("SelfShadow"), block);
+                commands.DrawMesh(mesh, Matrix4x4.identity, first, 0, shade, block);
             }
 
             public void Show(MaterialPropertyBlock block)

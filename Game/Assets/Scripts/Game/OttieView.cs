@@ -7,12 +7,16 @@ namespace OttieRun
     {
         [SerializeField] ActorBody body;
 
-        const float FlashTime = 0.45f, RunSpeed = 8;
+        const float FlashTime = 0.3f, RunSpeed = 8;
         const float FromReady = 0.16f;      // Seconds to drop into the run
         const float Lean = 0.8f;            // Degrees for each meter a second sideways, without the dodge clip
         const float LeanTime = 0.07f;
+        const float CrestFree = 3, CrestGive = 3;   // Degrees it swings freely, and the most beyond that
         // He idles for two seconds, then pushes up his glasses and looks back at Luna.
         const float ReadyFrom = 132, Shift = 30, Fps = 60;
+
+        const float TurnLess = 0.4f;
+        static readonly string[] Turning = { "DEF-Spine", "DEF-Chest", "DEF-Neck", "DEF-Head" };
 
         OttieMoves moves;
         ActorPose pose, ready, other;
@@ -41,6 +45,7 @@ namespace OttieRun
             Ready(time, pose);
             transform.localPosition = Vector3.zero;
             body.Flash = 0;
+            Comb(pose);
             body.Draw(pose, Vector3.zero, 0, 0, seconds, 0);
         }
 
@@ -56,6 +61,15 @@ namespace OttieRun
                 // The clip looks back over his right shoulder. Luna waits behind his left, so it is
                 // mirrored, and he shifts his weight across at each end.
                 body.Motion.Sample(look, since, true, into);
+                // The clip turns so far that the camera would see only the back of his head. This
+                // much of the turn leaves him in profile, facing her, with the wink in view.
+                foreach (var name in Turning)
+                {
+                    var bone = body.Info.Bone(name);
+                    var q = into.Turn[bone];
+                    var twist = Mathf.DeltaAngle(0, 2 * Mathf.Atan2(q.z, q.w) * Mathf.Rad2Deg);
+                    into.Bend(bone, 0, 0, -twist * TurnLess);
+                }
                 var over = Mathf.Min(since, look.frames - since) / Shift;
                 if (over < 1)
                 {
@@ -95,11 +109,25 @@ namespace OttieRun
             moves.Pose(time, pose);
             body.Flash = Mathf.Clamp01(1 - sinceHit / FlashTime);
             var speed = seconds > 0 ? (moves.Braking(sinceHit) - before) / seconds : 0;
-            Place((float)sim.X, 0, seconds, speed);
+            roll *= Mathf.Exp(-seconds / LeanTime);
+            Place((float)sim.X, roll, seconds, speed);
+        }
+
+        /// <summary>His crest may not swing so far that its lower tufts sink into his head.</summary>
+        void Comb(ActorPose pose)
+        {
+            var crest = body.Info.Bone("DEF-Crest");
+            var q = pose.Turn[crest];
+            var pitch = Mathf.DeltaAngle(0, 2 * Mathf.Atan2(q.x, q.w) * Mathf.Rad2Deg);
+            var over = Mathf.Abs(pitch) - CrestFree;
+            if (over <= 0) return;
+            var kept = CrestFree + CrestGive * (1 - Mathf.Exp(-over / CrestGive));
+            pose.Bend(crest, Mathf.Sign(pitch) * kept - pitch, 0, 0);
         }
 
         void Place(float x, float roll, float seconds, float speed)
         {
+            Comb(pose);
             transform.localPosition = new Vector3(x, pose.Root.z, 0);
             body.Draw(pose, new Vector3(x, 0, 0), 0, roll, seconds, speed);
         }

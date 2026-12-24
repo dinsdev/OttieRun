@@ -24,7 +24,13 @@ namespace OttieRun
         const int Stride = 24;
 
         // His arms and tail arrive this much after the rest of him, so a quick swipe does not fling them.
-        const float Loose = 0.08f, Sweep = 0.025f;
+        const float Loose = 0.08f, Sweep = 0.06f;
+        // The most he is held off the ground so that a sole never touches down with a jerk.
+        const float Cushion = 0.02f;
+        // A second hit in the air or in a slide has him standing by the time the paw arrives.
+        const double Fall = 0.3;
+        const double Early = 0.1;
+        const float TagFade = 0.12f;
 
         enum Kind { Run, Dodge, Jump, Landing, Slide, Trip, Tag }
 
@@ -43,9 +49,10 @@ namespace OttieRun
 
         readonly ActorMotion motion;
         readonly MoveSettings set;
-        readonly Clip run, left, right, jump, landing, slide, trip, tag;
+        readonly Clip idle, run, left, right, jump, landing, slide, trip, tag;
         readonly List<Layer> layers = new List<Layer>();
-        readonly ActorPose other;
+        readonly ActorPose other, rest;
+        readonly int[] tail, breathing;
         readonly int[] group;       // 0 for the body, 1 for the legs, 2 for the arms and tail
         readonly Quaternion[] turns;
         readonly Vector3[] shifts;
@@ -55,7 +62,7 @@ namespace OttieRun
         double hitAt = -9;
         float gap;                  // -1 or 1, the way he glances after a hit
         Hazard struck;
-        double tagAt = double.PositiveInfinity;
+        double caughtAt = double.PositiveInfinity, tagAt = double.PositiveInfinity;
         int tagSide = 1;
 
         public OttieMoves(ActorMotion motion, MoveSettings settings)
@@ -63,6 +70,7 @@ namespace OttieRun
             this.motion = motion;
             set = settings;
             var info = motion.Info;
+            idle = info.Clip("Idle");
             run = info.Clip("Run");
             left = info.Clip("Dodge left");
             right = info.Clip("Dodge right");
@@ -72,6 +80,9 @@ namespace OttieRun
             trip = info.Clip("Trip");
             tag = info.Clip("Tag");
             other = new ActorPose(info);
+            rest = new ActorPose(info);
+            tail = Enumerable.Range(0, info.bones.Length).Where(i => info.bones[i].Contains("Tail")).ToArray();
+            breathing = new[] { "DEF-Spine", "DEF-Chest" }.Select(info.Bone).Concat(tail).ToArray();
             // He has to be down in four frames when he slides. His legs sweep in just behind the drop.
             group = info.bones.Select(b => LooseParts.Any(b.Contains) ? 2 : Legs.Any(b.Contains) ? 1 : 0).ToArray();
             turns = new Quaternion[info.bones.Length];
@@ -96,6 +107,7 @@ namespace OttieRun
 
         public void Begin()
         {
+            caughtAt = double.PositiveInfinity;
             layers.Clear();
             layers.Add(new Layer { Kind = Kind.Run, Clip = run });
             read = lane = 0;
@@ -147,6 +159,7 @@ namespace OttieRun
                     if (!busy) Push(Kind.Trip, trip, Nearer(at, Snag), at, Snag, 0.1f, 0);
                     break;
                 case EventKind.Tagged:
+                    caughtAt = at;
                     tagAt = at + TagDelay;
                     tagSide = LunaView.Side((float)sim.X);
                     break;
@@ -175,11 +188,11 @@ namespace OttieRun
         /// <summary>Start whatever follows each clip that has ended by now.</summary>
         void Settle(double time)
         {
-            if (time >= tagAt && Top.Kind != Kind.Tag)
+            if (time >= tagAt - Early && Top.Kind != Kind.Tag)
             {
-                var high = Top.Kind is Kind.Jump or Kind.Slide;
                 // His clip was made for a pat on the right shoulder. The mirror takes it on the left.
-                Push(Kind.Tag, tag, tagSide < 0, tagAt, 0, high ? 0.25f : 0.1f, 0);
+                // He is almost in it at the pat, so her paw meets his shoulder where it did in Blender.
+                Push(Kind.Tag, tag, tagSide < 0, tagAt - Early, -(float)Early * Fps, TagFade, 0);
             }
             while (Top.Kind is not (Kind.Run or Kind.Tag) && End(Top) <= time)
             {
@@ -189,21 +202,37 @@ namespace OttieRun
                 else
                     Push(Kind.Run, run, false, End(done), done.Exit, done.Mirror ? 0.1f : 0, 0);
             }
-            var whole = layers.FindLastIndex(l => time - l.Began >= (l.Fade > 0 ? l.Fade + Loose : 0));
+            var whole = layers.Count - 1;
+            while (whole > 0 && time - layers[whole].Began < (layers[whole].Fade > 0 ? layers[whole].Fade + Loose : 0)) whole--;
             if (whole > 0) layers.RemoveRange(0, whole);
         }
 
         double End(Layer layer) => layer.Began + layer.Kind switch
         {
-            Kind.Jump => set.JumpTime,
-            Kind.Slide => set.SlideTime + (layer.Clip.frames - SlideEnd) / Fps,
+            Kind.Jump => Up(layer, set.JumpTime),
+            Kind.Slide => Up(layer, set.SlideTime) + (layer.Clip.frames - SlideEnd) / Fps,
             _ => (layer.Clip.frames - layer.From) / Fps,
         };
+
+        /// <summary>When his feet are back under him, counted from the start of the move.</summary>
+        double Up(Layer layer, double planned) => Math.Min(planned, Math.Max(0, caughtAt - layer.Began) + Fall);
+
+        /// <summary>After the second hit, the rest of a jump or slide is hurried along.</summary>
+        float Hurried(Layer layer, double time, double planned)
+        {
+            var t = time - layer.Began;
+            double hit = caughtAt - layer.Began, up = Up(layer, planned);
+            if (up >= planned || t <= hit) return (float)t;
+            return (float)(hit + (planned - hit) * Math.Min(1, (t - hit) / (up - hit)));
+        }
 
         /// <summary>The frame of the clip that belongs to this moment.</summary>
         float Frame(Layer layer, double time)
         {
             var t = (float)(time - layer.Began);
+            if (layer.Kind == Kind.Jump) t = Hurried(layer, time, set.JumpTime);
+            if (layer.Kind == Kind.Slide && time - layer.Began < Up(layer, set.SlideTime)) t = Hurried(layer, time, set.SlideTime);
+            else if (layer.Kind == Kind.Slide) t += (float)(set.SlideTime - Up(layer, set.SlideTime));
             switch (layer.Kind)
             {
                 case Kind.Jump:
@@ -253,6 +282,8 @@ namespace OttieRun
             pose.Root = new Vector3(0, 0, height);
             if (layers.Count > 1) Ground(time, pose);
             Flinch(time, pose);
+            if (time > caughtAt) Clear(time, pose);
+            if (Top.Kind == Kind.Tag) Breathe(time - tagAt - Top.Clip.frames / Fps, pose);
         }
 
         static float Share(Layer layer, double time, float fade) =>
@@ -261,16 +292,80 @@ namespace OttieRun
         /// <summary>Two steps mixed halfway can reach lower than either. Lift him until the soles are level.</summary>
         void Ground(double time, ActorPose pose)
         {
+            // In a slide his feet swing forward under him while he drops. His knees fold to let them
+            // through. Lifting all of him instead would make him hop.
+            if (Top.Kind == Kind.Slide)
+                foreach (var toes in motion.Info.feet) Tuck(pose, toes);
             motion.Carry(pose, turns, shifts);
-            var lowest = 0f;
+            var lowest = 9f;
             foreach (var (bone, point) in soles) lowest = Mathf.Min(lowest, (turns[bone] * point + shifts[bone]).z + pose.Root.z);
-            pose.Root.z -= lowest;
+            var part = Mathf.Clamp01((float)(time - Top.Began) / (Top.Fade + Loose));
+            var soft = Cushion * 4 * part * (1 - part);
+            pose.Root.z += (-lowest + Mathf.Sqrt(lowest * lowest + soft * soft)) / 2;
+        }
+
+        /// <summary>Bend one knee until that foot is clear of the ground.</summary>
+        void Tuck(ActorPose pose, int toes)
+        {
+            int foot = motion.Info.parents[toes], shin = motion.Info.parents[foot], thigh = motion.Info.parents[shin];
+            var (a, b, c) = (pose.Turn[thigh], pose.Turn[shin], pose.Turn[foot]);
+            if (Low(0) >= 0) return;
+            float less = 0, more = 80;
+            for (var i = 0; i < 10; i++)
+            {
+                var half = (less + more) / 2;
+                if (Low(half) < 0) less = half;
+                else more = half;
+            }
+            Low(more);
+
+            float Low(float bend)
+            {
+                (pose.Turn[thigh], pose.Turn[shin], pose.Turn[foot]) = (a, b, c);
+                pose.Bend(thigh, -bend, 0, 0);
+                pose.Bend(shin, 2 * bend, 0, 0);
+                pose.Bend(foot, -bend, 0, 0);
+                motion.Carry(pose, turns, shifts);
+                var low = 9f;
+                foreach (var (bone, point) in soles)
+                    if (bone == toes || bone == foot) low = Mathf.Min(low, (turns[bone] * point + shifts[bone]).z + pose.Root.z);
+                return low;
+            }
+        }
+
+        /// <summary>Her last bounds bring her head past his tail, so from the hit it moves to where the tag wants it.</summary>
+        void Clear(double time, ActorPose pose)
+        {
+            motion.Sample(tag, (float)Math.Max(0, time - tagAt) * Fps, tagSide < 0, other);
+            var share = Mathf.SmoothStep(0, 1, (float)(time - caughtAt) / 0.2f);
+            foreach (var bone in tail)
+            {
+                pose.Turn[bone] = Quaternion.Slerp(pose.Turn[bone], other.Turn[bone], share);
+                pose.Shift[bone] = Vector3.Lerp(pose.Shift[bone], other.Shift[bone], share);
+            }
+        }
+
+        /// <summary>He holds the last pose of the tag for as long as the result is up, so he breathes and blinks in it.</summary>
+        void Breathe(double held, ActorPose pose)
+        {
+            if (held <= 0) return;
+            var share = Mathf.SmoothStep(0, 1, (float)held / 0.8f);
+            motion.Sample(idle, 0, false, rest);
+            motion.Sample(idle, (float)held * Fps, false, other);
+            foreach (var bone in breathing)
+                pose.Turn[bone] = Quaternion.Slerp(Quaternion.identity, other.Turn[bone] * Quaternion.Inverse(rest.Turn[bone]), share) * pose.Turn[bone];
+            for (var i = 0; i < pose.Shapes.Length; i++)
+                pose.Shapes[i] = Mathf.Clamp01(pose.Shapes[i] + share * Mathf.Max(0, other.Shapes[i] - rest.Shapes[i]));
         }
 
         float Lift(Layer jump, double time)
         {
             var t = Mathf.Clamp01((float)((time - jump.Began) / set.JumpTime));
-            return 4 * (float)set.JumpHeight * t * (1 - t);
+            var lift = 4 * (float)set.JumpHeight * t * (1 - t);
+            if (time <= caughtAt) return lift;
+            // Out of the air by the time the clip lands.
+            var since = Mathf.Clamp01((float)((time - caughtAt) / (jump.Began + Up(jump, set.JumpTime) - caughtAt)));
+            return lift * (1 - since * since);
         }
 
         /// <summary>

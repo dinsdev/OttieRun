@@ -94,7 +94,7 @@ namespace OttieRun.Tests
                 yield return Open(60);
                 game.Settings.FollowDelay = delay;
                 game.Chase.Lens.aspect = aspect;
-                var least = 1f;
+                float least = 1f, tip = 1f;
                 // Out to the left, then two lanes across and two back as fast as two swipes allow.
                 foreach (var (swipe, frames) in new[]
                     { (Swipe.Left, 30), (Swipe.Right, 1), (Swipe.Right, 40), (Swipe.Left, 1), (Swipe.Left, 40) })
@@ -103,8 +103,9 @@ namespace OttieRun.Tests
                     yield return Watch(frames);
                 }
                 game.Settings.FollowDelay = saved;
-                TestContext.WriteLine($"Delay {delay:F2} s, aspect {aspect:F3}: smallest margin {least * 100:F1}%");
+                TestContext.WriteLine($"Delay {delay:F2} s, aspect {aspect:F3}: smallest margin {least * 100:F1}%, with his whole tail {tip * 100:F1}%");
                 if (delay == saved) Assert.That(least, Is.GreaterThan(0.03f), $"Aspect {aspect}");
+                if (delay == saved) Assert.That(tip, Is.GreaterThan(0), $"The tip of his tail, aspect {aspect}");
 
                 IEnumerator Watch(int frames)
                 {
@@ -115,6 +116,9 @@ namespace OttieRun.Tests
                         var at = game.Ottie.transform.position;
                         var box = Seen01(game.Chase.Lens, new Bounds(at + Vector3.up * 0.5975f, new Vector3(0.928f, 1.195f, 0.5f)));
                         least = Mathf.Min(least, box.xMin, 1 - box.xMax, box.yMin);
+                        if (delay != saved) continue;
+                        var seen = Drawn.Seen(game.Chase.Lens, game.Ottie.Body, 2);
+                        tip = Mathf.Min(tip, seen.xMin, 1 - seen.xMax);
                     }
                 }
             }

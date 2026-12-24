@@ -13,7 +13,8 @@ namespace OttieRun
     /// Repeatable checks for a phone or simulator. OTTIE_TRACE set to a frame rate plays the
     /// recorded practice touches, and OTTIE_SHOTS saves screenshots too. OTTIE_PILOT set to a
     /// number of seconds plays one long run on the trail in OTTIE_SEED. It is clean unless
-    /// OTTIE_TRIPS lists rows to get wrong, which brings Luna in.
+    /// OTTIE_TRIPS lists rows to get wrong, which brings Luna in. OTTIE_WAIT times the opening for
+    /// that many seconds first.
     /// iOS gives Unity no launch arguments, so these are environment variables.
     /// </summary>
     public sealed class DeviceCheck : MonoBehaviour
@@ -62,31 +63,40 @@ namespace OttieRun
             var game = FindAnyObjectByType<RunGame>();
             yield return new WaitForSeconds(1);
             game.FixedSeed = int.TryParse(Setting("OTTIE_SEED"), out var seed) ? seed : 1;
-            game.Retry();
-            game.Autopilot(false, (Setting("OTTIE_TRIPS") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray());
-            var shots = Setting("OTTIE_SHOTS")?.Split(' ').Select(s => float.Parse(s, CultureInfo.InvariantCulture)).ToArray();
-            int next = 0, near = 0;
-            double heavy = 0, chip = 0;
-            var timing = new FrameTiming[1];
             var minutes = new List<string>();
             var frames = new List<float>(4000);
+            var timing = new FrameTiming[1];
+            int next = 0, near = 0;
+            double heavy = 0, chip = 0;
+            if (float.TryParse(Setting("OTTIE_WAIT"), NumberStyles.Float, CultureInfo.InvariantCulture, out var wait))
+            {
+                // The close-up with both fuller models, and then the swing in the first minute.
+                game.Open();
+                yield return new WaitForSeconds(0.5f);
+                for (var end = Time.unscaledTime + wait; Time.unscaledTime < end;)
+                {
+                    yield return null;
+                    Measure();
+                }
+                minutes.Add($"opening,{Summary(frames)},{Chip()}");
+                frames.Clear();
+                (heavy, chip) = (0, 0);
+                game.Primary();
+            }
+            else game.Retry();
+            game.Autopilot(false, (Setting("OTTIE_TRIPS") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray());
+            var shots = Setting("OTTIE_SHOTS")?.Split(' ').Select(s => float.Parse(s, CultureInfo.InvariantCulture)).ToArray();
             var started = Time.unscaledTime;
             while (game.Session.Time < seconds && game.Stage == Stage.Running)
             {
                 yield return null;
-                frames.Add(Time.unscaledDeltaTime * 1000);
-                FrameTimingManager.CaptureFrameTimings();
-                if (FrameTimingManager.GetLatestTimings(1, timing) > 0)
-                {
-                    chip += timing[0].gpuFrameTime;
-                    heavy = Math.Max(heavy, timing[0].gpuFrameTime);
-                }
+                Measure();
                 if (game.Luna.Shown) near++;
                 if (next < shots?.Length && game.Session.Time >= shots[next])
                     ScreenCapture.CaptureScreenshot($"shot-{++next}.png");
                 if (game.Session.Time < Math.Min(seconds, 60 * (minutes.Count + 1))) continue;
                 minutes.Add(FormattableString.Invariant($"minute {minutes.Count + 1},{Summary(frames)},")
-                    + FormattableString.Invariant($"graphics chip mean {chip / frames.Count:F2} ms, most {heavy:F2} ms,Luna near in {near},")
+                    + Chip() + FormattableString.Invariant($"Luna near in {near},")
                     + $"active {game.Hazards.Active.Count}+{game.Scenery.Active.Count},"
                     + $"made {game.Hazards.transform.childCount}+{game.Scenery.transform.childCount},"
                     + $"memory {Profiler.GetTotalAllocatedMemoryLong() >> 10} KB,scripts {Profiler.GetMonoUsedSizeLong() >> 10} KB");
@@ -98,6 +108,16 @@ namespace OttieRun
                 + FormattableString.Invariant($"{game.Session.Time:F1} s played in {Time.unscaledTime - started:F1} s,")
                 + $"{Screen.width}x{Screen.height},{SystemInfo.deviceModel},{SystemInfo.operatingSystem}");
             yield return Finish(string.Join("\n", minutes));
+
+            void Measure()
+            {
+                frames.Add(Time.unscaledDeltaTime * 1000);
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) == 0) return;
+                chip += timing[0].gpuFrameTime;
+                heavy = Math.Max(heavy, timing[0].gpuFrameTime);
+            }
+            string Chip() => FormattableString.Invariant($"graphics chip mean {chip / frames.Count:F2} ms, most {heavy:F2} ms,");
         }
 
         static string Summary(List<float> frames)

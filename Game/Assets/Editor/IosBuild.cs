@@ -37,6 +37,9 @@ namespace OttieRun
             phone.cascade2Split = 0.25f;
             var saved = new SerializedObject(phone);
             saved.FindProperty("m_MainLightShadowmapResolution").intValue = 2048;
+            // The edge of a hand or a wire rim needs softening, or it shows the squares of the map.
+            saved.FindProperty("m_SoftShadowsSupported").boolValue = true;
+            saved.FindProperty("m_SoftShadowQuality").intValue = (int)SoftShadowQuality.Low;
             saved.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(phone);
             RunSceneBuilder.Build();

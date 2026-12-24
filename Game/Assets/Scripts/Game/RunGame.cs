@@ -107,6 +107,15 @@ namespace OttieRun
             foreach (var touch in touches) Session.Add(touch);
         }
 
+        /// <summary>A chased run over rows that a check laid out itself. The best is not touched.</summary>
+        public void RunOn(Course course)
+        {
+            Prepare(course, true);
+            replaying = true;
+            counts = false;
+            Run();
+        }
+
         /// <summary>
         /// Let the pilot play the run that is up now, getting the named rows wrong. Its runs
         /// leave the best alone unless a check asks for it.

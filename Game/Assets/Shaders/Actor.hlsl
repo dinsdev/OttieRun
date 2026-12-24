@@ -79,9 +79,11 @@ float Sunlight(float3 p, float3 n, int taps, float spread)
 // The film scene's own color transform, sampled from a cube with a log2 scale.
 float4 Tone(float3 c, float cover)
 {
+    // A hit is a burst of warm light, so his darks stay dark and he stands out from the trail.
+    c *= 1 + _Flash.rgb * _Flash.a * 2;
     float3 x = saturate((log2(max(c, 1e-5)) + 10) / 14);
     float3 film = SAMPLE_TEXTURE3D_LOD(_Tone, sampler_LinearClamp, x * (32.0 / 33) + 0.5 / 33, 0).rgb;
-    return float4(lerp(film, _Flash.rgb, _Flash.a), cover);
+    return float4(film, cover);
 }
 
 float3 FurLight(Fragment f, float shade)

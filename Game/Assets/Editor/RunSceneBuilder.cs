@@ -113,7 +113,7 @@ namespace OttieRun
             sun.type = LightType.Directional;
             sun.color = Rgb(0xFFF0CC);
             sun.intensity = 1.05f;
-            sun.shadows = LightShadows.Hard;
+            sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.55f;
             sun.transform.rotation = Quaternion.Euler(52, 38, 0);
             RenderSettings.sun = sun;
