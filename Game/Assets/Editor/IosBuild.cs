@@ -32,6 +32,12 @@ namespace OttieRun
             phone.renderScale = 1;
             phone.msaaSampleCount = 4;
             phone.shadowDistance = 40;
+            // Half of the map covers the ten meters around the characters.
+            phone.shadowCascadeCount = 2;
+            phone.cascade2Split = 0.25f;
+            var saved = new SerializedObject(phone);
+            saved.FindProperty("m_MainLightShadowmapResolution").intValue = 2048;
+            saved.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(phone);
             RunSceneBuilder.Build();
             AssetDatabase.SaveAssets();

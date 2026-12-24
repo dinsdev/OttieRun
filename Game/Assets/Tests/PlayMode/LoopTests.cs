@@ -205,7 +205,7 @@ namespace OttieRun.Tests
                 while (game.Session.Chase.Close)
                 {
                     yield return null;
-                    var luna = Seen(game.Luna.GetComponentsInChildren<Renderer>());
+                    var luna = Drawn.Seen(game.Chase.Lens, game.Luna.Body);
                     var feet = game.Chase.Lens.WorldToViewportPoint(new Vector3(game.Ottie.transform.position.x, 0, 0)).y;
                     highest = Mathf.Max(highest, luna.yMax);
                     leastSeen = Mathf.Min(leastSeen, luna.yMax);

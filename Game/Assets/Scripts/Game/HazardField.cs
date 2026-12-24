@@ -59,11 +59,21 @@ namespace OttieRun
             }
         }
 
-        /// <summary>After the tag nothing moves, so what he ran into can be solid again.</summary>
-        public void Settle(float seconds)
+        /// <summary>
+        /// After the second hit. Whatever he runs into or past while braking clears away, so
+        /// nothing stands in front of the tag. The rows ahead stay solid.
+        /// </summary>
+        public void ShowTag(double distance, float seconds)
         {
-            foreach (var (_, z, view) in active)
-                if (z > 0) view.Fade(Mathf.MoveTowards(view.Alpha, 1, seconds / settings.FadeTime));
+            for (var i = 0; i < active.Count; i++)
+            {
+                var (row, _, view) = active[i];
+                var z = (float)(course[row].Distance - distance);
+                active[i] = (row, z, view);
+                view.transform.localPosition = new Vector3(view.Lane * (float)settings.Move.LaneWidth, 0, z);
+                var reached = z - (float)settings.Move.Size(view.Kind).Depth / 2 < 0.4f;
+                view.Fade(Mathf.MoveTowards(view.Alpha, reached ? 0 : 1, seconds / settings.FadeTime));
+            }
         }
 
         /// <summary>Whether a hazard stands on the line from the camera to any part of Ottie.</summary>

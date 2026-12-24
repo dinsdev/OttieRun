@@ -8,10 +8,12 @@ namespace OttieRun
     {
         RunSettings settings;
         Camera lens;
-        float opening;
+        float opening, tag;
 
         public float X { get; private set; }
         public Camera Lens => lens != null ? lens : lens = GetComponent<Camera>();
+        /// <summary>1 in the opening close-up and 0 once behind him.</summary>
+        public float CloseUp => opening;
         /// <summary>Whether the view has settled behind Ottie.</summary>
         public bool Settled => opening <= 0;
 
@@ -20,7 +22,15 @@ namespace OttieRun
             this.settings = settings;
             X = 0;
             opening = closeUp ? 1 : 0;
+            tag = 0;
             Place();
+        }
+
+        /// <summary>Look down a little more after the tag, so the button leaves Luna's paws in view.</summary>
+        public void ShowTag(float ottieX, float seconds)
+        {
+            tag = Mathf.Min(1, tag + seconds / 0.7f);
+            Follow(ottieX, seconds);
         }
 
         public void Follow(float ottieX, float seconds)
@@ -51,7 +61,8 @@ namespace OttieRun
             transform.SetLocalPositionAndRotation(
                 new Vector3(X + Mathf.Sin(turn) * away,
                     Mathf.Lerp(settings.CloseUpHeight, settings.CameraHeight, t), Mathf.Cos(turn) * away),
-                Quaternion.Euler(Mathf.Lerp(settings.CloseUpPitch, settings.CameraPitch, t) + 13 * side, angle - 180, 0));
+                Quaternion.Euler(Mathf.Lerp(settings.CloseUpPitch, settings.CameraPitch, t) + 13 * side
+                    + 4 * Mathf.SmoothStep(0, 1, tag), angle - 180, 0));
         }
     }
 }

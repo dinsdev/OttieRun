@@ -1,0 +1,128 @@
+// Pose every vertex and hair of a character once a frame. Ottie's rig keeps its volume with
+// dual quaternions and Luna's film rig blends matrices, so each gets the skinning it was made with.
+#pragma kernel VerticesDual
+#pragma kernel HairsDual
+#pragma kernel VerticesLinear LINEAR
+#pragma kernel HairsLinear LINEAR
+
+struct Vertex { float4 at, normal, color, comb; };
+struct Hair { float4 root, middle, tip, normal, color; };
+struct Morph { float3 move; uint target; float3 turn; float pad; };
+
+StructuredBuffer<Vertex> _RestVertices;
+StructuredBuffer<Hair> _RestHairs;
+StructuredBuffer<uint> _Skins;
+StructuredBuffer<Morph> _Morphs;
+StructuredBuffer<float4> _Bones;
+StructuredBuffer<float> _Shapes;
+RWStructuredBuffer<Vertex> _PosedVertices;
+RWStructuredBuffer<Hair> _PosedHairs;
+uint _Rows;
+
+void Express(uint run, inout float3 move, inout float3 normal)
+{
+    uint first = run / 32, count = run % 32;
+    for (uint i = first; i < first + count; i++)
+    {
+        float w = _Shapes[_Morphs[i].target];
+        move += _Morphs[i].move * w;
+        normal += _Morphs[i].turn * w;
+    }
+}
+
+uint Half(uint base, uint i) { return (_Skins[base + i / 2] >> (i % 2 * 16)) & 0xffff; }
+uint Byte(uint base, uint i) { return (_Skins[base + i / 4] >> (i % 4 * 8)) & 0xff; }
+
+#if LINEAR
+
+struct Joint { float4 x, y, z; };
+#define RUN(id) _Skins[(id) * 7 + 6]
+
+Joint Blended(uint id)
+{
+    Joint b = (Joint)0;
+    for (uint i = 0; i < 8; i++)
+    {
+        float w = Half(id * 7 + 2, i) / 65535.0;
+        uint bone = Byte(id * 7, i) * 3;
+        b.x += _Bones[bone] * w;
+        b.y += _Bones[bone + 1] * w;
+        b.z += _Bones[bone + 2] * w;
+    }
+    return b;
+}
+
+float3 Turn(Joint b, float3 v) { return float3(dot(b.x.xyz, v), dot(b.y.xyz, v), dot(b.z.xyz, v)); }
+float3 Carry(Joint b, float3 p) { return Turn(b, p) + float3(b.x.w, b.y.w, b.z.w); }
+
+#else
+
+struct Joint { float4 real, dual; };
+#define RUN(id) _Skins[(id) * 4 + 3]
+
+Joint Blended(uint id)
+{
+    float4 pivot = _Bones[Byte(id * 4, 0) * 3];
+    Joint b = (Joint)0;
+    for (uint i = 0; i < 4; i++)
+    {
+        uint bone = Byte(id * 4, i) * 3;
+        float4 real = _Bones[bone];
+        float w = Half(id * 4 + 1, i) / 65535.0 * (dot(real, pivot) < 0 ? -1 : 1);
+        b.real += real * w;
+        b.dual += _Bones[bone + 1] * w;
+    }
+    float size = 1 / length(b.real);
+    b.real *= size;
+    b.dual *= size;
+    return b;
+}
+
+float3 Turn(Joint b, float3 v)
+{
+    float4 q = b.real;
+    return v + 2 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+}
+
+float3 Carry(Joint b, float3 p)
+{
+    float3 slide = b.real.w * b.dual.xyz - b.dual.w * b.real.xyz + cross(b.real.xyz, b.dual.xyz);
+    return Turn(b, p) + 2 * slide;
+}
+
+#endif
+
+void PoseVertex(uint id)
+{
+    if (id >= _Rows) return;
+    Vertex v = _RestVertices[id];
+    float3 p = v.at.xyz, n = v.normal.xyz;
+    Express(RUN(id), p, n);
+    Joint b = Blended(id);
+    v.at.xyz = Carry(b, p);
+    v.normal.xyz = normalize(Turn(b, n));
+    v.comb.xyz = Turn(b, v.comb.xyz);
+    _PosedVertices[id] = v;
+}
+
+void PoseHair(uint id)
+{
+    if (id >= _Rows) return;
+    Hair v = _RestHairs[id];
+    float3 move = 0, n = v.normal.xyz;
+    Express(RUN(id), move, n);
+    Joint b = Blended(id);
+    v.root.xyz = Carry(b, v.root.xyz + move);
+    v.middle.xyz = Carry(b, v.middle.xyz + move);
+    v.tip.xyz = Carry(b, v.tip.xyz + move);
+    v.normal.xyz = normalize(Turn(b, n));
+    _PosedHairs[id] = v;
+}
+
+#if LINEAR
+[numthreads(64, 1, 1)] void VerticesLinear(uint3 id : SV_DispatchThreadID) { PoseVertex(id.x); }
+[numthreads(64, 1, 1)] void HairsLinear(uint3 id : SV_DispatchThreadID) { PoseHair(id.x); }
+#else
+[numthreads(64, 1, 1)] void VerticesDual(uint3 id : SV_DispatchThreadID) { PoseVertex(id.x); }
+[numthreads(64, 1, 1)] void HairsDual(uint3 id : SV_DispatchThreadID) { PoseHair(id.x); }
+#endif

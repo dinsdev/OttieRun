@@ -82,7 +82,7 @@ namespace OttieRun
             luna.Begin(true);
             Stage = Stage.Ready;
             screen.ShowReady(Best.Meters);
-            DrawReady(0);
+            DrawReady(0, 0);
         }
 
         /// <summary>Straight into a fresh run from clear ground, with no close-up.</summary>
@@ -165,6 +165,7 @@ namespace OttieRun
             hazards.Begin(settings, course);
             trail.Begin(new SceneryPlan(Trail?.Seed ?? 0));
             chase.Begin(settings);
+            ottie.Begin(settings.Move);
             luna.Begin(false);
             screen.ShowMeters(0);
             Draw(0);
@@ -186,7 +187,7 @@ namespace OttieRun
             {
                 case Stage.Ready:
                     input.Clear();
-                    DrawReady(clock);
+                    DrawReady(clock, seconds);
                     break;
                 case Stage.Paused:
                     input.Clear();
@@ -223,18 +224,26 @@ namespace OttieRun
             if (counts) Best.Offer(Session.Meters);
         }
 
-        void DrawReady(float time)
+        void DrawReady(float time, float seconds)
         {
-            ottie.ShowReady(time);
-            luna.ShowReady(time);
+            Light();
+            ottie.ShowReady(time, seconds);
+            luna.ShowReady(time, seconds);
         }
+
+        /// <summary>Both characters change to their lighter model and the sun as the view swings away.</summary>
+        void Light() => ottie.Body.CloseUp = luna.Body.CloseUp = chase.CloseUp;
 
         void DrawTag(float seconds)
         {
-            ottie.ShowTag(Session.Sim, clock);
-            luna.ShowTag(Session.Sim, clock);
-            chase.Follow((float)Session.Sim.X, seconds);
-            hazards.Settle(seconds);
+            Light();
+            ottie.ShowTag(Session.Sim, clock, seconds);
+            luna.ShowTag(Session.Sim, clock, seconds);
+            chase.ShowTag((float)Session.Sim.X, seconds);
+            // The score has stopped. He still needs room to brake, so the trail slides on under him.
+            var distance = Session.Sim.Distance() + ottie.Moves.Braking(clock);
+            trail.Show(distance);
+            hazards.ShowTag(distance, seconds);
             if (resultShown || clock < ResultAfter) return;
             resultShown = true;
             screen.ShowCaught(Session.Meters, Best.Meters, counts && Session.Meters > bestBefore);
@@ -246,7 +255,8 @@ namespace OttieRun
             var ahead = Session.Ahead;
             var x = (float)sim.DrawnX(ahead);
             var distance = sim.Distance(ahead);
-            ottie.Show(sim, ahead);
+            Light();
+            ottie.Show(sim, ahead, seconds);
             luna.ShowRun(Session, ahead, seconds);
             chase.Follow(x, seconds);
             trail.Show(distance);

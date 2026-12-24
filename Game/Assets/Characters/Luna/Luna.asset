@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 650e82dceb54b44a5b7672f2e22ba837, type: 3}
+  m_Name: Luna
+  m_EditorClassIdentifier: OttieRun::OttieRun.ActorData
+  about: {fileID: 4900000, guid: 4d0db220e7cdd43bb9d8d7db13b22704, type: 3}
+  motion: {fileID: 4900000, guid: 43ae154e9007e44cf8586c9c2bda31e0, type: 3}
+  near: {fileID: 4900000, guid: 8b078b9afd5f34b5693e75b195bd1a4d, type: 3}
+  far: {fileID: 4900000, guid: 07bd1d154778640e49963fb3d20ab391, type: 3}
+  tone: {fileID: 4900000, guid: 09106442330c047289c1dcd60f90f697, type: 3}
+  strands: {fileID: 4900000, guid: 1a9a137b5cd54451cb52ab674b93fac3, type: 3}
+  iris: {fileID: 2800000, guid: 3c21710182f894dbbb98955130cd0fb0, type: 3}

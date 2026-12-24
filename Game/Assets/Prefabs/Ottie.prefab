@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4160829048615078050
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8626051312591853364}
+  - component: {fileID: 431726078013822353}
+  m_Layer: 0
+  m_Name: Ottie
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8626051312591853364
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4160829048615078050}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8956325880742049066}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &431726078013822353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4160829048615078050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee098b500f2c04415ae2d7b9f92934af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OttieRun::OttieRun.OttieView
+  body: {fileID: 3700637033385425144}
+--- !u!1 &8699740842979079648
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8956325880742049066}
+  - component: {fileID: 3700637033385425144}
+  m_Layer: 0
+  m_Name: Body
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8956325880742049066
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8699740842979079648}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8626051312591853364}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3700637033385425144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8699740842979079648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c1400cf885cf4616a467db20304104f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OttieRun::OttieRun.ActorBody
+  data: {fileID: 11400000, guid: f7a56775b8be947349c4f007f7853b57, type: 2}
+  poser: {fileID: 7200000, guid: ab4794b9752084c9b92a3229be06381b, type: 3}
+  solid: {fileID: 2100000, guid: 6d1299899bb19407fbc91a3f34fd3c2d, type: 2}
+  eyes: {fileID: 2100000, guid: 8fde5531f55784fd7b5af1f97dbfe95b, type: 2}
+  hairs: {fileID: 2100000, guid: e3e8ed034947b4b859285393c21457cc, type: 2}
+  fur:
+  - {fileID: 2100000, guid: 341d0fbc7ea6148e7819a3bc2e5136ea, type: 2}
+  - {fileID: 2100000, guid: 9918a7a642f51421aa8290915920f12f, type: 2}
+  - {fileID: 2100000, guid: 40829b896342d49d3bf56416045495bd, type: 2}
+  - {fileID: 2100000, guid: 8184db4d304d54e61a88fbf80aef26f1, type: 2}
+  shadowBox: 2

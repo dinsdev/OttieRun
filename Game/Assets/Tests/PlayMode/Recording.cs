@@ -147,6 +147,73 @@ namespace OttieRun.Tests
             RenderTexture.active = null;
         }
 
+        /// <summary>
+        /// Single poses from fixed cameras on a plain ground, to lay beside the approved pictures.
+        /// OTTIE_POSES lists actor/clip/frame/view, with /mirror after it for the other side.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Save_poses()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            yield return null;
+            game.enabled = false;
+            game.Overlay.gameObject.SetActive(false);
+            game.Hazards.gameObject.SetActive(false);
+            game.Scenery.gameObject.SetActive(false);
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            floor.GetComponent<Renderer>().sharedMaterial =
+                new Material(Shader.Find("Universal Render Pipeline/Simple Lit")) { color = new Color(0.86f, 0.84f, 0.82f) };
+            var lens = game.Chase.Lens;
+            lens.backgroundColor = new Color(0.83f, 0.81f, 0.80f);
+            var wide = int.Parse(Environment.GetEnvironmentVariable("OTTIE_WIDE") ?? "603");
+            var tall = int.Parse(Environment.GetEnvironmentVariable("OTTIE_TALL") ?? "1311");
+            var target = new RenderTexture(wide, tall, 24) { antiAliasing = 4 };
+            lens.targetTexture = target;
+            lens.enabled = false;
+            lens.Render();
+            var picture = new Texture2D(wide, tall, TextureFormat.RGB24, false);
+            var n = 0;
+            foreach (var line in Environment.GetEnvironmentVariable("OTTIE_POSES").Split(','))
+            {
+                var p = line.Split('/');
+                var body = p[0] == "Luna" ? game.Luna.Body : game.Ottie.Body;
+                game.Luna.gameObject.SetActive(p[0] == "Luna");
+                game.Ottie.gameObject.SetActive(p[0] != "Luna");
+                var clip = body.Info.Clip(p[1]);
+                var pose = new ActorPose(body.Info);
+                body.Motion.Sample(clip, float.Parse(p[2]), p.Length > 4, pose);
+                pose.Root = Vector3.zero;
+                pose.Yaw = 0;
+                // Where the camera stands and looks in Blender, and its vertical field of view.
+                var (eye, aim, fov) = p[3] switch
+                {
+                    "Side" => (new Vector3(-3.6f, -2.6f, 0.95f), new Vector3(0, 0, 0.62f), 36f),
+                    "Front" => (new Vector3(1.341f, -3.811f, 1.05f), new Vector3(0.1f, 0, 0.58f), 36f),
+                    "Face" => (new Vector3(-0.55f, -2.6f, 1.02f), new Vector3(0, 0, 0.86f), 26f),
+                    // The film's own flat cameras. A minus sign marks the width they cover.
+                    "Behind" => (new Vector3(0.183f, 9.212f, 4.527f), new Vector3(0.11f, 5.551f, 2.916f), -1.76f),
+                    "Portrait" => (new Vector3(5.816f, -8.077f, 1.505f), new Vector3(3.489f, -4.846f, 1.118f), -1.44f),
+                    "Profile" => (new Vector3(-9.998f, 0.028f, 0.736f), new Vector3(-5.999f, 0.028f, 0.656f), -1.38f),
+                    "LunaFace" => (new Vector3(0.75f, -2.4f, 0.95f), new Vector3(0, -0.25f, 0.76f), 26f),
+                    _ => (new Vector3(0, 5.3f, 2.89f), new Vector3(0, 0.0244f, 2.382f), 61.93f),
+                };
+                body.CloseUp = p[3] is "Chase" or "Behind" or "Profile" ? 0 : 1;
+                lens.orthographic = fov < 0;
+                if (fov < 0) lens.orthographicSize = -fov / 2;
+                else lens.fieldOfView = fov;
+                lens.transform.position = new Vector3(-eye.x, eye.z, -eye.y);
+                lens.transform.LookAt(new Vector3(-aim.x, aim.z, -aim.y));
+                body.Cut();
+                body.Draw(pose, Vector3.zero, 0, 0, 0, 0);
+                lens.Render();
+                Read(target, picture);
+                File.WriteAllBytes(Path.Combine(folder, $"{n++:D3}.png"), picture.EncodeToPNG());
+            }
+        }
+
         /// <summary>The five approved stops, with the Blender obstacles in their Blender places.</summary>
         [UnityTest]
         public IEnumerator Save_the_five_Blender_stops()

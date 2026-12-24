@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 650e82dceb54b44a5b7672f2e22ba837, type: 3}
+  m_Name: Ottie
+  m_EditorClassIdentifier: OttieRun::OttieRun.ActorData
+  about: {fileID: 4900000, guid: 4997c1c6fe49548a19fc1955b222913d, type: 3}
+  motion: {fileID: 4900000, guid: bd2a92e83a82d4f8ea328810e623415c, type: 3}
+  near: {fileID: 4900000, guid: dae98cf2c7b374b1896befe4f1d23d35, type: 3}
+  far: {fileID: 4900000, guid: 69c1afcf3520f4485915b9b1615f96b3, type: 3}
+  tone: {fileID: 4900000, guid: 72a7665504c874db08f33407a9403264, type: 3}
+  strands: {fileID: 4900000, guid: 1a9a137b5cd54451cb52ab674b93fac3, type: 3}
+  iris: {fileID: 2800000, guid: 678d8b90c908741c6a8a509f75326cf6, type: 3}

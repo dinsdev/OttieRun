@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Profiling;
 
@@ -10,7 +12,8 @@ namespace OttieRun
     /// <summary>
     /// Repeatable checks for a phone or simulator. OTTIE_TRACE set to a frame rate plays the
     /// recorded practice touches, and OTTIE_SHOTS saves screenshots too. OTTIE_PILOT set to a
-    /// number of seconds plays one long clean run on the trail in OTTIE_SEED.
+    /// number of seconds plays one long run on the trail in OTTIE_SEED. It is clean unless
+    /// OTTIE_TRIPS lists rows to get wrong, which brings Luna in.
     /// iOS gives Unity no launch arguments, so these are environment variables.
     /// </summary>
     public sealed class DeviceCheck : MonoBehaviour
@@ -60,7 +63,11 @@ namespace OttieRun
             yield return new WaitForSeconds(1);
             game.FixedSeed = int.TryParse(Setting("OTTIE_SEED"), out var seed) ? seed : 1;
             game.Retry();
-            game.Autopilot(false);
+            game.Autopilot(false, (Setting("OTTIE_TRIPS") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray());
+            var shots = Setting("OTTIE_SHOTS")?.Split(' ').Select(s => float.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+            int next = 0, near = 0;
+            double heavy = 0, chip = 0;
+            var timing = new FrameTiming[1];
             var minutes = new List<string>();
             var frames = new List<float>(4000);
             var started = Time.unscaledTime;
@@ -68,12 +75,23 @@ namespace OttieRun
             {
                 yield return null;
                 frames.Add(Time.unscaledDeltaTime * 1000);
-                if (game.Session.Time < 60 * (minutes.Count + 1)) continue;
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) > 0)
+                {
+                    chip += timing[0].gpuFrameTime;
+                    heavy = Math.Max(heavy, timing[0].gpuFrameTime);
+                }
+                if (game.Luna.Shown) near++;
+                if (next < shots?.Length && game.Session.Time >= shots[next])
+                    ScreenCapture.CaptureScreenshot($"shot-{++next}.png");
+                if (game.Session.Time < Math.Min(seconds, 60 * (minutes.Count + 1))) continue;
                 minutes.Add(FormattableString.Invariant($"minute {minutes.Count + 1},{Summary(frames)},")
+                    + FormattableString.Invariant($"graphics chip mean {chip / frames.Count:F2} ms, most {heavy:F2} ms,Luna near in {near},")
                     + $"active {game.Hazards.Active.Count}+{game.Scenery.Active.Count},"
                     + $"made {game.Hazards.transform.childCount}+{game.Scenery.transform.childCount},"
                     + $"memory {Profiler.GetTotalAllocatedMemoryLong() >> 10} KB,scripts {Profiler.GetMonoUsedSizeLong() >> 10} KB");
                 frames.Clear();
+                (near, heavy, chip) = (0, 0, 0);
             }
             minutes.Add(FormattableString.Invariant(
                 $"PILOT DONE {game.Stage},{game.Session.Meters} m,hits {game.Session.Sim.Hits},")

@@ -2,84 +2,106 @@ using UnityEngine;
 
 namespace OttieRun
 {
-    /// <summary>A simple stand-in for Ottie. It follows the simulation and never feeds back.</summary>
+    /// <summary>Draws Ottie where the simulation says he is. It never feeds back.</summary>
     public sealed class OttieView : MonoBehaviour
     {
-        [SerializeField] Transform body;
-        [SerializeField] Transform head;
-        [SerializeField] Transform tail;
-        [SerializeField] Renderer[] coat;
+        [SerializeField] ActorBody body;
 
-        const float StepRate = 5;       // Steps per second. The approved run has 24 frames a stride.
-        const float Bob = 0.05f;
-        const float SlideLean = -62;
-        const float FlashTime = 0.45f;
-        const float SettleTime = 0.22f; // From any pose to standing after the tag
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        static readonly Color Flash = new Color(1, 0.86f, 0.42f);
-        MaterialPropertyBlock block;
+        const float FlashTime = 0.45f, RunSpeed = 8;
+        const float FromReady = 0.16f;      // Seconds to drop into the run
+        const float Lean = 0.8f;            // Degrees for each meter a second sideways, without the dodge clip
+        const float LeanTime = 0.07f;
+        // He idles for two seconds, then pushes up his glasses and looks back at Luna.
+        const float ReadyFrom = 132, Shift = 30, Fps = 60;
+
+        OttieMoves moves;
+        ActorPose pose, ready, other;
+        float readyAt, roll;
+        bool waiting;
+
+        public ActorBody Body => body;
+        public OttieMoves Moves => moves;
+
+        public void Begin(MoveSettings settings)
+        {
+            body.Load();
+            moves = new OttieMoves(body.Motion, settings);
+            pose ??= new ActorPose(body.Info);
+            ready ??= new ActorPose(body.Info);
+            other ??= new ActorPose(body.Info);
+            waiting = false;
+            roll = 0;
+            body.Cut();
+        }
 
         /// <summary>Waiting on the trail, with a look over the shoulder at Luna.</summary>
-        public void ShowReady(float time)
+        public void ShowReady(float time, float seconds)
         {
+            (waiting, readyAt) = (true, time);
+            Ready(time, pose);
             transform.localPosition = Vector3.zero;
-            body.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(time * 1.8f) * 1.5f);
-            // Three seconds of grin, then one of checking on Luna.
-            var beat = Mathf.Repeat(time, 4.2f);
-            var look = Mathf.SmoothStep(0, 1, (beat - 2) / 0.35f) * Mathf.SmoothStep(1, 0, (beat - 3.5f) / 0.35f);
-            head.localRotation = Quaternion.Euler(0, Mathf.Lerp(22, -78, look), 0);
-            tail.localRotation = Quaternion.Euler(0, Mathf.Sin(time * 2.2f) * 14, 0);
-            Tint(0);
+            body.Flash = 0;
+            body.Draw(pose, Vector3.zero, 0, 0, seconds, 0);
         }
 
-        public void Show(RunSim sim, double ahead)
+        /// <summary>Idle and Ready take turns.</summary>
+        void Ready(float time, ActorPose into)
         {
-            var time = sim.Tick / (float)RunSim.Rate + (float)ahead;
-            var low = (float)sim.Low(ahead);
-            var step = Mathf.Sin(time * StepRate * Mathf.PI);
-            var bob = sim.Pose == Pose.Run ? Mathf.Abs(step) * Bob : 0;
-            transform.localPosition = new Vector3(
-                (float)sim.DrawnX(ahead), (float)sim.Lift(ahead) + bob, 0);
-
-            // A hit wobbles and flashes. Steering and speed carry on underneath.
-            var since = sim.LastHitTick < 0 ? FlashTime
-                : time - sim.LastHitTick / (float)RunSim.Rate;
-            var hurt = Mathf.Clamp01(1 - since / FlashTime);
-            var lean = -(float)sim.SideSpeed * 1.4f + Mathf.Sin(since * 30) * 16 * hurt;
-            body.localRotation = Quaternion.Euler(low * SlideLean + hurt * 14, 0, lean);
-            head.localRotation = Quaternion.identity;
-            tail.localRotation = Quaternion.Euler(0, step * 16, 0);
-            Tint(hurt);
-        }
-
-        /// <summary>Stopped where the second hit landed. He straightens up and turns to Luna.</summary>
-        public void ShowTag(RunSim sim, float time)
-        {
-            var left = 1 - Mathf.SmoothStep(0, 1, time / SettleTime);
-            transform.localPosition = new Vector3((float)sim.X, (float)sim.Lift() * left, 0);
-            var dip = Mathf.Exp(-Mathf.Max(0, time - 0.35f) * 5) * Mathf.Clamp01((time - 0.3f) / 0.05f);
-            var side = LunaView.Side((float)sim.X);
-            body.localRotation = Quaternion.Euler(
-                (float)sim.Low() * SlideLean * left + 14 * left, 0, -side * 9 * dip);
-            var turn = Mathf.SmoothStep(0, 1, (time - 0.45f) / 0.3f);
-            head.localRotation = Quaternion.Euler(0, side * 72 * turn, 0);
-            tail.localRotation = Quaternion.Euler(0, Mathf.Sin(time * 14) * 20 * dip, 0);
-            Tint(Mathf.Clamp01(1 - time / FlashTime));
-        }
-
-        void Tint(float flash)
-        {
-            block ??= new MaterialPropertyBlock();
-            foreach (var part in coat)
+            Clip idle = body.Info.Clip("Idle"), look = body.Info.Clip("Ready");
+            var frame = Mathf.Repeat(ReadyFrom + time * Fps, idle.frames + look.frames);
+            var since = frame - idle.frames;
+            if (since < 0) body.Motion.Sample(idle, frame, false, into);
+            else
             {
-                if (flash <= 0)
+                // The clip looks back over his right shoulder. Luna waits behind his left, so it is
+                // mirrored, and he shifts his weight across at each end.
+                body.Motion.Sample(look, since, true, into);
+                var over = Mathf.Min(since, look.frames - since) / Shift;
+                if (over < 1)
                 {
-                    part.SetPropertyBlock(null);
-                    continue;
+                    body.Motion.Sample(idle, since < Shift ? since : idle.frames - (look.frames - since), false, other);
+                    into.Mix(other, 1 - Mathf.SmoothStep(0, 1, over));
                 }
-                block.SetColor(BaseColor, Color.Lerp(part.sharedMaterial.color, Flash, flash));
-                part.SetPropertyBlock(block);
             }
+            into.Root = Vector3.zero;
+        }
+
+        public void Show(RunSim sim, double ahead, float seconds)
+        {
+            var time = (double)sim.Tick / RunSim.Rate + ahead;
+            moves.Follow(sim, time);
+            moves.Pose(time, pose);
+            if (waiting && time < FromReady)
+            {
+                // He leaves from whatever he was doing when the tap came.
+                Ready(readyAt + (float)time, ready);
+                pose.Mix(ready, 1 - Mathf.SmoothStep(0, 1, (float)time / FromReady));
+            }
+            else waiting = false;
+            // A hit flashes. Steering and speed carry on underneath.
+            var since = sim.LastHitTick < 0 ? FlashTime : (float)(time - (double)sim.LastHitTick / RunSim.Rate);
+            body.Flash = Mathf.Clamp01(1 - since / FlashTime);
+            var lean = moves.Free ? -(float)sim.SideSpeed * Lean : 0;
+            roll = Mathf.Lerp(lean, roll, Mathf.Exp(-seconds / LeanTime));
+            Place((float)sim.DrawnX(ahead), roll, seconds, RunSpeed);
+        }
+
+        /// <summary>The second hit has landed. He runs on until the pat, brakes and turns to Luna.</summary>
+        public void ShowTag(RunSim sim, float sinceHit, float seconds)
+        {
+            var time = (double)sim.Tick / RunSim.Rate + sinceHit;
+            var before = moves.Braking(Mathf.Max(0, sinceHit - seconds));
+            moves.Follow(sim, time);
+            moves.Pose(time, pose);
+            body.Flash = Mathf.Clamp01(1 - sinceHit / FlashTime);
+            var speed = seconds > 0 ? (moves.Braking(sinceHit) - before) / seconds : 0;
+            Place((float)sim.X, 0, seconds, speed);
+        }
+
+        void Place(float x, float roll, float seconds, float speed)
+        {
+            transform.localPosition = new Vector3(x, pose.Root.z, 0);
+            body.Draw(pose, new Vector3(x, 0, 0), 0, roll, seconds, speed);
         }
     }
 }

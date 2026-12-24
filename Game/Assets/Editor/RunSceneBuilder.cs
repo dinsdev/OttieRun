@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 namespace OttieRun
 {
     /// <summary>
-    /// Builds Run.unity and its stand-ins from simple shapes at the Blender sizes. Run it
+    /// Builds Run.unity with the finished characters and a stand-in forest at the Blender sizes. Run it
     /// again after changing a visible size in RunSettings. Tuned settings are kept.
     /// </summary>
     public static class RunSceneBuilder
@@ -23,8 +23,7 @@ namespace OttieRun
         const int Sections = 11;
         static readonly Color Haze = Rgb(0xBFE0D2);
 
-        static Material bark, wood, moss, leaf, fringe, soil, rut, patch, coat, belly, dark, cap, stalk,
-            panther, edge, eyes;
+        static Material bark, wood, moss, leaf, fringe, soil, rut, patch, cap, stalk;
 
         [MenuItem("Ottie Run/Rebuild Run Scene")]
         public static void Build()
@@ -45,8 +44,9 @@ namespace OttieRun
             var branch = Branch(settings.Move.Branch);
             var glade = Section(Scenery.Glade);
             var roots = Section(Scenery.Roots);
-            var ottie = Ottie();
-            var luna = Luna();
+            var ottie = Actor<OttieView>("Ottie", "Ottie Eye", 2);
+            // She is longer than he is tall, with her tail behind her.
+            var luna = Actor<LunaView>("Luna", "Luna Eye", 2.8f);
             Light();
             var camera = new GameObject("Chase camera", typeof(Camera), typeof(ChaseCamera), typeof(AudioListener))
             {
@@ -138,14 +138,8 @@ namespace OttieRun
             soil = Paint("Honey soil", 0xDDA24E);
             rut = Paint("Rut", 0xA36A30);
             patch = Paint("Soil patch", 0xCD9142);
-            coat = Paint("Coat", 0x9A4F28);
-            belly = Paint("Muzzle", 0xF3DDBB);
-            dark = Paint("Frames", 0x231A18);
             cap = Paint("Red cap", 0xC9302A);
             stalk = Paint("Stalk", 0xF1E2BE);
-            panther = Paint("Panther", 0x242C4A);
-            edge = Paint("Panther edge", 0x5D6C9C);
-            eyes = Paint("Panther eyes", 0xE9CF4C);
         }
 
         static HazardView Trunk(HazardSize s)
@@ -239,38 +233,57 @@ namespace OttieRun
             }
         }
 
-        static GameObject Ottie()
+        /// <summary>A finished character. Its files come from Art/Tools and are never edited here.</summary>
+        static GameObject Actor<T>(string name, string eye, float shadowBox) where T : MonoBehaviour
         {
-            // 0.93 m wide with the tail and 1.195 m tall, soles on the ground.
-            var root = new GameObject("Ottie stand-in");
-            var body = new GameObject("Body").transform;
-            body.SetParent(root.transform, false);
-            var head = Joint("Head", body, new Vector3(0, 0.72f, 0));
-            var parts = new List<Object>();
-            void Add(GameObject to, PrimitiveType type, Material m, Vector3 at, Vector3 size)
+            const string characters = "Assets/Characters";
+            TextAsset File(string part) =>
+                AssetDatabase.LoadAssetAtPath<TextAsset>($"{characters}/{part}");
+            var path = $"{characters}/{name}/{name}.asset";
+            var data = AssetDatabase.LoadAssetAtPath<ActorData>(path);
+            if (data == null)
             {
-                var made = Shape(to, type, m, at, size);
-                if (m == coat) parts.Add(made);
+                data = ScriptableObject.CreateInstance<ActorData>();
+                AssetDatabase.CreateAsset(data, path);
             }
-            Add(body.gameObject, PrimitiveType.Sphere, coat, new Vector3(0, 0.40f, 0), new Vector3(0.52f, 0.72f, 0.46f));
-            Add(head.gameObject, PrimitiveType.Sphere, coat, new Vector3(0, 0.18f, 0.02f), new Vector3(0.58f, 0.58f, 0.52f));
-            Add(head.gameObject, PrimitiveType.Sphere, belly, new Vector3(0, 0.12f, 0.20f), new Vector3(0.36f, 0.28f, 0.24f));
-            foreach (var side in new[] { -1, 1 })
+            data.about = File($"{name}/{name}.json");
+            data.motion = File($"{name}/{name}-motion.bytes");
+            data.near = File($"{name}/{name}-near.bytes");
+            data.far = File($"{name}/{name}-far.bytes");
+            data.tone = File($"{name}/{name}-tone.bytes");
+            data.strands = File("Shared/Strands.bytes");
+            var eyes = (TextureImporter)AssetImporter.GetAtPath($"{characters}/{name}/{name}-iris.png");
+            if (eyes.wrapMode != TextureWrapMode.Clamp)
             {
-                Add(head.gameObject, PrimitiveType.Sphere, coat, new Vector3(side * 0.25f, 0.36f, 0), new Vector3(0.16f, 0.16f, 0.12f));
-                Add(head.gameObject, PrimitiveType.Sphere, dark, new Vector3(side * 0.13f, 0.23f, 0.25f), new Vector3(0.24f, 0.24f, 0.06f));
-                Add(head.gameObject, PrimitiveType.Sphere, belly, new Vector3(side * 0.13f, 0.23f, 0.268f), new Vector3(0.185f, 0.185f, 0.05f));
-                Add(head.gameObject, PrimitiveType.Sphere, dark, new Vector3(side * 0.115f, 0.23f, 0.29f), new Vector3(0.075f, 0.09f, 0.03f));
-                Add(head.gameObject, PrimitiveType.Cube, belly, new Vector3(side * 0.022f, 0.045f, 0.315f), new Vector3(0.038f, 0.05f, 0.02f));
-                Add(head.gameObject, PrimitiveType.Cube, dark, new Vector3(side * 0.29f, 0.23f, 0.08f), new Vector3(0.03f, 0.04f, 0.32f));
-                Add(body.gameObject, PrimitiveType.Sphere, dark, new Vector3(side * 0.13f, 0.05f, 0.04f), new Vector3(0.17f, 0.10f, 0.28f));
+                (eyes.wrapMode, eyes.anisoLevel, eyes.maxTextureSize) = (TextureWrapMode.Clamp, 4, 1024);
+                eyes.SaveAndReimport();
             }
-            Add(head.gameObject, PrimitiveType.Sphere, dark, new Vector3(0, 0.155f, 0.31f), new Vector3(0.09f, 0.06f, 0.05f));
-            Add(head.gameObject, PrimitiveType.Cube, dark, new Vector3(0, 0.075f, 0.31f), new Vector3(0.15f, 0.014f, 0.02f));
-            var tail = Joint("Tail", body, new Vector3(0, 0.22f, -0.16f));
-            Add(tail.gameObject, PrimitiveType.Sphere, coat, new Vector3(0, 0, -0.26f), new Vector3(0.20f, 0.17f, 0.60f));
-            Set(root.AddComponent<OttieView>(), ("body", body), ("head", head), ("tail", tail),
-                ("coat", parts.ToArray()));
+            data.iris = AssetDatabase.LoadAssetAtPath<Texture2D>($"{characters}/{name}/{name}-iris.png");
+            EditorUtility.SetDirty(data);
+
+            Material Look(string part, string shader)
+            {
+                var place = $"{Materials}/{part}.mat";
+                var material = AssetDatabase.LoadAssetAtPath<Material>(place);
+                if (material != null) return material;
+                material = new Material(Shader.Find($"Ottie Run/{shader}"));
+                AssetDatabase.CreateAsset(material, place);
+                return material;
+            }
+            var shells = new Material[4];
+            for (var i = 0; i < shells.Length; i++)
+            {
+                shells[i] = Look($"Fur {i}", "Actor Fur");
+                shells[i].SetFloat("_Layer", i);
+                // One layer is enough for the shadow on the trail.
+                shells[i].SetShaderPassEnabled("ShadowCaster", i == 0);
+            }
+            var root = new GameObject(name);
+            var body = Joint("Body", root.transform, Vector3.zero).gameObject.AddComponent<ActorBody>();
+            Set(body, ("data", data), ("solid", Look("Painted", "Actor Solid")), ("eyes", Look(eye, eye)),
+                ("hairs", Look("Hairs", "Actor Hair")), ("fur", shells), ("shadowBox", shadowBox),
+                ("poser", AssetDatabase.LoadAssetAtPath<ComputeShader>("Assets/Shaders/ActorPose.compute")));
+            Set(root.AddComponent<T>(), ("body", body));
             return SavePrefab(root);
         }
 
@@ -280,44 +293,6 @@ namespace OttieRun
             joint.SetParent(parent, false);
             joint.localPosition = at;
             return joint;
-        }
-
-        /// <summary>A long, low cat, about 0.8 m to the ear tips, with the soles on the ground.</summary>
-        static GameObject Luna()
-        {
-            var root = new GameObject("Luna stand-in");
-            var body = Joint("Body", root.transform, new Vector3(0, 0.42f, 0));
-            void Add(Transform to, PrimitiveType type, Material m, Vector3 at, Vector3 size, Vector3 turn = default) =>
-                Shape(to.gameObject, type, m, at, size, Quaternion.Euler(turn));
-            Add(body, PrimitiveType.Capsule, panther, new Vector3(0, 0, -0.12f), new Vector3(0.36f, 0.50f, 0.38f), new Vector3(90, 0, 0));
-            Add(body, PrimitiveType.Sphere, panther, new Vector3(0, 0.05f, 0.22f), new Vector3(0.46f, 0.42f, 0.42f));
-            Add(body, PrimitiveType.Sphere, panther, new Vector3(0, 0.03f, -0.46f), new Vector3(0.42f, 0.40f, 0.44f));
-            var head = Joint("Head", body, new Vector3(0, 0.12f, 0.40f));
-            Add(head, PrimitiveType.Sphere, panther, new Vector3(0, 0.04f, 0.08f), new Vector3(0.36f, 0.30f, 0.32f));
-            Add(head, PrimitiveType.Sphere, panther, new Vector3(0, -0.02f, 0.22f), new Vector3(0.20f, 0.14f, 0.16f));
-            Add(head, PrimitiveType.Sphere, dark, new Vector3(0, 0.02f, 0.30f), new Vector3(0.06f, 0.04f, 0.04f));
-            foreach (var side in new[] { -1, 1 })
-            {
-                Add(head, PrimitiveType.Sphere, edge, new Vector3(side * 0.125f, 0.19f, 0.03f), new Vector3(0.15f, 0.18f, 0.07f));
-                Add(head, PrimitiveType.Sphere, panther, new Vector3(side * 0.125f, 0.175f, 0.045f), new Vector3(0.11f, 0.14f, 0.07f));
-                Add(head, PrimitiveType.Sphere, eyes, new Vector3(side * 0.085f, 0.07f, 0.215f), new Vector3(0.08f, 0.055f, 0.05f));
-            }
-            var front = Joint("Front legs", body, new Vector3(0, -0.04f, 0.26f));
-            // The right front leg also gives the tap, so it has its own joint.
-            var paw = Joint("Paw", front, new Vector3(0.13f, 0, 0));
-            var left = Joint("Left front", front, new Vector3(-0.13f, 0, 0));
-            var back = Joint("Back legs", body, new Vector3(0, -0.04f, -0.46f));
-            foreach (var (leg, x) in new[] { (paw, 0f), (left, 0f), (back, -0.13f), (back, 0.13f) })
-            {
-                Add(leg, PrimitiveType.Capsule, panther, new Vector3(x, -0.17f, 0), new Vector3(0.13f, 0.19f, 0.13f));
-                Add(leg, PrimitiveType.Sphere, edge, new Vector3(x, -0.34f, 0.04f), new Vector3(0.15f, 0.08f, 0.20f));
-            }
-            var tail = Joint("Tail", body, new Vector3(0, 0.06f, -0.64f));
-            Add(tail, PrimitiveType.Capsule, panther, new Vector3(0, 0, -0.22f), new Vector3(0.09f, 0.26f, 0.09f), new Vector3(90, 0, 0));
-            Add(tail, PrimitiveType.Capsule, panther, new Vector3(0, 0.12f, -0.50f), new Vector3(0.08f, 0.20f, 0.08f), new Vector3(35, 0, 0));
-            Set(root.AddComponent<LunaView>(), ("body", body), ("head", head), ("tail", tail),
-                ("front", front), ("back", back), ("paw", paw));
-            return SavePrefab(root);
         }
 
         static Renderer Shape(GameObject root, PrimitiveType type, Material material, Vector3 at, Vector3 size,
@@ -403,6 +378,7 @@ namespace OttieRun
                     field.arraySize = list.Length;
                     for (var i = 0; i < list.Length; i++) field.GetArrayElementAtIndex(i).objectReferenceValue = list[i];
                 }
+                else if (value is float number) field.floatValue = number;
                 else if (value is Scenery kind) field.enumValueIndex = (int)kind;
                 else field.objectReferenceValue = (Object)value;
             }

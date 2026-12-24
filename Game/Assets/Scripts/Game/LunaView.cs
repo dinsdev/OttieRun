@@ -3,105 +3,172 @@ using UnityEngine;
 namespace OttieRun
 {
     /// <summary>
-    /// A simple stand-in for Luna. The chase rules say whether she is close. This only draws
-    /// her there, on the line Ottie has just run.
+    /// Draws Luna. The chase rules say whether she is close. This only shows her there, on the
+    /// line Ottie has just run.
     /// </summary>
     public sealed class LunaView : MonoBehaviour
     {
-        [SerializeField] Transform body, head, tail, front, back, paw;
+        [SerializeField] ActorBody body;
 
         const float Waiting = -2.7f, Aside = -2.2f, WaitingTurn = 30;   // Off his shoulder before the start
-        const float Far = -10, Close = -2.3f;           // Meters behind Ottie while running
+        const float Far = -10, Close = -2.38f;          // Meters behind Ottie while running
         const float CatchUp = 0.45f, DropBack = 1.3f;   // Seconds to cover that
-        const float TagTime = 0.35f;                    // From the second hit to the paw on his shoulder
-        const float BoundRate = 2.3f;                   // Bounds a second
+        const float Leaving = 1.25f;                    // From the tap until she is out of sight
+        const float Speed = 8, Fps = 60;
         // She stays low and a little inside his line, so his feet and the next row stay clear.
         const float Inside = 0.88f, LiftShare = 0.08f;
 
-        float z = Far, aside;
+        Clip idle, run, crouch, bound, tag;
+        ActorPose pose, from;
+        float z = Far, step, waited, left = -1;
+        float x, yaw;       // As last drawn
+        bool tagging;
+        Vector3 start;
 
         /// <summary>How far behind Ottie she is drawn, in meters.</summary>
-        public float Behind => -transform.localPosition.z;
+        public float Behind => -z;
         public bool Shown => gameObject.activeSelf;
+        public ActorBody Body => body;
 
         /// <summary>Back to the start, out of sight or crouching for the opening.</summary>
         public void Begin(bool waiting)
         {
+            body.Load();
+            if (pose == null)
+            {
+                pose = new ActorPose(body.Info);
+                from = new ActorPose(body.Info);
+                (idle, run) = (body.Info.Clip("Idle"), body.Info.Clip("Run"));
+                (crouch, bound, tag) = (body.Info.Clip("Crouch"), body.Info.Clip("Bound"), body.Info.Clip("Tag"));
+            }
             z = waiting ? Waiting : Far;
-            aside = waiting ? Aside : 0;
-            Pose(0, 0);
-            paw.localRotation = Quaternion.identity;
+            left = waiting ? 0 : -1;
+            (step, waited, tagging) = (0, 0, false);
+            body.Cut();
             gameObject.SetActive(waiting);
         }
 
-        public void ShowReady(float time)
+        /// <summary>Low at the front, hips up and wiggling.</summary>
+        public void ShowReady(float time, float seconds)
         {
-            // Low at the front, hips up and wiggling.
-            transform.localPosition = new Vector3(Aside, 0, Waiting);
-            transform.localRotation = Quaternion.Euler(0, WaitingTurn, 0);
-            Pose(9, 0);
-            body.localRotation *= Quaternion.Euler(0, Mathf.Sin(time * 9) * 3 * Mathf.Clamp01(Mathf.Sin(time * 1.6f) * 3), 0);
-            tail.localRotation = Quaternion.Euler(-35, Mathf.Sin(time * 2.4f) * 28, 0);
+            waited = time;
+            body.Motion.Sample(crouch, time * Fps, false, pose);
+            Place(Aside, 0, Waiting, WaitingTurn, 0, seconds, 0);
         }
 
-        public void ShowRun(RunSession run, double ahead, float seconds)
+        public void ShowRun(RunSession game, double ahead, float seconds)
         {
-            var close = run.Chase != null && run.Chase.Close;
+            if (left >= 0)
+            {
+                Spring(seconds);
+                return;
+            }
+            var close = game.Chase != null && game.Chase.Close;
+            var before = z;
             z = Mathf.MoveTowards(z, close ? Close : Far, (Close - Far) / (close ? CatchUp : DropBack) * seconds);
-            aside = Mathf.MoveTowards(aside, 0, seconds * 3);
             var shown = close || z > Far;
-            if (gameObject.activeSelf != shown) gameObject.SetActive(shown);
+            if (gameObject.activeSelf != shown)
+            {
+                gameObject.SetActive(shown);
+                body.Cut();
+            }
             if (!shown) return;
-            var (x, lift) = Past(run.Sim, ahead);
-            var time = run.Sim.Tick / (float)RunSim.Rate + (float)ahead;
-            var bound = Mathf.Sin(time * BoundRate * 2 * Mathf.PI);
-            transform.localPosition = new Vector3(x + aside, lift + Mathf.Max(0, bound) * 0.03f, z);
-            transform.localRotation = Quaternion.Euler(0, WaitingTurn * aside / Aside, 0);
-            Pose(bound * 3, bound * 38);
-            tail.localRotation = Quaternion.Euler(-20 + bound * 10, bound * 8, 0);
+            // Her paws turn over as fast as she covers the ground.
+            var speed = seconds > 0 ? Speed + (z - before) / seconds : Speed;
+            step += Mathf.Clamp(speed / Speed, 0.4f, 1.8f) * seconds * Fps;
+            body.Motion.Sample(run, step, false, pose);
+            var (at, lift) = Past(game.Sim, ahead, 0);
+            // She turns into a lane change over a tenth of a second instead of snapping.
+            var side = (Past(game.Sim, ahead, -6).x - Past(game.Sim, ahead, 6).x) / 0.1f;
+            Place(at, lift, z, Mathf.Clamp(side * 2.2f, -22, 22), -side * 0.7f, seconds, Speed);
         }
 
-        /// <summary>Where Ottie was when he passed the spot she is on now.</summary>
-        (float x, float lift) Past(RunSim sim, double ahead)
+        /// <summary>
+        /// The tap. She springs after him from the crouch, but he is away first and the view
+        /// leaves her behind.
+        /// </summary>
+        void Spring(float seconds)
         {
-            var ticks = -z / 8f * RunSim.Rate - (float)ahead * RunSim.Rate;
-            var whole = Mathf.Max(0, Mathf.FloorToInt(ticks));
+            left += seconds;
+            if (left >= Leaving)
+            {
+                (left, z) = (-1, Far);
+                gameObject.SetActive(false);
+                return;
+            }
+            var frame = left * Fps;
+            var over = frame - bound.frames;
+            if (over < 0) body.Motion.Sample(bound, frame, false, pose);
+            else body.Motion.Sample(run, over, false, pose);
+            pose.Root = Vector3.zero;
+            // The bound starts from the first frame of the wiggle, so a tap in the middle of one is mixed in.
+            body.Motion.Sample(crouch, (waited + left) * Fps, false, from);
+            pose.Mix(from, 1 - Mathf.SmoothStep(0, 1, left / 0.15f));
+            var way = body.Motion.Travel(bound, frame) + Mathf.Max(0, over) / Fps * Speed;
+            var straight = Mathf.SmoothStep(0, 1, way / 3);
+            z = Waiting + way - Speed * left;
+            Place(Mathf.Lerp(Aside, -1.7f, straight), 0, z, WaitingTurn * (1 - straight), 0, seconds, Speed);
+        }
+
+        /// <summary>Where Ottie was when he passed the spot she is on now, give or take some steps.</summary>
+        (float x, float lift) Past(RunSim sim, double ahead, float more)
+        {
+            var ticks = Mathf.Max(0, -z / Speed * RunSim.Rate - (float)ahead * RunSim.Rate + more);
+            var whole = Mathf.FloorToInt(ticks);
             var (nearX, nearLift) = sim.Past(whole);
             var (farX, farLift) = sim.Past(whole + 1);
-            var part = Mathf.Clamp01(ticks - whole);
+            var part = ticks - whole;
             return (Mathf.Lerp((float)nearX, (float)farX, part) * Inside,
                 Mathf.Lerp((float)nearLift, (float)farLift, part) * LiftShare);
         }
 
-        /// <summary>One bound to his side, then a paw on the shoulder.</summary>
-        public void ShowTag(RunSim sim, float time)
+        /// <summary>
+        /// Her last bounds, the pat on his shoulder and all innocence afterwards. The clip says
+        /// where she is beside him, so the paw lands where it did in Blender.
+        /// </summary>
+        public void ShowTag(RunSim sim, float sinceHit, float seconds)
         {
-            gameObject.SetActive(true);
             var ottie = (float)sim.X;
-            var side = Side(ottie);
-            var t = Mathf.SmoothStep(0, 1, time / TagTime);
-            var (x, _) = Past(sim, 0);
-            transform.localPosition = new Vector3(
-                Mathf.Lerp(x, ottie + side * 0.62f, t), Mathf.Sin(t * Mathf.PI) * 0.18f, Mathf.Lerp(z, -0.62f, t));
-            transform.localRotation = Quaternion.Euler(0, -side * 24 * t, 0);
-            Pose(-14 * t, 0);
-            // The tap itself, then she rests it there.
-            var tap = Mathf.Clamp01((time - TagTime * 0.6f) / 0.16f);
-            var press = Mathf.Exp(-Mathf.Max(0, time - TagTime) * 7) * 8;
-            paw.localRotation = Quaternion.Euler(-108 * tap + press, -side * 26 * tap, 0);
-            tail.localRotation = Quaternion.Euler(-30, Mathf.Sin(time * 3) * 24, 0);
-            head.localRotation = Quaternion.Euler(-6 * t, -side * 16 * t, 0);
+            var mirror = Side(ottie) < 0;
+            var frame = sinceHit * Fps;
+            if (!tagging)
+            {
+                tagging = true;
+                left = -1;
+                gameObject.SetActive(true);
+                body.Motion.Sample(tag, 0, mirror, pose);
+                // In Unity her place beside him is the clip's root with both signs turned.
+                start = new Vector3(x - ottie + pose.Root.x, yaw, z + pose.Root.y);
+            }
+            body.Motion.Sample(tag, frame, mirror, pose);
+            var (root, turn) = (pose.Root, pose.Yaw);
+            if (frame > tag.frames)
+            {
+                body.Motion.Sample(idle, frame - tag.frames, mirror, pose);
+                (pose.Root, pose.Yaw) = (root, turn);
+            }
+            if (sinceHit < 0.1f)
+            {
+                body.Motion.Sample(run, step + frame, false, from);
+                (from.Root, from.Yaw) = (root, turn);
+                pose.Mix(from, 1 - Mathf.SmoothStep(0, 1, sinceHit / 0.1f));
+            }
+            // The clip starts straight behind him. She may be a little to one side or still catching up.
+            var rest = 1 - Mathf.SmoothStep(0, 1, sinceHit / 0.3f);
+            body.Draw(pose, new Vector3(ottie + start.x * rest, 0, start.z * rest), start.y * rest, 0, seconds, 0);
+            transform.localPosition = Vector3.zero;
+            z = body.Place.GetColumn(3).z;
         }
 
         /// <summary>1 to his right or -1 to his left. Always the side with more trail.</summary>
         public static int Side(float ottieX) => ottieX > 0.5f ? -1 : 1;
 
-        void Pose(float pitch, float stride)
+        void Place(float x, float lift, float z, float turn, float roll, float seconds, float speed)
         {
-            body.localRotation = Quaternion.Euler(pitch, 0, 0);
-            head.localRotation = Quaternion.Euler(-pitch, 0, 0);
-            front.localRotation = Quaternion.Euler(-stride, 0, 0);
-            back.localRotation = Quaternion.Euler(stride, 0, 0);
+            (this.x, yaw) = (x, turn);
+            pose.Root = Vector3.zero;
+            pose.Yaw = 0;
+            body.Draw(pose, new Vector3(x, lift, z), turn, roll, seconds, speed);
         }
     }
 }

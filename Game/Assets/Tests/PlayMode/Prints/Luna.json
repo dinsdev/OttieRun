@@ -1,0 +1,12 @@
+{
+    "name": "Luna",
+    "bones": 59,
+    "clips": 5,
+    "triangles": 42516,
+    "hairs": 12000,
+    "chain": "DEF-Pelvis<-1 DEF-Spine 1<0 DEF-Spine 2<1 DEF-Spine 3<2 DEF-Spine 4<3 DEF-Chest<4 DEF-Neck 1<5 DEF-Neck 2<6 DEF-Neck 3<7 DEF-Head<8 DEF-Eye.L<9 DEF-Eye.R<9 DEF-Brow inner.L<9 DEF-Brow inner.R<9 DEF-Brow outer.L<9 DEF-Brow outer.R<9 DEF-Mouth.L<9 DEF-Mouth.R<9 DEF-Whiskers.L<9 DEF-Whiskers.R<9 DEF-Ear.L<9 DEF-Ear tip.L<20 DEF-Ear.R<9 DEF-Ear tip.R<22 DEF-Scapula.L<5 DEF-Upper arm.L<24 DEF-Elbow.L<25 DEF-Forearm.L<26 DEF-Carpus.L<27 DEF-Wrist.L<28 DEF-Front toes.L<29 DEF-Scapula.R<5 DEF-Upper arm.R<31 DEF-Elbow.R<32 DEF-Forearm.R<33 DEF-Carpus.R<34 DEF-Wrist.R<35 DEF-Front toes.R<36 DEF-Thigh.L<0 DEF-Knee.L<38 DEF-Shank.L<39 DEF-Heel.L<40 DEF-Hock.L<41 DEF-Hind toes.L<42 DEF-Thigh.R<0 DEF-Knee.R<44 DEF-Shank.R<45 DEF-Heel.R<46 DEF-Hock.R<47 DEF-Hind toes.R<48 DEF-Tail 1<0 DEF-Tail 2<50 DEF-Tail 3<51 DEF-Tail 4<52 DEF-Tail 5<53 DEF-Tail 6<54 DEF-Tail 7<55 DEF-Tail 8<56 DEF-Tail 9<57",
+    "looks": "Fur 0:Ottie Run/Actor Fur:True | Fur 1:Ottie Run/Actor Fur:True | Fur 2:Ottie Run/Actor Fur:True | Fur 3:Ottie Run/Actor Fur:True | Painted:Ottie Run/Actor Solid:True | Luna Eye:Ottie Run/Luna Eye:True | Hairs:Ottie Run/Actor Hair:True",
+    "height": 1.048361897468567,
+    "width": 0.5943882465362549,
+    "length": 1.1614543199539185
+}
