@@ -40,7 +40,8 @@ struct Fragment
     float3 normal : TEXCOORD2;
     float3 color : TEXCOORD3;
     float3 strand : TEXCOORD4;
-    float4 light : TEXCOORD5;   // Shade, gloss, height and the share of the sun that arrives
+    float4 light : TEXCOORD5;   // Shade, gloss, height and the share of the sun that arrives.
+                                // The coat has no gloss and holds its share of the rim there
     float3 comb : TEXCOORD6;    // Only the eyes read this
     float kind : TEXCOORD7;
     float4 grove : TEXCOORD8;   // The grove's sky light where he runs, and its sunlight in w
@@ -93,7 +94,8 @@ float Outline(float facing) { return smoothstep(0.8, 0.4, facing); }
 // Toward the film's soft lamp, which stands behind the camera.
 #define LAMP float3(-0.1907, 0.8583, 0.4768)
 
-float3 FurLight(Fragment f, float shade)
+// Shine is how much of the lamp a strand throws back.
+float3 FurLight(Fragment f, float shade, float shine)
 {
     float3 n = normalize(f.normal), v = normalize(Eye() - f.at), sun = _Sun.xyz;
     float ao = f.light.x, height = f.light.z;
@@ -103,14 +105,20 @@ float3 FurLight(Fragment f, float shade)
     float wrap = saturate((dot(n, sun) + 0.3) / 1.3) * f.light.w;
     float edge = 1 - saturate(dot(n, v));
     // Light from behind comes through the thin fur at the outline, though not from below or
-    // inside a fold. Out of the sun it dims.
+    // inside a fold. Out of the sun it changes with the place.
     float rim = ao * edge * edge * edge * edge * saturate(n.z * 2 + 1.4) * lerp(1, f.grove.w, _FurRim.w);
-    float3 light = lerp(low, high, smoothstep(-0.8, 0.8, n.z)) + _FurKey.rgb * wrap
-        + _FurLamp.rgb * saturate((dot(n, LAMP) + 0.2) / 1.2) + _FurRim.rgb * rim;
+    float3 lamp = _FurLamp.rgb * lerp(_FurLamp.w, 1, f.grove.w) * saturate((dot(n, LAMP) + 0.2) / 1.2);
+    float3 light = lerp(low, high, smoothstep(-0.8, 0.8, n.z)) + _FurKey.rgb * wrap + lamp
+        + _FurRim.rgb * rim * f.light.y;
     // A soft shine runs across the hairs, a little off the true angle on each one.
-    float a = dot(normalize(f.strand + n * 0.1), normalize(v + sun));
-    float shine = pow(saturate(1 - a * a), 12) * wrap * height;
-    return f.color * shade * pow(max(ao, 0.02), _FurHigh.w) * (light + _FurKey.rgb * shine * 0.3);
+    float3 strand = normalize(f.strand + n * 0.1);
+    float a = dot(strand, normalize(v + sun)), b = dot(strand, normalize(v + LAMP));
+    light += _FurKey.rgb * pow(saturate(1 - a * a), 12) * wrap * height * 0.3;
+    // Where no sun arrives, the soft lamp is what shines, though not up from below. Pale fur
+    // stays matt.
+    light += lamp * pow(saturate(1 - b * b), 12) * shine * saturate(n.z * 2)
+        * saturate(1.6 - 4 * f.color.b) * _FurSky.w * (1 - f.grove.w);
+    return f.color * shade * pow(max(ao, 0.02), _FurHigh.w) * light;
 }
 
 // Painted parts and eyes have no layers and no hairs.

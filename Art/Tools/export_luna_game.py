@@ -716,7 +716,8 @@ def export(level, hosts, hairs, motion, bones):
         ao = np.full(len(co), np.nan)
         if name in hairs:
             color, height, lean = hairs[name].around(co, normal)
-            kind, values = "fur", (height, normal, 1, color, 0.12, lean, 0)
+            # A coat has no gloss. The shader reads its share of the rim light there, all of it.
+            kind, values = "fur", (height, normal, 1, color, 1, lean, 0)
             film = hairs[name]
             coats.append((co, normal, tris, None, (film.line, film.up, lit(film.tint, *LOOK)), lit(color, *LOOK)))
             if "lid" in word:

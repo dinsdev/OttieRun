@@ -30,6 +30,7 @@ from export_ottie_phone import (
     paw_color,
     strands,
 )
+from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from mathutils.noise import noise
 from ottie_groom import normalize
@@ -66,8 +67,10 @@ LOOK = (
 # The film's pale fur is less yellow at his nape and under the back of his head.
 PALE = {"Head | face and nape": (0.70, 0.66, 0.70), "": (0.76, 0.96, 1.25)}
 BODY = "Ottie | continuous coat"
-CREAM = 0.95, 1.0, 1.15  # The lowest edge under his head is cream again
+HEAD = "Head | face and nape"
+CREAM = 1.0, 1.12, 1.4  # The lowest edge under his head is cream again
 FACE = 1.35, 1.6, 1.8  # And his cheeks and belly are paler than the deep coat makes them
+VIEW = np.array((0, -0.92, -0.39))  # How the chase camera looks at the back of his neck
 # Bare skin has no deep coat, so it takes off the coat's light and keeps the painted parts' own.
 LEATHER = 0.68, 1.1, 2.0
 
@@ -146,13 +149,17 @@ def shown(name, root, tint):
         nape = nape + (np.array(CREAM) - nape) * edge
     look = np.array(FACE) + (nape - FACE) * behind[:, None]
     color = color * (1 + pale[:, None] * (look - 1))
+    if name.startswith("Film foot"):
+        # The fur at the top of a foot is as dark as the leg it comes out of.
+        t = np.clip((root[:, 2] - 0.04) / 0.05, 0, 1)[:, None]
+        color = color * (1 + (np.array((0.62, 0.55, 0.50)) - 1) * t)
     return color * relief(root, behind, pale) if name == BODY or name.startswith("Bib") else color
 
 
 def relief(root, behind, pale):
     """The broad light and dark of the film's back, which its deep coat makes and the light
     mesh cannot: hollows beside the spine, a redder ridge down to the tail, soft tufts,
-    and a bib that glows under his head and ends in brown strands."""
+    and a bib that glows below his head and ends in brown strands."""
     x, y, z = root.T
     back = behind * np.clip((0.30 - y) / 0.08, 0, 1)
     ridge = np.exp(-((x / 0.06) ** 2)) * np.clip((0.56 - z) / 0.12, 0, 1)
@@ -165,11 +172,74 @@ def relief(root, behind, pale):
     hue = np.array((1.0, 0.95, 0.88)) + ridge[:, None] * (0.05, -0.01, 0.06)
     hue = 1 + (hue - 1) * (back * (1 - pale))[:, None]
     strand = np.array([noise((a * 160, b * 160, c * 20)) for a, b, c in root.tolist()])
-    bib = np.clip((z - 0.585) / 0.05 + 1.6 * strand, 0, 1)[:, None]
+    bib = np.clip((z - 0.592) / 0.05 + 1.6 * strand, 0, 1)[:, None]
     brown = 1 + (np.array((0.60, 0.47, 0.36)) - 1) * (1 - bib) * (back * pale)[:, None]
-    under = np.clip((z - 0.65) / 0.03, 0, 1) * back * pale
-    glow = 1 + np.array((0.6, 0.32, 0.3)) * under[:, None]
+    # It starts dim under his head and is brightest a little below, so the two melt together.
+    glow = np.exp(-(((z - 0.612) / 0.022) ** 2))[:, None]
+    glow = glow - 1.4 * np.clip((z - 0.628) / 0.03, 0, 1)[:, None]
+    glow = 1 + ((1.04, 1.14, 1.06) * (1 + 0.22 * glow) - 1) * (back * pale)[:, None]
     return light * hue * brown * glow
+
+
+def tuck(v, host):
+    """Pull his neck in under the back of his head, once it is painted. The two lay along the
+    same line of sight from the chase camera, which cut a jagged edge between them."""
+    neck = (host == BODY) | np.char.startswith(host, "Bib")
+    # His shoulders keep their shape, since Luna's paw lands on them.
+    t = np.clip((v[:, 2] - 0.625) / 0.03, 0, 1) * np.clip((v[:, 1] - 0.04) / 0.05, 0, 1)
+    v[:, :2] *= 1 - (0.10 * t * t * (3 - 2 * t) * neck)[:, None]
+
+
+def hang(v, skins, spare, fur, host, hairs):
+    """Hang the hairs no one sees under his head over the edge of it, onto his bib. Each lies
+    on what the chase camera sees there, and takes its color from below its middle."""
+    v, skins = v.copy(), skins.copy()
+    co, tris = fur[0][:, :3], fur[1].reshape(-1, 3)
+    trees = []
+    for part in (host == HEAD, (host == BODY) | np.char.startswith(host, "Bib")):
+        trees.append(BVHTree.FromPolygons(co.tolist(), tris[part[tris[:, 0]]].tolist(), all_triangles=True))
+    up = np.array((0, VIEW[2], -VIEW[1]))
+
+    def seen(x, high):
+        """What the camera sees at a height across its view: a point, and whether it is his head."""
+        start = up * high + (x, 0, 0) - VIEW * 3
+        hits = [tree.ray_cast(start.tolist(), VIEW.tolist()) for tree in trees]
+        far = [9 if h[0] is None else h[3] for h in hits]
+        return start + VIEW * min(far), far[0] < far[1]
+
+    edges = np.linspace(-0.15, 0.15, 61)
+    steps = np.arange(0.45, 0.75, 0.001)
+    edge = np.array([next(h for h in steps if seen(x, h)[1]) for x in edges])
+    rng = np.random.default_rng(3)
+    roots, tint = (np.concatenate([h[k] for h in hairs.values()]) for k in (0, 2))
+    grown = np.flatnonzero(~spare)
+    lines = []
+    for i in np.flatnonzero(spare):
+        x = rng.uniform(-0.145, 0.145)
+        top = np.interp(x, edges, edge) + rng.uniform(0.001, 0.014)
+        long, lean = rng.uniform(0.018, 0.040), rng.normal(0, 0.004) + 0.03 * x
+        for k, at in enumerate((0, 4, 8)):
+            spot, _ = seen(x + lean * k / 2, top - long * k / 2)
+            v[i, at : at + 3] = spot - VIEW * (0.001 + 0.002 * k)
+        lines.append(v[i, 4:7])
+    mine = np.flatnonzero(spare)
+    v[mine, 16:19] = tint[nearest(roots[:, 0], np.array(lines), 40)].mean(axis=1)
+    near = nearest(v[grown, :3], v[mine, :3], 1)[:, 0]
+    skins[mine] = skins[grown[near]]
+    # They face the camera like the coat below them.
+    out = v[mine, :3] * (1, 1, 0)
+    v[mine, 12:15] = normalize(normalize(out) - (0, 0, 0.3))
+    v[mine, 7] = 0.65
+    v[mine, 11] = rng.uniform(0.92, 1.08, len(mine))
+    v[mine, 3] = 0.0022
+    return v, skins
+
+
+def rim(skins, names):
+    """How much of the rim light each point keeps. His tail points at the camera at times, and a
+    bright edge would draw a ring around it."""
+    tail = np.array([n.startswith("DEF-Tail") and n != "DEF-Tail 01" for n in names])
+    return 1 - 0.65 * np.sum(tail[skins["bones"]] * (skins["weights"] / 65535), axis=1)
 
 
 def film_hairs():
@@ -213,7 +283,16 @@ def nape(at, shade):
     return np.maximum(shade, 0.65 * meet * np.clip(y / 0.04, 0, 1))
 
 
-def coat(part, full, hairs, size, path):
+def owners(part, hairs):
+    """The name of the part each point of the coat belongs to."""
+    piece = pieces(len(part[0]), part[1].reshape(-1, 3).astype(int))
+    # Each part is one piece, in the order the phone's meshes were joined.
+    names = [o.name for o in bpy.data.collections["Ottie"].all_objects if o.name in hairs]
+    assert len(names) == piece.max() + 1, "A part of the coat has come apart"
+    return np.array(names)[piece]
+
+
+def coat(part, full, host, hairs, size, path):
     """Give the fur its painting, even shade and the fuller mesh's roundness."""
     v, t, skin, morphs = part
     v, t = v.copy(), t.reshape(-1, 3).astype(int)
@@ -225,20 +304,16 @@ def coat(part, full, hairs, size, path):
         same = np.einsum("ijk,ik->ij", full[near, 4:7], v[:, 4:7]) > 0.5
         smooth = np.einsum("ij,ijk->ik", same, full[near, 4:7])
         v[:, 4:7] = np.where(same.any(axis=1)[:, None], normalize(smooth), v[:, 4:7])
-    piece = pieces(len(v), t)
-    # Each part is one piece, in the order the phone's meshes were joined.
-    names = [o.name for o in bpy.data.collections["Ottie"].all_objects if o.name in hairs]
-    assert len(names) == piece.max() + 1, "A part of the coat has come apart"
     room = worth(v[:, 7], v[:, 4:7], len(full) > len(v))
     parts, order = [], []
-    for k, name in enumerate(names):
-        mine = np.flatnonzero(piece == k)
+    for name in dict.fromkeys(host.tolist()):
+        mine = np.flatnonzero(host == name)
         local = np.full(len(v), -1)
         local[mine] = np.arange(len(mine))
-        faces = local[t[piece[t[:, 0]] == k]]
+        faces = local[t[host[t[:, 0]] == name]]
         if name == BODY:
             # The ends of his legs were baked inside his feet, and show when he runs.
-            ends = 0.55 * np.clip((0.17 - v[mine, 2]) / 0.04, 0, 1)
+            ends = 0.75 * np.clip((0.17 - v[mine, 2]) / 0.04, 0, 1)
             v[mine, 7] = np.maximum(v[mine, 7], ends)
             # They reach down to the sole, and poked through it as the foot bent.
             v[mine, 2] = np.maximum(v[mine, 2], 0.035)
@@ -254,13 +329,18 @@ def coat(part, full, hairs, size, path):
     src = np.concatenate(order)[src]
     v = v[src]
     v[:, 8:10] = uv
-    return v, tris.ravel(), skin[src], morphs
+    return (v, tris.ravel(), skin[src], morphs), host[src]
 
 
-def write(level, name, hairs):
+def write(level, name, hairs, names):
     parts = read(level)
     full = parts[0][0] if level == "hero" else read("hero")[0][0]
-    parts[0] = coat(parts[0], full, hairs, PAINT[level], OUT / f"Ottie-{name}-coat.png")
+    host = owners(parts[0], hairs)
+    fur, host = coat(parts[0], full, host, hairs, PAINT[level], OUT / f"Ottie-{name}-coat.png")
+    fur[0][:, 11] = rim(fur[2], names)
+    if level == "game":
+        tuck(fur[0], host)
+    parts[0] = fur
     v, _, skins, morphs = parts[3]
     share, wide = DRAWN[level]
     keep = int(len(v) * share)
@@ -271,23 +351,25 @@ def write(level, name, hairs):
     # The color of the film hairs around each one, so none stands out as wire.
     roots, tint = (np.concatenate([h[k] for h in hairs.values()]) for k in (0, 2))
     near = nearest(roots[:, 0], v[:keep, :3], 8)
-    host = np.repeat(list(hairs), [len(h[0]) for h in hairs.values()])[near[:, 0]]
+    grown = np.repeat(list(hairs), [len(h[0]) for h in hairs.values()])[near[:, 0]]
     for foot in ("Film foot.L", "Film foot.R"):
-        mine = np.flatnonzero(host == foot)
+        mine = np.flatnonzero(grown == foot)
         v[mine, 7] *= under_leg(v[mine, 2], hairs[foot][0][:, 0, 2].max())
     v[:, 7] = nape(v, 0.12 + 0.88 * v[:, 7])
     # Pale ones stand out most, so from afar they are finer and closer to the coat.
     pale = np.clip(tint[near].mean(axis=1)[:, 2] / 0.11, 0, 1) if level == "game" else 0
     v[:keep, 3] *= 1 - 0.4 * pale
-    # Stubble from under his head would draw a dark line across the bib.
-    under = level == "game" and (v[:keep, 14] < -0.4) & (v[:keep, 1] > 0) & (v[:keep, 2] > 0.6)
-    v[:keep, 3] *= ~np.broadcast_to(under, keep)
     own = (0.35 * (1 - 0.7 * pale) * np.ones(keep))[:, None]
     v[:keep, 16:19] = own * tint[near[:, 0]] + (1 - own) * tint[near].mean(axis=1)
-    used = skins[:keep]["morphs"]
+    v, skins = v[:keep], skins[:keep]
+    v[:, 15] = 1 - rim(skins, names)
+    if level == "game":
+        under = (v[:, 14] < -0.4) & (v[:, 1] > 0) & (v[:, 2] > 0.6)
+        v, skins = hang(v, skins, under, fur, host, hairs)
+    used = skins["morphs"]
     last = int((used // 32 + used % 32).max())
     # The offsets are stored in the order of the hairs, so the unused ones are at the end.
-    parts[3] = (v[:keep], np.zeros(0, "<u4"), skins[:keep], morphs[: max(1, last)])
+    parts[3] = (v, np.zeros(0, "<u4"), skins, morphs[: max(1, last)])
     head = np.zeros(16, "<u4")
     head[:2] = MAGIC, 4
     head[2:10] = [n for p in parts for n in (len(p[0]), len(p[1]))]
@@ -345,8 +427,8 @@ def main():
     bpy.context.scene.frame_set(1)
     test_pose(rig, "Rest")
     hairs = film_hairs()
-    write("hero", "near", hairs)
-    low, high = reach(write("game", "far", hairs), motion, len(names))
+    write("hero", "near", hairs, names)
+    low, high = reach(write("game", "far", hairs, names), motion, len(names))
     rest = [rig.data.bones[n].matrix_local for n in names]
     data = {
         "name": "Ottie",

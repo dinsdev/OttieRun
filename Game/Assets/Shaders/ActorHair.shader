@@ -39,10 +39,11 @@ Shader "Ottie Run/Actor Hair"
                 f.color = v.color.rgb * v.tip.w;
                 f.strand = tangent;
                 f.grove = Grove(v.root.xyz);
-                f.light = float4(v.middle.w, 0, along, v.color.w * Shade(v.root.xyz, f.grove));
+                f.light = float4(v.middle.w, 1 - v.normal.w, along, v.color.w * Shade(v.root.xyz, f.grove));
                 float turned = abs(dot(normalize(f.normal), normalize(Eye() - p)));
                 f.kind = v.root.w / wide * (1 - along * Outline(turned));
-                f.color = FurLight(f, lerp(_RootShade, 1.05, along));
+                // One bright hair on a dull coat would look like wire.
+                f.color = FurLight(f, lerp(_RootShade, 1.05, along), 0.3);
                 return f;
             }
 
