@@ -81,7 +81,7 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 | Blender checks | Pass. Nothing else in `Grove.blend` changed |
 | Simulator | Opening, run, tag, retry, pause and resume work. A pilot run went 1,272 m past 17 boulders with no hit and no errors |
 | Din can tell at speed that it comes toward him | **Open.** Din played it on the iPhone and has not answered this yet |
-| iPhone timings within Phase 9 | Yes for [ten minutes](#the-ten-minutes), against the film look, because Phase 9 has no timing of its own. [Two slow seconds](#two-slow-seconds) in one fresh install are open |
+| iPhone timings within Phase 9 | Yes for [ten minutes](#the-ten-minutes), against the film look, because Phase 9 has no timing of its own. One of five fresh installs had [two slow seconds](#two-slow-seconds) that did not come back |
 | iPhone shader list recorded again | Yes. It names the boulder, the faded boulder and the dust, and [the freeze is gone](#on-the-iphone). It is not in the game yet, because Phase 11 adds shaders and will record it once more |
 
 ### Changed checks
@@ -128,18 +128,17 @@ A test app with its own ID starts like a fresh install, with nothing kept from b
 | Fresh install | Freezes in the run | Unity's start to the end of loading |
 | --- | --- | --- |
 | Old list | 198.5, 116.7 and 100.0 ms, all with boulders | 5.01 s |
-| **New list, first try** | None. One frame of 28.8 ms, 382 m in | 5.09 s |
-| **New list, second try** | None at a boulder. [Two slow seconds](#two-slow-seconds) at the start | 5.00 s |
+| **New list, five times** | None at a boulder. In one of the five, [two slow seconds](#two-slow-seconds) at the start | 5.00 to 5.15 s |
 
 - **The boulder freezes are gone.** The old list caused three, not one.
-- **Loading is no longer than before.** From the second launch on it takes 2.6 seconds with either list.
-- **The loading screen moves.** The splash picture stands still for the first 2.7 seconds of a fresh install, while Unity starts. After that no frame of the loading screen takes longer than 25 ms.
-- **The single frame of 28.8 ms** is one picture shown twice. The second try had two like it, in the run and on the result. The ten-minute runs of Phases 6 and 7 had a few like it, and their cause was never found.
-- **One more try does not count.** The phone took the game off the screen in the middle of it.
+- **Loading takes about as long as before**, at most 0.14 s more. From the second launch on it takes 2.5 to 2.6 seconds with either list.
+- **The loading screen moves.** The splash picture stands still for the first 2.7 seconds of a fresh install, while Unity starts. After that no frame of the loading screen takes longer than 27 ms.
+- **Single frames of 29 or 30 ms** came up in three of the five, each time somewhere else. That is one picture shown twice. The ten-minute runs of Phases 6 and 7 had a few like it, and their cause was never found.
+- **One more try does not count.** Something took the game off the screen in the middle of it.
 
 #### Two slow seconds
 
-**Open.** In one of the two fresh installs, frames took 20 to 81 ms for about two seconds, from the end of the opening to 9 m into the run. No boulder was near and nothing took the game off the screen. The other fresh install played exactly the same run without it. That points to the phone doing something else, but it is not shown. Three more tries were planned and the phone locked before the first.
+**It happened once and the cause was not found.** In one of the five fresh installs, frames took 20 to 81 ms for about two seconds, from the end of the opening to 9 m into the run. No boulder was near and nothing took the game off the screen. The other four played exactly the same run without it, three of them afterwards to look for it. So it is more likely the phone doing something else than the game, but that is not proven.
 
 ### The ten minutes
 
@@ -183,9 +182,8 @@ Each has a value in the game now.
 
 ## Still open
 
-1. Repeat the fresh install three times and find out where the [two slow seconds](#two-slow-seconds) come from.
-2. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
-3. Din answers the questions above.
+1. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
+2. Din answers the questions above.
 
 ## Reproduce
 

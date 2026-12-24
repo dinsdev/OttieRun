@@ -1480,9 +1480,10 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Ten minutes, first try.** Not finished. The phone was warm from play and seven runs. iOS reported "Serious" heat, Unity lowered the game to 30 frames a second, and Din left the game at 4:40. No times were saved.
 - **Ten minutes, from a cool start.** 6,442 m, a median of 16.66 ms, one late frame of 29 ms and Nominal heat to the end. The [review](reviews/phase-10.md#the-ten-minutes) compares it with the film look.
 - **Fresh install.** Measured with a test app that has its own ID. The old list froze the first run three times, at up to 198.5 ms. The new one never froze at a boulder, and loading takes as long as before.
-- **Open.** One of two fresh installs with the new list had [two slow seconds](reviews/phase-10.md#two-slow-seconds) at the start. The phone locked before it could be repeated.
+- **Not explained.** One of five fresh installs with the new list had [two slow seconds](reviews/phase-10.md#two-slow-seconds) at the start. Three more tries did not bring it back.
+- **On the phone now.** The normal build of `61be46e` with the new list. The best is 1,542 m. The test app is removed.
 
-**Resume** with an unlocked iPhone and Auto-Lock off. Run `.work/phone-10/first-cold.sh fresh-after new-5` three times with a new last name each time. It installs the test app afresh and lists every slow frame. If the slow seconds come back at the same place, look for the cause in the game. Then remove the test app, `com.dind.ottierun.fresh` and never `com.dind.ottierun`, and close the [open point](reviews/phase-10.md#still-open).
+**Resume** when Phase 11 has its last shader. Record the list again, add the test for missing shaders and measure a fresh install with the steps in the shared notes. Din answers the [questions](reviews/phase-10.md#for-din-to-judge) and settles the Phase 9 numbers.
 
 ## 2026-12-24 | Phase 11, the plain logs
 
