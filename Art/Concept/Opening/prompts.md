@@ -1,6 +1,6 @@
 # Opening screen concept prompts
 
-Din asked for Codex to picture three opening screens in the style of the [approved carved sign](../HUD/04-carved-grove-small.png), after [research on *Subway Surfers*](../../../docs/RESEARCH.md#how-subway-surfers-opens). Codex CLI 0.177.1 made them with its built-in imagegen tool on 24 December 2026. All three are first pictures, unedited. New generations will vary.
+Din asked for Codex to picture three opening screens in the style of the [approved carved sign](../HUD/04-carved-grove-small.png), after [research on *Subway Surfers*](../../../docs/RESEARCH.md#how-subway-surfers-opens). Codex CLI 0.177.1 made them with its built-in imagegen tool on 24 December 2026. The three ideas are first pictures, unedited. New generations will vary.
 
 These are pictures for choosing a direction, not finished art. Codex repainted the trees behind the title. The 240 m best is a sample number.
 
@@ -41,6 +41,17 @@ The title is a large version of the approved HUD sign. A wide pale heartwood boa
 IDEA: THE TRAIL SIGN.
 The title is a real object standing in the forest, not an overlay. A rustic wooden trailhead sign is planted in the grassy bank BEHIND Ottie and Luna. Two sturdy bark-covered posts rise out of the leaves, and a broad plank of pale heartwood with a bark rim is fixed across them, high above Ottie's head. It is turned a few degrees in perspective to match the camera, with real depth, dappled leaf shadows across its face, moss along its top edge, and a little ivy and one daisy at the foot of a post. "Ottie Run" is carved deep into the plank in fat, rounded, dark burnt-brown letters on two lines. A small arrow-shaped plank nailed to one post beneath it is carved with "Best 240 m". The posts pass behind Ottie and Luna and never cross in front of them. No vines from the top of the screen.
 ```
+
+### [Plain "Tap to run"](04-trail-sign-tap.png)
+
+Din picked the trail sign and asked for plain white letters that flash slowly and subtly in place of the button. Attach the [trail sign](02-trail-sign.png). Codex removed the button with this prompt.
+
+```text
+Edit the attached iPhone opening screen. Remove the red toadstool button completely, with its lettering, spots and shadow. Repaint that area as the same empty, sunlit honey-colored dirt path, with gentle natural shade: soft, broad leaf shadows from trees out of view fall across the lower quarter of the path, so it is a little deeper and calmer in tone than the path beside Ottie. Add nothing else. No text, button or object in that area.
+Keep everything else exactly as it is: the portrait picture, plain background, rounded phone screen, black Dynamic Island, the wooden "Ottie Run" trail sign, the "Best 240 m" arrow plank, Ottie, Luna, the forest, the lighting and the camera.
+```
+
+The words are real type, added afterwards with Pillow. They are National Park Bold in white, about 43 points high on a 402 point wide iPhone, with a soft brown shadow (74, 38, 14). The [preview](04-trail-sign-tap.mp4) fades them smoothly from solid to 55 percent and back every 3 seconds. The [font sheet](05-tap-fonts.png) compares four fonts, all under the SIL Open Font License.
 
 ## [Big carved letters](03-carved-letters.png)
 

@@ -1110,3 +1110,15 @@ Din said, "Let's do all 3 and then we'll go deeper into the selected one." Codex
 - **To fix on the one he picks.** In all three the button fills close to 90 percent of the screen width instead of 70, and sits close to Ottie's feet.
 
 **Resume** with Din's pick, then refine that one. The paused and tagged screens still wait.
+
+## 2026-12-24 | Din picked the trail sign, with plain "Tap to run"
+
+Din said, "The trail sign looks the best here. However I don't like the 'tap to run' sign." He asked for "just plain white letters in a beautiful font that matches the vibe that flashes slowly and subtly". The [new picture](../Art/Concept/Opening/04-trail-sign-tap.png) and [moving preview](../Art/Concept/Opening/04-trail-sign-tap.mp4) await his review.
+
+- **Changed.** The red button is gone. The words are set in National Park Bold and fade between solid and 55 percent every 3 seconds. [Three other fonts](../Art/Concept/Opening/05-tap-fonts.png) are there to compare.
+- **For the build.** Tapping anywhere already starts the run, so no button is needed. Keep the words solid when Reduce Motion is on. White on the bare sunny path measures only 1.7 to 1 at its brightest spot and 3.1 to 1 at the middle value, before the text's shadow. The picture relies on leaf shade across the path that the game does not have there yet.
+- **Still to solve.** The sign is a new 3D object. It has to fit the real trees and the camera's 1.2 second swing.
+
+The game is unchanged and no tests were run.
+
+**Resume** with Din's notes on this version. The paused and tagged screens still wait.
