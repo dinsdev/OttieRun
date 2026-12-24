@@ -10,7 +10,7 @@ using UnityEngine.Rendering;
 namespace OttieRun
 {
     /// <summary>Reads the files that Art/Tools/pack_grove_game.py writes.</summary>
-    [ScriptedImporter(4, "grove")]
+    [ScriptedImporter(5, "grove")]
     public sealed class GroveImporter : ScriptedImporter
     {
         [Serializable] class Header
@@ -107,7 +107,8 @@ namespace OttieRun
                 mesh.SetVertexBufferParams(entry.points,
                     new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), color,
                     new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.UNorm8, 4),
-                    new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.UNorm16, 2));
+                    new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.UNorm16, 2),
+                    new VertexAttributeDescriptor(VertexAttribute.TexCoord2, VertexAttributeFormat.UNorm8, 4));
             else
                 mesh.SetVertexBufferParams(entry.points, packed, color, leaf
                     ? new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.SNorm8, 4)

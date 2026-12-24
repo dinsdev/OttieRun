@@ -5,7 +5,7 @@ Shader "Ottie Run/Grove Trail"
     {
         _Earth ("Soil color, moss in alpha", 2D) = "white" {}
         _Lean ("Lean of the ruts to the sun", 2D) = "grey" {}
-        _Soil ("Grain, and its lean to the sun", 2D) = "grey" {}
+        _Soil ("Color of the grain, and its lean to the sun", 2D) = "grey" {}
         _Moss ("Moss", 2D) = "grey" {}
     }
     SubShader
@@ -49,12 +49,13 @@ Shader "Ottie Run/Grove Trail"
                 float2 p = float2(f.world.x, f.world.z - _GroveStart);
                 float2 at = float2((p.x + 3) / 6, p.y / 16);
                 float4 earth = SAMPLE_TEXTURE2D(_Earth, sampler_Earth, at);
-                float2 grain = SAMPLE_TEXTURE2D(_Soil, sampler_Soil, p / 2).rg;
-                float3 ground = lerp(f.dye, earth.rgb, 0.90) * 2 * grain.r;
+                // Half a repeat over, so every grain lies where the film has it.
+                float4 grain = SAMPLE_TEXTURE2D(_Soil, sampler_Soil, p / 2 + float2(0.5, 0));
+                float3 ground = lerp(f.dye, earth.rgb, 0.90) * 2 * grain.rgb;
                 float3 green = f.dye * 2 * SAMPLE_TEXTURE2D(_Moss, sampler_Moss, p * 0.75).r;
                 float3 base = lerp(ground, green, earth.a);
                 // Tiny slopes toward and away from the low sun.
-                float lean = SAMPLE_TEXTURE2D(_Lean, sampler_Lean, at).r - 0.5 + 2 * (grain.g - 0.5);
+                float lean = SAMPLE_TEXTURE2D(_Lean, sampler_Lean, at).r + grain.a - 1;
                 float slope = clamp(1 - 2 * lean, 0.45, 1.7);
 
                 float3 spot = GroveSpot(f.world);

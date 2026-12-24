@@ -50,9 +50,13 @@ Shader "Ottie Run/Grove Solid"
             #if defined(_BARK)
                 // Fine and faint, since a strong pattern here looks like scales.
                 float pile = lerp(0.47, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 6.3).r, 0.22);
-                color *= 2 * lerp(SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r, pile, f.color.w);
+                float3 bark = SAMPLE_TEXTURE2D_BIAS(_Paint, sampler_Paint, f.chart, -0.4).rgb;
+                bark.r *= Ridges(bark.gb, f.chart, f.way, 1);
+                color *= 2 * lerp(bark.r, pile, f.color.w);
             #elif defined(_FELT)
-                color *= 2 * SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r;
+                // Its light, and the paler strands that lie on it.
+                float2 wool = SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart / 4).rg;
+                color = 1.9 * wool.r * (color + color.r * lerp(float3(0, 0.03, 0.012), float3(0, 0.09, 0.055), wool.g));
             #endif
                 return Finish(Hazed(color, f.way), f.way, f.position.xy);
             }

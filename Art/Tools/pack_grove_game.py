@@ -3,18 +3,20 @@
 Blender --factory-startup -b --python-exit-code 1 -P Art/Tools/pack_grove_game.py -- see
 swift Art/Tools/see_grove_game.swift .work/grove-game
 Blender --factory-startup -b Art/World/Grove.blend --python-exit-code 1 \
-    -P Art/Tools/pack_grove_game.py -- pack paint
+    -P Art/Tools/pack_grove_game.py -- pack hazards paint
 
 `see` writes each piece for the visibility test. `pack` drops everything the camera
 never sees and orders the leaves, so a distant tile can draw a few larger ones.
-`paint` writes the ground, moss and bark pictures and the horizon. Everything goes to
-Game/Assets/Grove. Unity's axes are X right, Y up and Z along the trail.
+`hazards` does the same for the three obstacles. `paint` writes the ground, moss, felt
+and bark pictures and the horizon. Everything goes to Game/Assets/Grove. Unity's
+axes are X right, Y up and Z along the trail.
 """
 
 import json
 import struct
 import sys
 import zlib
+from math import tau
 from pathlib import Path
 
 import bpy
@@ -26,9 +28,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_grove_phone as phone
 from export_grove_game import FIRST, NAMED, SHEET, WORK
 from grove import ROOT
-from grove_forest import BARK, FELT
-from grove_ground import EARTH, GRAIN, PILE, RELIEF, STEP
+from grove_forest import BARK
+from grove_ground import DETAIL, EARTH, GRAIN, PILE, RELIEF, RISE, STEP
 from grove_light import SUNWARD
+from grove_obstacles import WOOD
 
 OUT = ROOT / "Game/Assets/Grove"
 OPEN_SUN = np.array([1.545, 1.313, 0.865])
@@ -47,6 +50,10 @@ SPECK = 14
 KIND = {"Forest | Bark": 1, "Forest | Cap": 2}
 # The shaders know these too. How far a leaf reaches from its stalk, and the paint's chart.
 REACH, CHART_LOW, CHART_SIZE = 2.4, -8.0, 32.0
+# The leafy branch is lit alone on bare soil, which leaves it redder and darker than in the film.
+LEAFY = np.array([1.0, 1.24, 1.4])
+# Brightness, as Blender takes it from a color.
+GRAY = np.array([0.2126, 0.7152, 0.0722])
 
 
 def start(name):
@@ -406,7 +413,8 @@ def tile(name, looks, rng):
     return pack
 
 
-def hazard(name, rng):
+def hazard(name):
+    rng = np.random.default_rng(6)
     d = dict(np.load(WORK / f"hazard-{name}.npz"))
     looks = d.pop("looks").tolist()
     lit = {}
@@ -421,7 +429,22 @@ def hazard(name, rng):
     pieces = max(group.max() + 1, 1)
     px = np.stack([np.bincount(group[group >= 0], seen[group >= 0, b], pieces) for b in range(3)], 1)
     rank = order(px[:, 1] + 0.05 * px[:, 0], rng)
-    paint = np.column_stack((lit["sun"], lit["sky"], d["dye"][:, 3]))
+    # The highest leaf stays at any distance, so the obstacle never looks lower than its rule.
+    crown = group[np.argmax(np.where(group >= 0, xyz[tris, 2].max(axis=1), -np.inf))]
+    # Toes and knots are small enough to count as sprigs, and still have bark.
+    wood = np.zeros(len(xyz), bool)
+    wood[tris[d["slots"] == looks.index("Forest | Bark")]] = True
+    # The bake sees a sawn off end from its dark inside. It takes the light of the nearest open bark.
+    ends = np.flatnonzero(wood & ~d["uv"].any(axis=1))
+    beside = np.flatnonzero(wood & d["uv"].any(axis=1) & (d["dye"][:, 3] < 0.1))
+    beside = beside[lit["sky"][beside, 1] >= np.median(lit["sky"][beside, 1])]
+    near = beside[[np.argmin(((xyz[beside] - xyz[i]) ** 2).sum(axis=1)) for i in ends]]
+    own = d["dye"][:, :3] * d["glow"][:, None]
+    for light in lit.values():
+        light[ends] = light[near]
+        if "Forest | Leaves" in looks:
+            light[np.unique(tris[d["slots"] == looks.index("Forest | Leaves")])] *= LEAFY
+    paint = np.column_stack((lit["sun"], lit["sky"], own, d["dye"][:, 3]))
     said = []
     for level, (budget, share, grow) in enumerate(((6000, 1, 1), (1700, 0.45, 1.35), (420, 0.14, 2.0))):
         band = seen[:, level:3].max(axis=1)
@@ -433,17 +456,20 @@ def hazard(name, rng):
                 continue
             chart = d["uv"][tris[mine]].reshape(-1, 2)
             ratio = min(1, budget / big.sum())
+            if look == WOOD and not level:
+                ratio = 1  # The painted rings live on its points.
             # Two passes, because a point carries only four numbers through the reducer.
-            x, _, c, uv, t, *_ = phone.lean(xyz, np.column_stack((paint[:, :3], paint[:, 6])), chart, tris[mine], k, ratio)
+            x, _, c, uv, t, *_ = phone.lean(xyz, np.column_stack((paint[:, :3], paint[:, 9])), chart, tris[mine], k, ratio)
             tree = BVHTree.FromPolygons(xyz.tolist(), tris[mine].tolist())
-            sky = np.empty((len(x), 3))
+            rest = np.empty((len(x), 6))
             for i, p in enumerate(x):
                 spot, _, face, _ = tree.find_nearest(Vector(p))
                 corner = tris[mine][face]
                 w = 1 / (np.linalg.norm(xyz[corner] - np.array(spot), axis=1) + 1e-5)
-                sky[i] = (w / w.sum()) @ paint[corner, 3:6]
-            out.append((x, c[:, :3], sky, c[:, 3], uv, t, look == BARK or look == "Forest | Bark"))
+                rest[i] = (w / w.sum()) @ paint[corner, 3:9]
+            out.append((x, c[:, :3], rest, c[:, 3], uv, t, look == "Forest | Bark"))
         chosen = (px[:, level:].max(axis=1) > (SPECK / 2, 4, 1)[level]) & (rank < share)
+        chosen[crown] = True
         faces = np.flatnonzero((group >= 0) & chosen[np.maximum(group, 0)])
         if len(faces):
             used, flat = np.unique(tris[faces], return_inverse=True)
@@ -460,17 +486,19 @@ def hazard(name, rng):
             most = np.full(pieces, float(grow))
             np.minimum.at(most, owner[used], room)
             x = root + arm * np.maximum(most, 1)[owner[used]][:, None]
-            out.append((x, paint[used, :3], paint[used, 3:6], np.zeros(len(used)), np.zeros((len(used), 2)), flat.reshape(-1, 3), False))
+            out.append((x, paint[used, :3], paint[used, 3:9], d["dye"][used, 3] * wood[used], d["uv"][used], flat.reshape(-1, 3), wood[used]))
         at = np.cumsum([0] + [len(p[0]) for p in out])
-        x, sun, sky, cover, uv = (np.concatenate([p[i] for p in out]) for i in range(5))
-        bark = np.concatenate([np.full(len(p[0]), p[6]) for p in out])
+        x, sun, rest, cover, uv = (np.concatenate([p[i] for p in out]) for i in range(5))
+        # A sawn off end has no chart, so it takes no grain.
+        bark = np.concatenate([np.full(len(p[0]), p[6]) for p in out]) & uv.any(axis=1)
         t = np.concatenate([p[5] + a for p, a in zip(out, at)])
         u = unity(x, 0)
         vertex = [
             ("place", ("<f4", 3), u),
             ("sun", ("u1", 4), np.column_stack((code(sun), bark * 255))),
-            ("sky", ("u1", 4), np.column_stack((code(sky), np.round(np.clip(cover, 0, 1) * 255)))),
+            ("sky", ("u1", 4), np.column_stack((code(rest[:, :3]), np.round(np.clip(cover, 0, 1) * 255)))),
             ("chart", ("<u2", 2), charted(uv)),
+            ("own", ("u1", 4), np.column_stack((code(rest[:, 3:]), np.zeros(len(u), np.uint8)))),
         ]
         said.append(pack.add(f"Level {level}", vertex, u, [t]))
     pack.info["sheet"] = SHEET
@@ -490,9 +518,12 @@ def pack():
     rng = np.random.default_rng(6)
     for name in NAMED:
         tile(name, looks, rng)
-    for name in ("Trunk", "Log", "Branch"):
-        hazard(name, rng)
     trail()
+
+
+def hazards():
+    for name in ("Trunk", "Log", "Branch"):
+        hazard(name)
 
 
 def trail():
@@ -585,33 +616,71 @@ def display(c):
     return np.round(np.where(c < 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055) * 255)
 
 
+def sunk(height, cell):
+    """What a bump does to light, as the film's shader works it out from a height in meters.
+
+    The first number is the light it loses by turning away. The others are its lean along
+    the chart, for the shader to turn to the sun.
+    """
+    across = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / (2 * cell)
+    # The first row is the top of the chart.
+    along = (np.roll(height, 1, 0) - np.roll(height, -1, 0)) / (2 * cell)
+    keep = 1 / np.sqrt(1 + across**2 + along**2)
+    return keep, across * keep, along * keep
+
+
+def strands(n, count, rng):
+    """Short wool combed in soft swirls, repeating. Its light, and where a strand lies."""
+    # Five slow waves turn the comb. Whole numbers of them fit, so the edges meet.
+    waves = [(rng.integers(-3, 4, 2), rng.uniform(0, tau)) for _ in range(5)]
+    light, cover = np.full((n, n), 0.31), np.zeros((n, n))
+    for _ in range(count):
+        x, y = rng.uniform(0, n, 2)
+        turn = 0.9 * sum(np.sin(tau * (k @ (x, y)) / n + at) for k, at in waves) + rng.normal(0, 0.28)
+        long, wide = 0.042 * n * rng.uniform(0.6, 1.35), 0.0019 * n * rng.uniform(0.8, 1.2)
+        bend = rng.uniform(-0.5, 0.5)
+        half = int(long / 2) + 5
+        iy, ix = np.mgrid[-half : half + 1, -half : half + 1]
+        a = (ix * np.cos(turn) + iy * np.sin(turn)) / long + 0.5
+        b = iy * np.cos(turn) - ix * np.sin(turn) - bend * long * (a - 0.5) ** 2
+        body = np.clip(wide * np.sqrt(np.clip(1 - np.clip(a, 0, 1) ** 3, 0, 1)) - abs(b) + 0.5, 0, 1)
+        body *= (a > 0) & (a < 1)
+        # Each strand throws a little shade on the ones below it.
+        under = np.clip(1.6 * wide - abs(b - 1.5 * wide) + 0.5, 0, 1) * (a > 0.1) * (a < 1)
+        at = np.ix_((iy[:, 0] + int(y)) % n, (ix[0] + int(x)) % n)
+        light[at] *= 1 - 0.16 * under
+        tone = (0.33 + 0.26 * np.clip(a, 0, 1)) * rng.uniform(0.75, 1.25)
+        light[at] += body * (tone - light[at])
+        cover[at] = np.maximum(cover[at] * (1 - 0.5 * under), body * np.clip(a * 1.6, 0, 1))
+    return light, cover
+
+
 def paint():
     folder = OUT / "Paint"
-    earth, relief = pixels(EARTH, (1024, 4096)), pixels(RELIEF, (1024, 4096))
-    soil = pixels(GRAIN)[..., 0]
+    earth, relief = pixels(EARTH), pixels(RELIEF)
+    soil = pixels(GRAIN)[..., :3]
     sun = SUNWARD
     # How far each grain leans to the low sun, worked out once instead of on the phone.
-    r = relief[..., 0]
+    r = relief[..., 0] * RISE[RELIEF]
     wide, tall = 6 / r.shape[1], STEP / r.shape[0]
-    lean = (np.roll(r, -2, 1) - r) * 0.05 / (2 * wide) * sun[0]
-    lean += (np.roll(r, -4, 0) - r) * 0.05 / (4 * tall) * sun[1]
-    lean[:, -2:] = 0
-    cell = 2 / soil.shape[1]
-    fine = (np.roll(soil, -3, 1) - soil) * 0.006 / (3 * cell) * sun[0]
-    fine += (np.roll(soil, -3, 0) - soil) * 0.006 / (3 * cell) * sun[1]
-    code_ = [np.clip(0.5 + 0.5 * v / sun[2], 0, 1) * 255 for v in (lean, fine)]
+    lean = (np.roll(r, -1, 1) - r) / wide * sun[0] + (np.roll(r, -1, 0) - r) / tall * sun[1]
+    lean[:, -1:] = 0
+    # The film takes the height of a grain from its brightness.
+    r = soil @ GRAY * RISE[GRAIN]
+    cell = DETAIL / soil.shape[1]
+    fine = ((np.roll(r, -1, 1) - r) * sun[0] + (np.roll(r, -1, 0) - r) * sun[1]) / cell
+    lean, fine = (np.round(np.clip(0.5 + 0.5 * v / sun[2], 0, 1) * 255) for v in (lean, fine))
     # Flipped left to right, because Unity's X runs the other way.
     png(folder / "Earth.png", np.dstack((np.round(earth[..., :3] * 255), np.round(relief[..., 1] * 255)))[:, ::-1])
-    png(folder / "Lean.png", np.round(code_[0])[:, ::-1])
-    grain = np.dstack((np.round(soil * 255), np.round(code_[1]), np.zeros_like(soil)))
-    png(folder / "Soil.png", grain[:, ::-1])
-    for name, image in (("Moss", PILE), ("Felt", FELT)):
-        png(folder / f"{name}.png", np.round(pixels(image)[..., 0] * 255))
-    bark = pixels(BARK)[..., 0]
-    n = bark.shape[0]
-    ridge = bark - np.roll(bark, (-round(0.003 * n), -round(0.004 * n)), (0, 1))
-    # The grain with its ridges turned to the sun, in one read.
-    png(folder / "Bark.png", np.round(np.clip(bark * 0.86 + ridge * 0.5, 0.10, 1) * 255))
+    png(folder / "Lean.png", lean[:, ::-1])
+    png(folder / "Soil.png", np.dstack((np.round(soil * 255), fine))[:, ::-1])
+    png(folder / "Moss.png", np.round(pixels(PILE)[..., 0] * 255))
+    bark = pixels(BARK)[..., :3] @ GRAY
+    keep, across, along = sunk(bark * 0.05, 2 / len(bark))
+    png(folder / "Bark.png", np.round(np.clip(np.dstack((bark * keep, 0.5 + across / 2, 0.5 + along / 2)), 0, 1) * 255))
+    # The felt itself is finer than a pixel, so its picture shows the wool that lies on it.
+    light, cover = strands(1024, 4200, np.random.default_rng(9))
+    png(folder / "Felt.png", np.round(np.clip(np.dstack((light, cover, np.zeros_like(light))), 0, 1) * 255))
     for name in ("front", "wide"):
         image = bpy.data.images.load(str(WORK / f"far-{name}.exr"))
         w, h = image.size
@@ -634,7 +703,7 @@ def paint():
 
 
 def main():
-    steps = {"see": see, "pack": pack, "paint": paint}
+    steps = {"see": see, "pack": pack, "hazards": hazards, "paint": paint}
     for name in sys.argv[sys.argv.index("--") + 1 :]:
         steps[name]()
 
