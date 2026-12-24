@@ -12,6 +12,10 @@ The [endless chase](docs/reviews/phase-4.md) is approved. [Watch Luna chase, los
 
 ![Luna closes in, falls behind, tags Ottie and the run starts again](Art/Review/Run/Chase.png)
 
+The [approved design](docs/DESIGN.md) is now [built and waiting for review](docs/reviews/phase-7.md): carved signs, engraved words, a honey loading bar and the app icon. [Watch the game in 32 seconds](Art/Review/Screens/Game.mp4).
+
+![Six approved pictures above the same six screens on an iPhone](Art/Review/Screens/Approved-and-game.png)
+
 The finished Ottie and Luna are now [in the game](docs/reviews/phase-5.md) and approved. [Watch the same chase with both of them](Art/Review/Characters/Game.mp4).
 
 ![Ottie winks, Luna leaps after him, chases and tags him](Art/Review/Characters/Game.png)

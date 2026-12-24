@@ -29,7 +29,7 @@ namespace OttieRun
         Rect area;
         float tall;
         Vector2 pressed;
-        int shown, finger = -1, counted;
+        int shown, finger = -1, counted, droppedAt = -1;
         float breath, appear, appearTime, peek, peekSpeed, stamp;
         bool lunaClose, silent;
 
@@ -90,6 +90,7 @@ namespace OttieRun
             {
                 if (e.pointerId != finger) return;
                 finger = -1;
+                if (droppedAt == Time.frameCount) return;
                 if (Vector2.Distance(pressed, e.position) < Slip) Primary?.Invoke();
             });
             tap.RegisterCallback<PointerCancelEvent>(_ => DropTouch());
@@ -141,9 +142,10 @@ namespace OttieRun
 
         /// <summary>
         /// Forget the finger that is down. iOS takes a touch back when the player leaves the app,
-        /// and Unity's interface hears that as a normal lift.
+        /// and Unity's interface hears that as a normal lift. In a slow frame it can hear the
+        /// whole touch only after iOS took it back, so lifts in the same frame do not count either.
         /// </summary>
-        public void DropTouch() => finger = -1;
+        public void DropTouch() => (finger, droppedAt) = (-1, Time.frameCount);
 
         /// <param name="bestDistance">Hidden until there is one.</param>
         /// <param name="after">Seconds to wait, so the trail sign has left before this one drops in.</param>

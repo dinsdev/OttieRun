@@ -65,6 +65,9 @@ namespace OttieRun
         {
             var game = FindAnyObjectByType<RunGame>();
             game.FixedSeed = 1;
+            // A best of its own, so the arrow, the tag and the result line show on a new phone too.
+            Best.Key = "screens-best";
+            Best.Offer(240);
             yield return new WaitForSeconds(1);
             yield return Save("loading");
             game.Open();
@@ -89,6 +92,7 @@ namespace OttieRun
             game.Overlay.ShowCaught(game.Session.Meters, Best.Meters, true);
             yield return new WaitForSeconds(1);
             yield return Save("best");
+            PlayerPrefs.DeleteKey(Best.Key);
             yield return Finish("SCREENS DONE");
 
             IEnumerator Save(string name)

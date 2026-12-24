@@ -47,7 +47,7 @@ Read from the approved pictures, so treat them as starting points for flat parts
 
 ## Type
 
-**Lilita One** for everything. It is a free font under the Open Font License. Bring the font and its `OFL.txt` over from Din's SuperOttie project, and remove Bricolage Grotesque once nothing uses it.
+**Lilita One** for everything. It is a free font under the Open Font License. The font and its `OFL.txt` came over from Din's SuperOttie project and replaced Bricolage Grotesque in [Phase 7](reviews/phase-7.md).
 
 ### Engraved words
 
@@ -62,7 +62,7 @@ Depth grows with the size of the letter. On the smallest line, "Best" during a r
 
 [This test](../Art/Concept/Pause/04-lilita-one-test.png) compares the approved pictures with Lilita One engraved this way, on the paused sign and the run sign. The painted words match no font exactly, and anything with a number must be live text. "Ottie Run" never changes, so it can stay as painted art.
 
-**Suggested build.** Draw each letter and digit once as an engraved picture, then place them side by side as the number changes. The text styles in the game's screens have no inner shadow, so plain styled text will not pass this rule. Not tried in Unity yet.
+**How it is built.** [build_ui_letters.py](../Art/Tools/build_ui_letters.py) draws each letter and digit once as an engraved picture, and the game places them side by side as the number changes. Plain styled text has no inner shadow and will not pass this rule.
 
 Two things are not engraved. The new best distance is honey filling the cut, so it keeps the dark edge around it. The white tap and loading lines sit on the path, not on wood.
 
@@ -102,7 +102,7 @@ Sizes and positions are points on a 402 by 874 point iPhone, including moss and 
 | Tap to keep running | One line | 317 from the bottom, on the path ahead of Ottie |
 | Tap to run again | One line | 44 from the bottom, above the home indicator |
 
-- **Other iPhones.** Scale with the screen's width. Measure from the safe area at the top and bottom, not the edge of the glass. The game's panel is set to 390 points today, so change it to 402 or convert.
+- **Other iPhones.** Scale with the screen's width. Measure from the safe area at the top and bottom, not the edge of the glass. The game's panel is 402 points wide, so these numbers can be used as they are.
 - **Hanging vines.** They come from the top edge and pass beside the Dynamic Island, never behind it.
 - **Touch.** The pause picture is already 44 points. Make its touch area larger. Give the rest of the screen to the main action where a tap anywhere works.
 
@@ -123,12 +123,12 @@ Sizes and positions are points on a 402 by 874 point iPhone, including moss and 
 | Loading | Honey fills in 2 s with a soft start and end, and a rounded front |
 | Loading to opening | The word and bar fade out in 0.15 s, the pictures cross in 0.35 s, then "Tap to run" fades in over 0.5 s |
 | Tap lines | White eases from 90 to 54 percent and back every 3.5 s |
-| Resuming | A tap anywhere starts a 3, 2, 1 count, then the run moves again |
+| Resuming | A tap anywhere starts a 3, 2, 1 count, 0.65 s each, then the run moves again |
 | Luna close behind | Her ears and paws rise over the distance sign, then drop when she falls back |
 
-Only loading, the pulse and the launch have been previewed. Try the rest in the game and show Din. Retry must stay as quick as it is now.
+[Phase 7](reviews/phase-7.md) built all of it. Din has not reviewed the motion yet. Retry must stay as quick as it is now.
 
-**Reduce Motion.** Keep tap lines solid at 90 percent. Swap signs without movement. Keep the honey filling, since it shows progress. The game does not read this setting yet.
+**Reduce Motion.** Keep tap lines solid at 90 percent. Swap signs without movement. Keep the honey filling, since it shows progress. The game reads this setting live.
 
 ## Launch
 
@@ -162,5 +162,6 @@ Short, warm and plain. Sentence case. No full stops on signs. Say "Tag! Luna got
 
 ## Still open
 
-- The 3, 2, 1 count has no picture yet. Show Din how it looks and how long it lasts before finishing it.
+- The 3, 2, 1 count was built without an approved picture: a slice of log with the number carved in, where the paused sign was. It is in the [Phase 7 review](reviews/phase-7.md#every-size) for Din to judge.
+- The layout table and the picture disagree about the [result sign](reviews/phase-7.md#where-it-differs). The game follows the picture.
 - Settings and sound are not designed. They are topics for the [Phase 8](PHASES.md#phase-8) review.

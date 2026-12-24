@@ -1293,3 +1293,20 @@ Din said, "phase 8 could be review and improvement list and all the design stuff
 This replaces the Phase 8 split in the [entry above](#2026-12-24--design-approved-build-phase-7-next). Its build notes still apply. Docs only, so no tests were run.
 
 **Resume** with `Build Phase 7` for the [approved design](PHASES.md#phase-7).
+
+## 2026-12-24 | Phase 7 is built
+
+The whole approved design is in the game and on the iPhone 17 Pro. Din has not reviewed it yet. The [review](reviews/phase-7.md) has the films, pictures, checks and commands.
+
+- **Art.** Din said, "you have my approval for any art! Just ping me and show me". Codex redrew the approved signs without words or background, with the [prompts recorded](../Art/UI/prompts.md). Each part was shown to Din as it was made.
+- **Engraved letters.** A script carves each letter once from Lilita One, and the game places them. Checked on the iPhone in sun and under the roots.
+- **Opening sign.** Din noticed it was missing from an early build. It is now a real board in the grove, with the approved picture laid on it.
+- **Launch.** The loading screen is up about half a second after the app starts, measured on the iPhone. Unity left a black second before its first picture in development builds, so [LaunchCover.mm](../Game/Assets/Plugins/iOS/LaunchCover.mm) keeps the splash up until Unity has drawn.
+- **App icon.** Unity 6000.7 has no support for Icon Composer files. [IosLaunch.cs](../Game/Assets/Editor/IosLaunch.cs) adds ours after every export.
+- **Taps.** An independent review found that a swipe up to leave the app also counted as the tap to resume. Now only a finger that stays put is a tap, on every screen.
+- **Last code review.** It found no crash, leak or shader defect. Its five small findings are fixed: two rare cases around leaving the app, and three gaps in tests and checks.
+- **Speed.** Ten minutes on the iPhone match Phase 6 on median, 95th percentile, graphics time and memory. There were four late frames instead of one, with no cause found.
+- **Decision for Din.** The [design table and the approved picture disagree](reviews/phase-7.md#where-it-differs) about the result sign by 13 points. The game follows the picture.
+- **Not checked.** The launch filmed on the iPhone, the icon styles on Din's iPhone, iOS before 27 and a new player with these screens.
+
+**Resume** with Din's review of [Phase 7](reviews/phase-7.md#try-it), above all the 3, 2, 1 count. Run `Build Phase 8` only when Din says so.

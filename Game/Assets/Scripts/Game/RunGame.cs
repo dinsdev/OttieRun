@@ -206,10 +206,11 @@ namespace OttieRun
         void Run()
         {
             DropTouches();
-            // The first run swings away from the trail sign, and two signs at once would be a muddle.
-            var opening = Stage == Stage.Ready && sign.gameObject.activeSelf;
             Stage = Stage.Running;
-            screen.ShowRun(bestBefore, opening ? SignAfter : 0);
+            // The first run swings away from the trail sign, and two signs at once would be a muddle.
+            // The camera knows how far it has swung, even after a pause in the middle.
+            var swung = (1 - chase.CloseUp) * settings.OpeningTime;
+            screen.ShowRun(bestBefore, Mathf.Max(0, SignAfter - swung));
         }
 
         void Count()

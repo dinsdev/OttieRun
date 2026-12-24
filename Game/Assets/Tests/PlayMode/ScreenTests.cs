@@ -127,18 +127,38 @@ namespace OttieRun.Tests
             Best.Offer(240);
             game.Open();
             Assert.That(arrow.activeInHierarchy, Is.True);
+            yield return Seconds(4);
+            Assert.That(Up("line"), Is.True);
             game.Primary();
             game.Autopilot(false);
             yield return Seconds(0.2f);
             Assert.That(Up("runSign"), Is.False, "One sign at a time");
             yield return Seconds(0.2f);
             Assert.That(Up("runSign"), Is.True);
+            Assert.That(Up("line"), Is.False, "Tap to run has left");
             yield return Seconds(2.5f);
             Assert.That(game.Sign.gameObject.activeSelf, Is.False);
             game.Retry();
             yield return null;
             yield return null;
             Assert.That(game.Sign.gameObject.activeSelf, Is.False, "A retry goes straight to the run");
+            Assert.That(Up("runSign"), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator A_pause_right_after_the_first_tap_still_shows_one_sign_at_a_time()
+        {
+            yield return Launch();
+            yield return null;
+            game.Open();
+            game.Primary();
+            yield return Seconds(0.1f);
+            game.Pause();
+            game.Primary();
+            while (game.Stage != Stage.Running) yield return null;
+            yield return Seconds(0.08f);
+            Assert.That(Up("runSign"), Is.False, "The trail sign is still in view");
+            yield return Seconds(0.2f);
             Assert.That(Up("runSign"), Is.True);
         }
 

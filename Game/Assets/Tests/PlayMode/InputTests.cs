@@ -242,8 +242,6 @@ namespace OttieRun.Tests
             {
                 if (stage == Stage.Paused)
                 {
-                    game.Primary();
-                    yield return null;
                     game.Pause();
                     yield return null;
                 }
@@ -252,12 +250,32 @@ namespace OttieRun.Tests
                 Lift(high);
                 yield return null;
                 Assert.That(game.Stage, Is.EqualTo(stage), "A swipe");
+                var spot = new Vector2(Screen.width * 0.5f, Screen.height * 0.3f);
+                BeginTouch(++touchId, spot, queueEventOnly: true);
                 Press(low);
                 yield return null;
-                game.Overlay.DropTouch();
+                CancelTouch(touchId, spot, queueEventOnly: true);
+                yield return null;
                 Lift(low);
                 yield return null;
                 Assert.That(game.Stage, Is.EqualTo(stage), "A touch that iOS took back");
+                BeginTouch(++touchId, spot, queueEventOnly: true);
+                CancelTouch(touchId, spot, queueEventOnly: true);
+                yield return null;
+                Press(low);
+                Lift(low);
+                yield return null;
+                Assert.That(game.Stage, Is.EqualTo(stage), "The same, all in one slow frame");
+                Press(low);
+                yield return null;
+                game.SendMessage("OnApplicationFocus", false);
+                game.SendMessage("OnApplicationFocus", true);
+                Lift(low);
+                yield return null;
+                Assert.That(game.Stage, Is.EqualTo(stage), "A finger that was down while the app was away");
+                yield return Tap(low);
+                Assert.That(game.Stage, Is.EqualTo(stage == Stage.Ready ? Stage.Running : Stage.Counting),
+                    "A real tap still works");
             }
         }
 
