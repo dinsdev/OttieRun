@@ -7,12 +7,14 @@ namespace OttieRun
     public sealed class RunSettings : ScriptableObject
     {
         [Tooltip("Movement, body and hazard sizes. Collisions use the solid sizes at once. "
-            + "After changing a visible size, run Ottie Run > Rebuild Run Scene.")]
+            + "Visible sizes come from Blender. To change one, export and pack the obstacles again.")]
         public MoveSettings Move = new MoveSettings();
 
         [Tooltip("How far a finger travels before it counts as a swipe, in screen widths.")]
         public double SwipeReach = 0.07;
 
+        // see_grove_game.swift drops everything these views cannot see. After changing the camera or
+        // the close-up, change it there too and pack the grove again.
         [Header("Camera, from the approved Blender grove")]
         public float CameraHeight = 2.89f;
         public float CameraBack = 5.30f;

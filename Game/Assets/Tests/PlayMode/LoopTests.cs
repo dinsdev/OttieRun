@@ -142,6 +142,8 @@ namespace OttieRun.Tests
                 game.Autopilot(true, 2, 3);
                 yield return Seconds(2.2f);
                 Assert.That(game.Session.Sim.Hits, Is.Zero);
+                Assert.That(Shader.GetGlobalVectorArray("_GroveBodies")[1].y, Is.GreaterThan(50), "Luna's shade left with her");
+                Assert.That(Shader.GetGlobalVectorArray("_GroveBodies")[0].y, Is.LessThan(2), "Ottie keeps his");
             }
             TestContext.WriteLine($"Distances {string.Join(", ", meters)} m, best {Best.Meters} m");
         }

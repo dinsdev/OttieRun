@@ -2,39 +2,46 @@ using UnityEngine;
 
 namespace OttieRun
 {
-    /// <summary>One stand-in hazard that can turn see-through.</summary>
+    /// <summary>One obstacle from the Blender grove. It can turn see-through, and gets simpler with distance.</summary>
     public sealed class HazardView : MonoBehaviour
     {
-        [SerializeField] Renderer[] parts;
-        [SerializeField] Material[] solid;
-        [SerializeField] Material[] faded;
+        [SerializeField] MeshFilter shape;
+        [SerializeField] Renderer look, under;
+        [SerializeField] Material solid, faded;
+        [SerializeField] Mesh[] levels;
 
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        const float Middle = 32, Far = 70;
+
+        static readonly int Clear = Shader.PropertyToID("_Alpha");
         MaterialPropertyBlock block;
 
         public Hazard Kind { get; set; }
         public int Lane { get; set; }
         public float Alpha { get; private set; } = 1;
 
+        /// <summary>Pick the shape for a camera this many meters back.</summary>
+        public void Show(float away)
+        {
+            var level = levels[away < Middle ? 0 : away < Far ? 1 : 2];
+            if (shape.sharedMesh != level) shape.sharedMesh = level;
+        }
+
         public void Fade(float alpha)
         {
             if (Mathf.Approximately(alpha, Alpha)) return;
             Alpha = alpha;
-            block ??= new MaterialPropertyBlock();
-            for (var i = 0; i < parts.Length; i++)
+            look.enabled = under.enabled = alpha > 0;
+            look.sharedMaterial = alpha >= 1 ? solid : faded;
+            if (alpha >= 1)
             {
-                var clear = alpha >= 1;
-                parts[i].sharedMaterial = clear ? solid[i] : faded[i];
-                if (clear)
-                {
-                    parts[i].SetPropertyBlock(null);
-                    continue;
-                }
-                var color = faded[i].color;
-                color.a = alpha;
-                block.SetColor(BaseColor, color);
-                parts[i].SetPropertyBlock(block);
+                look.SetPropertyBlock(null);
+                under.SetPropertyBlock(null);
+                return;
             }
+            block ??= new MaterialPropertyBlock();
+            block.SetFloat(Clear, alpha);
+            look.SetPropertyBlock(block);
+            under.SetPropertyBlock(block);
         }
     }
 }

@@ -51,6 +51,7 @@ namespace OttieRun
                 active[i] = (row, z, view);
                 view.transform.localPosition =
                     new Vector3(view.Lane * (float)settings.Move.LaneWidth, 0, z);
+                view.Show(z + settings.CameraBack);
                 // Start early when Ottie is about to step behind something.
                 var hides = Hides(view, z, ottieX, cameraX)
                     || Hides(view, z, targetX, targetX * settings.SideFollow);

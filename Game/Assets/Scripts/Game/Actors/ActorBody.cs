@@ -146,7 +146,46 @@ namespace OttieRun
             if (near != null) near.On = CloseUp > NearUntil;
             far.On = near is not { On: true };
             Uniforms(pose, hips);
+            Touch(hips);
             Shown.Draw(commands);
+        }
+
+        // Soft contact on the trail. Ottie fills the first half of each list and Luna the second.
+        static readonly Vector4[] Feet = new Vector4[8], Bodies = new Vector4[2];
+        static readonly Vector4 Nowhere = new Vector4(0, 100, 0, 1);
+
+        static ActorBody()
+        {
+            Array.Fill(Feet, Nowhere);
+            Array.Fill(Bodies, Nowhere);
+        }
+
+        /// <summary>A hidden character leaves nothing on the trail.</summary>
+        void OnDisable()
+        {
+            if (Info == null) return;
+            var luna = Info.linear != 0;
+            Array.Fill(Feet, Nowhere, luna ? 4 : 0, 4);
+            Bodies[luna ? 1 : 0] = Nowhere;
+            Tell();
+        }
+
+        static void Tell()
+        {
+            Shader.SetGlobalVectorArray("_GroveFeet", Feet);
+            Shader.SetGlobalVectorArray("_GroveBodies", Bodies);
+        }
+
+        /// <summary>Tell the trail where his soles and hips are.</summary>
+        void Touch(Vector3 hips)
+        {
+            var luna = Info.linear != 0;
+            for (var i = 0; i < 4; i++)
+                Feet[i + (luna ? 4 : 0)] = i < Info.feet.Length
+                    ? With(Place.MultiplyPoint3x4(Carry(Info.feet[i], ActorInfo.Point(Info.feetAt, i))), 0.085f)
+                    : Nowhere;
+            Bodies[luna ? 1 : 0] = With(Place.MultiplyPoint3x4(hips) - Vector3.up * Info.hipsAt[2], luna ? 0.5f : 0.3f);
+            Tell();
         }
 
         public Vector3 Carry(int bone, Vector3 point) => turns[bone] * point + shifts[bone];
@@ -169,18 +208,20 @@ namespace OttieRun
             var beside = new Vector3(0.42f, 0.64f, 0.64f).normalized;
             var close = Mathf.SmoothStep(0, 1, CloseUp);
             var sun = toActor.MultiplyVector(Vector3.Slerp(outside, beside, close)).normalized;
-            var chaseBack = new Vector3(0.35f, 0.6f, 0.85f);
-            var back = toActor.MultiplyVector(Vector3.Slerp(chaseBack.normalized, outside, close)).normalized;
+            // On the trail the sun itself stands beyond him and lights the edge of his coat.
+            var back = toActor.MultiplyVector(outside).normalized;
             Vector4 Between(Vector3 chase, Vector3 studio) => Vector3.Lerp(chase, studio, close);
             block.SetMatrix("_ActorToWorld", Place);
             block.SetMatrix("_WorldToActor", toActor);
             // Four low shells lie under the combed hairs.
             block.SetVector("_Sun", With(sun, fur.Length));
-            block.SetVector("_Key", With(Between(new Vector3(3, 2.6f, 2.15f), new Vector3(2.45f, 2.12f, 1.80f)), 0.6f));
-            block.SetVector("_High", Between(new Vector3(0.86f, 0.84f, 0.86f), new Vector3(0.80f, 0.75f, 0.75f)));
-            block.SetVector("_Low", Between(new Vector3(0.74f, 0.60f, 0.48f), new Vector3(0.86f, 0.75f, 0.68f)));
-            block.SetVector("_Glow", Between(new Vector3(13, 10.5f, 8.4f), new Vector3(20, 16.6f, 13.6f)));
+            block.SetVector("_Key", With(Between(new Vector3(1.91f, 1.62f, 1.07f), new Vector3(2.45f, 2.12f, 1.80f)), 0.6f));
+            block.SetVector("_High", Between(new Vector3(0.62f, 0.52f, 0.46f), new Vector3(0.80f, 0.75f, 0.75f)));
+            block.SetVector("_Low", Between(new Vector3(0.42f, 0.34f, 0.28f), new Vector3(0.86f, 0.75f, 0.68f)));
+            block.SetVector("_Glow", Between(new Vector3(2.4f, 1.8f, 1.0f), new Vector3(20, 16.6f, 13.6f)));
             block.SetVector("_Back", back);
+            // The shaders add what the grove lets through at each point of the coat.
+            block.SetFloat("_Forest", 1 - close);
             block.SetVector("_Motion", With(lag, 0.032f));
             // Distant hairs are a pixel wide, so strong contrast would look wiry.
             block.SetFloat("_RootShade", Mathf.Lerp(0.92f, 0.74f, close));

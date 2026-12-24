@@ -60,11 +60,11 @@ Shader "Ottie Run/Ottie Eye"
                 // The lid shades the top of the ball.
                 float shade = lerp(0.55, 1.0, 1 - smoothstep(0.004, 0.034, above));
                 float lit = saturate((dot(n, sun) + 0.35) / 1.35);
-                float3 c = color * shade * (_Key.rgb * lit + Sky(world));
+                float3 c = color * shade * (_Key.rgb * lit + Sky(world, f.grove));
 
                 float fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, v)), 5.0);
                 float window = smoothstep(0.955, 0.975, dot(reflect(-v, n), sun));
-                c += fresnel * Sky(reflect(-toEye, world)) * shade + window * 0.05 * _Key.rgb * shade;
+                c += fresnel * Sky(reflect(-toEye, world), f.grove) * shade + window * 0.05 * _Key.rgb * shade;
                 // The same small painted catchlight as the film model.
                 float2 spark = f.rest.xz - float2(side * _IrisAt.x - 0.013, _IrisAt.z + 0.016);
                 c = lerp(c, float3(1.0, 0.95, 0.85), 1 - smoothstep(0.85, 1.05, length(spark / float2(0.0060, 0.0066))));

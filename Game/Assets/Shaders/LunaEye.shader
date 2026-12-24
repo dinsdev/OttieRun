@@ -30,11 +30,11 @@ Shader "Ottie Run/Luna Eye"
                 float3 color = iris ? SAMPLE_TEXTURE2D(_Iris, sampler_Iris, f.comb.xy).rgb : f.color;
                 float ao = lerp(0.6, 1.0, f.light.x);
                 float lit = saturate((dot(n, sun) + 0.35) / 1.35);
-                float3 c = color * ao * (_Key.rgb * lit + Sky(n));
+                float3 c = color * ao * (_Key.rgb * lit + Sky(n, f.grove));
                 // The clear bulge in front mirrors the sky at its edges.
                 float fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, v)), 5.0);
                 float window = smoothstep(0.955, 0.975, dot(reflect(-v, n), sun));
-                c += (fresnel * 0.5 * Sky(reflect(-v, n)) + window * 0.05 * _Key.rgb) * ao;
+                c += (fresnel * 0.5 * Sky(reflect(-v, n), f.grove) + window * 0.05 * _Key.rgb) * ao;
                 return Tone(c, 1);
             }
             ENDHLSL

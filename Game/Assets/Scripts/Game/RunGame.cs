@@ -82,6 +82,8 @@ namespace OttieRun
             luna.Begin(true);
             Stage = Stage.Ready;
             screen.ShowReady(Best.Meters);
+            // The close-up looks the other way, at tiles the run would hide.
+            trail.Show(0, chase.transform.position.z, true);
             DrawReady(0, 0);
         }
 
@@ -251,7 +253,7 @@ namespace OttieRun
             chase.ShowTag((float)Session.Sim.X, seconds);
             // The score has stopped. He still needs room to brake, so the trail slides on under him.
             var distance = Session.Sim.Distance() + ottie.Moves.Braking(clock);
-            trail.Show(distance);
+            trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
             hazards.ShowTag(distance, seconds);
             if (resultShown || clock < ResultAfter) return;
             resultShown = true;
@@ -268,7 +270,7 @@ namespace OttieRun
             ottie.Show(sim, ahead, seconds);
             luna.ShowRun(Session, ahead, seconds);
             chase.Follow(x, seconds);
-            trail.Show(distance);
+            trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
             hazards.Show(distance, x, (float)sim.TargetX, chase.X, seconds);
         }
 

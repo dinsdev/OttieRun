@@ -4,6 +4,7 @@
 #define OTTIE_ACTOR
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+#include "Grove/GroveLight.hlsl"
 
 struct Vertex { float4 at, normal, color, comb; };     // Lift, shade, gloss and kind sit in w
 struct Hair { float4 root, middle, tip, normal, color; };  // Width, shade and tone sit in w
@@ -20,6 +21,7 @@ float4 _Motion;     // Lag of the fur tips, strand block size in w
 float4 _Flash;
 float4 _Head, _Ball, _Radii, _IrisAt, _Gaze;
 float _RootShade;
+float _Forest;      // 1 on the trail, where the grove lights him, and 0 in the opening close-up
 float4 _Velvet;     // Color balance of Luna's dark coat, which is lit the way her film material is, 1 in w
 
 TEXTURE2D_SHADOW(_SelfShadow);
@@ -38,28 +40,39 @@ struct Fragment
     float4 light : TEXCOORD5;   // Shade, gloss, height and the share of the sun that arrives
     float3 comb : TEXCOORD6;    // Only the eyes read this
     float kind : TEXCOORD7;
+    float4 grove : TEXCOORD8;   // The grove's sky light where he runs, and its sunlight in w
 };
 
 float3 Eye() { return mul(_WorldToActor, float4(GetCameraPositionWS(), 1)).xyz; }
 float4 Clip(float3 at) { return mul(UNITY_MATRIX_VP, mul(_ActorToWorld, float4(at, 1))); }
 float3 Turn(float4 q, float3 v) { return v + 2 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 
-float3 Sky(float3 n) { return lerp(_Low.rgb, _High.rgb, smoothstep(-0.8, 0.8, n.z)); }
-
-// What the forest keeps off the coat. The point moves toward the sun first, past the character's
-// own body, because its own shadow is already in the finer map below.
-float Shade(float3 p)
+// Sky and ground light. On the trail it is the approved iPhone grove test's mix, which adds the
+// film's two soft lamps to what the forest lets through.
+float3 Sky(float3 n, float4 grove)
 {
+    float3 high = _High.rgb + grove.rgb * 0.95 * _Forest;
+    float3 low = _Low.rgb + (grove.rgb + GROVE_OPEN * grove.w) * float3(0.50, 0.34, 0.18) * _Forest;
+    return lerp(low, high, smoothstep(-0.8, 0.8, n.z));
+}
+
+// The grove's light at a point on the coat.
+float4 Grove(float3 p) { return GroveLight(mul(_ActorToWorld, float4(p, 1)).xyz); }
+
+// What the forest and the obstacles keep off the coat. The point moves toward the sun first, past
+// the character's own body, because its own shadow is already in the finer map below.
+float Shade(float3 p, float4 grove)
+{
+    float open = lerp(1, grove.w, _Forest);
 #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
     float3 at = mul(_ActorToWorld, float4(p + _Sun.xyz * 1.3, 1)).xyz;
-    return lerp(0.45, 1, MainLightRealtimeShadow(TransformWorldToShadowCoord(at)));
-#else
-    return 1;
+    open *= lerp(lerp(0.45, 0, _Forest), 1, MainLightRealtimeShadow(TransformWorldToShadowCoord(at)));
 #endif
+    return open;
 }
 
 // Soft live shadow, wide like the film's large lamps.
-float Sunlight(float3 p, float3 n, int taps, float spread)
+float Sunlight(float3 p, float3 n, float4 grove, int taps, float spread)
 {
     float3 q = mul(_SunView, float4(p + n * 0.016 + _Sun.xyz * 0.010, 1)).xyz;
     float2 at = float2(q.x, -q.y) * 0.5 + 0.5;
@@ -73,7 +86,7 @@ float Sunlight(float3 p, float3 n, int taps, float spread)
         sum += SAMPLE_TEXTURE2D_SHADOW(_SelfShadow, sampler_LinearClampCompare,
             float3(at + r * float2(cos(a), sin(a)), q.z));
     }
-    return sum / taps * Shade(p);
+    return sum / taps * Shade(p, grove);
 }
 
 // The film scene's own color transform, sampled from a cube with a log2 scale.
@@ -81,8 +94,11 @@ float4 Tone(float3 c, float cover)
 {
     // A hit is a burst of warm light, so his darks stay dark and he stands out from the trail.
     c *= 1 + _Flash.rgb * _Flash.a * 2;
+    // The run shares the grove's grade. The close-up keeps the character film's own.
+    if (_Forest >= 1) return float4(Develop(c), cover);
     float3 x = saturate((log2(max(c, 1e-5)) + 10) / 14);
     float3 film = SAMPLE_TEXTURE3D_LOD(_Tone, sampler_LinearClamp, x * (32.0 / 33) + 0.5 / 33, 0).rgb;
+    if (_Forest > 0) film = lerp(film, Develop(c), _Forest);
     return float4(film, cover);
 }
 
@@ -115,10 +131,10 @@ float3 FurLight(Fragment f, float shade)
             * saturate(n.z * 2 + 1));
         glint = c * float3(1.7, 1.75, 2.2);
     }
-    float3 light = _Key.rgb * wrap + Sky(n) * fill;
+    float3 light = _Key.rgb * wrap + Sky(n, f.grove) * fill;
     return c * light + _Key.rgb * wrap * height * (pale * 0.030 * (1 - 0.7 * _Velvet.w) + warm * 0.30 * glint)
          // Hardly any light gets through her coat, and it stays blue.
-         + _Glow.rgb * through * (_Velvet.w > 0 ? c * 0.12 : c + 0.05);
+         + (_Glow.rgb + (float3(9.0, 7.2, 4.4) * f.grove.w + f.grove.rgb * 1.5) * _Forest) * through * (_Velvet.w > 0 ? c * 0.12 : c + 0.05);
 }
 
 // Painted parts and eyes have no layers and no hairs.
@@ -131,7 +147,8 @@ Fragment SolidVertex(uint id : SV_VertexID)
     f.position = Clip(f.at);
     f.normal = v.normal.xyz;
     f.color = v.color.rgb;
-    f.light = float4(v.normal.w, v.color.w, 0, Sunlight(f.at, f.normal, 28, 0.034));
+    f.grove = Grove(f.at);
+    f.light = float4(v.normal.w, v.color.w, 0, Sunlight(f.at, f.normal, f.grove, 28, 0.034));
     f.comb = _Still[id].comb.xyz;
     f.kind = v.comb.w;
     return f;

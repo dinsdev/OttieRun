@@ -222,13 +222,19 @@ namespace OttieRun.Tests
             Assert.That(folder, Is.Not.Null);
             yield return SceneManager.LoadSceneAsync("Run");
             var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
-            game.enabled = false;
             const Hazard o = Hazard.None, T = Hazard.Trunk, L = Hazard.Log, B = Hazard.Branch;
             var route = new Course(1000, new Row(20, T, L, o), new Row(34, o, B, L), new Row(50, T, o, B),
                 new Row(68, B, L, T), new Row(84, o, B, T));
-            var target = new RenderTexture(1080, 1920, 24) { antiAliasing = 4 };
+            game.RunOn(route);
+            game.enabled = false;
+            // A trail whose tiles come in the film's order.
+            uint seed = 1;
+            while (new SceneryPlan(seed)[3] != Scenery.Daylight2 || new SceneryPlan(seed)[4] != Scenery.Exit1) seed++;
+            game.Scenery.Begin(new SceneryPlan(seed));
+            var target = new RenderTexture(1080, 1920, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
             game.Chase.Lens.targetTexture = target;
             var picture = new Texture2D(1080, 1920, TextureFormat.RGB24, false);
+            game.Scenery.Show(0, game.Chase.transform.position.z, false);
             // The first picture after loading has no materials yet.
             game.Chase.Lens.Render();
             foreach (var (name, distance) in new[]
@@ -236,6 +242,7 @@ namespace OttieRun.Tests
             {
                 game.Hazards.Begin(game.Settings, route);
                 game.Hazards.Show(distance, 0, 0, 0, 1);
+                game.Scenery.Show(distance, game.Chase.transform.position.z, false);
                 game.Chase.Lens.Render();
                 RenderTexture.active = target;
                 picture.ReadPixels(new Rect(0, 0, 1080, 1920), 0, 0);

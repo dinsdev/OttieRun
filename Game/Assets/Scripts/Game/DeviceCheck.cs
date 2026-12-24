@@ -14,7 +14,9 @@ namespace OttieRun
     /// recorded practice touches, and OTTIE_SHOTS saves screenshots too. OTTIE_PILOT set to a
     /// number of seconds plays one long run on the trail in OTTIE_SEED. It is clean unless
     /// OTTIE_TRIPS lists rows to get wrong, which brings Luna in. OTTIE_WAIT times the opening for
-    /// that many seconds first.
+    /// that many seconds first. OTTIE_LEAVES thins the forest to a share such as 0.6, and OTTIE_SIZE
+    /// such as 1206x2622 draws out of sight at a phone's size on a Mac, so two builds can be compared
+    /// there. It cannot be combined with OTTIE_SHOTS.
     /// iOS gives Unity no launch arguments, so these are environment variables.
     /// </summary>
     public sealed class DeviceCheck : MonoBehaviour
@@ -62,6 +64,13 @@ namespace OttieRun
         {
             var game = FindAnyObjectByType<RunGame>();
             yield return new WaitForSeconds(1);
+            if (float.TryParse(Setting("OTTIE_LEAVES"), NumberStyles.Float, CultureInfo.InvariantCulture, out var leaves))
+                game.Scenery.Density = leaves;
+            if (Setting("OTTIE_SIZE")?.Split('x') is { Length: 2 } size)
+            {
+                QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "Mobile"));
+                game.Chase.Lens.targetTexture = new RenderTexture(int.Parse(size[0]), int.Parse(size[1]), 24) { antiAliasing = 4 };
+            }
             game.FixedSeed = int.TryParse(Setting("OTTIE_SEED"), out var seed) ? seed : 1;
             var minutes = new List<string>();
             var frames = new List<float>(4000);
@@ -106,7 +115,7 @@ namespace OttieRun
             minutes.Add(FormattableString.Invariant(
                 $"PILOT DONE {game.Stage},{game.Session.Meters} m,hits {game.Session.Sim.Hits},")
                 + FormattableString.Invariant($"{game.Session.Time:F1} s played in {Time.unscaledTime - started:F1} s,")
-                + $"{Screen.width}x{Screen.height},{SystemInfo.deviceModel},{SystemInfo.operatingSystem}");
+                + $"{game.Chase.Lens.pixelWidth}x{game.Chase.Lens.pixelHeight},{SystemInfo.deviceModel},{SystemInfo.operatingSystem}");
             yield return Finish(string.Join("\n", minutes));
 
             void Measure()

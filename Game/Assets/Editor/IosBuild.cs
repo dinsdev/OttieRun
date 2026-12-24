@@ -49,6 +49,33 @@ namespace OttieRun
         public static void Device() => Export(iOSSdkVersion.DeviceSDK, "Builds/Device");
         public static void Simulator() => Export(iOSSdkVersion.SimulatorSDK, "Builds/Simulator");
 
+        /// <summary>
+        /// A Mac app for comparing the graphics cost of two versions while no phone is at hand.
+        /// Its times are not phone times.
+        /// </summary>
+        public static void Mac()
+        {
+            // The iPhone's quality level is normally left out of Mac apps.
+            var mobile = Array.IndexOf(QualitySettings.names, "Mobile");
+            QualitySettings.TryIncludePlatformAt("Standalone", mobile, out _);
+            try
+            {
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { "Assets/Scenes/Run.unity" },
+                    locationPathName = "Builds/Mac/OttieRun.app",
+                    target = BuildTarget.StandaloneOSX,
+                });
+                if (report.summary.result != BuildResult.Succeeded)
+                    throw new Exception($"Build {report.summary.result}, {report.summary.totalErrors} errors");
+            }
+            finally
+            {
+                QualitySettings.TryExcludePlatformAt("Standalone", mobile, out _);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
         static void Export(iOSSdkVersion sdk, string folder)
         {
             var before = PlayerSettings.iOS.sdkVersion;

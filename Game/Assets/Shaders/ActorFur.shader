@@ -36,7 +36,8 @@ Shader "Ottie Run/Actor Fur"
                 f.normal = n;
                 f.color = v.color.rgb;
                 f.strand = normalize(n * lift * 0.6 + comb);
-                f.light = float4(v.normal.w, v.color.w, h, Sunlight(v.at.xyz, n, 28, 0.036));
+                f.grove = Grove(v.at.xyz);
+                f.light = float4(v.normal.w, v.color.w, h, Sunlight(v.at.xyz, n, f.grove, 28, 0.036));
                 return f;
             }
 

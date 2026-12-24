@@ -87,16 +87,31 @@ namespace OttieRun
         }
     }
 
-    public enum Scenery { Glade, Roots }
+    /// <summary>
+    /// The 16 m tiles of the grove, in the order Blender lit them. The numbers mark copies of a
+    /// tile that were lit in front of different neighbors.
+    /// </summary>
+    public enum Scenery
+    {
+        Exit1, Clearing, Glade1, Approach, Cathedral1, Daylight1, Cathedral2, Daylight2, Exit2, Glade2,
+    }
 
     /// <summary>
     /// What stands beside each 16 m of trail. It has its own dice, so the same glade can carry
-    /// any pattern of hazards.
+    /// any pattern of hazards. Open tiles and root tunnels take turns, and every pair is one that
+    /// Blender lit side by side.
     /// </summary>
     public sealed class SceneryPlan
     {
+        // The way to the first glade. It could go round forever, though only the last four are seen.
+        static readonly Scenery[] Before =
+        {
+            Scenery.Glade1, Scenery.Approach, Scenery.Cathedral1, Scenery.Daylight1,
+            Scenery.Cathedral2, Scenery.Daylight2, Scenery.Exit1, Scenery.Clearing,
+        };
+
         readonly Dice dice;
-        readonly List<Scenery> pieces = new List<Scenery>();
+        readonly List<Scenery> pieces = new List<Scenery> { Scenery.Glade1 };
 
         public SceneryPlan(uint seed) => dice = new Dice(seed ^ 0x5CE7E9A1);
 
@@ -105,14 +120,30 @@ namespace OttieRun
         {
             get
             {
-                if (index < 0) return Scenery.Glade;
+                if (index < 0) return Before[((index % Before.Length) + Before.Length) % Before.Length];
                 while (pieces.Count <= index)
                 {
-                    // Two to four open pieces, then two or three under the roots.
-                    var open = 2 + dice.Roll(3);
-                    for (var i = 0; i < open; i++) pieces.Add(Scenery.Glade);
-                    var roots = 2 + dice.Roll(2);
-                    for (var i = 0; i < roots; i++) pieces.Add(Scenery.Roots);
+                    // Out of a glade, under the roots for two or four tiles, then out through one or
+                    // two open tiles to the next glade.
+                    pieces.Add(Scenery.Approach);
+                    pieces.Add(Scenery.Cathedral1);
+                    if (dice.Roll(2) == 0)
+                    {
+                        pieces.Add(Scenery.Daylight1);
+                        pieces.Add(Scenery.Cathedral2);
+                    }
+                    pieces.Add(Scenery.Daylight2);
+                    if (dice.Roll(2) == 0)
+                    {
+                        pieces.Add(Scenery.Exit1);
+                        pieces.Add(Scenery.Clearing);
+                        pieces.Add(Scenery.Glade1);
+                    }
+                    else
+                    {
+                        pieces.Add(Scenery.Exit2);
+                        pieces.Add(Scenery.Glade2);
+                    }
                 }
                 return pieces[index];
             }

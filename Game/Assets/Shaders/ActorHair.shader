@@ -34,7 +34,8 @@ Shader "Ottie Run/Actor Hair"
                 f.normal = v.normal.xyz;
                 f.color = v.color.rgb * v.tip.w;
                 f.strand = tangent;
-                f.light = float4(v.middle.w, 0, along, Sunlight(v.root.xyz, v.normal.xyz, 10, 0.036));
+                f.grove = Grove(v.root.xyz);
+                f.light = float4(v.middle.w, 0, along, Sunlight(v.root.xyz, v.normal.xyz, f.grove, 10, 0.036));
                 return f;
             }
 
