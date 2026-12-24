@@ -1214,3 +1214,20 @@ Codex also made [three pause screens](../Art/Concept/Pause/00-side-by-side.png) 
 The game is unchanged and no Unity tests were run.
 
 **Resume** with Din's review of the paw print and his pause pick.
+
+## 2026-12-24 | Game over and pause approved as references
+
+Din picked the resting sign and said, "Approve it and both paw print signs as build references". Every screen now has an approved picture to build from. Nothing is built in Unity.
+
+| Screen | Reference | Phase |
+| --- | --- | --- |
+| Loading | [The chase with the honey bar](../Art/Concept/Loading/08-chase-honey.mp4) | [8](PHASES.md#phase-8) |
+| Opening | [Trail sign](../Art/Concept/Opening/04-trail-sign-tap.png) and its [pulse](../Art/Concept/Opening/04-trail-sign-tap.mp4) | [7](PHASES.md#phase-7) |
+| During a run | [Small carved signs](../Art/Concept/HUD/04-carved-grove-small.png) | 7 |
+| Paused | [Resting sign](../Art/Concept/Pause/01-resting-sign.png) | 7 |
+| Game over | [Paw print](../Art/Concept/GameOver/04-paw-print-refined.png) | 7 |
+| New best | [Paw print with honey](../Art/Concept/GameOver/05-paw-print-new-best.png) | 7 |
+
+**Still open.** Whether a tap anywhere resumes a paused run, and whether a 3, 2, 1 count comes first. Both were suggested to Din and he has not decided.
+
+**Resume** by recording the type, colors, spacing and shapes in `DESIGN.md`, then building Phase 7 when Din says so.
