@@ -1077,3 +1077,15 @@ Din asked for Codex to make three distinct pictures of the HUD from the game's o
 - **Blocked.** Codex declined a second correction to the carved sign until Din approves it himself, under his Codex approval rule.
 
 **Resume** with Din's pick. Then finish the running HUD, look at the opening screen, and record the design in `DESIGN.md` as [Phase 7](PHASES.md#phase-7) asks.
+
+## 2026-12-24 | Din picked the carved sign, now smaller
+
+Din said, "I like the carved sign more. It's more on brand with the game. However, we need to make it smaller - especially the pause button (it's a secondary action)." That settles the direction. The [smaller version](../Art/Concept/HUD/04-carved-grove-small.png) awaits his review.
+
+- **Changed.** On a 402 point wide iPhone the sign goes from about 244 to 154 points across and the pause button from about 79 to 43. The sign and its tag now end within the top quarter of the screen. Both vines are clear of the Dynamic Island. Sizes are read off the picture.
+- **For the build.** Give the pause button a touch area of at least 44 points, larger than its picture. Check the "Best" tag for size on the iPhone. Keep room for four digits.
+- **Codex.** It accepted this pass once the prompt quoted Din's own request.
+
+The game is unchanged and no tests were run.
+
+**Resume** with Din's notes on the smaller sign. Then look at the opening screen before building, as Din asked.

@@ -41,6 +41,20 @@ Restraint: smooth, clean reading surfaces. Not a cluttered fantasy wood kit.
 
 This is the first picture, unedited. It has two flaws to fix if Din picks it. The tag hangs to about a third of the way down the screen, below the top quarter the setup asks for. In the sunny frame the right vine runs up behind the Dynamic Island. One edit moved the sign up but also shrank the pause button and moved it beside the sign, so it was not kept.
 
+### [Smaller sign](04-carved-grove-small.png)
+
+Din picked the carved sign and asked for it smaller, especially the pause button. Attach the [first sign](01-carved-grove.png). A second version with a larger pause button was not kept.
+
+```text
+Edit the attached board of two iPhone game screens. Change ONLY the wooden HUD pieces. The hanging sign and especially the pause button are far too big: shrink the whole sign group by about one third and the pause button by almost half.
+RESULT IN BOTH SCREENS, identical layout:
+- SIGN, upper left: the main sign is about 38 percent of the screen width. Its left edge has a small clear margin from the left screen edge. Its top edge sits just below the level of the Dynamic Island's lower edge. The distance is still the largest and boldest thing in the HUD. The small "Best 240 m" tag hangs close beneath it. The lowest point of the tag ends above 22 percent of the screen height.
+- VINES: two thin vines run from the top edge of the screen down to the sign, both in the space to the LEFT of the Dynamic Island. Neither touches or passes behind the Dynamic Island.
+- PAUSE BUTTON, upper right corner: a small, quiet, secondary control. A plain round cut log slice only 12 percent of the screen width across, much smaller than the sign. It sits at the far RIGHT, with the same margin from the right screen edge as the sign has from the left. Its center is level with the center of the main sign. Thin bark rim, smooth pale face, two dark bars, no moss, no flower. A wide empty stretch of scenery separates it from the sign.
+- Right screen only: Luna's dark ears, head top and two paws peek over the top of the sign, scaled down with it, entirely below and clear of the Dynamic Island. The sign tilts slightly under her weight. The pause button stays level.
+Keep the same carved design, moss, daisy and lettering, and the exact words: left screen "107 m" and "Best 240 m", right screen "43 m" and "Best 240 m". No other words or icons. Keep both phones, the board, the Dynamic Islands, forest, characters and obstacles exactly as they are. Repaint any uncovered background as natural sky, leaves and roots.
+```
+
 ## [Big toy letters](02-toy-letters.png)
 
 ```text
