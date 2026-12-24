@@ -28,6 +28,11 @@ namespace OttieRun
             PlayerSettings.iOS.deferSystemGesturesMode =
                 UnityEngine.iOS.SystemGestureDeferMode.All;
             PlayerSettings.SplashScreen.show = false;
+            // Our own splash. IosLaunch adds its picture. Only the path has no public setting.
+            PlayerSettings.iOS.SetiPhoneLaunchScreenType(iOSLaunchScreenType.CustomStoryboard);
+            var player = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
+            player.FindProperty("iOSLaunchScreenCustomStoryboardPath").stringValue = "iOS/Launch.storyboard";
+            player.ApplyModifiedPropertiesWithoutUndo();
             var phone = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/Mobile_RPAsset.asset");
             phone.renderScale = 1;
             phone.msaaSampleCount = 4;

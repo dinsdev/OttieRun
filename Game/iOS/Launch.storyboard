@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The splash. It is the loading picture with no words, so the loading screen can take over in the same place.
+     IosLaunch puts chase.jpg beside it in the app, and LaunchCover.mm shows it again until Unity has drawn. -->
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="22155" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="launch">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="22131"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="splash">
+            <objects>
+                <viewController id="launch" sceneMemberID="viewController">
+                    <view key="view" userInteractionEnabled="NO" contentMode="scaleToFill" id="screen">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="chase.jpg" translatesAutoresizingMaskIntoConstraints="NO" id="chase">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                            </imageView>
+                        </subviews>
+                        <color key="backgroundColor" red="0.255" green="0.165" blue="0.098" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="chase" firstAttribute="top" secondItem="screen" secondAttribute="top" id="top"/>
+                            <constraint firstItem="chase" firstAttribute="leading" secondItem="screen" secondAttribute="leading" id="left"/>
+                            <constraint firstAttribute="bottom" secondItem="chase" secondAttribute="bottom" id="bottom"/>
+                            <constraint firstAttribute="trailing" secondItem="chase" secondAttribute="trailing" id="right"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="first" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="chase.jpg" width="1472" height="2870"/>
+    </resources>
+</document>
