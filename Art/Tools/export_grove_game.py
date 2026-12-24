@@ -387,11 +387,15 @@ def hazards(scene):
     library = bpy.data.scenes[LIBRARY]
     sources = {n: next(o for o in library.objects if o.data and o.data.name == n) for n in OBSTACLES}
     copies = {}
-    phone.LEAVES = FEW | {(15, 8): (FULL, *FEW[(15, 8)][1:]), (18, 10): (HEM, *FEW[(18, 10)][1:])}
+    # Every moss sprig of the film, folded in two triangles like those on the arches.
+    phone.LEAVES = FEW | {(15, 8): (FULL, *FEW[(15, 8)][1:]), (18, 10): (HEM, *FEW[(18, 10)][1:]), (6, 2): SMALL[(6, 2)]}
+    phone.SHARE = {"Forest | Moss pile": (1, 0.5)}
     for n, ob in sources.items():
         ob.data.calc_loop_triangles()
         phone.lean = reducer([m.name for m in ob.data.materials])
-        copies[n] = phone.light(ob, 6000, 0, 1)
+        copies[n] = phone.light(ob, 6000, 0, 1, whole=True)
+        if "Forest | Moss pile" in copies[n][1]:
+            seat(ob.data, copies[n][0])
     for ob in scene.objects:
         ob.hide_render = not (ob.type == "LIGHT" and ob.data.type == "SUN")
     ground = bpy.data.meshes.new("Ground")

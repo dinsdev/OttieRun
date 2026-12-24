@@ -48,7 +48,7 @@ Shader "Ottie Run/Grove Solid"
                 return f;
             }
 
-            float4 Fill(Seen f) : SV_Target
+            float4 Fill(Seen f, bool front : SV_IsFrontFace) : SV_Target
             {
                 float3 color = f.color.rgb;
             #if defined(_BARK)
@@ -68,10 +68,16 @@ Shader "Ottie Run/Grove Solid"
                 // Its light, and the paler tips that lie on it. Full sun fills the gaps between them.
                 float2 wool = SAMPLE_TEXTURE2D_GRAD(_Paint, sampler_Paint, at, mul(comb, ddx(f.chart)), mul(comb, ddy(f.chart))).rg;
                 wool.r = lerp(wool.r, 0.33, 0.5 * saturate(color.r - 0.3));
+                // The green haze would turn a dark cap brown, so it gets lighter as the wool gets too small to see.
+                float away = smoothstep(30, 60, length(f.way));
+                wool = lerp(wool, float2(0.48, 0), away);
                 color = 1.9 * wool.r * (color + color.r * lerp(float3(0, 0.03, 0.012), float3(0, 0.09, 0.055), wool.g));
                 // Seen from the side, wool shows the shade between its strands.
                 float side = dot(normalize(cross(ddx(f.way), ddy(f.way))), normalize(f.way));
                 color *= lerp(0.72, 1, smoothstep(0, 0.45, abs(side)));
+                // The hollow inside carries the light of the top, but no sun reaches it. A cap's faces wind
+                // the other way round, so its outside counts as the back.
+                color *= front ? min(1, 0.17 / max(color.r, 0.01)) : 1;
             #endif
                 return Finish(Hazed(color, f.way), f.way);
             }

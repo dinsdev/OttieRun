@@ -8,7 +8,7 @@ TEXTURE2D(_Paint); SAMPLER(sampler_Paint);
 TEXTURE2D(_Moss); SAMPLER(sampler_Moss);
 float _Alpha;
 
-struct Point { float3 place : POSITION; float4 sun : COLOR; float4 sky : TEXCOORD0; float3 own : TEXCOORD2; float2 chart : TEXCOORD1; };
+struct Point { float3 place : POSITION; float4 sun : COLOR; float4 sky : TEXCOORD0; float4 own : TEXCOORD2; float2 chart : TEXCOORD1; };
 struct Seen
 {
     float4 position : SV_POSITION;
@@ -24,10 +24,14 @@ Seen Hazard(Point v)
     // The trail records light from above. Something that stands on it also gets light from the
     // sides, and the trail's own warm bounce is already in its picture.
     float3 around = 1.45 * lerp(here.rgb, dot(here.rgb, 0.333), 0.5);
+    // Under the roots the trail between two lamps is dim and blue, but a trunk's crown, marked in
+    // own.a, still stands in their light.
+    float crown = v.own.a * smoothstep(0.95, 1.2, here.b / max(here.r, 0.01)) * (1 - here.w);
+    around = lerp(around, 1.45 * dot(here.rgb, 0.333) * float3(2.0, 3.0, 3.7), crown);
     Seen f;
     f.way = float4(world - _WorldSpaceCameraPos, v.sun.a);
     f.position = TransformWorldToHClip(world);
-    f.color = float4(Light8(v.sun.rgb) * GROVE_OPEN * here.w + Light8(v.sky.rgb) * around + Light8(v.own), v.sky.a);
+    f.color = float4(Light8(v.sun.rgb) * GROVE_OPEN * here.w + Light8(v.sky.rgb) * around + Light8(v.own.rgb), v.sky.a);
     f.chart = CHART_LOW + CHART_SIZE * v.chart;
     return f;
 }
