@@ -16,7 +16,8 @@ namespace OttieRun
     /// number of seconds plays one long run on the trail in OTTIE_SEED. It is clean unless
     /// OTTIE_TRIPS lists rows to get wrong, which brings Luna in. OTTIE_WAIT times the opening for
     /// that many seconds first. OTTIE_LEAVES thins the forest
-    /// to a share such as 0.6. OTTIE_STATES records which shaders the phone needs, for the title
+    /// to a share such as 0.6. OTTIE_SCREENS photographs every screen, from loading to a new best.
+    /// OTTIE_LAUNCH prints how long a launch takes. OTTIE_STATES records which shaders the phone needs, for the title
     /// screen to prepare. Record them again after a change to a shader, material or mesh layout.
     /// iOS gives Unity no launch arguments, so these are environment variables.
     /// </summary>
@@ -38,7 +39,16 @@ namespace OttieRun
                 states = new GraphicsStateCollection();
                 states.BeginTrace();
             }
-            if (int.TryParse(Setting("OTTIE_TRACE"), out var fps))
+            var opened = FindAnyObjectByType<RunGame>();
+            if (Setting("OTTIE_LAUNCH") != null)
+                opened.Overlay.Revealed += () => Debug.Log(FormattableString.Invariant(
+                    $"LAUNCH the grove shows {Time.realtimeSinceStartup:F2} s after Unity started"));
+            if (Setting("OTTIE_SCREENS") != null)
+            {
+                var check = new GameObject("Device check").AddComponent<DeviceCheck>();
+                check.StartCoroutine(check.Screens());
+            }
+            else if (int.TryParse(Setting("OTTIE_TRACE"), out var fps))
             {
                 Application.targetFrameRate = fps;
                 var check = new GameObject("Device check").AddComponent<DeviceCheck>();
@@ -48,6 +58,44 @@ namespace OttieRun
             {
                 var check = new GameObject("Device check").AddComponent<DeviceCheck>();
                 check.StartCoroutine(check.Pilot(seconds));
+            }
+        }
+
+        IEnumerator Screens()
+        {
+            var game = FindAnyObjectByType<RunGame>();
+            game.FixedSeed = 1;
+            yield return new WaitForSeconds(1);
+            yield return Save("loading");
+            game.Open();
+            while (game.Overlay.Loading) yield return null;
+            yield return new WaitForSeconds(3);
+            yield return Save("opening");
+            game.Primary();
+            // The first mistake brings Luna in and the next two let her catch him.
+            game.Autopilot(false, 2, 7, 8);
+            while (!game.Session.Chase.Close) yield return null;
+            yield return new WaitForSeconds(1);
+            yield return Save("luna");
+            game.Pause();
+            yield return new WaitForSeconds(1);
+            yield return Save("paused");
+            game.Primary();
+            yield return new WaitForSeconds(0.4f);
+            yield return Save("count");
+            while (!game.ResultShown) yield return null;
+            yield return new WaitForSeconds(1);
+            yield return Save("caught");
+            game.Overlay.ShowCaught(game.Session.Meters, Best.Meters, true);
+            yield return new WaitForSeconds(1);
+            yield return Save("best");
+            yield return Finish("SCREENS DONE");
+
+            IEnumerator Save(string name)
+            {
+                ScreenCapture.CaptureScreenshot($"screen-{name}.png");
+                yield return null;
+                yield return null;
             }
         }
 
