@@ -138,6 +138,48 @@ namespace OttieRun.Tests
         }
 
         /// <summary>
+        /// Every way on and off a big log. OTTIE_WAY picks one of LogWays, OTTIE_TILE the piece of forest it
+        /// happens in and OTTIE_SPEED the speed.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Save_the_big_log()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            var tile = Enum.Parse<Scenery>(Environment.GetEnvironmentVariable("OTTIE_TILE") ?? "Glade1");
+            var speed = double.Parse(Environment.GetEnvironmentVariable("OTTIE_SPEED") ?? "8");
+            Time.captureDeltaTime = 1 / 60f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            using var phone = new Phone(game, 720, 1564);
+            foreach (var name in (Environment.GetEnvironmentVariable("OTTIE_WAY") ?? string.Join(",", LogWays.Names)).Split(','))
+            {
+                var way = LogWays.Get(name, speed);
+                game.RunOn(way.Course);
+                // The trail that has this tile where the log begins.
+                uint seed = 1;
+                while (new SceneryPlan(seed)[(int)(LogWays.Start / 16)] != tile && seed < 1000) seed++;
+                Assert.That(seed, Is.LessThan(1000), $"{tile} never comes at {LogWays.Start} m");
+                game.Scenery.Begin(new SceneryPlan(seed));
+                foreach (var (at, swipe) in way.Swipes) game.Session.Add(swipe, way.Course.Pace.Seconds(at));
+                var from = way.Course.Pace.Seconds(LogWays.Start) - 1.6;
+                while (game.Session.Time < from) yield return null;
+                var frame = 0;
+                for (var end = way.Course.Pace.Seconds(LogWays.Start + LogWays.Long(speed)) + 1.1;
+                    game.Session.Time < end && !(game.Stage == Stage.Caught && frame > 240); frame++)
+                {
+                    yield return null;
+                    phone.Save(Path.Combine(folder, $"{name}-{frame:D4}.jpg"));
+                    // After the tag the clock of the run stands still.
+                    if (game.Stage == Stage.Caught) end = double.PositiveInfinity;
+                }
+                TestContext.WriteLine($"{name}: {string.Join(" ", game.Session.Sim.Events.Select(e => e.Kind))}");
+            }
+            Time.captureDeltaTime = 0;
+        }
+
+        /// <summary>
         /// Every screen on one iPhone, to lay beside its approved picture. OTTIE_WIDE and OTTIE_TALL
         /// set the pixels, OTTIE_TOP and OTTIE_BOTTOM what the camera and the home bar take.
         /// </summary>
@@ -457,6 +499,46 @@ namespace OttieRun.Tests
                 picture.ReadPixels(new Rect(0, 0, 1080, 1920), 0, 0);
                 RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(folder, $"{name}.png"), picture.EncodeToPNG());
+            }
+        }
+
+        /// <summary>A ramp beside a blunt end in sunny and shady tiles, at the distances a player sees them from.</summary>
+        [UnityTest]
+        public IEnumerator Save_both_ends()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            game.Retry();
+            game.enabled = false;
+            game.Ottie.gameObject.SetActive(false);
+            const int wide = 720, tall = 1564;
+            var target = new RenderTexture(wide, tall, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            game.Chase.Lens.targetTexture = target;
+            game.Chase.Lens.enabled = false;
+            game.Chase.Lens.Render();
+            var picture = new Texture2D(wide, tall, TextureFormat.RGB24, false);
+            foreach (var tile in new[] { Scenery.Glade1, Scenery.Clearing, Scenery.Cathedral1, Scenery.Approach })
+            {
+                var plan = new SceneryPlan(1);
+                var index = 6;
+                while (plan[index] != tile) index++;
+                var at = index * 16 + 4.0;
+                var course = new Course(100000, new Row(at, Hazard.Ramp, Hazard.None, Hazard.Wall) { Length = 18 });
+                game.Scenery.Begin(plan);
+                foreach (var ahead in new[] { -6, 1, 5, 12, 25, 45 })
+                {
+                    // At -6 he stands on the left one.
+                    var x = ahead < 0 ? -2 : 0;
+                    game.Hazards.Begin(game.Settings, course);
+                    game.Chase.Follow(x, (float)course.Ground(game.Settings.Move, x, at - ahead), 10);
+                    game.Hazards.Show(course.Pace.Seconds(at - ahead), at - ahead, x, x, game.Chase.X, 1);
+                    game.Scenery.Show(at - ahead, game.Chase.transform.position.z, false);
+                    game.Chase.Lens.Render();
+                    Read(target, picture);
+                    File.WriteAllBytes(Path.Combine(folder, $"{tile}-{ahead}.png"), picture.EncodeToPNG());
+                }
             }
         }
 

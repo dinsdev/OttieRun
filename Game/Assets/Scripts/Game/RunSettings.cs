@@ -28,6 +28,10 @@ namespace OttieRun
         public float SideFollow = 0.625f;
         [Tooltip("Seconds the camera trails behind a lane change.")]
         public float FollowDelay = 0.03f;
+        [Tooltip("Share of the height of a big log that the camera goes up with him. Above 0.2 it meets the sunbeams.")]
+        public float RiseFollow = 0.20f;
+        [Tooltip("Seconds the camera takes to go most of that way.")]
+        public float RiseDelay = 0.15f;
 
         [Header("Close-up before the first run")]
         [Tooltip("Degrees around Ottie. 0 is straight in front of him.")]

@@ -7,6 +7,10 @@
 TEXTURE2D(_Paint); SAMPLER(sampler_Paint);
 TEXTURE2D(_Moss); SAMPLER(sampler_Moss);
 float _Alpha;
+// How much of the moss picture shows. A big log is seen from closer and from above.
+#ifndef MOSS_DEPTH
+#define MOSS_DEPTH 0.22
+#endif
 
 struct Point { float3 place : POSITION; float4 sun : COLOR; float4 sky : TEXCOORD0; float4 own : TEXCOORD2; float2 chart : TEXCOORD1; };
 struct Seen
@@ -38,7 +42,7 @@ Seen Hazard(Point v)
 
 float3 Wood(Seen f)
 {
-    float pile = lerp(0.47, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 6.3).r, 0.22);
+    float pile = lerp(0.47, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 6.3).r, MOSS_DEPTH);
     float3 bark = SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).rgb;
     bark.r *= Ridges(bark.gb, f.chart, f.way.xyz, 0.4);
     float grain = 2 * lerp(bark.r, pile, f.color.w);

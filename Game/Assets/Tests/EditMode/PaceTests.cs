@@ -67,7 +67,7 @@ namespace OttieRun.Tests
         public void A_saved_run_meets_only_patterns_from_its_own_phase()
         {
             for (uint seed = 1; seed <= 50; seed++)
-                foreach (var challenge in new[] { new Challenge { Rules = 10 }, new Challenge { Rules = 9 }, new Challenge { Rules = 8 }, Challenge.Steady })
+                foreach (var challenge in new[] { new Challenge { Rules = 11 }, new Challenge { Rules = 10 }, new Challenge { Rules = 9 }, new Challenge { Rules = 8 }, Challenge.Steady })
                 {
                     var trail = new Trail(seed, challenge);
                     while (trail.Sections.Count < 150) _ = trail[trail.Sections.LastOrDefault().FirstRow + 5];
@@ -83,11 +83,12 @@ namespace OttieRun.Tests
         [TestCase(8, 8097699232570770315UL)]
         [TestCase(9, 12163666127490495799UL)]
         [TestCase(10, 6555744017367248375UL)]
+        [TestCase(11, 16567780980269862847UL)]
         public void Saved_seeds_keep_their_trails(int rules, ulong print)
         {
             var challenge = rules == 8 ? Challenge.Steady
                 : new Challenge { Speed = 8, TopSpeed = 11, TopAt = 1000, RowTime = 2, LeastRowTime = 1.3, Rules = rules,
-                    BoulderSpeed = 4, FirstBoulder = 150, FirstBoulderTime = 3 };
+                    BoulderSpeed = 4, FirstBoulder = 150, FirstBoulderTime = 3, FirstLog = 300, FirstLogTime = 3, LogTime = 1.8 };
             var sum = 14695981039346656037UL;
             for (uint seed = 1; seed <= 200; seed++)
             {
@@ -97,6 +98,7 @@ namespace OttieRun.Tests
                     var row = trail[i];
                     foreach (var part in new[] { (int)Math.Round(row.Distance * 100), (int)row.Left, (int)row.Center, (int)row.Right })
                         sum = (sum ^ (uint)part) * 1099511628211UL;
+                    if (row.Length > 0) sum = (sum ^ (uint)Math.Round(row.Length * 100)) * 1099511628211UL;
                 }
             }
             Assert.That(sum, Is.EqualTo(print));

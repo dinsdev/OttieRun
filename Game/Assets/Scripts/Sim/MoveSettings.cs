@@ -53,6 +53,9 @@ namespace OttieRun
             SolidWidth = 1.20, SolidDepth = 1.10, SolidBottom = 0, SolidTop = 1.50,
         };
 
+        public BigLogSize BigLog = new BigLogSize();
+
+        /// <summary>The box of an obstacle that stands in one place. A big log has none. See BigLogSize.</summary>
         public HazardSize Size(Hazard kind) => kind switch
         {
             Hazard.Trunk => Trunk,
@@ -61,6 +64,38 @@ namespace OttieRun
             Hazard.Boulder => Boulder,
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// A log he can run on. How long one is depends on the trail. These are proposals from the Phase 8
+    /// review, for Din to settle.
+    /// </summary>
+    [Serializable]
+    public class BigLogSize
+    {
+        public double Width = 1.70, Height = 1.00;
+        /// <summary>Meters along the trail that the ramp takes. It is straight, with a curve this long at both ends.</summary>
+        public double Ramp = 3, Curve = 0.6;
+        /// <summary>The solid sides, and how much of the top holds him up.</summary>
+        public double SolidWidth = 1.50, TopWidth = 1.50;
+        /// <summary>He gets onto anything this much higher than his feet without a swipe, and a little more while he falls.</summary>
+        public double Step = 0.20, StepFalling = 0.30;
+        /// <summary>Seconds it takes to scramble up the blunt end, and how long before he reaches it he starts.</summary>
+        public double ClimbTime = 0.20, ClimbEarly = 0.10;
+        /// <summary>A hit on a log and one on a row beside it count once when they are this many seconds apart or less.</summary>
+        public double OneMistake = 0.75;
+
+        /// <summary>Height of the top, this many meters past the near end of a log that starts with a ramp.</summary>
+        public double Rise(double along)
+        {
+            if (along <= 0) return 0;
+            if (along >= Ramp) return Height;
+            var slope = Height / (Ramp - Curve);
+            if (along < Curve) return slope * along * along / (2 * Curve);
+            if (along <= Ramp - Curve) return slope * (along - Curve / 2);
+            var left = Ramp - along;
+            return Height - slope * left * left / (2 * Curve);
+        }
     }
 
     /// <summary>The size a player sees, and the simpler solid used for collisions.</summary>

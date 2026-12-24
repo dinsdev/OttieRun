@@ -112,7 +112,7 @@ namespace OttieRun.Tests
             var least = 99f;
             int looks = 0, boulders = 0;
             var seen = new HashSet<(uint, int, int)>();
-            for (uint seed = 1; seed <= 6; seed++)
+            for (uint seed = 1; seed <= 8; seed++)
             {
                 game.RunOn(new Trail(seed, flatOut ? Drawn.FlatOut : new Challenge()));
                 game.Autopilot(false);
@@ -133,6 +133,15 @@ namespace OttieRun.Tests
                             var gap = Mathf.Max(box.min.z - ball.max.z, ball.min.z - box.max.z);
                             least = Mathf.Min(least, gap);
                             Assert.That(gap, Is.GreaterThan(0), $"Seed {seed}, row {row}, {other.Kind} at {other.transform.position.z:F1} m");
+                        }
+                        // And a big log, over its whole length.
+                        foreach (var log in game.Hazards.Logs.Where(l => l.Log.Lane == view.Lane))
+                        {
+                            looks++;
+                            var near = log.transform.position.z;
+                            var gap = Mathf.Max(near - ball.max.z, ball.min.z - near - (float)(log.Log.End - log.Log.Start));
+                            least = Mathf.Min(least, gap);
+                            Assert.That(gap, Is.GreaterThan(0), $"Seed {seed}, row {row}, the big log in row {log.Log.Row}");
                         }
                     }
                 }

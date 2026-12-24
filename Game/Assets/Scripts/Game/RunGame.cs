@@ -57,6 +57,8 @@ namespace OttieRun
         /// <summary>The trail being run, or null in the practice sequence.</summary>
         public Trail Trail => Session.Sim.Course as Trail;
         public bool ResultShown => resultShown;
+        /// <summary>Seconds since the second hit, for the checks.</summary>
+        public float SinceCaught => Stage == Stage.Caught ? clock : 0;
         /// <summary>The trail to play from now on. 0 picks a new one for each run.</summary>
         public int FixedSeed { get => seed; set => seed = value; }
 
@@ -197,6 +199,7 @@ namespace OttieRun
             chase.Begin(settings);
             ottie.Begin(settings.Move, course.Pace);
             luna.Begin(false);
+            luna.Settings = settings.Move;
             sign.Begin(false, 0);
             screen.ShowMeters(0);
             screen.ShowLuna(false);
@@ -296,8 +299,8 @@ namespace OttieRun
         {
             Light();
             ottie.ShowTag(Session.Sim, clock, seconds);
-            luna.ShowTag(Session.Sim, clock, seconds);
-            chase.ShowTag((float)Session.Sim.X, seconds);
+            luna.ShowTag(Session.Sim, ottie.Moves.Spot, clock, seconds);
+            chase.ShowTag(ottie.transform.localPosition.x, ottie.Floor, seconds);
             // The score has stopped. He still needs room to brake, so the trail slides on under him.
             var distance = Session.Sim.Distance() + ottie.Moves.Braking(clock);
             trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
@@ -316,7 +319,7 @@ namespace OttieRun
             Light();
             ottie.Show(sim, ahead, seconds);
             luna.ShowRun(Session, ahead, seconds);
-            chase.Follow(x, seconds);
+            chase.Follow(x, (float)sim.Floor(ahead), seconds);
             trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
             sign.Place(distance);
             hazards.Show(sim.Clock(ahead), distance, x, (float)sim.TargetX, chase.X, seconds);

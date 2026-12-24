@@ -1,19 +1,26 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OttieRun
 {
-    public enum Hazard { None, Trunk, Log, Branch, Boulder }
+    /// <summary>
+    /// What stands in one lane of a row. The last three are a big log he can run on. Its near end is a ramp
+    /// or a wall, and Along is where it goes on past the row.
+    /// </summary>
+    public enum Hazard { None, Trunk, Log, Branch, Boulder, Ramp, Wall, Along }
 
     /// <summary>
     /// One line of hazards across the trail, by distance from the start. A boulder is still on its
-    /// way there. It meets Ottie at this distance.
+    /// way there. It meets Ottie at this distance. A big log has its near end here.
     /// </summary>
     [Serializable]
     public struct Row
     {
         public double Distance;
         public Hazard Left, Center, Right;
+        /// <summary>Meters to the far end of the big logs that start here.</summary>
+        public double Length;
 
         public Row(double distance, Hazard left, Hazard center, Hazard right)
         {
@@ -21,7 +28,11 @@ namespace OttieRun
             Left = left;
             Center = center;
             Right = right;
+            Length = 0;
         }
+
+        /// <summary>Whether any lane has this.</summary>
+        public bool Has(Hazard kind) => Left == kind || Center == kind || Right == kind;
 
         /// <summary>Lane is -1 for left, 0 for center and 1 for right.</summary>
         public Hazard this[int lane] => lane < 0 ? Left : lane == 0 ? Center : Right;
@@ -44,10 +55,33 @@ namespace OttieRun
         }
     }
 
+    /// <summary>One big log. The far end is always blunt, since he only ever sees it from behind.</summary>
+    public readonly struct BigLog
+    {
+        public readonly int Row, Lane;
+        public readonly double Start, End;
+        /// <summary>Whether he can run up the near end.</summary>
+        public readonly bool Ramp;
+
+        public BigLog(int row, int lane, double start, double end, bool ramp)
+        {
+            Row = row;
+            Lane = lane;
+            Start = start;
+            End = end;
+            Ramp = ramp;
+        }
+
+        /// <summary>Height of its top at a distance from the start of the run, and 0 before and after it.</summary>
+        public double Top(BigLogSize size, double distance) => distance < Start || distance > End ? 0
+            : Ramp ? size.Rise(distance - Start) : size.Height;
+    }
+
     /// <summary>A fixed list of rows that repeats after a set distance. Trail is the endless one.</summary>
     public class Course
     {
         readonly Row[] rows;
+        readonly BigLog[] logs;
         public readonly double Lap;
         /// <summary>How fast he runs here. A fixed list of rows keeps the steady speed it was laid out for.</summary>
         public Pace Pace { get; set; } = Pace.Steady;
@@ -60,10 +94,92 @@ namespace OttieRun
 
         protected Course() { }
 
+        /// <summary>The big logs that start in one row.</summary>
+        protected static IEnumerable<BigLog> LogsOf(Row row, int index)
+        {
+            for (var lane = -1; lane <= 1; lane++)
+                if (row[lane] == Hazard.Ramp || row[lane] == Hazard.Wall)
+                    yield return new BigLog(index, lane, row.Distance, row.Distance + row.Length, row[lane] == Hazard.Ramp);
+        }
+
         public Course(double lap, params Row[] rows)
         {
             Lap = lap;
             this.rows = rows;
+            logs = rows.SelectMany((row, i) => LogsOf(row, i)).ToArray();
+            longest = logs.Length == 0 ? 0 : logs.Max(l => l.End - l.Start);
+        }
+
+        /// <summary>How long the longest big log is.</summary>
+        protected double longest;
+
+        /// <summary>Big logs from the start of the run on, counting on through every lap.</summary>
+        public virtual int LogCount => logs.Length == 0 ? 0 : int.MaxValue;
+        public virtual BigLog Log(int index)
+        {
+            var (log, lap) = (logs[index % logs.Length], index / logs.Length);
+            return new BigLog(log.Row + lap * rows.Length, log.Lane, log.Start + lap * Lap, log.End + lap * Lap, log.Ramp);
+        }
+
+        /// <summary>Make sure that everything up to this distance is known.</summary>
+        protected virtual void Reveal(double distance) { }
+
+        /// <summary>The first big log that may reach this far.</summary>
+        public int LogNear(double distance)
+        {
+            int low = 0, high = LogCount;
+            while (low < high)
+            {
+                var middle = low + (high - low) / 2;
+                if (Log(middle).Start < distance - longest) low = middle + 1;
+                else high = middle;
+            }
+            return low;
+        }
+
+        /// <summary>
+        /// Height of the ground he could stand on, by where it is across and along the trail. It is 0 on the
+        /// trail itself. It follows from the trail alone, so anything may ask at any time.
+        /// </summary>
+        public double Ground(MoveSettings set, double x, double distance)
+        {
+            Reveal(distance);
+            return Ground(set, x, distance, LogNear(distance));
+        }
+
+        /// <summary>The same for a caller that knows which log to start with.</summary>
+        internal double Ground(MoveSettings set, double x, double distance, int from)
+        {
+            double left = 0, right = 0;
+            for (var i = from; i < LogCount; i++)
+            {
+                var log = Log(i);
+                if (log.Start > distance) break;
+                var top = log.Top(set.BigLog, distance);
+                if (top <= 0) continue;
+                var off = x - log.Lane * set.LaneWidth;
+                if (Math.Abs(off) <= set.BigLog.TopWidth / 2) return top;
+                if (Math.Abs(off) >= set.LaneWidth) continue;
+                if (off > 0) left = top;
+                else right = top;
+            }
+            // Two logs side by side hold him over the narrow crack between them.
+            return Math.Min(left, right);
+        }
+
+        /// <summary>The height of a whole lane, measured along its middle.</summary>
+        public double Ground(MoveSettings set, int lane, double distance) => Ground(set, lane * set.LaneWidth, distance);
+
+        /// <summary>How steep the ground is there, in meters up for each meter along, averaged over this far both ways.</summary>
+        public double Slope(MoveSettings set, double x, double distance, double around)
+        {
+            for (var i = LogNear(distance - around); i < LogCount && Log(i).Start < distance + around; i++)
+            {
+                var log = Log(i);
+                if (log.Ramp && Math.Abs(x - log.Lane * set.LaneWidth) <= set.BigLog.TopWidth / 2 && distance < log.End)
+                    return (set.BigLog.Rise(distance + around - log.Start) - set.BigLog.Rise(distance - around - log.Start)) / (2 * around);
+            }
+            return 0;
         }
 
         public int RowsPerLap => rows.Length;
@@ -137,6 +253,39 @@ namespace OttieRun
                 for (var other = index + 1; ; other++)
                     if (Meets(boulder, ball, other, set) is string after) return after;
                     else if (this[other].Distance > boulder.Far + 2 * ball.Depth) break;
+                for (var i = LogNear(boulder.Near - 2 * ball.Depth); i < LogCount && Log(i).Start < boulder.Far + ball.Depth; i++)
+                {
+                    var log = Log(i);
+                    if (Math.Abs(log.Lane - boulder.Lane) * set.LaneWidth < (set.BigLog.Width + ball.Width) / 2
+                        && log.Start < boulder.Far + ball.Depth / 2 && log.End > boulder.Near - ball.Depth / 2)
+                        return $"The boulder in row {boulder.Row} rolls into the big log in row {log.Row}";
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Null when the big logs that start in a row have their lane to themselves, or what is in the way.</summary>
+        public string LogRunsInto(int index, MoveSettings set)
+        {
+            foreach (var log in LogsOf(this[index], index))
+            {
+                if (log.End - log.Start < (log.Ramp ? set.BigLog.Ramp : 0) + 1) return $"The big log in row {index} is too short";
+                for (var other = Math.Max(0, index - 1); other <= index + 1 || this[other].Distance < log.End + 2; other++)
+                {
+                    var (row, kind) = (this[other], this[other][log.Lane]);
+                    if (other == index || kind == Hazard.None) continue;
+                    if (kind == Hazard.Along)
+                    {
+                        if (other > index && row.Distance > log.End) return $"The big log in row {index} ends before row {other}";
+                        continue;
+                    }
+                    // Boulders move, so RollsInto has them.
+                    if (kind == Hazard.Boulder) continue;
+                    var clear = kind == Hazard.Ramp || kind == Hazard.Wall
+                        ? row.Distance > log.End || row.Distance + row.Length < log.Start
+                        : Math.Max(log.Start - row.Distance, row.Distance - log.End) >= set.Size(kind).Depth / 2;
+                    if (!clear) return $"The big log in row {index} runs into the {kind} in row {other}";
+                }
             }
             return null;
         }

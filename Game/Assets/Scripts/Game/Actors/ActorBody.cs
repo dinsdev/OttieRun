@@ -47,6 +47,8 @@ namespace OttieRun
         public float CloseUp { get; set; }
         /// <summary>A brief warm flash after a hit.</summary>
         public float Flash { get; set; }
+        /// <summary>Meters the ground rises for each meter ahead. The body stays upright and only its feet follow it.</summary>
+        public float Slope { get; set; }
         /// <summary>
         /// How many of the four parts of the coat to draw, each a fur shell and a quarter of the
         /// hairs. All of it at once is more than the graphics chip can take on without a late frame.
@@ -106,6 +108,13 @@ namespace OttieRun
             Motion.Carry(pose, turns, shifts);
             var sideways = Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(0, 0, roll);
             var root = Matrix4x4.TRS(at, sideways, Vector3.one) * FromBlender;
+            if (Slope != 0)
+            {
+                // What is further ahead goes further up, so a planted foot does not slip.
+                var leaning = Matrix4x4.identity;
+                (leaning.m12, leaning.m13) = (Slope, -Slope * at.z);
+                root = leaning * root;
+            }
             Place = root * Matrix4x4.TRS(pose.Root, Quaternion.AngleAxis(pose.Yaw * Mathf.Rad2Deg, Vector3.forward), Vector3.one);
             transform.SetPositionAndRotation(Place.MultiplyPoint3x4(Vector3.zero), Quaternion.identity);
 

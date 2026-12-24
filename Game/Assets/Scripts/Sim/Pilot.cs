@@ -16,6 +16,8 @@ namespace OttieRun
         readonly HashSet<int> mistakes;
         int row;
         int? from;
+        // Whether he will be on top of a big log.
+        bool up;
 
         public Pilot(uint seed, params int[] mistakes)
         {
@@ -36,15 +38,26 @@ namespace OttieRun
                 var hazards = course[row];
                 var contact = Contact(row);
                 var wrong = mistakes.Contains(row);
-                var lanes = new[] { -1, 0, 1 }.Where(l =>
-                    wrong ? hazards[l] != Hazard.None : hazards[l] != Hazard.Trunk && hazards[l] != Hazard.Boulder).ToArray();
+                // From the ground a big log is a wall, and it cuts off the lane beyond it.
+                bool Open(int l) => up || !Enumerable.Range(Math.Min(l, lane), Math.Abs(l - lane) + 1).Any(k => hazards[k] == Hazard.Along);
+                var lanes = new[] { -1, 0, 1 }.Where(l => hazards[l] switch
+                {
+                    Hazard.None or Hazard.Ramp => !wrong && Open(l),
+                    Hazard.Along => wrong != (up && Open(l)),
+                    Hazard.Trunk or Hazard.Boulder or Hazard.Wall => wrong && Open(l),
+                    _ => Open(l),
+                }).ToArray();
                 var to = lanes[dice.Roll(lanes.Length)];
+                var was = lane;
                 for (var at = contact - DodgeAt; lane != to; at += BetweenSwipes)
                 {
                     session.Add(lane < to ? Swipe.Right : Swipe.Left, at);
                     lane += Math.Sign(to - lane);
                 }
-                if (wrong || hazards[to] == Hazard.None) continue;
+                // It pushes him back to the lane beside it.
+                if (hazards[to] == Hazard.Along && !up) lane = to + Math.Sign(was - to);
+                up = hazards[to] is Hazard.Ramp or Hazard.Wall || hazards[to] == Hazard.Along && up;
+                if (wrong || hazards[to] is not (Hazard.Log or Hazard.Branch)) continue;
                 session.Add(hazards[to] == Hazard.Log ? Swipe.Up : Swipe.Down, contact - MoveAt);
             }
             from = lane;

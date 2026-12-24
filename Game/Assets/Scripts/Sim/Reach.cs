@@ -8,7 +8,8 @@ namespace OttieRun
     /// Looks for a safe way through a course with the real movement and collisions. It plays
     /// every sensible answer to a row, then carries each lane and unfinished move into the next
     /// row, including the lanes a stumbling Ottie ends up in. A course passes only if every one
-    /// of those has a safe answer, and if no boulder rolls into anything.
+    /// of those has a safe answer, and if no boulder or big log runs into anything. On a big log it goes
+    /// on from the top as well as from the ground beside it.
     /// </summary>
     public sealed class Reach
     {
@@ -19,6 +20,8 @@ namespace OttieRun
         // Meters a passed center trunk, or a branch, has to be behind him before the camera sees past it.
         // A boulder in the middle is lower and hides nothing once it has reached him.
         const double TrunkBehind = 4, BranchBehind = 2, BoulderBehind = 0;
+        // The camera is this high and this far behind him while he runs on the ground. RunSettings has the same.
+        public const double Eye = 2.89, EyeBack = 5.30;
 
         // Ticks between the two swipes of a two-lane dodge, and between the timings tried.
         const int BetweenSwipes = 12, Try = 6;
@@ -73,7 +76,7 @@ namespace OttieRun
         {
             var contact = At(course[row].Distance);
             var readable = course.Pace.Seconds(course[row].Distance) - Sight;
-            if (course.RollsInto(row, set) is string touch)
+            if ((course.RollsInto(row, set) ?? course.LogRunsInto(row, set) ?? Behind(row)) is string touch)
             {
                 Fail(paths[0], touch);
                 return paths;
@@ -102,7 +105,7 @@ namespace OttieRun
                 var safe = false;
                 foreach (var end in Answers(path, row, contact))
                 {
-                    safe |= !end.Sim.Events.Any(e => e.Kind == EventKind.Hit && e.Row == row);
+                    safe |= !end.Sim.Events.Any(e => e.Kind == EventKind.Hit);
                     ends.TryAdd(end.Sim.State, end);
                 }
                 if (safe) continue;
@@ -112,12 +115,47 @@ namespace OttieRun
             return ends.Values.ToList();
         }
 
-        /// <summary>Every lane, with every jump or slide timing where that lane asks for one.</summary>
+        /// <summary>What is wrong when a big log in the same lane hides a small one beyond its far end, or null.</summary>
+        string Behind(int row)
+        {
+            if (!course[row].Has(Hazard.Log)) return null;
+            var at = course[row].Distance;
+            // Over the end of the big log he has to see the top of the small one, 1.5 seconds before he gets there.
+            var away = at - course.Pace.Meters(course.Pace.Seconds(at) - Sight) + EyeBack;
+            var needs = away * (set.BigLog.Height - set.Log.Height) / (Eye - set.Log.Height);
+            for (var i = course.LogNear(at - needs); i < course.LogCount && course.Log(i).Start < at; i++)
+            {
+                var log = course.Log(i);
+                if (course[row][log.Lane] == Hazard.Log && at - log.End < needs)
+                    return $"The big log in row {log.Row} hides the small one in row {row}";
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Every lane, with every jump or slide timing where that lane asks for one. On a big log he may also
+        /// jump and slide for fun, right up to its end.
+        /// </summary>
         IEnumerable<Path> Answers(Path from, int row, int contact)
         {
             for (var lane = -1; lane <= 1; lane++)
             {
                 yield return Answer(from, row, contact, lane, null, 0);
+                if (course.LogCount > 0)
+                {
+                    // A big log beside him may be in the way for a moment longer.
+                    for (var i = course.LogNear(from.Sim.Distance()); i < course.LogCount && course.Log(i).Start < course[row].Distance; i++)
+                    {
+                        var clear = At(course.Log(i).End + set.BodyDepth / 2) + 1;
+                        if (clear > from.Sim.Tick && clear < contact) yield return Answer(from, row, contact, lane, null, 0, clear);
+                    }
+                    if (course[row][lane] == Hazard.Along)
+                        for (var tick = from.Sim.Tick; tick < End(row); tick += Try)
+                        {
+                            yield return Answer(from, row, contact, lane, Swipe.Up, tick);
+                            yield return Answer(from, row, contact, lane, Swipe.Down, tick);
+                        }
+                }
                 var hazard = course[row][lane];
                 if (hazard != Hazard.Log && hazard != Hazard.Branch) continue;
                 var move = hazard == Hazard.Log ? Swipe.Up : Swipe.Down;
@@ -126,12 +164,16 @@ namespace OttieRun
             }
         }
 
-        Path Answer(Path from, int row, int contact, int lane, Swipe? move, int moveTick)
+        /// <summary>When every solid in the row is behind him, and the big log that ends there. The next row is further off than this.</summary>
+        int End(int row) => At(course[row].Distance + (course[row].Has(Hazard.Along)
+            ? Math.Max(Trail.Tail, (Deepest() + set.BodyDepth) / 2) : (Deepest() + set.BodyDepth) / 2)) + 1;
+
+        Path Answer(Path from, int row, int contact, int lane, Swipe? move, int moveTick, int wait = 0)
         {
             var path = new Path { Sim = from.Sim.Fork(), From = from };
-            var next = path.Sim.Tick;
-            // Until every solid in the row is behind him. The next row is further off than this.
-            var end = At(course[row].Distance + (Deepest() + set.BodyDepth) / 2) + 1;
+            var next = Math.Max(wait, path.Sim.Tick);
+            var end = End(row);
+            var seen = 0;
             while (path.Sim.Tick < end)
             {
                 var tick = path.Sim.Tick;
@@ -142,6 +184,9 @@ namespace OttieRun
                 }
                 if (move is Swipe s && tick == moveTick) Press(path, tick, s);
                 path.Sim.Step();
+                // Once he has bumped into the side of a big log he stays where he is.
+                for (; seen < path.Sim.Events.Count; seen++)
+                    if (path.Sim.Events[seen].Kind == EventKind.Bump) lane = path.Sim.TargetLane;
             }
             return path;
         }

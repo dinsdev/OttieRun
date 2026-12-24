@@ -36,8 +36,9 @@ namespace OttieRun.Tests
         }
 
         /// <summary>One row with one obstacle, far enough along to be placed in any tile.</summary>
-        static Course One(double at, Hazard kind, int lane, Pace pace = null) => new Course(100000, new Row(at,
-            lane < 0 ? kind : Hazard.None, lane == 0 ? kind : Hazard.None, lane > 0 ? kind : Hazard.None))
+        static Course One(double at, Hazard kind, int lane, Pace pace = null, double length = 16) => new Course(100000, new Row(at,
+            lane < 0 ? kind : Hazard.None, lane == 0 ? kind : Hazard.None, lane > 0 ? kind : Hazard.None)
+            { Length = kind == Hazard.Ramp || kind == Hazard.Wall ? length : 0 })
         { Pace = pace ?? Pace.Steady };
 
         [UnityTest]
@@ -78,7 +79,7 @@ namespace OttieRun.Tests
                     // A step that meets each join at many distances from the camera.
                     for (var distance = 0.0; distance < 220; distance += 1.37)
                     {
-                        game.Chase.Follow((pictures % 3 - 1) * 2, 10);
+                        game.Chase.Follow((pictures % 3 - 1) * 2, 0, 10);
                         game.Scenery.Show(distance, lens.transform.position.z, false);
                         var seen = eye.Look();
                         pictures++;
@@ -135,31 +136,37 @@ namespace OttieRun.Tests
             var lens = game.Chase.Lens;
             (lens.clearFlags, lens.backgroundColor) = (CameraClearFlags.SolidColor, Color.black);
             // Every two rows that follow each other, as close as they come.
-            var pairs = new Dictionary<string, (Row before, Row next)>();
+            var pairs = new Dictionary<string, (Row before, Row next, Row[] logs)>();
             for (uint seed = 1; seed <= 60; seed++)
             {
                 var trail = new Trail(seed, Drawn.FlatOut);
                 for (var i = 1; i < 250; i++)
                 {
                     Row a = trail[i - 1], b = trail[i];
-                    var name = $"{a.Left} {a.Center} {a.Right}, then {b.Left} {b.Center} {b.Right}";
+                    // A big log can begin a few rows before and still be there. What lies beyond the next row hides nothing.
+                    var logs = Enumerable.Range(Math.Max(0, i - 8), Math.Min(i, 8)).Select(k => trail[k])
+                        .Where(r => r.Length > 0 && r.Distance + r.Length > b.Distance - 25).Select(r => new Row(r.Distance, r.Left, r.Center, r.Right)
+                            { Length = Math.Min(r.Length, b.Distance - r.Distance) }).ToArray();
+                    if (a.Length > 0) a = new Row(a.Distance, a.Left, a.Center, a.Right) { Length = Math.Min(a.Length, b.Distance - a.Distance) };
+                    var name = string.Concat(logs.Where(r => r.Distance < a.Distance).Select(r => $"{r.Left} {r.Center} {r.Right}, "))
+                        + $"{a.Left} {a.Center} {a.Right}, then {b.Left} {b.Center} {b.Right}";
                     if (!pairs.TryGetValue(name, out var had) || b.Distance - a.Distance < had.next.Distance - had.before.Distance)
-                        pairs[name] = (a, b);
+                        pairs[name] = (a, b, logs.Where(r => r.Distance < a.Distance).ToArray());
                 }
             }
             using var eye = new Eye(lens, 302, 656);
             var pace = Drawn.FlatOut.Pace();
             List<(float share, string where)> early = new List<(float, string)>(), late = new List<(float, string)>();
             var least = 9.0;
-            foreach (var (name, (before, next)) in pairs)
+            foreach (var (name, (before, next, logs)) in pairs)
             {
                 var contact = pace.Seconds(next.Distance) - pace.Seconds(before.Distance);
                 var trunk = Enumerable.Range(-1, 3).Any(l => before[l] == Hazard.Trunk);
-                Look(before, next, Reach.Sight, name, early);
+                Look(before, next, Reach.Sight, name, early, false, logs);
                 if (trunk && contact < Reach.Sight)
                 {
                     least = Math.Min(least, contact);
-                    Look(before, next, contact, name, late);
+                    Look(before, next, contact, name, late, false, logs);
                 }
                 yield return null;
             }
@@ -181,18 +188,19 @@ namespace OttieRun.Tests
             Assert.That(hidden.Min(h => h.share), Is.LessThan(0.5f));
 
             // The part of each obstacle that shows this many seconds ahead, from every lane that a trunk does not fill.
-            void Look(Row before, Row next, double ahead, string name, List<(float, string)> seen, bool all = false)
+            void Look(Row before, Row next, double ahead, string name, List<(float, string)> seen, bool all = false, params Row[] logs)
             {
                 var here = pace.Meters(pace.Seconds(next.Distance) - ahead);
                 foreach (var from in new[] { -1, 0, 1 })
                 {
                     if (before[from] == Hazard.Trunk && !all) continue;
-                    game.Chase.Follow(from * 2, 10);
-                    var front = See(new Course(100000, before) { Pace = pace });
+                    var front_ = new Course(100000, logs.Append(before).ToArray()) { Pace = pace };
+                    game.Chase.Follow(from * 2, (float)front_.Ground(game.Settings.Move, from, here), 10);
+                    var front = See(front_);
                     for (var lane = -1; lane <= 1; lane++)
                     {
-                        if (next[lane] == Hazard.None) continue;
-                        var alone = See(One(next.Distance, next[lane], lane, pace));
+                        if (next[lane] == Hazard.None || next[lane] == Hazard.Along) continue;
+                        var alone = See(One(next.Distance, next[lane], lane, pace, 4));
                         int body = 0, clear = 0;
                         for (var i = 0; i < alone.Length; i++)
                         {
@@ -247,7 +255,7 @@ namespace OttieRun.Tests
                     foreach (var from in new[] { -1, 0, 1 })
                     {
                         var at = index * 16.0 + into;
-                        game.Chase.Follow(from * 2, 10);
+                        game.Chase.Follow(from * 2, 0, 10);
                         game.Scenery.Show(at - ahead, lens.transform.position.z, false);
                         game.Hazards.gameObject.SetActive(false);
                         game.Scenery.gameObject.SetActive(true);

@@ -31,6 +31,7 @@ Material:
     m_Floats:
     - _Alpha: 1
     - _Depth: 1
+    - _Length: 99
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

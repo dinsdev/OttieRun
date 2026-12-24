@@ -20,11 +20,15 @@ namespace OttieRun
 
         OttieMoves moves;
         ActorPose pose, ready, other;
+        MoveSettings set;
         float readyAt, roll;
+        float held, heldAt, letGo;      // Meters he is behind his place while he scrambles, and since when he catches up
         bool waiting;
 
         public ActorBody Body => body;
         public OttieMoves Moves => moves;
+        /// <summary>Height of the ground under him, as last drawn.</summary>
+        public float Floor { get; private set; }
 
         public void Begin(MoveSettings settings, Pace pace)
         {
@@ -35,6 +39,7 @@ namespace OttieRun
             other ??= new ActorPose(body.Info);
             waiting = false;
             roll = 0;
+            (set, held, heldAt, letGo) = (settings, 0, 0, Mathf.Infinity);
             body.Cut();
         }
 
@@ -44,7 +49,7 @@ namespace OttieRun
             (waiting, readyAt) = (true, time);
             Ready(time, pose);
             transform.localPosition = Vector3.zero;
-            body.Flash = 0;
+            (body.Flash, body.Slope) = (0, 0);
             Comb(pose);
             body.Draw(pose, Vector3.zero, 0, 0, seconds, 0);
         }
@@ -103,7 +108,34 @@ namespace OttieRun
             body.Flash = Mathf.Clamp01(1 - since / FlashTime);
             var lean = moves.Free ? -(float)sim.SideSpeed * Lean : 0;
             roll = Mathf.Lerp(lean, roll, Mathf.Exp(-seconds / LeanTime));
-            Place((float)sim.DrawnX(ahead), roll, seconds, (float)sim.Speed(ahead));
+            var (x, floor, distance) = (sim.DrawnX(ahead), sim.Floor(ahead), sim.Distance(ahead));
+            Hold(sim, distance, sim.Lift(ahead), (float)time);
+            // His feet take the slope of a ramp while they are on it.
+            var slope = sim.Course.LogCount == 0 ? 0 : (float)(sim.Course.Slope(set, x, distance, 0.3) * System.Math.Max(0, 1 - (sim.Lift(ahead) - sim.Course.Ground(set, x, distance)) / 0.3));
+            if (sim.Course.LogCount > 0) x = Bark.Clear(sim.Course, set, x, sim.Lift(ahead), distance, Berth);
+            Place((float)x, (float)floor, slope, roll, seconds, (float)sim.Speed(ahead));
+        }
+
+        // How far the middle of his body stays from the middle of a log he bumps into, and his toes from his middle.
+        const float Berth = 1.25f, Toes = 0.30f;
+        const float Catch = 0.4f;           // Seconds until he is back in his place after a scramble
+
+        /// <summary>
+        /// The run does not slow down for a blunt end. In the picture it stops him for a moment, or he would
+        /// go up through the wood. Then he catches up.
+        /// </summary>
+        void Hold(RunSim sim, double distance, double lift, float time)
+        {
+            if (sim.Scrambles is double face)
+            {
+                if (lift < 0.9 * set.BigLog.Height)
+                {
+                    held = heldAt = Mathf.Max(0, (float)(distance - face) + Toes);
+                    letGo = time;
+                    return;
+                }
+            }
+            held = heldAt * (1 - Mathf.SmoothStep(0, 1, (time - letGo) / Catch));
         }
 
         /// <summary>The second hit has landed. He runs on until the pat, brakes and turns to Luna.</summary>
@@ -116,7 +148,41 @@ namespace OttieRun
             body.Flash = Mathf.Clamp01(1 - sinceHit / FlashTime);
             var speed = seconds > 0 ? (moves.Braking(sinceHit) - before) / seconds : 0;
             roll *= Mathf.Exp(-seconds / LeanTime);
-            Place((float)sim.X, roll, seconds, speed);
+            var (spot, course) = (moves.Spot, sim.Course);
+            var distance = sim.Distance() + moves.Braking(sinceHit);
+            var aside = Mathf.SmoothStep((float)sim.X, spot.X, Mathf.Clamp01(sinceHit / (float)OttieMoves.TagDelay));
+            float floor, slope = 0;
+            if (spot.Climbs)
+            {
+                // The run stopped at the first touch. The scramble goes on to the top.
+                floor = Mathf.Max((float)sim.Lift(sinceHit), spot.Floor * Mathf.SmoothStep(0, 1, sinceHit / (float)set.BigLog.ClimbTime));
+                if (floor < 0.9f * spot.Floor)
+                {
+                    held = heldAt = Mathf.Max(0, (float)(distance - (sim.Scrambles ?? distance)) + Toes);
+                    letGo = sinceHit;
+                }
+                else held = heldAt * (1 - Mathf.SmoothStep(0, 1, (sinceHit - letGo) / Mathf.Max(0.05f, (float)OttieMoves.TagDelay - letGo)));
+            }
+            else
+            {
+                held *= Mathf.Exp(-seconds / 0.1f);
+                floor = TagFloor(sim, spot, distance, sinceHit);
+                if (spot.Floor > 0) slope = (float)course.Slope(set, spot.X, distance, 0.3);
+            }
+            Place(aside, floor, slope, roll, seconds, speed);
+        }
+
+        /// <summary>The ground while he brakes. He keeps to the log he stops on, and otherwise drops to the trail.</summary>
+        float TagFloor(RunSim sim, TagSpot spot, double distance, float sinceHit)
+        {
+            var from = (float)sim.Floor();
+            if (spot.Floor > 0)
+            {
+                var ground = (float)sim.Course.Ground(set, spot.X, distance);
+                return Mathf.Lerp(from, ground, Mathf.Clamp01(sinceHit / 0.1f + (from >= ground - 0.06f ? 1 : 0)));
+            }
+            var part = Mathf.Clamp01(sinceHit / (float)OttieMoves.TagDelay);
+            return from * (1 - part * part);
         }
 
         /// <summary>His crest may not swing so far that its lower tufts sink into his head.</summary>
@@ -131,11 +197,13 @@ namespace OttieRun
             pose.Bend(crest, Mathf.Sign(pitch) * kept - pitch, 0, 0);
         }
 
-        void Place(float x, float roll, float seconds, float speed)
+        void Place(float x, float floor, float slope, float roll, float seconds, float speed)
         {
             Comb(pose);
-            transform.localPosition = new Vector3(x, pose.Root.z, 0);
-            body.Draw(pose, new Vector3(x, 0, 0), 0, roll, seconds, speed);
+            Floor = floor;
+            transform.localPosition = new Vector3(x, floor + pose.Root.z, -held);
+            body.Slope = slope;
+            body.Draw(pose, new Vector3(x, floor, -held), 0, roll, seconds, speed);
         }
     }
 }

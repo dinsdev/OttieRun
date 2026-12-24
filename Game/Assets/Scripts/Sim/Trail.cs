@@ -42,9 +42,14 @@ namespace OttieRun
 
         /// <summary>Meters from the middle of a boulder to the middle of the deepest thing it may not touch, a trunk.</summary>
         public const double Apart = 1.65;
+        /// <summary>Meters a big log goes on past the middle of its last row, so it covers the deepest thing beside it.</summary>
+        public const double Tail = 1.5;
+        readonly List<BigLog> logs = new List<BigLog>();
+        // Where the last big log in each lane ends.
+        readonly double[] ends = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
         // Where the last boulder in each lane came into view.
         readonly double[] rolls = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
-        bool taught;
+        bool taught, taughtLogs;
         // Seconds into the run until which only the first boulder may be in view.
         double alone;
 
@@ -74,6 +79,14 @@ namespace OttieRun
             }
         }
 
+        public override int LogCount => logs.Count;
+        public override BigLog Log(int index) => logs[index];
+
+        protected override void Reveal(double distance)
+        {
+            while (rows.Count == 0 || rows[rows.Count - 1].Distance < distance) Extend();
+        }
+
         Pattern Pick(double here)
         {
             var choices = Pattern.All.Where(p => Challenge.Allows(p, here) && !(p.Rolls && Pace.Seconds(here) < alone) && (sections.Count == 0
@@ -87,7 +100,9 @@ namespace OttieRun
             var here = rows.Count == 0 ? 0 : rows[rows.Count - 1].Distance;
             var first = !taught && Challenge.Teaches(here);
             taught |= first;
-            var pattern = first ? Pattern.First : Pick(here);
+            var ride = !first && !taughtLogs && Challenge.TeachesLogs(here);
+            taughtLogs |= ride;
+            var pattern = first ? Pattern.First : ride ? Pattern.FirstLog : Pick(here);
             for (var i = 0; i < pattern.Count; i++)
             {
                 var row = pattern[i];
@@ -95,18 +110,33 @@ namespace OttieRun
                 else
                 {
                     var before = rows[rows.Count - 1];
-                    var times = Challenge.TimesAfter(before, Pace);
-                    row.Distance = Challenge.Next(before, first && i == 0 ? Challenge.FirstBoulderTime : times[dice.Roll(times.Count)], Pace);
+                    var times = Challenge.TimesAfter(before, Pace, row);
+                    row.Distance = Challenge.Next(before, first && i == 0 ? Challenge.FirstBoulderTime : ride && i == 0 ? Challenge.FirstLogTime : times[dice.Roll(times.Count)], Pace);
                 }
                 // The patterns leave a boulder enough room at most speeds. Where they do not, the row waits.
                 for (var lane = -1; lane <= 1; lane++)
                     if (row[lane] != Hazard.None && row[lane] != Hazard.Boulder && row.Distance < rolls[lane + 1] + Apart)
                         row.Distance = Math.Ceiling((rolls[lane + 1] + Apart) * 20) / 20;
+                // A boulder leaves the view a little way behind him, and a big log in its lane has to end before that.
+                for (var lane = -1; lane <= 1; lane++)
+                    if (row[lane] == Hazard.Boulder && Rolls(row.Distance).near < ends[lane + 1] + Apart)
+                        row.Distance = Math.Ceiling((ends[lane + 1] + Apart + row.Distance - Rolls(row.Distance).near) * 20) / 20;
                 for (var lane = -1; lane <= 1; lane++)
                     if (row[lane] == Hazard.Boulder) rolls[lane + 1] = Rolls(row.Distance).far;
                 if (first && i == 0) alone = Pace.Seconds(row.Distance) + SeenAhead / (Challenge.Speed + Roll);
                 if (i == 0) sections.Add(new Section(sections.Count, rows.Count, row.Distance, pattern));
                 rows.Add(row);
+                if (!row.Has(Hazard.Along)) continue;
+                // It is as long as the way from the row it starts in to this one, and a little more.
+                var start = rows[rows.Count - 2];
+                start.Length = row.Distance + Tail - start.Distance;
+                rows[rows.Count - 2] = start;
+                longest = Math.Max(longest, start.Length);
+                foreach (var log in LogsOf(start, rows.Count - 2))
+                {
+                    logs.Add(log);
+                    ends[log.Lane + 1] = log.End;
+                }
             }
         }
     }

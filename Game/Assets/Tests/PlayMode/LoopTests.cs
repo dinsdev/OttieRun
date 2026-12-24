@@ -193,7 +193,7 @@ namespace OttieRun.Tests
                 yield return Until(() => game.Stage == Stage.Caught);
                 Assert.That(game.Session.Sim.Events, Is.EqualTo(events), $"{fps} fps");
             }
-            Assert.That(log, Does.Contain("seed,7").And.Contain("challenge,8,11,1000,2,1.3,10,4,150,3").And.Contain("section,3,"));
+            Assert.That(log, Does.Contain("seed,7").And.Contain("challenge,8,11,1000,2,1.3,11,4,150,3,300,3,1.8").And.Contain("section,3,"));
         }
 
         /// <summary>Checks the whole picture the player gets while Luna is near.</summary>
@@ -287,9 +287,9 @@ namespace OttieRun.Tests
                 {
                     for (; trail[last].Distance - trail[first].Distance > HazardField.Ahead + HazardField.Behind; first++)
                         for (var lane = -1; lane <= 1; lane++)
-                            if (trail[first][lane] != Hazard.None) seen[trail[first][lane]]--;
+                            if (seen.ContainsKey(trail[first][lane])) seen[trail[first][lane]]--;
                     for (var lane = -1; lane <= 1; lane++)
-                        if (trail[last][lane] != Hazard.None) seen[trail[last][lane]]++;
+                        if (seen.ContainsKey(trail[last][lane])) seen[trail[last][lane]]++;
                     foreach (var (kind, count) in seen) most[kind] = Mathf.Max(count, most.GetValueOrDefault(kind));
                 }
             }

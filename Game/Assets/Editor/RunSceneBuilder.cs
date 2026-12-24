@@ -68,7 +68,7 @@ namespace OttieRun
             Set(trail, ("pieces", tiles), ("map", AssetDatabase.LoadAssetAtPath<GroveMap>(Grove + "/Trail light.grove")),
                 ("front", Painting("Horizon front")), ("wide", Painting("Horizon wide")), ("section", section));
             var hazards = new GameObject("Hazards").AddComponent<HazardField>();
-            Set(hazards, ("trunk", trunk), ("log", log), ("branch", branch), ("boulder", boulder));
+            Set(hazards, ("trunk", trunk), ("log", log), ("branch", branch), ("boulder", boulder), ("bigLog", BigLog()));
             var actor = (GameObject)PrefabUtility.InstantiatePrefab(ottie);
 
             var chaser = (GameObject)PrefabUtility.InstantiatePrefab(luna);
@@ -293,6 +293,70 @@ namespace OttieRun
                 ("faded", Surface($"Grove {look} faded", $"{shader} Faded", paints)), ("levels", piece.levels),
                 ("dust", rolls ? Dust(root.transform) : null));
             return SavePrefab(root).GetComponent<HazardView>();
+        }
+
+        /// <summary>One log in pieces. A ramp or a blunt end comes first and the middle repeats.</summary>
+        static BigLogView BigLog()
+        {
+            // Longer than any log at the usual numbers.
+            const int pieces = 7;
+            GrovePiece ramp = Piece("Hazards/Big log ramp"), blunt = Piece("Hazards/Big log blunt"), middle = Piece("Hazards/Big log middle");
+            var root = new GameObject("Grove big log");
+            var wood = Surface("Grove big log", "Grove Big Log", ("_Paint", "Bark"), ("_Moss", "Moss"));
+            var shapes = new MeshFilter[pieces];
+            for (var i = 0; i < pieces; i++)
+            {
+                shapes[i] = Layer($"Piece {i}", root.transform, wood);
+                shapes[i].sharedMesh = (i == 0 ? ramp : middle).levels[0];
+                var look = shapes[i].GetComponent<Renderer>();
+                (look.shadowCastingMode, look.receiveShadows) = (ShadowCastingMode.On, true);
+            }
+            Material Dark(string name, GrovePiece piece)
+            {
+                var dark = Surface($"Grove under {name}", "Grove Under");
+                dark.SetTexture("_Under", piece.under);
+                return dark;
+            }
+            Material underRamp = Dark("ramp", ramp), underBlunt = Dark("blunt", blunt);
+            var strip = Strip(ramp.underSize, pieces * BigLogView.Piece / 2);
+            Renderer Under(string name)
+            {
+                var patch = Layer(name, root.transform, underBlunt);
+                patch.sharedMesh = strip;
+                return patch.GetComponent<Renderer>();
+            }
+            Set(root.AddComponent<BigLogView>(), ("pieces", shapes), ("ramp", ramp.levels), ("blunt", blunt.levels),
+                ("middle", middle.levels), ("underNear", Under("Under near")), ("underFar", Under("Under far")),
+                ("underRamp", underRamp), ("underBlunt", underBlunt));
+            return SavePrefab(root).GetComponent<BigLogView>();
+        }
+
+        /// <summary>A strip on the ground along half a big log. The picture on it runs out and its last line goes on.</summary>
+        static Mesh Strip(float wide, float length)
+        {
+            const string path = Grove + "/Log strip.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null)
+            {
+                mesh = new Mesh { name = "Log strip" };
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+            // The picture starts a quarter of its width before the end of the log. export_big_log_game.py has the same.
+            var from = -wide / 4;
+            var rows = Mathf.CeilToInt(length - from) + 1;
+            var (corners, charts, faces) = (new Vector3[rows * 2], new Vector2[rows * 2], new int[(rows - 1) * 6]);
+            for (var i = 0; i < rows; i++)
+                for (var k = 0; k < 2; k++)
+                {
+                    corners[2 * i + k] = new Vector3((k - 0.5f) * wide, 0, from + i);
+                    charts[2 * i + k] = new Vector2(k, i / wide);
+                }
+            for (var i = 0; i < rows - 1; i++)
+                for (var k = 0; k < 6; k++) faces[6 * i + k] = 2 * i + new[] { 0, 2, 1, 1, 2, 3 }[k];
+            mesh.Clear();
+            (mesh.vertices, mesh.uv, mesh.triangles) = (corners, charts, faces);
+            EditorUtility.SetDirty(mesh);
+            return mesh;
         }
 
         /// <summary>One square for each puff. The shader makes them face the camera and moves them.</summary>

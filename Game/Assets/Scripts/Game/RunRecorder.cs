@@ -30,7 +30,7 @@ namespace OttieRun
             file.WriteLine("# touch,seconds,kind,finger,x,y (screen widths)");
             file.WriteLine("# swipe,tick,direction");
             file.WriteLine("# event,tick,kind,lane,row,hazard (120 ticks per second)");
-            file.WriteLine("# challenge,speed,top speed (m/s),top at (m),row time,least row time (s),rules from phase,boulder speed (m/s),first boulder after (m),clear time before it (s)");
+            file.WriteLine("# challenge,speed,top speed (m/s),top at (m),row time,least row time (s),rules from phase,boulder speed (m/s),first boulder after (m),clear time before it (s),first big log after (m),clear time before it (s),length of one (s)");
             file.WriteLine("# section,number,start in meters,first row,pattern");
             if (trail != null) file.WriteLine(Trace.Write(trail));
             session.Used += Note;

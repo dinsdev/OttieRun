@@ -161,7 +161,8 @@ namespace OttieRun.Tests
                     for (var i = first; trail[i].Distance < he + 112; i++)
                         for (var lane = -1; lane <= 1; lane++)
                         {
-                            if (trail[i][lane] == None) continue;
+                            // BigLogTests looks at the big logs the same way.
+                            if (Set.Size(trail[i][lane]) == null) continue;
                             var rolled = trail[i][lane] == Boulder ? 4 * (pace.Seconds(trail[i].Distance) - clock) : 0;
                             var at = trail[i].Distance + rolled;
                             var half = Set.Size(trail[i][lane]).Depth / 2;

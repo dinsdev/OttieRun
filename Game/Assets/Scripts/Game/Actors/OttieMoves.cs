@@ -50,13 +50,14 @@ namespace OttieRun
             // The frame he was on at a moment. A run moves it on after each stride, so it never counts far.
             public double From, Since;
             public int Exit;        // The run frame it ends on
+            public float Air;       // How much of a jump is behind him
         }
 
         readonly ActorMotion motion;
         readonly MoveSettings set;
         readonly Pace pace;
         readonly Func<double, double> ground;
-        readonly Clip idle, run, left, right, jump, landing, slide, trip, tag;
+        readonly Clip idle, run, dodgeLeft, dodgeRight, jump, landing, slide, trip, tag;
         readonly List<Layer> layers = new List<Layer>();
         readonly ActorPose other, rest;
         readonly int[] tail, breathing;
@@ -70,7 +71,10 @@ namespace OttieRun
         float gap;                  // -1 or 1, the way he glances after a hit
         Hazard struck;
         double caughtAt = double.PositiveInfinity, tagAt = double.PositiveInfinity;
-        int tagSide = 1;
+        TagSpot spot;
+        Layer flying;               // The jump or fall that is still in the air
+        float rise;                 // How high he is over the ground he left, as the simulation has it
+        double left;                // Seconds until he lands, at the second hit
 
         public OttieMoves(ActorMotion motion, MoveSettings settings, Pace pace)
         {
@@ -81,8 +85,8 @@ namespace OttieRun
             var info = motion.Info;
             idle = info.Clip("Idle");
             run = info.Clip("Run");
-            left = info.Clip("Dodge left");
-            right = info.Clip("Dodge right");
+            dodgeLeft = info.Clip("Dodge left");
+            dodgeRight = info.Clip("Dodge right");
             jump = info.Clip("Jump");
             landing = info.Clip("Landing");
             slide = info.Clip("Slide");
@@ -113,6 +117,8 @@ namespace OttieRun
         /// <summary>The clip on top right now, for tests and the phone log.</summary>
         public string Now => layers[^1].Clip.name;
         public bool Mirrored => layers[^1].Mirror;
+        /// <summary>Where he comes to rest after the second hit, and on which side Luna stands.</summary>
+        public TagSpot Spot => spot;
 
         public void Begin()
         {
@@ -123,6 +129,7 @@ namespace OttieRun
             busy = false;
             hitAt = -9;
             tagAt = double.PositiveInfinity;
+            (flying, rise, left, spot) = (null, 0, 0, default);
         }
 
         /// <summary>Take in everything that has happened up to this moment.</summary>
@@ -135,6 +142,10 @@ namespace OttieRun
                 Use(e, sim);
             }
             Settle(time);
+            if (time > caughtAt) return;
+            var ahead = time - sim.Tick * Tick;
+            rise = (float)(sim.Lift(ahead) - sim.Floor(ahead));
+            if (flying != null) flying.Air = (float)sim.Air(ahead);
         }
 
         void Use(RunEvent e, RunSim sim)
@@ -143,15 +154,28 @@ namespace OttieRun
             switch (e.Kind)
             {
                 case EventKind.Dodge:
-                    var clip = e.Lane < lane ? left : right;
+                    var clip = e.Lane < lane ? dodgeLeft : dodgeRight;
                     lane = e.Lane;
                     if (busy) break;
-                    Push(Kind.Dodge, clip, false, at, DodgeFrom, 0.14f, clip == left ? 18 : 6);
+                    Push(Kind.Dodge, clip, false, at, DodgeFrom, 0.14f, clip == dodgeLeft ? 18 : 6);
                     break;
                 case EventKind.Jump:
                     busy = true;
                     // Either foot can push off. The nearer one keeps the legs from crossing.
                     Push(Kind.Jump, jump, Nearer(at, TakeOff), at, TakeOff, 0.08f, 0);
+                    flying = Top;
+                    break;
+                case EventKind.Fall:
+                    // Off the side or the end of a log, or out of a slide. The second half of a jump.
+                    busy = true;
+                    Push(Kind.Jump, jump, Nearer(at, TakeOff), at, TakeOff + Airborne / 2, 0.12f, 0);
+                    flying = Top;
+                    flying.Air = 0.5f;
+                    break;
+                case EventKind.Climb:
+                    // His toes catch on the blunt end and it throws him up onto the top.
+                    (busy, flying) = (false, null);
+                    Push(Kind.Trip, trip, Nearer(at, Snag), at, Snag, 0.1f, 0);
                     break;
                 case EventKind.Slide:
                     busy = true;
@@ -159,18 +183,22 @@ namespace OttieRun
                     break;
                 case EventKind.Land:
                     busy = false;
+                    if (flying != null) flying.Air = 1;
+                    flying = null;
                     if (Top.Kind == Kind.Jump) Push(Kind.Landing, landing, Top.Mirror, at, 0, 0.03f, 0);
                     break;
                 case EventKind.Hit:
                     hitAt = at;
                     struck = e.Hazard;
                     gap = Gap(sim, e);
-                    if (!busy) Push(Kind.Trip, trip, Nearer(at, Snag), at, Snag, 0.1f, 0);
+                    if (!busy && !(Top.Kind == Kind.Trip && Top.Began == at)) Push(Kind.Trip, trip, Nearer(at, Snag), at, Snag, 0.1f, 0);
                     break;
                 case EventKind.Tagged:
                     caughtAt = at;
                     tagAt = at + TagDelay;
-                    tagSide = LunaView.Side((float)sim.X);
+                    if (flying != null) flying.Air = (float)sim.Air();
+                    left = Math.Min(sim.AirLeft, Fall);
+                    spot = TagSpot.Find(sim, set, Braking(10));
                     break;
             }
         }
@@ -201,7 +229,7 @@ namespace OttieRun
             {
                 // His clip was made for a pat on the right shoulder. The mirror takes it on the left.
                 // He is almost in it at the pat, so her paw meets his shoulder where it did in Blender.
-                Push(Kind.Tag, tag, tagSide < 0, tagAt - Early, -(float)Early * Fps, TagFade, 0);
+                Push(Kind.Tag, tag, spot.Side < 0, tagAt - Early, -(float)Early * Fps, TagFade, 0);
             }
             while (Top.Kind is not (Kind.Run or Kind.Tag) && End(Top) <= time)
             {
@@ -220,15 +248,16 @@ namespace OttieRun
 
         double End(Layer layer) => layer.Kind switch
         {
-            Kind.Jump => layer.Began + Up(layer, set.JumpTime),
+            // The simulation says when he lands. After the second hit it has stopped.
+            Kind.Jump => layer != flying ? layer.Began : caughtAt + left,
             Kind.Slide => motion.Ends(layer.Clip, SlideEnd, layer.Began + Up(layer, set.SlideTime), ground),
             _ => motion.Ends(layer.Clip, layer.From, layer.Since, ground),
         };
 
-        /// <summary>When his feet are back under him, counted from the start of the move.</summary>
+        /// <summary>When his feet are back under him after a slide, counted from its start.</summary>
         double Up(Layer layer, double planned) => Math.Min(planned, Math.Max(0, caughtAt - layer.Began) + Fall);
 
-        /// <summary>After the second hit, the rest of a jump or slide is hurried along.</summary>
+        /// <summary>After the second hit, the rest of a slide is hurried along.</summary>
         float Hurried(Layer layer, double time, double planned)
         {
             var t = time - layer.Began;
@@ -244,7 +273,8 @@ namespace OttieRun
             {
                 case Kind.Jump:
                     // The clip is in the air for exactly as long as the simulation says.
-                    return TakeOff + Airborne * Mathf.Clamp01(Hurried(layer, time, set.JumpTime) / (float)set.JumpTime);
+                    var landed = time <= caughtAt || layer != flying ? 0 : Mathf.Clamp01((float)((time - caughtAt) / left));
+                    return TakeOff + Airborne * Mathf.Lerp(layer.Air, 1, landed);
                 case Kind.Slide:
                     var stands = layer.Began + Up(layer, set.SlideTime);
                     if (time >= stands) return (float)motion.Run(layer.Clip, SlideEnd, stands, time, ground);
@@ -264,6 +294,7 @@ namespace OttieRun
         bool Nearer(double at, float entry)
         {
             var top = Top;
+            if (top.Kind == Kind.Jump) return top.Mirror;
             var now = top.Kind == Kind.Run ? Frame(top, at) : top.Exit - (top.Clip.frames - Frame(top, at));
             var off = Mathf.Abs(Mathf.DeltaAngle(now * 360 / Stride, entry * 360 / Stride));
             return off > 90;
@@ -287,7 +318,7 @@ namespace OttieRun
                 low = Mathf.Lerp(low, under, share);
                 // The clip already rises. Only the difference to the simulated height is added, so
                 // his lowest point is where the collisions say it is, also while clips are mixed.
-                if (layer.Kind == Kind.Jump) height = Lift(layer, time) - low * share;
+                if (layer.Kind == Kind.Jump) height = (layer == flying ? Rise(time) : 0) - low * share;
                 else height = Mathf.Lerp(height, 0, share);
             }
             pose.Root = new Vector3(0, 0, height);
@@ -347,7 +378,7 @@ namespace OttieRun
         /// <summary>Her last bounds bring her head past his tail, so from the hit it moves to where the tag wants it.</summary>
         void Clear(double time, ActorPose pose)
         {
-            motion.Sample(tag, (float)Math.Max(0, time - tagAt) * Fps, tagSide < 0, other);
+            motion.Sample(tag, (float)Math.Max(0, time - tagAt) * Fps, spot.Side < 0, other);
             var share = Mathf.SmoothStep(0, 1, (float)(time - caughtAt) / 0.2f);
             foreach (var bone in tail)
             {
@@ -369,14 +400,12 @@ namespace OttieRun
                 pose.Shapes[i] = Mathf.Clamp01(pose.Shapes[i] + share * Mathf.Max(0, other.Shapes[i] - rest.Shapes[i]));
         }
 
-        float Lift(Layer jump, double time)
+        /// <summary>How high he is over the ground he left. After the second hit he comes out of the air by the time the clip lands.</summary>
+        float Rise(double time)
         {
-            var t = Mathf.Clamp01((float)((time - jump.Began) / set.JumpTime));
-            var lift = 4 * (float)set.JumpHeight * t * (1 - t);
-            if (time <= caughtAt) return lift;
-            // Out of the air by the time the clip lands.
-            var since = Mathf.Clamp01((float)((time - caughtAt) / (jump.Began + Up(jump, set.JumpTime) - caughtAt)));
-            return lift * (1 - since * since);
+            if (time <= caughtAt) return rise;
+            var since = Mathf.Clamp01((float)((time - caughtAt) / left));
+            return rise * (1 - since * since);
         }
 
         /// <summary>
@@ -403,6 +432,12 @@ namespace OttieRun
                     pose.Bend(spine, 14 * force, 0, 0);
                     pose.Bend(chest, 12 * force, 0, 0);
                     pose.Bend(neck, 10 * force, 0, 0);
+                    break;
+                case Hazard.Ramp:
+                    // The side of a log throws him back the way he came.
+                    pose.Bend(spine, 0, -14 * gap * force, -6 * gap * force);
+                    pose.Bend(chest, 0, -10 * gap * force, -6 * gap * force);
+                    pose.Bend(neck, 0, 12 * gap * force, 0);
                     break;
                 default:
                     pose.Bend(spine, 8 * force, 0, 0);

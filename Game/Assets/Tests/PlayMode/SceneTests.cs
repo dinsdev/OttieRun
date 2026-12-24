@@ -66,7 +66,7 @@ namespace OttieRun.Tests
             float worst = 0;
             foreach (var view in views)
             {
-                game.Chase.Follow(view.lane * 2, 10);
+                game.Chase.Follow(view.lane * 2, 0, 10);
                 foreach (var seen in view.hazards)
                 {
                     var size = game.Settings.Move.Size((Hazard)Enum.Parse(typeof(Hazard), seen.kind));
@@ -150,7 +150,7 @@ namespace OttieRun.Tests
             Assert.That(longest, Is.LessThanOrEqualTo(4));
             Assert.That(most, Is.EqualTo(made), "None are made during the run");
             var kinds = new[] { Hazard.Trunk, Hazard.Log, Hazard.Branch, Hazard.Boulder };
-            Assert.That(made, Is.EqualTo(kinds.Sum(HazardField.Enough)));
+            Assert.That(made, Is.EqualTo(kinds.Sum(HazardField.Enough) + HazardField.EnoughLogs));
         }
 
         static Rect Seen01(Camera lens, Bounds b)

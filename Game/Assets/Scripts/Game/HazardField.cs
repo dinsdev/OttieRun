@@ -7,6 +7,7 @@ namespace OttieRun
     public sealed class HazardField : MonoBehaviour
     {
         [SerializeField] HazardView trunk, log, branch, boulder;
+        [SerializeField] BigLogView bigLog;
 
         public const float Ahead = (float)Course.SeenAhead;     // Past the haze
         public const float Behind = (float)Course.SeenBehind;   // Past the camera
@@ -19,9 +20,17 @@ namespace OttieRun
         readonly List<(int row, float z, HazardView view)> active = new List<(int row, float z, HazardView view)>();
         RunSettings settings;
         Course course;
-        int nextRow;
+        int nextRow, nextLog;
+        readonly Stack<BigLogView> spareLogs = new Stack<BigLogView>();
+        readonly List<BigLogView> logs = new List<BigLogView>();
 
         public IReadOnlyList<(int row, float z, HazardView view)> Active => active;
+
+        /// <summary>The big logs in view. He can stand on them, so they are never see-through.</summary>
+        public IReadOnlyList<BigLogView> Logs => logs;
+
+        /// <summary>The same for big logs.</summary>
+        public const int EnoughLogs = 6;
 
         /// <summary>One more than 12,000 trails ever showed of a kind at once, so a run does not have to make any.</summary>
         public static int Enough(Hazard kind) => kind switch
@@ -32,11 +41,16 @@ namespace OttieRun
         public void Begin(RunSettings settings, Course course)
         {
             if (spare.Count == 0)
+            {
                 foreach (var kind in Kinds)
                     for (var i = 0; i < Enough(kind); i++) Store(Make(kind));
+                for (var i = 0; i < EnoughLogs; i++) Store(Instantiate(bigLog, transform));
+            }
             this.settings = settings;
             this.course = course;
-            nextRow = 0;
+            (nextRow, nextLog) = (0, 0);
+            foreach (var view in logs) Store(view);
+            logs.Clear();
             foreach (var (_, _, view) in active) Store(view);
             active.Clear();
         }
@@ -47,10 +61,11 @@ namespace OttieRun
             while (course[nextRow].Distance < distance + Ahead)
             {
                 for (var lane = -1; lane <= 1; lane++)
-                    if (course[nextRow][lane] != Hazard.None)
+                    if (settings.Move.Size(course[nextRow][lane]) != null)
                         active.Add((nextRow, 0, Take(course[nextRow][lane], lane)));
                 nextRow++;
             }
+            ShowLogs(distance);
             for (var i = active.Count - 1; i >= 0; i--)
             {
                 var (row, _, view) = active[i];
@@ -79,6 +94,24 @@ namespace OttieRun
             }
         }
 
+        void ShowLogs(double distance)
+        {
+            for (; nextLog < course.LogCount && course.Log(nextLog).Start < distance + Ahead; nextLog++)
+            {
+                var view = spareLogs.Count > 0 ? spareLogs.Pop() : Instantiate(bigLog, transform);
+                view.Begin(course.Log(nextLog), settings.Move);
+                logs.Add(view);
+            }
+            for (var i = logs.Count - 1; i >= 0; i--)
+            {
+                logs[i].Show(distance, settings.CameraBack);
+                // The whole of it has to be behind the camera, not just the near end.
+                if (logs[i].Log.End > distance - Behind) continue;
+                Store(logs[i]);
+                logs.RemoveAt(i);
+            }
+        }
+
         /// <summary>Put one where it is at this moment. Gives the meters from Ottie to its middle.</summary>
         float Place(int row, HazardView view, double clock, double distance)
         {
@@ -101,6 +134,7 @@ namespace OttieRun
         {
             var slowing = Mathf.Min(sinceHit, RollOut);
             clock += slowing - slowing * slowing / (2 * RollOut);
+            foreach (var log in logs) log.Show(distance, settings.CameraBack);
             for (var i = 0; i < active.Count; i++)
             {
                 var (row, _, view) = active[i];
@@ -145,6 +179,12 @@ namespace OttieRun
             }, transform);
             view.Kind = kind;
             return view;
+        }
+
+        void Store(BigLogView view)
+        {
+            view.gameObject.SetActive(false);
+            spareLogs.Push(view);
         }
 
         void Store(HazardView view)

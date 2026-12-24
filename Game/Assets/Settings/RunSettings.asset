@@ -58,6 +58,18 @@ MonoBehaviour:
       SolidDepth: 1.1
       SolidBottom: 0
       SolidTop: 1.5
+    BigLog:
+      Width: 1.7
+      Height: 1
+      Ramp: 3
+      Curve: 0.6
+      SolidWidth: 1.5
+      TopWidth: 1.5
+      Step: 0.2
+      StepFalling: 0.3
+      ClimbTime: 0.2
+      ClimbEarly: 0.1
+      OneMistake: 0.75
   Challenge:
     Speed: 8
     TopSpeed: 11
@@ -67,6 +79,9 @@ MonoBehaviour:
     BoulderSpeed: 4
     FirstBoulder: 150
     FirstBoulderTime: 3
+    FirstLog: 300
+    FirstLogTime: 3
+    LogTime: 1.8
   SwipeReach: 0.07
   CameraHeight: 2.89
   CameraBack: 5.3
@@ -74,6 +89,8 @@ MonoBehaviour:
   CameraFieldOfView: 61.93
   SideFollow: 0.625
   FollowDelay: 0.03
+  RiseFollow: 0.2
+  RiseDelay: 0.15
   CloseUpAngle: 25
   CloseUpDistance: 4.2
   CloseUpHeight: 1

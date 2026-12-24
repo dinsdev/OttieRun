@@ -31,6 +31,8 @@ namespace OttieRun
         float near;                 // 0 far behind and 1 on his heels
         double covers;              // Meters a second over the ground
         System.Func<double, double> ground;
+        // The ground under her, and how fast she drops when there is none.
+        float floor, dropping;
         bool tagging;
         Vector3 start;
         float startYaw;
@@ -39,6 +41,7 @@ namespace OttieRun
         public float Behind => -z;
         public bool Shown => gameObject.activeSelf;
         public ActorBody Body => body;
+        public MoveSettings Settings { get; set; }
 
         /// <summary>Back to the start, out of sight or crouching for the opening.</summary>
         public void Begin(bool waiting)
@@ -55,6 +58,7 @@ namespace OttieRun
             left = waiting ? 0 : -1;
             (step, waited, tagging, near) = (0, 0, false, 0);
             (aside, sideways) = (0, 0);
+            (floor, dropping) = (0, 0);
             body.Coat = ActorBody.Coats;
             body.Cut();
             gameObject.SetActive(waiting);
@@ -81,7 +85,8 @@ namespace OttieRun
             near = Mathf.MoveTowards(near, close ? 1 : 0, seconds / (close ? CatchUp : DropBack));
             z = Mathf.Lerp(Far, Close, 1 - (1 - near) * (1 - near) * (1 - near));
             var shown = close || near > 0;
-            if (gameObject.activeSelf != shown)
+            var appears = gameObject.activeSelf != shown;
+            if (appears)
             {
                 gameObject.SetActive(shown);
                 body.Cut();
@@ -100,7 +105,12 @@ namespace OttieRun
             var side = (Past(game.Sim, ahead, -6).x - Past(game.Sim, ahead, 6).x) / 0.1f;
             if (seconds > 0) aside = Mathf.SmoothDamp(aside, Clear(game.Sim, ahead, at) - at, ref sideways, Quick, Mathf.Infinity, seconds);
             (at, side) = (at + aside, side + sideways);
-            Place(at, lift, z, Mathf.Clamp(side * 2.2f, -22, 22), -side * 0.7f, seconds, his);
+            if (game.Sim.Course.LogCount > 0)
+            {
+                Tread(game.Sim, ahead, at, appears ? 0 : seconds);
+                at = Bark.Clear(game.Sim.Course, Settings, at, floor, game.Sim.Distance(ahead) + z, Berth);
+            }
+            Place(at, floor + lift, z, Mathf.Clamp(side * 2.2f, -22, 22), -side * 0.7f, seconds, his);
         }
 
         /// <summary>
@@ -130,17 +140,44 @@ namespace OttieRun
             Place(Mathf.Lerp(Aside, -1.7f, straight), 0, z, WaitingTurn * (1 - straight), 0, seconds, Stride);
         }
 
+        // Meters from her middle to her nose, and the seconds she takes up one meter.
+        const float Nose = 0.8f, StepUp = 0.13f;
+
+        /// <summary>
+        /// The ground she runs on. She springs up a step so that she is on it when her nose gets there, and
+        /// falls as fast as he does.
+        /// </summary>
+        void Tread(RunSim sim, double ahead, float at, float seconds)
+        {
+            var (course, distance) = (sim.Course, sim.Distance(ahead) + z);
+            var ground = 0f;
+            // Her nose, and what she covers while she goes up.
+            var far = Nose + (float)sim.Speed(ahead) * StepUp;
+            for (var reach = 0f; reach <= far; reach += 0.2f) ground = Mathf.Max(ground, (float)course.Ground(Settings, at, distance + reach));
+            var middle = (float)course.Ground(Settings, at, distance);
+            // On a ramp she is where her middle is, and her paws follow the slope.
+            body.Slope = (float)course.Slope(Settings, at, distance, 0.45);
+            if (body.Slope > 0) ground = middle;
+            if (seconds <= 0) (floor, dropping) = (ground, 0);
+            else if (ground >= floor) (floor, dropping) = (Mathf.Min(ground, floor + seconds / StepUp), 0);
+            else
+            {
+                dropping += (float)(8 * Settings.JumpHeight / (Settings.JumpTime * Settings.JumpTime)) * seconds;
+                floor = Mathf.Max(ground, floor - dropping * seconds);
+            }
+        }
+
         /// <summary>Where Ottie was when he passed the spot she is on now, give or take some steps.</summary>
         (float x, float lift) Past(RunSim sim, double ahead, float more)
         {
             var there = sim.Course.Pace.Seconds(sim.Distance(ahead) + z);
             var ticks = Mathf.Max(0, (float)(sim.Tick - there * RunSim.Rate) + more);
             var whole = Mathf.FloorToInt(ticks);
-            var (nearX, nearLift) = sim.Past(whole);
-            var (farX, farLift) = sim.Past(whole + 1);
+            var (nearX, nearLift, nearFloor) = sim.Past(whole);
+            var (farX, farLift, farFloor) = sim.Past(whole + 1);
             var part = ticks - whole;
             return (Mathf.Lerp((float)nearX, (float)farX, part) * Inside,
-                Mathf.Lerp((float)nearLift, (float)farLift, part) * LiftShare);
+                Mathf.Lerp((float)(nearLift - nearFloor), (float)(farLift - farFloor), part) * LiftShare);
         }
 
         /// <summary>
@@ -169,7 +206,7 @@ namespace OttieRun
                     var his = since < 0 ? (float)sim.TargetX : (float)sim.Past((int)(since * RunSim.Rate)).x;
                     // One that rolled right into him has faded away, and there may be a trunk beside it.
                     if (since >= 0 && Mathf.Abs(his - middle) < 0.05f) continue;
-                    var side = Mathf.Abs(his - middle) > 0.05f ? Mathf.Sign(his - middle) : Side(middle);
+                    var side = Mathf.Abs(his - middle) > 0.05f ? Mathf.Sign(his - middle) : TagSpot.Roomy(middle);
                     return middle + side * Berth;
                 }
             return at;
@@ -179,10 +216,10 @@ namespace OttieRun
         /// Her last bounds, the pat on his shoulder and all innocence afterwards. The clip says
         /// where she is beside him, so the paw lands where it did in Blender.
         /// </summary>
-        public void ShowTag(RunSim sim, float sinceHit, float seconds)
+        public void ShowTag(RunSim sim, TagSpot spot, float sinceHit, float seconds)
         {
-            var ottie = (float)sim.X;
-            var mirror = Side(ottie) < 0;
+            var ottie = spot.X;
+            var mirror = spot.Side < 0;
             var frame = sinceHit * Fps;
             if (!tagging)
             {
@@ -192,7 +229,7 @@ namespace OttieRun
                 gameObject.SetActive(true);
                 body.Motion.Sample(tag, 0, mirror, pose);
                 // In Unity her place beside him is the clip's root with both signs turned.
-                start = new Vector3(x - ottie + pose.Root.x, lift, z + pose.Root.y);
+                start = new Vector3(x - ottie + pose.Root.x, lift - floor, z + pose.Root.y);
                 startYaw = yaw;
             }
             body.Motion.Sample(tag, frame, mirror, pose);
@@ -211,15 +248,15 @@ namespace OttieRun
             // The clip starts straight behind him. She may be a little to one side or still catching up.
             var rest = 1 - Mathf.SmoothStep(0, 1, sinceHit / 0.3f);
             // She is drawn from where she stands. Turning about Ottie would swing her sideways.
-            var at = new Vector3(ottie - pose.Root.x, 0, -pose.Root.y) + start * rest;
+            // She is up on a log before her nose gets to its blunt end, and on the trail by the pat.
+            var level = Mathf.SmoothStep(floor, spot.Floor, (sinceHit - 0.02f) / 0.16f);
+            var at = new Vector3(ottie - pose.Root.x, level, -pose.Root.y) + start * rest;
+            body.Slope *= Mathf.Exp(-seconds / 0.08f);
             pose.Root = Vector3.zero;
             body.Draw(pose, at, startYaw * rest, roll * rest, seconds, 0);
             transform.localPosition = Vector3.zero;
             z = body.Place.GetColumn(3).z;
         }
-
-        /// <summary>1 to his right or -1 to his left. Always the side with more trail.</summary>
-        public static int Side(float ottieX) => ottieX > 0.5f ? -1 : 1;
 
         void Place(float x, float lift, float z, float turn, float roll, float seconds, float speed)
         {

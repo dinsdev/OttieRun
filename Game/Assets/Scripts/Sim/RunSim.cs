@@ -4,8 +4,9 @@ using System.Collections.Generic;
 namespace OttieRun
 {
     public enum Swipe { Left, Right, Up, Down }
-    public enum Pose { Run, Jump, Slide }
-    public enum EventKind { Dodge, Edge, Jump, Slide, Held, Dropped, Land, Hit, Clear, Chased, Safe, Tagged }
+    /// <summary>In a jump or a fall he is in Jump. Climb is the scramble up the blunt end of a big log.</summary>
+    public enum Pose { Run, Jump, Slide, Climb }
+    public enum EventKind { Dodge, Edge, Jump, Slide, Held, Dropped, Land, Hit, Clear, Chased, Safe, Tagged, Fall, Climb, Bump }
 
     /// <summary>Something the simulation decided, stamped with the tick it happened on.</summary>
     public readonly struct RunEvent : IEquatable<RunEvent>
@@ -40,6 +41,12 @@ namespace OttieRun
         public const int Rate = 120;
         const double Dt = 1.0 / Rate;
         const double Tiny = 1e-9;
+        // A ramp never rises more than this in one tick, and a landing may end this far under the ground.
+        const double Snap = 0.06;
+        // Ticks it takes to get level with something he stepped onto.
+        const int LevelTicks = 10;
+        // A big log that let him on keeps him while its top is at most this far above him.
+        const double StillOn = 0.40;
 
         readonly MoveSettings set;
         readonly double limit, kick;
@@ -48,8 +55,22 @@ namespace OttieRun
         int poseTick, nextRow;
         bool spent;
         Swipe? held;
+        // His lowest point, the height of what is under him, and the height his jump is measured from.
+        double height, ground, from;
+        bool falling;
+        // How far he still has to come up after a step, and for how many ticks.
+        double below;
+        int level;
+        double phase;
+        // The blunt end he is scrambling up, from which height and for how long.
+        int climbs, climbTicks;
+        double climbFrom;
+        // The first big log that is not behind him, the one that let him on, which ones from the first on have
+        // had their hit, a bit each, and whether the last hit was on one.
+        int nextLog, on = -1, spentLogs;
+        bool hitLog;
         // Where Ottie has just been, one entry a tick.
-        (double x, double lift)[] path = new (double x, double lift)[128];
+        (double x, double lift, double floor)[] path = new (double x, double lift, double floor)[128];
 
         public readonly Course Course;
         public List<RunEvent> Events { get; private set; } = new List<RunEvent>();
@@ -84,11 +105,17 @@ namespace OttieRun
         }
 
         /// <summary>Everything that decides what happens next, apart from the trail and the time.</summary>
-        public (double x, double step, int lane, Pose pose, int tick, Swipe? held) State =>
-            (X, step, TargetLane, Pose, Pose == Pose.Run ? 0 : poseTick, held);
+        public (double x, double step, int lane, Pose pose, int tick, Swipe? held, (double, double, double, int, int, int, int) height) State =>
+            (X, step, TargetLane, Pose, Pose == Pose.Run ? 0 : poseTick, held, Course.LogCount == 0 ? default
+                : (Math.Round(height, 6), Pose == Pose.Jump ? Math.Round(from, 6) : Pose == Pose.Climb ? Math.Round(climbFrom, 6) : 0,
+                    level > 0 ? Math.Round(below, 6) : 0, level * 2 + (falling && Pose == Pose.Jump ? 1 : 0),
+                    on, spentLogs, Recent ? LastHitTick * 2 + (hitLog ? 1 : 0) : -1));
+
+        /// <summary>Whether another hit would still be part of the same mistake.</summary>
+        bool Recent => LastHitTick >= 0 && Tick - LastHitTick <= set.BigLog.OneMistake * Rate;
 
         /// <summary>Where Ottie was a number of ticks ago, up to about a second.</summary>
-        public (double x, double lift) Past(int ticks) =>
+        public (double x, double lift, double floor) Past(int ticks) =>
             path[Math.Max(0, Tick - Math.Min(ticks, path.Length - 1)) % path.Length];
 
         static int Ticks(double seconds) => (int)Math.Round(seconds * Rate);
@@ -112,10 +139,72 @@ namespace OttieRun
         /// <summary>Height of Ottie's lowest point.</summary>
         public double Lift(double ahead = 0)
         {
-            if (Pose != Pose.Jump) return 0;
-            var t = Math.Min(1, (poseTick + ahead * Rate) / jumpTicks);
+            if (ahead == 0) return height;
+            var under = Under(DrawnX(ahead), Distance(ahead));
+            var rise = under - ground is > 0 and <= Snap ? under - ground : 0;
+            switch (Pose)
+            {
+                case Pose.Jump:
+                    var air = from + rise + Arc(poseTick + ahead * Rate) - Short(ahead * Rate);
+                    return under - air is > 0 and <= Snap ? under : Math.Max(0, air);
+                case Pose.Climb:
+                    return Climbed(poseTick + ahead * Rate);
+                default:
+                    return ground + rise - Short(ahead * Rate);
+            }
+        }
+
+        /// <summary>How far he is still under where he should be after stepping onto something.</summary>
+        double Short(double ticks = 0)
+        {
+            var t = Math.Max(0, level - ticks) / LevelTicks;
+            return level == 0 ? 0 : below * t * t * (3 - 2 * t);
+        }
+
+        /// <summary>
+        /// The ground he moves over. It follows ramps, scrambles and falls, and leaves out how high he is in a jump.
+        /// </summary>
+        public double Floor(double ahead = 0)
+        {
+            var lift = Lift(ahead);
+            return Pose == Pose.Jump && !falling ? Math.Min(from, lift) : lift;
+        }
+
+        /// <summary>
+        /// How far along he is in the air, from 0 at take-off to 1 on the ground. A fall starts at a half. It
+        /// slows down when there is further to go than after a jump on the trail.
+        /// </summary>
+        public double Air(double ahead = 0) => Pose != Pose.Jump ? 1 : Math.Min(1, phase + ahead * Rate * (1 - phase) / Left());
+
+        /// <summary>Seconds until he lands if the ground stays as it is.</summary>
+        public double AirLeft => Pose == Pose.Jump ? Left() / Rate : 0;
+
+        /// <summary>Where the blunt end stands that he is scrambling up right now, or null.</summary>
+        public double? Scrambles => Pose == Pose.Climb ? Course.Log(climbs).Start : (double?)null;
+
+        /// <summary>Ticks until he lands if the ground stays as it is.</summary>
+        double Left()
+        {
+            var drop = from - Under(TargetX, Distance());
+            var t = drop <= -set.JumpHeight ? 0.5 : (1 + Math.Sqrt(1 + drop / set.JumpHeight)) / 2;
+            return Math.Max(1, t * jumpTicks - poseTick);
+        }
+
+        /// <summary>Height of a jump this many ticks in. It goes on below 0 where the ground is lower than at take-off.</summary>
+        double Arc(double ticks)
+        {
+            var t = ticks / jumpTicks;
             return 4 * set.JumpHeight * t * (1 - t);
         }
+
+        double Climbed(double ticks)
+        {
+            var log = Course.Log(climbs);
+            var t = Math.Min(1, ticks / climbTicks);
+            return climbFrom + (log.Top(set.BigLog, Math.Max(Distance(), log.Start)) - climbFrom) * t * t * (3 - 2 * t);
+        }
+
+        double Under(double x, double distance) => Course.LogCount == 0 ? 0 : Course.Ground(set, x, distance, nextLog);
 
         /// <summary>0 when upright and 1 when fully down in the slide.</summary>
         public double Low(double ahead = 0)
@@ -157,17 +246,9 @@ namespace OttieRun
         {
             Tick++;
             MoveSideways();
-            if (Pose != Pose.Run && ++poseTick >= (Pose == Pose.Jump ? jumpTicks : slideTicks))
-            {
-                Pose = Pose.Run;
-                Note(EventKind.Land);
-                if (held is Swipe next)
-                {
-                    held = null;
-                    Begin(next);
-                }
-            }
-            if (path != null) path[Tick % path.Length] = (X, Lift());
+            MeetLogs();
+            MoveUp();
+            if (path != null) path[Tick % path.Length] = (X, height, Floor());
             Touch();
         }
 
@@ -175,7 +256,162 @@ namespace OttieRun
         {
             Pose = swipe == Swipe.Up ? Pose.Jump : Pose.Slide;
             poseTick = 0;
+            // A swipe in the middle of a step still gives a whole jump.
+            (from, falling, phase) = (height + Short(), false, 0);
             Note(swipe == Swipe.Up ? EventKind.Jump : EventKind.Slide);
+        }
+
+        /// <summary>Follow the ground, a jump, a fall or a scramble for one tick.</summary>
+        void MoveUp()
+        {
+            var before = ground;
+            ground = Under(X, Distance());
+            switch (Pose)
+            {
+                case Pose.Climb:
+                    height = Climbed(++poseTick);
+                    var log = Course.Log(climbs);
+                    var over = ground >= height - Snap;
+                    // One that began high up is over before the top is under his feet. He waits for it.
+                    if (!over && (Math.Abs(X - log.Lane * set.LaneWidth) >= Beside || poseTick >= climbTicks && Distance() > log.Start)) Fall();
+                    else if (over && poseTick >= climbTicks) Land();
+                    return;
+                case Pose.Jump:
+                    poseTick++;
+                    // A ramp under him carries the whole jump up with it.
+                    if (ground - before is > 0 and <= Snap) from += ground - before;
+                    if (path != null) phase += (1 - phase) / (Left() + 1);
+                    if (level > 0) level--;
+                    var up = from + Arc(poseTick);
+                    if (poseTick * 2 < jumpTicks)
+                    {
+                        // On the way up something can come under him from the side that he still has to step onto.
+                        if (up < ground)
+                        {
+                            Rise(ground - up);
+                            from += ground - up;
+                            up = ground;
+                        }
+                        height = up - Short();
+                        return;
+                    }
+                    height = up - Short();
+                    if (up <= ground + Tiny) Land();
+                    return;
+            }
+            if (ground < height - Snap)
+            {
+                Fall();
+                return;
+            }
+            Level();
+            if (Pose == Pose.Slide && ++poseTick >= slideTicks) Land();
+        }
+
+        /// <summary>Stand on the ground, or come up to it after a step.</summary>
+        void Level()
+        {
+            if (ground - height > Snap && level == 0) Rise(ground - height);
+            if (level > 0) level--;
+            height = Math.Max(ground - Short(), Math.Min(height, ground));
+        }
+
+        void Rise(double up) => (below, level) = (Short() + up, LevelTicks);
+
+        /// <summary>The ground is gone. This is a jump from its highest point on.</summary>
+        void Fall()
+        {
+            Pose = Pose.Jump;
+            poseTick = jumpTicks / 2;
+            (from, falling, phase) = (height - Arc(poseTick), true, 0.5);
+            level = 0;
+            Note(EventKind.Fall);
+        }
+
+        void Land()
+        {
+            Pose = Pose.Run;
+            // Still beside the top after a scramble, he falls on the next tick.
+            if (ground >= height - Snap) Level();
+            Note(EventKind.Land);
+            if (held is Swipe next)
+            {
+                held = null;
+                Begin(next);
+            }
+        }
+
+        /// <summary>From the middle of a big log to the middle of an Ottie who touches its side.</summary>
+        double Beside => (set.BigLog.SolidWidth + set.BodyWidth) / 2;
+
+        /// <summary>The blunt end and the sides of the big logs around him.</summary>
+        void MeetLogs()
+        {
+            if (Course.LogCount == 0) return;
+            var distance = Distance();
+            // What his chest is about to be over.
+            var under = Under(X, distance + set.BodyDepth / 2);
+            for (; nextLog < Course.LogCount && Course.Log(nextLog).End < distance - 1; nextLog++) spentLogs >>= 1;
+            var early = Speed() * set.BigLog.ClimbEarly;
+            for (var i = nextLog; i < Course.LogCount; i++)
+            {
+                var log = Course.Log(i);
+                // Meters until his chest is at its near end.
+                var until = log.Start - set.BodyDepth / 2 - distance;
+                if (until > early) break;
+                var off = X - log.Lane * set.LaneWidth;
+                if (Math.Abs(off) >= Beside || distance - set.BodyDepth / 2 > log.End)
+                {
+                    if (on == i) on = -1;
+                    continue;
+                }
+                var up = log.Top(set.BigLog, Math.Max(distance, log.Start)) - height;
+                // Once it has let him on it does not push him off, even where a ramp rises faster than he can step.
+                if (Pose == Pose.Climb || on == i && up <= StillOn) continue;
+                if (up <= (Pose == Pose.Jump && poseTick * 2 >= jumpTicks ? set.BigLog.StepFalling : set.BigLog.Step))
+                {
+                    if (until <= 0) on = i;
+                    continue;
+                }
+                if (!log.Ramp && until > -4 * Snap && (TargetLane == log.Lane && until > -2 * Snap || under - height > StillOn))
+                {
+                    (Pose, poseTick, climbs, on, climbFrom, level) = (Pose.Climb, 0, i, i, height, 0);
+                    climbTicks = Math.Max(1, Ticks(set.BigLog.ClimbTime * (set.BigLog.Height - height) / set.BigLog.Height
+                        // Already against it, he has no run at it left to use.
+                        * (until > 0 ? 1 : 0.5)));
+                    Note(EventKind.Climb);
+                    Hit(i);
+                }
+                else if (until <= 0 && step * off < 0)
+                {
+                    // He stops at the bark and goes back to the lane he came from.
+                    X -= step;
+                    step = 0;
+                    TargetLane = log.Lane + Math.Sign(off);
+                    Note(EventKind.Bump);
+                    Hit(i);
+                }
+            }
+        }
+
+        /// <summary>One log is one mistake, however often he touches it.</summary>
+        void Hit(int log)
+        {
+            var bit = 1 << log - nextLog;
+            if ((spentLogs & bit) != 0) return;
+            spentLogs |= bit;
+            if (Recent) return;
+            var hit = Course.Log(log);
+            hitLog = true;
+            Count(hit.Lane, hit.Row, hit.Ramp ? Hazard.Ramp : Hazard.Wall);
+        }
+
+        void Count(int lane, int row, Hazard hazard)
+        {
+            if (row == nextRow) spent = true;
+            Hits++;
+            LastHitTick = Tick;
+            Events.Add(new RunEvent(Tick, EventKind.Hit, lane, row, hazard));
         }
 
         /// <summary>Head for the target lane as fast as allowed, braking to stop exactly on it.</summary>
@@ -204,16 +440,21 @@ namespace OttieRun
             for (var lane = -1; lane <= 1; lane++)
             {
                 var size = set.Size(row[lane]);
-                if (size == null) continue;
+                if (size == null)
+                {
+                    // MeetLogs has the big ones. The row still has to go by.
+                    if (row[lane] != Hazard.None && distance < row.Distance + set.BodyDepth / 2) passed = false;
+                    continue;
+                }
                 var offset = distance - Course.Place(row, lane, clock);
                 var reach = (size.SolidDepth + set.BodyDepth) / 2;
                 if (offset < reach) passed = false;
                 if (spent || Math.Abs(offset) >= reach) continue;
                 if (!Overlaps(size, lane)) continue;
                 spent = true;
-                Hits++;
-                LastHitTick = Tick;
-                Events.Add(new RunEvent(Tick, EventKind.Hit, lane, nextRow, row[lane]));
+                if (hitLog && Recent) continue;
+                hitLog = false;
+                Count(lane, nextRow, row[lane]);
             }
             if (!passed) return;
             if (!spent) Events.Add(new RunEvent(Tick, EventKind.Clear, TargetLane, nextRow));

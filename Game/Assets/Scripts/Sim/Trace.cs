@@ -20,7 +20,8 @@ namespace OttieRun
             var c = trail.Challenge;
             return FormattableString.Invariant($"{SeedTag},{trail.Seed}\n")
                 + FormattableString.Invariant($"{ChallengeTag},{c.Speed},{c.TopSpeed},{c.TopAt},{c.RowTime},{c.LeastRowTime},{c.Rules}")
-                + (c.Rules < 10 ? "" : FormattableString.Invariant($",{c.BoulderSpeed},{c.FirstBoulder},{c.FirstBoulderTime}"));
+                + (c.Rules < 10 ? "" : FormattableString.Invariant($",{c.BoulderSpeed},{c.FirstBoulder},{c.FirstBoulderTime}"))
+                + (c.Rules < 11 ? "" : FormattableString.Invariant($",{c.FirstLog},{c.FirstLogTime},{c.LogTime}"));
         }
 
         public static string Write(TouchSample s) => FormattableString.Invariant(
@@ -65,6 +66,8 @@ namespace OttieRun
                     // Before Phase 10 there were no boulders to write down.
                     if (p.Length > 7)
                         (challenge.BoulderSpeed, challenge.FirstBoulder, challenge.FirstBoulderTime) = (Number(p[7]), Number(p[8]), Number(p[9]));
+                    // And before Phase 11 no big logs.
+                    if (p.Length > 10) (challenge.FirstLog, challenge.FirstLogTime, challenge.LogTime) = (Number(p[10]), Number(p[11]), Number(p[12]));
                 }
                 if (p[0] == SwipeTag)
                     swipes.Add((int.Parse(p[1], CultureInfo.InvariantCulture), (Swipe)Enum.Parse(typeof(Swipe), p[2])));

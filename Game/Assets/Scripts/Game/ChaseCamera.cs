@@ -8,7 +8,7 @@ namespace OttieRun
     {
         RunSettings settings;
         Camera lens;
-        float opening, tag, aside;
+        float opening, tag, aside, up;
 
         // After the tag his tail reaches this far past him, this far ahead of the camera, in meters.
         const float TailReach = 0.87f, TailAhead = 5.2f;
@@ -27,18 +27,18 @@ namespace OttieRun
             this.settings = settings;
             X = 0;
             opening = closeUp ? 1 : 0;
-            (tag, aside) = (0, 0);
+            (tag, aside, up) = (0, 0, 0);
             Place();
         }
 
         /// <summary>
         /// Look down a little more after the tag, so Luna's paws stay in view, and toward his lane.
         /// </summary>
-        public void ShowTag(float ottieX, float seconds)
+        public void ShowTag(float ottieX, float floor, float seconds)
         {
             tag = Mathf.Min(1, tag + seconds / 0.7f);
             aside = ottieX - X;
-            Follow(ottieX, seconds);
+            Follow(ottieX, floor, seconds);
         }
 
         /// <summary>
@@ -53,8 +53,13 @@ namespace OttieRun
             return Mathf.Max(0, over) * Mathf.Rad2Deg * Mathf.Sign(aside);
         }
 
-        public void Follow(float ottieX, float seconds)
+        /// <summary>
+        /// Floor is the ground he runs over. The view goes up part of the way with him, so the roots and the
+        /// sunbeams above keep their distance, and it leaves his jumps out.
+        /// </summary>
+        public void Follow(float ottieX, float floor, float seconds)
         {
+            up = Mathf.Lerp(floor * settings.RiseFollow, up, Mathf.Exp(-seconds / settings.RiseDelay));
             var target = ottieX * settings.SideFollow;
             X = settings.FollowDelay > 0
                 ? Mathf.Lerp(target, X, Mathf.Exp(-seconds / settings.FollowDelay))
@@ -81,7 +86,7 @@ namespace OttieRun
             Lens.fieldOfView = Mathf.Lerp(settings.CloseUpFieldOfView, settings.CameraFieldOfView, t);
             transform.SetLocalPositionAndRotation(
                 new Vector3(X + Mathf.Sin(turn) * away,
-                    Mathf.Lerp(settings.CloseUpHeight, settings.CameraHeight, t), Mathf.Cos(turn) * away),
+                    Mathf.Lerp(settings.CloseUpHeight, settings.CameraHeight + up, t), Mathf.Cos(turn) * away),
                 Quaternion.Euler(Mathf.Lerp(settings.CloseUpPitch, settings.CameraPitch, t) + 13 * side
                     + 4 * tagged, angle - 180 + (tagged > 0 ? Aside() * tagged : 0), 0));
         }

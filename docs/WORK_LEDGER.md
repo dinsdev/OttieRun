@@ -1483,3 +1483,12 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Open.** One of two fresh installs with the new list had [two slow seconds](reviews/phase-10.md#two-slow-seconds) at the start. The phone locked before it could be repeated.
 
 **Resume** with an unlocked iPhone and Auto-Lock off. Run `.work/phone-10/first-cold.sh fresh-after new-5` three times with a new last name each time. It installs the test app afresh and lists every slow frame. If the slow seconds come back at the same place, look for the cause in the game. Then remove the test app, `com.dind.ottierun.fresh` and never `com.dind.ottierun`, and close the [open point](reviews/phase-10.md#still-open).
+
+## 2026-12-24 | Phase 11, the plain logs
+
+- **Asked.** Built under the same words as Phases 9 and 10: full creative freedom inside the approved plan, and nothing on the iPhone from this session.
+- **Made.** Big logs with a ramp or a blunt end, as plain shapes. Ottie runs up, along the top and off, and Luna, the camera, the shadows and the tag follow. [The plain film](../Art/Review/BigLog/Plain.mp4) shows all 19 ways on and off, in sun and in shade.
+- **Rules are 11.** Seeds 4, 17 and 23 are saved as replay tests. Trails of earlier phases are unchanged.
+- **Checked.** 153 rule tests and 146 scene tests on the real project. 15 more only save films and replays.
+
+**Resume** `Build Phase 11` with the model. `Art/Tools/big_log_assets.py` has the recipe. Then pack the grove again for the higher camera, have the work reviewed, make the last film and write `docs/reviews/phase-11.md`.
