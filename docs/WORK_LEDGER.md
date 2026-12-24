@@ -1177,3 +1177,13 @@ Codex painted [three bars](../Art/Concept/Loading/07-bars-on-a-phone.png): honey
 The game is unchanged and no Unity tests were run.
 
 **Resume** with Din's pick of bar, then show it filling.
+
+## 2026-12-24 | Honey progress bar in motion
+
+Din picked the honey bar and asked to see it flow "along the hollow branch, over about 2 seconds". The [preview](../Art/Concept/Loading/08-chase-honey.mp4) shows it on the chase picture. Frames from empty to full were checked by eye.
+
+- **For the build.** Use three layers: the empty branch, the honey and its rounded front. The branch is about 310 points wide on a 402 point wide iPhone, just over three quarters of the screen. The final picture and bar need sharper versions for a 1206 pixel wide iPhone.
+
+The game is unchanged and no Unity tests were run.
+
+**Resume** with Din's review of the preview.

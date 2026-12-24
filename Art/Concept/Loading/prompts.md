@@ -77,3 +77,9 @@ A straight, slim, bare dark branch with rounded ends. Progress is a lush green v
 THE BAR: CARVED WOOD AND LEAF GREEN.
 A slim, rounded bar carved from the same wood as the sign in image 2: a neat bark rim around a recessed channel. The empty channel is pale, cream heartwood in soft shade. The filled part is a smooth, solid, painted leaf green with a rounded leading edge and a gentle matte highlight, like a glossy leaf. One small white daisy with two leaves is tucked on the left end. Clean, bold and simple.
 ```
+
+## Honey in motion
+
+Din picked the honey bar. The [moving preview](08-chase-honey.mp4) and [still](08-chase-honey.png) are made from the honey picture with a small script, not a new generation. The empty groove is rebuilt from the bare wood on its right side.
+
+The honey starts as one drop, fills the branch in 2 seconds and keeps a rounded front that stretches a little while it moves fastest. The start and end are eased. The preview waits 0.4 seconds empty and 0.6 seconds full, then plays once more. Nothing else in the picture moves.
