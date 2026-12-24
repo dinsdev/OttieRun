@@ -8,7 +8,7 @@ MVP plan for review, 20 December 2026. Din owns acceptance.
 
 An original 3D endless runner for iOS, made in Unity with Blender characters. Simplify [Ottie's original design](RESEARCH.md#otties-likeness) for a small moving figure. Use [the reference study](RESEARCH.md) for movement and art principles. Luna is a black panther inspired by Din's cat.
 
-Keep speed and challenge steady in the first build. On 24 December 2026 Din chose a [rising pace, rolling boulders and big logs to run on](reviews/phase-8.md) for the next one. Save powerups, special actions, special effects, TestFlight and distribution for later. The plan also leaves out pickups, currency, upgrades, missions, accounts, online services and additional biomes to isolate the running game.
+Keep speed and challenge steady in the first build. On 24 December 2026 Din chose a [rising pace, rolling boulders and big logs to run on](reviews/phase-8.md) for the next one, and approved the look of [strawberries to collect and three powerups](reviews/powerups.md) to build after them. Save other powerups, special actions, other special effects, TestFlight and distribution for later. The plan also leaves out currency, upgrades, missions, accounts, online services and additional biomes to isolate the running game.
 
 ## Din's interview decisions
 

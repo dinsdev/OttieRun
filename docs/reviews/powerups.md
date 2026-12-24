@@ -1,6 +1,6 @@
 # Strawberries and powerups
 
-**Pictures ready for Din.** On 24 December 2026 he asked for things to collect and powerups, to make the game more fun. Nothing in the game has changed.
+**Pictures approved by Din on 24 December 2026.** He asked for things to collect and powerups, to make the game more fun. Nothing in the game has changed. Building waits for the [harder run](phase-8.md).
 
 ![Strawberries, Luna with the yarn ball, the fireflies, the belly slide, and the three pickups on the trail](../../Art/Concept/Powerups/00-side-by-side.png)
 
@@ -17,7 +17,7 @@
 
 The bouncy mushroom is saved for a second round. It needs a higher jump, camera changes and checks under the arches.
 
-The dewdrop is a suggestion. The belly slide needed something to pick up, and water explains why he slides.
+The dewdrop was added while drawing, because the belly slide needed something to pick up. Water explains why he slides. Din approved it with the rest.
 
 ## Starting values
 
@@ -35,11 +35,9 @@ One rule for every object: what hurts Ottie stands on the ground, and what helps
 ## Still open
 
 - **What strawberries are for.** The suggestion is a count for the run first, then hats, scarves and glasses for Ottie.
-- **Blue twice.** The [suggested boulder](phase-8.md#which-boulder) is blue too. Look at it beside the dewdrop before choosing both.
 - **Yarn while Luna is already close.** Decide whether it also sends her away then.
 - **The end of the slide.** He needs a clear stretch to get back up.
-- **The brief.** It still leaves out pickups. Update it when Din approves these pictures.
 
 ## Before building
 
-Finish the [harder run](phase-8.md) first. It changes the same movement, trail and fairness code. The [prompts](../../Art/Concept/Powerups/prompts.md) are saved.
+Finish [Phases 9 to 11](phase-8.md#order) first. They change the same movement, trail and fairness code. The [prompts](../../Art/Concept/Powerups/prompts.md) are saved.

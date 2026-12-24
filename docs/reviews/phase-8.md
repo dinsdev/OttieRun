@@ -26,6 +26,7 @@ From left to right: before and now in the sun, then before and now in the shade.
 | Rising pace | Yes. This replaces the brief's steady speed and challenge | Planned |
 | Rolling boulders | Yes. They never touch another obstacle | Mossy fieldstone chosen. The redraw waits for his approval |
 | Big logs to run on | Yes, with ramps | Pictures ready, not approved |
+| [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. To build after the big logs, no phase yet |
 | Settings and sound | Not discussed yet | Open |
 
 ## Starting values

@@ -1366,3 +1366,15 @@ Din said the game "is too easy currently". He suggested boulders that roll towar
 - **Not done.** Nothing in the game changed and no Unity tests were run.
 
 **Resume** with Din's view of the redrawn boulder and the log, then `Build Phase 9`. Phase 9 needs neither picture.
+
+## 2026-12-24 | Strawberries and three powerups are approved as pictures
+
+In a separate conversation Din asked to "make the game more fun", with coins and powerups like Subway Surfers as the example.
+
+- **Decision.** He picked strawberries with a yarn ball, fireflies and a belly slide. A bouncy mushroom waits for a second round.
+- **Pictures.** Codex drew each [pickup and its moment in the game](../Art/Concept/Powerups/00-side-by-side.png) on real frames. Din answered "Approve them all". The [review](reviews/powerups.md) has the rules, starting values and prompts.
+- **Brief.** It now lists them, to build after the harder run.
+- **Open.** What strawberries are for, whether the yarn also sends Luna away when she is already close, and how the belly slide ends.
+- **Not done.** Nothing in the game changed and no Unity tests were run. The work has no phase yet.
+
+**Resume** stays with the [entry above](#2026-12-24--the-mossy-boulder-and-three-new-phases): the redrawn boulder and the log, then `Build Phase 9`.

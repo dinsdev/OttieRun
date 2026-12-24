@@ -66,4 +66,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [film look](reviews/film-look.md) for Ottie, Luna and the grove on 24 December 2026** and had it merged into `main`.
 
+**Din approved the [pictures of strawberries and three powerups](reviews/powerups.md) on 24 December 2026.** They are not built and have no phase yet.
+
 **Next** is Din's view of the [redrawn boulder and the big log](reviews/phase-8.md), then `Build Phase 9`. Settings and sound are still open in Phase 8. The [latest handoff](WORK_LEDGER.md#2026-12-24--the-mossy-boulder-and-three-new-phases) has the details.
