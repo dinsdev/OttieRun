@@ -1095,3 +1095,9 @@ The game is unchanged and no tests were run.
 Din said, "looks good! Mark this concept as approved. We'll use this as reference to build later. Right now we're just going for the design direction." That accepts the [smaller carved sign](../Art/Concept/HUD/04-carved-grove-small.png) from `c83fbdf` as a picture to build from. Phase 7 is still open and nothing is built in Unity.
 
 **Resume** with the opening screen. Din asked for three pictures in similar styles, after research on how *Subway Surfers* does it and a discussion with him. Do not generate them before that talk.
+
+## 2026-12-24 | Opening screen research done, pictures wait for Din
+
+[How *Subway Surfers* opens](RESEARCH.md#how-subway-surfers-opens) records what was seen and its limits. Three layouts in the approved carved style were put to Din: a title sign that hangs from the top and becomes the distance sign, a sign standing beside the trail, and large carved letters without a board. No pictures have been made.
+
+**Resume** with Din's answer on the layouts, then generate the three pictures with Codex. Quote his words in the prompt, since Codex asks for his approval.

@@ -61,3 +61,23 @@ For the later Blender brief, replace strands with a few sculpted tufts and paint
 | Levels stream in chunks and shaders come in quality tiers. | Load the 16 m sections as chunks. Plan a lighter version for older phones. |
 
 Unity's [older case study](https://unity.com/resources/subway-surfers) covers the original game. Nothing from SYBO confirms how either game does its lighting.
+
+## How Subway Surfers opens
+
+24 December 2026. Din asked for this before the [opening screen](PHASES.md#phase-7) pictures. Neither game was run here. The notes come from one December 2026 [review with phone screenshots](https://m-s-y.com/en/app/review/subway-surfers/), a [recording of the original](https://www.youtube.com/watch?v=9A1mn6vJUvM) that looks like the web version, and a [recording of *City*](https://www.youtube.com/watch?v=zQ8F1P00zII) from about March 2026. Both recordings are landscape, so their layout differs from a phone held upright. Counts and times are by eye.
+
+| Screen | What it shows |
+| --- | --- |
+| Original, web recording | Jake sprays the logo onto a train. "Press to play" sits under it as plain text, with a handful of buttons at the edges. |
+| Original, phone, December 2026 | Jake sprays the season's city name. The game's own name is gone. About 19 things to tap surround him, many with red dots, and "Tap to play" is small and tilted near the bottom. |
+| *City*, first launch | The logo is painted along a train. Jake stands in front of it. One yellow "Run" button and nothing else. |
+| *City*, after the first runs | The same scene, plus level, high score, currencies and a five-part bar along the bottom. |
+
+**What happens on tap.** In the original, the buttons vanish at once, the camera swings, the guard and dog step in and the run is under way about two seconds later. The painted logo stays on the train and is left behind. *City* also cuts the button and drops the camera onto the track.
+
+**For Ottie**
+
+- The scene already does this job. Ottie fixes his glasses, Luna crouches behind him and the camera takes 1.2 seconds to settle. The flat cream sheet and red bar are what let it down.
+- Follow *City*'s first launch: a logo that belongs to the world, the characters and one action. The crowded edges sell things this game does not have.
+- Let the title leave as part of the scene when the run starts.
+- Keep the characters larger than theirs. Ottie's face is the reason to tap.
