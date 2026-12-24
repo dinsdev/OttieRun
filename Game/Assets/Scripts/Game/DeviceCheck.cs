@@ -16,7 +16,9 @@ namespace OttieRun
     /// number of seconds plays one long run on the trail in OTTIE_SEED. It is clean unless
     /// OTTIE_TRIPS lists rows to get wrong, which brings Luna in. OTTIE_WAIT times the opening for
     /// that many seconds first. OTTIE_LEAVES thins the forest
-    /// to a share such as 0.6. OTTIE_SCREENS photographs every screen, from loading to a new best.
+    /// to a share such as 0.6. OTTIE_FPS asks for another frame rate. At 120, in a build from
+    /// IosBuild.Timing, the graphics chip stays at full speed and its time shows the true cost.
+    /// OTTIE_SCREENS photographs every screen, from loading to a new best.
     /// OTTIE_LAUNCH prints how long a launch takes. OTTIE_STATES records which shaders the phone needs, for the title
     /// screen to prepare. Record them again after a change to a shader, material or mesh layout.
     /// iOS gives Unity no launch arguments, so these are environment variables.
@@ -127,14 +129,14 @@ namespace OttieRun
         {
             var game = FindAnyObjectByType<RunGame>();
             yield return new WaitForSeconds(1);
+            if (int.TryParse(Setting("OTTIE_FPS"), out var fps)) Application.targetFrameRate = fps;
             if (float.TryParse(Setting("OTTIE_LEAVES"), NumberStyles.Float, CultureInfo.InvariantCulture, out var leaves))
                 game.Scenery.Density = leaves;
             game.FixedSeed = int.TryParse(Setting("OTTIE_SEED"), out var seed) ? seed : 1;
             var minutes = new List<string>();
-            var frames = new List<float>(4000);
+            List<float> frames = new List<float>(8000), chips = new List<float>(8000);
             var timing = new FrameTiming[1];
             int next = 0, near = 0, minute = 1;
-            double heavy = 0, chip = 0;
             if (float.TryParse(Setting("OTTIE_WAIT"), NumberStyles.Float, CultureInfo.InvariantCulture, out var wait))
             {
                 // The close-up with both fuller models, and then the swing in the first minute.
@@ -148,7 +150,7 @@ namespace OttieRun
                 }
                 minutes.Add($"opening,{Summary(frames)},{Chip()}");
                 frames.Clear();
-                (heavy, chip) = (0, 0);
+                chips.Clear();
                 game.Primary();
             }
             else game.Retry();
@@ -169,7 +171,8 @@ namespace OttieRun
                     + $"made {game.Hazards.transform.childCount}+{game.Scenery.transform.childCount},"
                     + $"memory {Profiler.GetTotalAllocatedMemoryLong() >> 10} KB,scripts {Profiler.GetMonoUsedSizeLong() >> 10} KB");
                 frames.Clear();
-                (near, heavy, chip) = (0, 0, 0);
+                chips.Clear();
+                near = 0;
             }
             minutes.Add(FormattableString.Invariant(
                 $"PILOT DONE {game.Stage},{game.Session.Meters} m,hits {game.Session.Sim.Hits},")
@@ -184,10 +187,15 @@ namespace OttieRun
                 frames.Add(Time.unscaledDeltaTime * 1000);
                 FrameTimingManager.CaptureFrameTimings();
                 if (FrameTimingManager.GetLatestTimings(1, timing) == 0) return;
-                chip += timing[0].gpuFrameTime;
-                heavy = Math.Max(heavy, timing[0].gpuFrameTime);
+                chips.Add((float)timing[0].gpuFrameTime);
             }
-            string Chip() => FormattableString.Invariant($"graphics chip mean {chip / frames.Count:F2} ms, most {heavy:F2} ms,");
+            string Chip()
+            {
+                if (chips.Count == 0) return "graphics chip not timed,";
+                chips.Sort();
+                return FormattableString.Invariant($"graphics chip mean {chips.Average():F2} ms, median {chips[chips.Count / 2]:F2} ms,")
+                    + FormattableString.Invariant($"p95 {chips[chips.Count * 95 / 100]:F2} ms, most {chips[^1]:F2} ms,");
+            }
         }
 
         static string Summary(List<float> frames)

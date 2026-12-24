@@ -315,6 +315,14 @@ namespace OttieRun.Tests
             RenderTexture.active = null;
         }
 
+        /// <summary>The resting body, which is how the Blender stills hold it.</summary>
+        static ActorPose Rest(ActorBody body)
+        {
+            var pose = new ActorPose(body.Info);
+            Array.Fill(pose.Turn, Quaternion.identity);
+            return pose;
+        }
+
         /// <summary>
         /// Single poses from fixed cameras on a plain ground, to lay beside the approved pictures.
         /// OTTIE_POSES lists actor/clip/frame/view, with /mirror after it for the other side.
@@ -350,9 +358,8 @@ namespace OttieRun.Tests
                 var body = p[0] == "Luna" ? game.Luna.Body : game.Ottie.Body;
                 game.Luna.gameObject.SetActive(p[0] == "Luna");
                 game.Ottie.gameObject.SetActive(p[0] != "Luna");
-                var clip = body.Info.Clip(p[1]);
-                var pose = new ActorPose(body.Info);
-                body.Motion.Sample(clip, float.Parse(p[2]), p.Length > 4, pose);
+                var pose = Rest(body);
+                if (p[1] != "Rest") body.Motion.Sample(body.Info.Clip(p[1]), float.Parse(p[2]), p.Length > 4, pose);
                 pose.Root = Vector3.zero;
                 pose.Yaw = 0;
                 // Where the camera stands and looks in Blender, and its vertical field of view.
@@ -376,6 +383,9 @@ namespace OttieRun.Tests
                 lens.transform.LookAt(new Vector3(-aim.x, aim.z, -aim.y));
                 body.Cut();
                 body.Draw(pose, Vector3.zero, 0, 0, 0, 0);
+                // A model that was only just switched on has nothing to draw until the next frame.
+                yield return null;
+                body.Draw(pose, Vector3.zero, 0, 0, 0, 0);
                 lens.Render();
                 Read(target, picture);
                 File.WriteAllBytes(Path.Combine(folder, $"{n++:D3}.png"), picture.EncodeToPNG());
@@ -395,6 +405,9 @@ namespace OttieRun.Tests
                 new Row(68, B, L, T), new Row(84, o, B, T));
             game.RunOn(route);
             game.enabled = false;
+            // He stands as he does in the Blender stills.
+            game.Ottie.Body.Cut();
+            game.Ottie.Body.Draw(Rest(game.Ottie.Body), Vector3.zero, 0, 0, 0, 0);
             // A trail whose tiles come in the film's order.
             uint seed = 1;
             while (new SceneryPlan(seed)[3] != Scenery.Daylight2 || new SceneryPlan(seed)[4] != Scenery.Exit1) seed++;

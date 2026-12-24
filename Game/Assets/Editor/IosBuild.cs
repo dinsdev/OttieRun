@@ -56,6 +56,23 @@ namespace OttieRun
         /// <summary>Unity records shader states only in a development build. See OTTIE_STATES in DeviceCheck.</summary>
         public static void Recorder() => Export(iOSSdkVersion.DeviceSDK, "Builds/Recorder", BuildOptions.Development);
 
+        /// <summary>
+        /// Lets the screen run at 120 frames a second. At 60 the phone slows its graphics chip until
+        /// the work just fits, which hides what a change costs. Only for OTTIE_FPS in DeviceCheck.
+        /// </summary>
+        public static void Timing()
+        {
+            void Fast(bool on)
+            {
+                var player = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
+                player.FindProperty("appleEnableProMotion").boolValue = on;
+                player.ApplyModifiedPropertiesWithoutUndo();
+            }
+            Fast(true);
+            try { Export(iOSSdkVersion.DeviceSDK, "Builds/Timing"); }
+            finally { Fast(false); }
+        }
+
         static void Export(iOSSdkVersion sdk, string folder, BuildOptions options = BuildOptions.None)
         {
             // A letters picture that changed since the last scene build would scramble every word.
