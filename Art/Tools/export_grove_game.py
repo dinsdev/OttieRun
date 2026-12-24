@@ -58,6 +58,8 @@ STRIP = [
 FIRST = 1
 NAMED = [name for _, name in STRIP if name]
 ROUGH = "rough" in sys.argv
+# `bake "Cathedral 1"` lights one tile alone, for a quick look. It leaves the trail's light as it was.
+ONLY = None
 # Outer edge of the slopes, and how far a slope eases to the height all tiles share.
 WIDE, EASE = 48, 5
 # The sheet under each obstacle, in meters and points across.
@@ -149,11 +151,51 @@ CLOSE = FEW | {
 TWIG = phone.grid((0, 1, 2), (0, 1, 2), 3)
 
 
+# A moss sprig folded down its middle, and a blade of grass that bends once.
+SPRIG = phone.kite(0, 2, 3, 4)
+GRASS = [0, 2, 3, 6], [(0, 2, 1), (1, 2, 3)]
+# A cream spot keeps its round edge. Three of its rings and one point close it, so the film's
+# lid is not needed.
+RINGS = [r * 18 + i for r in (0, 2, 3) for i in range(18)] + [4 * 18]
+AROUND = [(r * 18 + i, r * 18 + (i + 1) % 18) for r in range(3) for i in range(18)]
+SPOT = RINGS, [t for a, b in AROUND[:36] for t in ((a, b, b + 18), (a, b + 18, a + 18))]
+SPOT[1].extend((a, b, 54) for a, b in AROUND[36:])
+SMALL = {(6, 2): (SPRIG,) * 3, (7, 3): (GRASS,) * 3, (90, 72): (SPOT,) * 3, (19, 18): (([], []),) * 3}
+# Share of the film's small blades to keep, beside the trail and behind.
+WOOL, VERGE = {"Forest | Wool": (0.9, 0)}, {phone.FRINGE: (0.95, 0.4)}
+DENSE = {"Root arch": (0.85, 0.5), "Moss": (0.62, 0.3)}
+
+
 def light(source, budget, far, seed):
-    phone.LEAVES = CLOSE if source.data.name.startswith(("Bush", "Broadleaf", "Canopy")) else FEW
-    if source.data.name.startswith("Broadleaf"):
-        phone.LEAVES = CLOSE | {(9, 4): (TWIG, *FEW[(9, 4)][1:])}
-    return LIGHT(source, budget, far, seed)
+    name = source.data.name
+    phone.LEAVES = (CLOSE if name.startswith(("Bush", "Broadleaf", "Canopy")) else FEW) | SMALL
+    if name.startswith("Broadleaf"):
+        phone.LEAVES = phone.LEAVES | {(9, 4): (TWIG, *FEW[(9, 4)][1:])}
+    pile = next((v for k, v in DENSE.items() if name.startswith(k)), (0.85, 0.35))
+    phone.SHARE = {"Forest | Moss pile": pile} | WOOL | VERGE
+    arrays, names = LIGHT(source, budget, far, seed, whole=True)
+    if name.startswith("Root arch"):
+        seat(arrays)
+    return arrays, names
+
+
+def seat(arrays):
+    """Set each sprig back on its root, a little higher than in the film.
+
+    The lighter root runs inside or outside the film's, and would swallow half of the leaves.
+    """
+    xyz, normal, _, _, tris, _, _, leaf = arrays
+    tree = BVHTree.FromPolygons(xyz.tolist(), tris[leaf[tris[:, 0]] < 0].tolist())
+    on = np.flatnonzero(leaf >= 0)
+    _, first, mine = np.unique(leaf[on], return_index=True, return_inverse=True)
+    root = xyz[on[first]]
+    move = np.zeros_like(root)
+    for i, p in enumerate(root):
+        spot, _, _, off = tree.find_nearest(Vector(p))
+        if off < 0.2:
+            move[i] = np.array(spot) - p + 0.02 * normal[on[first[i]]]
+    xyz[on] += move[mine]
+    print(f"  moved {len(root):,} sprigs by {np.linalg.norm(move, axis=1).mean() * 100:.1f} cm")
 
 
 def meshes(scene):
@@ -222,7 +264,7 @@ def bake(scene):
         data = phone.faces_mesh(f"Tile {i}", xyz, tris, slots, stuff, normal, dye, chart)
         ob = bpy.data.objects.new(f"Tile {i}", data)
         group.objects.link(ob)
-        if name:
+        if name and ONLY in (None, name):
             np.savez(WORK / f"strip-{name}.npz", **d)
             layer = data.color_attributes.new("Light", "FLOAT_COLOR", "POINT")
             data.color_attributes.active_color = layer
@@ -237,6 +279,8 @@ def bake(scene):
         value = read_values(ob.data.color_attributes["Light"].data, "color", 4)
         np.save(WORK / f"raw-{name}.npy", value[start:, :3])
         print(f"GAME baked {name}, mean {value[start:, :3].mean(axis=0).round(3)}", flush=True)
+    if ONLY:
+        return
     phone.WORK = WORK
     phone.MAP, phone.FROM = (192, 512 * len(NAMED)), FIRST * STEP
     phone.ALONG = STEP * len(NAMED)
@@ -405,12 +449,15 @@ def far(scene):
 
 
 def main():
+    global ONLY
     scene = bpy.context.scene
     if not (bpy.app.background and scene.name == SCENE):
         raise ValueError("Open the 2F grove in a fresh background session.")
     WORK.mkdir(parents=True, exist_ok=True)
     steps = {"meshes": meshes, "bake": bake, "hazards": hazards, "far": far}
     names = [n for n in sys.argv[sys.argv.index("--") + 1 :] if n != "rough"]
+    if names[:1] == ["bake"] and len(names) > 1:
+        ONLY = names.pop()
     if len(names) != 1:
         raise ValueError("Give one step. Each needs a fresh Blender.")
     steps[names[0]](scene)

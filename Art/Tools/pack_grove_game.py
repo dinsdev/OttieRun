@@ -27,8 +27,9 @@ import export_grove_phone as phone
 from export_grove_game import FIRST, NAMED, SHEET, WORK
 from grove import ROOT
 from grove_forest import BARK, FELT
-from grove_ground import EARTH, GRAIN, PILE, RELIEF, STEP
+from grove_ground import EARTH, GRAIN, RELIEF, STEP
 from grove_light import SUNWARD
+from grove_sprigs import sprig_picture
 
 OUT = ROOT / "Game/Assets/Grove"
 OPEN_SUN = np.array([1.545, 1.313, 0.865])
@@ -44,6 +45,11 @@ BEHIND = ("Glade 1", "Approach", "Clearing", "Exit 1", "Daylight 2", "Cathedral 
 LAP = 0.03
 # Smallest visible size of a leaf near the camera, in pixels on an iPhone 17 Pro.
 SPECK = 14
+# Light left at the stalk, both sides and the tip of a small blade, and on all of the border grass.
+DEEP, TURF = (0.45, 0.82, 0.90, 1.06), 0.72
+CROWN = (0.55, 0.78, 0.78, 0.96, 0.90, 0.96, 1.04, 1.04, 1.07)
+# Four triangles inside the nine points that `rounded` in export_grove_game.py keeps.
+HALF = (0, 5, 3), (3, 5, 7), (3, 7, 6), (6, 7, 8)
 KIND = {"Forest | Bark": 1, "Forest | Cap": 2}
 # The shaders know these too. How far a leaf reaches from its stalk, and the paint's chart.
 REACH, CHART_LOW, CHART_SIZE = 2.4, -8.0, 32.0
@@ -90,9 +96,9 @@ def sprigs(d, looks):
 
 def see():
     looks = json.loads((WORK / "looks.json").read_text())
-    for old in (*WORK.glob("*.see"), *WORK.glob("*.seen")):
+    for old in WORK.glob("*.see"):
         old.unlink()
-    for path in (*WORK.glob("strip-*.npz"), *WORK.glob("hazard-*.npz")):
+    for path in [WORK / f"strip-{ONLY}.npz"] if ONLY else (*WORK.glob("strip-*.npz"), *WORK.glob("hazard-*.npz")):
         d = np.load(path)
         name = path.stem.split("-", 1)[1]
         hazard = path.stem.startswith("hazard")
@@ -186,8 +192,11 @@ def order(weight, rng):
     return rank
 
 
-def reduced(d, glow, pick, share, looks):
-    """Collapse the picked solid faces, one material at a time."""
+def reduced(d, glow, pick, share, looks, sink=0):
+    """Collapse the picked solid faces, one material at a time.
+
+    `sink` draws the moss in by a few centimeters, so a rougher shape never swallows its sprigs.
+    """
     out = []
     paint = np.column_stack((glow, d["dye"][:, 3]))
     for k, name in enumerate(looks):
@@ -195,9 +204,11 @@ def reduced(d, glow, pick, share, looks):
         if mine.sum() < 4:
             continue
         kind = KIND.get(name, 0)
-        x, _, c, uv, t, *_ = phone.lean(
+        x, n, c, uv, t, *_ = phone.lean(
             d["xyz"], paint, d["uv"][d["tris"][mine]].reshape(-1, 2), d["tris"][mine], k, share
         )
+        if kind == 1:
+            x = x - n * sink * np.clip(c[:, 3:], 0, 1)
         if len(t):
             out.append((x, c, uv, t, kind))
     return out
@@ -219,7 +230,7 @@ def bank(d, glow, name, ground):
     s0 = start(name)
     xyz, tris = d["xyz"], d["tris"][ground]
     tree = BVHTree.FromPolygons(xyz.tolist(), tris.tolist())
-    across = np.r_[2.96, np.linspace(3.25, 10, 16), 11.5, 13.5, 16, 19, 23, 28, 34, 41, 47.9]
+    across = np.r_[2.96, np.linspace(3.1, 6.6, 15), np.linspace(7.2, 10, 6), 11.5, 13.5, 16, 19, 23, 28, 34, 41, 47.9]
     along = np.linspace(0, STEP, 41)
     points, tones = [], []
     for side in (1, -1):
@@ -285,15 +296,65 @@ def floor(d, name, looks):
     return np.array(points), np.array(tones), np.array(faces)
 
 
+def matte(d, glow, looks):
+    """Shade the moss and grass for the game.
+
+    Take the bluish sheen off sunlit moss. It was recorded for one camera and looks pale from others.
+    """
+    dye = np.maximum(d["dye"][:, :3], 0.004)
+    look = np.zeros(len(glow), int)
+    look[d["tris"]] = d["slots"][:, None]
+    blade = (d["leaf"] >= 0) & np.isin(look, [looks.index(n) for n in ("Forest | Moss pile", "Verge grass")])
+    moss = np.where(look == looks.index("Forest | Bark"), np.clip(d["dye"][:, 3], 0, 1), blade)[:, None]
+    light = glow / dye
+    most = light[:, 1] * np.interp(light[:, 1], (0.3, 0.8), (1, 0.58))
+    calm = np.column_stack((light[:, :2], np.minimum(light[:, 2], most)))
+    glow = glow + (calm * dye - glow) * moss
+    # Each blade was lit as one piece. In the film its stalk sinks into the shade between its neighbors.
+    on = np.flatnonzero(blade)
+    _, first, many = np.unique(d["leaf"][on], return_index=True, return_counts=True)
+    first = on[first[many == 4]]
+    grass = look[first] == looks.index("Verge grass")
+    for i, deep in enumerate(DEEP):
+        glow[first + i] *= np.where(grass, deep * TURF, deep)[:, None]
+    # The same for the broad leaves of trees and bushes, which `rounded` keeps as nine points.
+    on = np.flatnonzero((d["leaf"] >= 0) & (look == looks.index("Forest | Leaves")))
+    _, first, many = np.unique(d["leaf"][on], return_index=True, return_counts=True)
+    for i, deep in enumerate(CROWN):
+        glow[on[first[many == 9]] + i] *= deep
+    return glow
+
+
+def settle(d, points, faces, ground):
+    """How far each blade and sprig on the banks moves, to stand on the grid instead of the film's bank."""
+    xyz, leaf = d["xyz"], d["leaf"]
+    film = BVHTree.FromPolygons(xyz.tolist(), d["tris"][ground].tolist())
+    grid = BVHTree.FromPolygons(points.tolist(), faces.tolist())
+    on = np.flatnonzero(leaf >= 0)
+    _, first, mine = np.unique(leaf[on], return_index=True, return_inverse=True)
+    move = np.zeros(len(first))
+    for i, (x, y, z) in enumerate(xyz[on[first]]):
+        if not 2.97 < abs(x) < 7:
+            continue
+        a, b = (t.ray_cast(Vector((x, y, 60)), Vector((0, 0, -1)))[0] for t in (film, grid))
+        if a and b and abs(z - a.z) < 0.06:
+            move[i] = b.z - a.z
+    out = np.zeros(len(xyz))
+    out[on] = move[mine]
+    return out
+
+
 def tile(name, looks, rng):
     path = WORK / f"strip-{name}.npz"
     d = dict(np.load(path))
     s0 = start(name)
     glow = phone.spread(d, phone.probe(d), np.load(WORK / f"raw-{name}.npy"))
-    glow = np.clip(glow, 0, BRIGHT)
+    glow = np.clip(matte(d, glow, looks), 0, BRIGHT)
     tris, xyz = d["tris"], d["xyz"]
     seen = np.fromfile(WORK / f"{name}.seen", "<u4").reshape(-1, 4).astype(float)
     group, ground = sprigs(d, looks)
+    points, tones, levels = bank(d, glow, name, d["slots"] == looks.index("Moss banks"))
+    xyz[:, 2] += settle(d, points, levels[0], ground)
     here = unity(xyz, s0)
     rays = [np.array(r) for r in json.loads((WORK / "beams.json").read_text()).get(name[:-2], [])]
     air = [unity(r.reshape(-1, 4)[:, :3], 0) for r in rays]
@@ -303,9 +364,11 @@ def tile(name, looks, rng):
 
     def leaves(label, chosen, weight):
         """Loose pieces as one mesh in four parts, nearest-only pieces last."""
-        faces = np.flatnonzero((group >= 0) & chosen[np.maximum(group, 0)])
+        faces = np.flatnonzero((group >= 0) & chosen[np.maximum(group, 0)] & ~spare)
         ids, mine = np.unique(group[faces], return_inverse=True)
         rank = order(weight[ids], rng)
+        # A cap never loses its spots, and its wool goes first.
+        rank = np.where(spots[ids], rank * 0.06, np.where(wool[ids], 0.75 + rank / 4, rank))
         # A point can belong to one piece only.
         owner = np.full(len(xyz), -1)
         owner[tris[faces]] = mine[:, None]
@@ -321,13 +384,15 @@ def tile(name, looks, rng):
             raise ValueError(f"{name} has a leaf {np.abs(reach).max():.2f} m long")
         ranks = np.zeros(len(xyz))
         ranks[keep] = rank[owner[keep]]
-        sway = np.where(d["leaf"] >= 0, np.clip(d["height"] * 40 / 255, 0, 1), 0)
+        still = np.zeros(len(xyz), bool)
+        still[keep] = (spots | wool)[ids[owner[keep]]]
+        sway = np.where((d["leaf"] >= 0) & ~still, np.clip(d["height"] * 40 / 255, 0, 1), 0)
         light = np.column_stack((code(glow), np.floor(ranks * 255.99).astype(np.uint8)))
         # Only small leaves may grow with distance. A shrub's whole heart would show as a blot.
         extent = np.zeros(len(ids))
         np.maximum.at(extent, owner[keep], np.linalg.norm(reach[keep], axis=1))
         grows = np.zeros(len(xyz))
-        grows[keep] = np.clip((0.45 - extent[owner[keep]]) / 0.25, 0, 1)
+        grows[keep] = np.clip((0.45 - extent[owner[keep]]) / 0.25, 0, 1) * ~still[keep]
         arm = np.round(np.column_stack((reach / REACH, grows)) * 127).astype(np.int8)
         part = np.searchsorted(PARTS, rank, side="right") - 1
         rows = [faces[part[mine] == k] for k in range(4)]
@@ -360,7 +425,19 @@ def tile(name, looks, rng):
     px = np.stack([np.bincount(group[group >= 0], seen[group >= 0, b], pieces) for b in range(4)], 1)
     faces = np.bincount(group[group >= 0], minlength=pieces)
     show = np.maximum(px[:, 0] / 6, np.maximum(px[:, 1], px[:, 2] * 4))
-    chosen = show * 6 / SPECK > np.maximum(1, faces / 6)
+    look = np.zeros(pieces, int)
+    look[group[group >= 0]] = d["slots"][group >= 0]
+    spots = np.isin(look, [looks.index("Forest | Flesh")]) & (faces == 90)
+    wool = look == looks.index("Forest | Wool")
+    # Single hairs are thin. Together they make the soft edge of a cap.
+    chosen = np.where(wool, px[:, 0] > 3, show * 6 / SPECK > np.maximum(1, faces / 6))
+    # A broad leaf that never comes near keeps its outline in half the triangles.
+    small = (faces == 8) & (look == looks.index("Forest | Leaves")) & (px[:, 0] < 60) & (px[:, 1] < 260)
+    spare = np.zeros(len(tris), bool)
+    thin = np.flatnonzero((group >= 0) & small[np.maximum(group, 0)])
+    thin = thin[np.argsort(group[thin], kind="stable")].reshape(-1, 8)
+    tris[thin[:, :4]] = tris[thin].min(axis=(1, 2))[:, None, None] + np.array(HALF)
+    spare[thin[:, 4:]] = True
     # A big plain leaf is worth more than a small one with many faces.
     weight = np.maximum(px[:, 1] + 4 * px[:, 2], 0.02 * px[:, 0]) / np.sqrt(faces + 1)
     count["leaves"] = leaves("Leaves", chosen, weight)
@@ -368,17 +445,16 @@ def tile(name, looks, rng):
     near = grown(tris, big & (seen[:, :3].max(axis=1) > 0), 1, xyz) & big
     middle = grown(tris, big & (seen[:, 1:3].max(axis=1) > 0), 1, xyz) & big
     away = grown(tris, big & (seen[:, 2] > 1), 1, xyz) & big
-    for label, pick, budget in (("Solid 0", near, 44000), ("Solid 1", middle, 11000), ("Solid 2", away, 2600)):
+    for label, pick, budget, sink in (("Solid 0", near, 44000, 0), ("Solid 1", middle, 14000, 0.015), ("Solid 2", away, 2600, 0.03)):
         share = min(1, budget / max(1, pick.sum()))
         count[f"seen {label}"] = int(pick.sum())
-        count[label] = solid(label, reduced(d, glow, pick, share, looks))
+        count[label] = solid(label, reduced(d, glow, pick, share, looks, sink))
     if name in BEHIND:
         extra = (px[:, 3] > SPECK * 1.5) & ~chosen
         if extra.any():
             count["back leaves"] = leaves("Back leaves", extra, px[:, 3])
         back = grown(tris, big & (seen[:, 3] > 3), 1, xyz) & big & ~near
         count["back solid"] = solid("Back solid", reduced(d, glow, back, 0.5, looks))
-    points, tones, levels = bank(d, glow, name, d["slots"] == looks.index("Moss banks"))
     u = unity(points, s0)
     light = np.column_stack((code(tones), np.zeros(len(u), np.uint8)))
     vertex = [("place", ("<u2", 4), pack.place(u, np.zeros(len(u)))), ("light", ("u1", 4), light), ("chart", ("<u2", 2), np.zeros((len(u), 2)))]
@@ -488,6 +564,8 @@ def hazard(name, rng):
 def pack():
     looks = json.loads((WORK / "looks.json").read_text())
     rng = np.random.default_rng(6)
+    if ONLY:
+        return tile(ONLY, looks, rng)
     for name in NAMED:
         tile(name, looks, rng)
     for name in ("Trunk", "Log", "Branch"):
@@ -605,8 +683,8 @@ def paint():
     png(folder / "Lean.png", np.round(code_[0])[:, ::-1])
     grain = np.dstack((np.round(soil * 255), np.round(code_[1]), np.zeros_like(soil)))
     png(folder / "Soil.png", grain[:, ::-1])
-    for name, image in (("Moss", PILE), ("Felt", FELT)):
-        png(folder / f"{name}.png", np.round(pixels(image)[..., 0] * 255))
+    png(folder / "Moss.png", np.round(sprig_picture() * 255))
+    png(folder / "Felt.png", np.round(pixels(FELT)[..., 0] * 255))
     bark = pixels(BARK)[..., 0]
     n = bark.shape[0]
     ridge = bark - np.roll(bark, (-round(0.003 * n), -round(0.004 * n)), (0, 1))
@@ -634,8 +712,12 @@ def paint():
 
 
 def main():
+    global ONLY
     steps = {"see": see, "pack": pack, "paint": paint}
-    for name in sys.argv[sys.argv.index("--") + 1 :]:
+    names = sys.argv[sys.argv.index("--") + 1 :]
+    # `pack "Cathedral 1"` does one tile, after `bake` did the same.
+    ONLY = names.pop() if names[-1] in NAMED else None
+    for name in names:
         steps[name]()
 
 

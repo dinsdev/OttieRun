@@ -48,9 +48,11 @@ Shader "Ottie Run/Grove Solid"
             {
                 float3 color = f.color.rgb;
             #if defined(_BARK)
-                // Fine and faint, since a strong pattern here looks like scales.
-                float pile = lerp(0.47, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 6.3).r, 0.22);
-                color *= 2 * lerp(SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r, pile, f.color.w);
+                // Painted sprigs as large as the real ones. The moss ends leaf by leaf on the bark.
+                float pile = SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart).r, cover = f.color.w;
+                cover = saturate(cover + (pile - 0.48) * 5 * cover * (1 - cover));
+                // They stay a little darker and softer than the real ones, which lie on top.
+                color *= 2 * lerp(SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r, 0.10 + 0.52 * pile, cover);
             #elif defined(_FELT)
                 color *= 2 * SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r;
             #endif

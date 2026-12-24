@@ -106,6 +106,8 @@ LEAVES = {
 # Share of small blades to keep, near and far. The rest grow to fill the gaps.
 SHARE = {"Forest | Moss pile": (0.55, 0.25), "Forest | Wool": (0.22, 0.1)}
 SHARE[FRINGE] = (0.7, 0.3)
+# First ring of a cap that belongs to its rolled edge, of 48.
+RIM = 37
 # Triangles left for the trunks, caps and stems of one plant.
 SOLID = {
     "Broadleaf": 3200,
@@ -199,8 +201,24 @@ def inverted(xyz, tris, part, count):
     return (votes < 0)[part]
 
 
-def light(source, budget, far, seed):
-    """One film mesh as points, normals, dye, chart, triangles, slots and small."""
+def at_rim(xyz, roots, first, size):
+    """Fibres on the rolled edge of a cap. Paint shows the rest of the wool."""
+    rings, sides = 48, 240
+    (cap,) = np.flatnonzero(size == rings * sides)
+    tree = KDTree(rings * sides)
+    for i, p in enumerate(xyz[first[cap] : first[cap] + rings * sides]):
+        tree.insert(p, i)
+    tree.balance()
+    near = np.array([tree.find(p)[1] for p in xyz[roots]])
+    return near // sides >= RIM
+
+
+def light(source, budget, far, seed, whole=False):
+    """One film mesh as points, normals, dye, chart, triangles, slots and small.
+
+    `whole` is for the game. Its sprigs keep the film's dark stalks, since they stand
+    close enough together to hide them.
+    """
     mesh = source.data
     names = [m.name for m in mesh.materials]
     rng = np.random.default_rng(seed)
@@ -235,23 +253,31 @@ def light(source, budget, far, seed):
             done[pick] = True
             keep, tris = versions[far]
             full = shape == (6, 2) and not far and name == "Forest | Moss pile"
-            full = full and mesh.name.startswith(SPRIGS)
+            full = full and mesh.name.startswith(SPRIGS) and not whole
             if full:
                 keep, tris = SPRIG
+            if whole and name == "Forest | Wool" and len(pick):
+                pick = pick[at_rim(xyz, first[pick], first, size)]
             if name in SHARE and len(pick) > 40:
                 share = 0.45 if full else SHARE[name][min(far, 1)]
                 pick = rng.permutation(pick)[: int(len(pick) * share)]
-                grow = min(share**-0.5, 1.6)
+                grow = min(max(share, 0.01) ** -0.5, 1.6)
             else:
                 grow = 1
-            if not len(pick):
+            if not len(pick) or not keep:
                 continue
             ids = first[pick][:, None] + np.array(keep)
             points = xyz[ids]
             foot = xyz[first[pick]][:, None]
             points = foot + (points - foot) * grow
             paint = dye[ids]
-            if shape in ((6, 2), (7, 3)):
+            if whole and shape in ((6, 2), (7, 3)):
+                # One half of each leaf turns to the light, so neighbors stay apart.
+                paint[:, 1, :3] *= 0.90
+                paint[:, 2, :3] *= 1.07
+                # Four corners cover less than the film's six or seven, so the leaf is a little broader.
+                points[:, 1:3] += 0.25 * (points[:, 1:3] - points[:, 1:3].mean(axis=1, keepdims=True))
+            elif shape in ((6, 2), (7, 3)):
                 # The dark root of a sprig would show as a black fleck.
                 paint[:, :2] = 0.45 * paint[:, :2] + 0.55 * paint[:, 2:4]
                 if name == "Forest | Moss pile":
