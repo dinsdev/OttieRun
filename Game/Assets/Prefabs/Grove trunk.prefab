@@ -145,6 +145,7 @@ MonoBehaviour:
   - {fileID: -1147478350951835831, guid: a4abc527337144d0797a989a70fb0997, type: 3}
   - {fileID: 6761379908928274270, guid: a4abc527337144d0797a989a70fb0997, type: 3}
   - {fileID: -5854968912299043035, guid: a4abc527337144d0797a989a70fb0997, type: 3}
+  dust: {fileID: 0}
 --- !u!1 &9184154787425940658
 GameObject:
   m_ObjectHideFlags: 0

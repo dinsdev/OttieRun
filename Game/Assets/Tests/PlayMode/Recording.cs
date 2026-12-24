@@ -450,13 +450,53 @@ namespace OttieRun.Tests
                 { ("Glade", 0), ("Approach", 16), ("First-arch", 28), ("Cathedral", 40), ("Daylight", 58) })
             {
                 game.Hazards.Begin(game.Settings, route);
-                game.Hazards.Show(distance, 0, 0, 0, 1);
+                game.Hazards.Show(distance / 8, distance, 0, 0, 0, 1);
                 game.Scenery.Show(distance, game.Chase.transform.position.z, false);
                 game.Chase.Lens.Render();
                 RenderTexture.active = target;
                 picture.ReadPixels(new Rect(0, 0, 1080, 1920), 0, 0);
                 RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(folder, $"{name}.png"), picture.EncodeToPNG());
+            }
+        }
+
+        /// <summary>One boulder in sunny and shady tiles, near and far, at four turns each.</summary>
+        [UnityTest]
+        public IEnumerator Save_the_boulder()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            game.Retry();
+            game.enabled = false;
+            game.Ottie.gameObject.SetActive(false);
+            const int size = 720;
+            var target = new RenderTexture(size, size * 16 / 9, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            game.Chase.Lens.targetTexture = target;
+            game.Chase.Lens.enabled = false;
+            game.Chase.Lens.Render();
+            var picture = new Texture2D(size, size * 16 / 9, TextureFormat.RGB24, false);
+            foreach (var tile in new[] { Scenery.Glade1, Scenery.Clearing, Scenery.Cathedral1, Scenery.Approach })
+            {
+                var plan = new SceneryPlan(1);
+                var index = 6;
+                while (plan[index] != tile) index++;
+                var at = index * 16 + 7.0;
+                var course = new Course(100000, new Row(at, Hazard.None, Hazard.Boulder, Hazard.None));
+                game.Scenery.Begin(plan);
+                foreach (var ahead in new[] { 3, 12 })
+                for (var turn = 0; turn < 4; turn++)
+                {
+                    var rolled = turn * Math.PI * game.Settings.Move.Boulder.Height / 4;
+                    var distance = at - rolled - ahead;
+                    game.Hazards.Begin(game.Settings, course);
+                    game.Hazards.Show(course.Pace.Seconds(at) + rolled / course.Roll, distance, 0, 0, 0, 1);
+                    game.Scenery.Show(distance, game.Chase.transform.position.z, false);
+                    game.Chase.Lens.Render();
+                    Read(target, picture);
+                    File.WriteAllBytes(Path.Combine(folder, $"{tile}-{ahead}-{turn}.png"), picture.EncodeToPNG());
+                }
             }
         }
     }

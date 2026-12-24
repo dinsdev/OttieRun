@@ -8,7 +8,7 @@ namespace OttieRun
     /// Looks for a safe way through a course with the real movement and collisions. It plays
     /// every sensible answer to a row, then carries each lane and unfinished move into the next
     /// row, including the lanes a stumbling Ottie ends up in. A course passes only if every one
-    /// of those has a safe answer.
+    /// of those has a safe answer, and if no boulder rolls into anything.
     /// </summary>
     public sealed class Reach
     {
@@ -17,7 +17,8 @@ namespace OttieRun
         /// <summary>Seconds kept for a person to react once a row can be read.</summary>
         public const double Reaction = 0.5;
         // Meters a passed center trunk, or a branch, has to be behind him before the camera sees past it.
-        const double TrunkBehind = 4, BranchBehind = 2;
+        // A boulder in the middle is lower and hides nothing once it has reached him.
+        const double TrunkBehind = 4, BranchBehind = 2, BoulderBehind = 0;
 
         // Ticks between the two swipes of a two-lane dodge, and between the timings tried.
         const int BetweenSwipes = 12, Try = 6;
@@ -55,10 +56,14 @@ namespace OttieRun
             return path;
         }
 
-        /// <summary>Meters he has to be past a row before the next one is in clear view.</summary>
-        public static double Hides(Row row) => row.Center == Hazard.Trunk ? TrunkBehind
+        /// <summary>
+        /// Meters he has to be past a row before the next one is in clear view, or null for a row that
+        /// hides nothing.
+        /// </summary>
+        public static double? Hides(Row row) => row.Center == Hazard.Trunk ? TrunkBehind
             : row.Left == Hazard.Branch || row.Center == Hazard.Branch || row.Right == Hazard.Branch ? BranchBehind
-            : 0;
+            : row.Center == Hazard.Boulder ? BoulderBehind
+            : (double?)null;
 
         /// <summary>The tick on which he has run this far.</summary>
         int At(double meters) => Ticks(course.Pace.Seconds(meters));
@@ -68,7 +73,12 @@ namespace OttieRun
         {
             var contact = At(course[row].Distance);
             var readable = course.Pace.Seconds(course[row].Distance) - Sight;
-            if (row > 0 && Hides(course[row - 1]) is var hides && hides > 0)
+            if (course.RollsInto(row, set) is string touch)
+            {
+                Fail(paths[0], touch);
+                return paths;
+            }
+            if (row > 0 && Hides(course[row - 1]) is double hides)
             {
                 var clear = course.Pace.Seconds(course[row - 1].Distance + hides);
                 if (clear > readable + 1e-6)
@@ -136,7 +146,7 @@ namespace OttieRun
             return path;
         }
 
-        double Deepest() => Math.Max(set.Trunk.SolidDepth, Math.Max(set.Log.SolidDepth, set.Branch.SolidDepth));
+        double Deepest() => Math.Max(Math.Max(set.Trunk.SolidDepth, set.Boulder.SolidDepth), Math.Max(set.Log.SolidDepth, set.Branch.SolidDepth));
 
         static void Press(Path path, int tick, Swipe swipe)
         {

@@ -19,11 +19,15 @@ namespace OttieRun
         const float Stride = 8;                         // Meters a second that her run was made for
         // She stays low and a little inside his line, so his feet and the next row stay clear.
         const float Inside = 0.88f, LiftShare = 0.08f;
+        // Seconds before a boulder is level with her that she starts to step out of its lane, and after it that she
+        // comes back. Then how far she keeps from the middle of that lane, and how quickly she gets there.
+        const float StepAside = 0.4f, StepBack = 0.17f, Berth = 1.25f, Quick = 0.08f;
 
         Clip idle, run, crouch, bound, tag;
         ActorPose pose, from;
         float z = Far, step, waited, left = -1;
         float x, yaw, roll, lift;   // As last drawn
+        float aside, sideways;      // Meters she has stepped out of a boulder's way, and how fast
         float near;                 // 0 far behind and 1 on his heels
         double covers;              // Meters a second over the ground
         System.Func<double, double> ground;
@@ -50,6 +54,7 @@ namespace OttieRun
             z = waiting ? Waiting : Far;
             left = waiting ? 0 : -1;
             (step, waited, tagging, near) = (0, 0, false, 0);
+            (aside, sideways) = (0, 0);
             body.Coat = ActorBody.Coats;
             body.Cut();
             gameObject.SetActive(waiting);
@@ -93,6 +98,8 @@ namespace OttieRun
             var (at, lift) = Past(game.Sim, ahead, 0);
             // She turns into a lane change over a tenth of a second instead of snapping.
             var side = (Past(game.Sim, ahead, -6).x - Past(game.Sim, ahead, 6).x) / 0.1f;
+            if (seconds > 0) aside = Mathf.SmoothDamp(aside, Clear(game.Sim, ahead, at) - at, ref sideways, Quick, Mathf.Infinity, seconds);
+            (at, side) = (at + aside, side + sideways);
             Place(at, lift, z, Mathf.Clamp(side * 2.2f, -22, 22), -side * 0.7f, seconds, his);
         }
 
@@ -134,6 +141,36 @@ namespace OttieRun
             var part = ticks - whole;
             return (Mathf.Lerp((float)nearX, (float)farX, part) * Inside,
                 Mathf.Lerp((float)nearLift, (float)farLift, part) * LiftShare);
+        }
+
+        /// <summary>
+        /// Where she runs so that no boulder rolls through her. Ottie may leave its lane at the last moment,
+        /// and a moment later the boulder is where she is. She goes to his side of it. Only her picture
+        /// moves. The chase does not know.
+        /// </summary>
+        float Clear(RunSim sim, double ahead, float at)
+        {
+            var (course, clock, distance) = (sim.Course, sim.Clock(ahead), sim.Distance(ahead));
+            // The first row that may still have a boulder in front of her. One that has passed him is close by.
+            var row = sim.NextRow;
+            while (row > 0 && course[row - 1].Distance > distance - 8) row--;
+            for (; course[row].Distance < distance + 8; row++)
+                for (var lane = -1; lane <= 1; lane++)
+                {
+                    if (course[row][lane] != Hazard.Boulder) continue;
+                    var away = (float)(course.Place(course[row], lane, clock) - distance) - z;
+                    var until = away / (float)(sim.Speed(ahead) + course.Roll);
+                    if (until is > StepAside or < -StepBack) continue;
+                    var middle = lane * (float)sim.LaneWidth;
+                    if (Mathf.Abs(at - middle) >= Berth) continue;
+                    // Before they meet his next lane says which side. After that it is where he was when they did.
+                    var since = clock - course.Pace.Seconds(course[row].Distance);
+                    if (since < 0 && sim.TargetLane == lane) continue;
+                    var his = since < 0 ? (float)sim.TargetX : (float)sim.Past((int)(since * RunSim.Rate)).x;
+                    var side = Mathf.Abs(his - middle) > 0.05f ? Mathf.Sign(his - middle) : Side(middle);
+                    return middle + side * Berth;
+                }
+            return at;
         }
 
         /// <summary>

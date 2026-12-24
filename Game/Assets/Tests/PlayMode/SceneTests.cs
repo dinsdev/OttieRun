@@ -149,7 +149,8 @@ namespace OttieRun.Tests
             TestContext.WriteLine($"{frames} frames, {behind} with something in the way, {hidden} before it had faded, at most {longest} in a row, {most} hazards made");
             Assert.That(longest, Is.LessThanOrEqualTo(4));
             Assert.That(most, Is.EqualTo(made), "None are made during the run");
-            Assert.That(made, Is.EqualTo(HazardField.Enough(Hazard.Trunk) + HazardField.Enough(Hazard.Log) + HazardField.Enough(Hazard.Branch)));
+            var kinds = new[] { Hazard.Trunk, Hazard.Log, Hazard.Branch, Hazard.Boulder };
+            Assert.That(made, Is.EqualTo(kinds.Sum(HazardField.Enough)));
         }
 
         static Rect Seen01(Camera lens, Bounds b)

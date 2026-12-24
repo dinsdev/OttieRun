@@ -17,12 +17,19 @@ namespace OttieRun
         public double TopAt = 1000;
         /// <summary>Seconds from one row to the next, in the middle of the mix, at the start and at the hardest.</summary>
         public double RowTime = 2, LeastRowTime = 1.3;
+        /// <summary>Meters a second that boulders roll toward him.</summary>
+        public double BoulderSpeed = 4;
+        /// <summary>
+        /// The first pattern to start after this many meters is one boulder on its own, and others may
+        /// follow. He gets this many clear seconds to watch it come.
+        /// </summary>
+        public double FirstBoulder = 150, FirstBoulderTime = 3;
         /// <summary>
         /// The phase whose patterns and spacing it uses. Raise it with any change that would give a
         /// seed another trail, and keep the old way for lower numbers. Then saved runs stay the same.
         /// It belongs to the code, so the settings do not hold it.
         /// </summary>
-        [NonSerialized] public int Rules = 9;
+        [NonSerialized] public int Rules = 10;
 
         /// <summary>
         /// The first build. It never gets harder. Runs saved back then name only a seed and still
@@ -38,7 +45,11 @@ namespace OttieRun
         public double Climbed(double meters) => meters < TopAt ? meters / TopAt : 1;
 
         /// <summary>Whether the trail may use a pattern this far in.</summary>
-        public bool Allows(Pattern pattern, double meters) => pattern.Since <= Rules && pattern.Fits(Climbed(meters));
+        public bool Allows(Pattern pattern, double meters) => pattern.Since <= Rules && pattern.Fits(Climbed(meters))
+            && (!pattern.Rolls || meters >= FirstBoulder);
+
+        /// <summary>Whether a trail this far in is ready for its first boulder.</summary>
+        public bool Teaches(double meters) => Pattern.First.Since <= Rules && meters >= FirstBoulder;
 
         /// <summary>Seconds between rows here, before the mix and any extra room.</summary>
         public double RowTimeAt(double meters) => RowTime + (LeastRowTime - RowTime) * Climbed(meters);
@@ -55,7 +66,7 @@ namespace OttieRun
         {
             var usual = RowTimeAt(row.Distance);
             var hides = Reach.Hides(row);
-            var least = hides == 0 ? 0 : Reach.Sight + pace.Seconds(row.Distance + hides) - pace.Seconds(row.Distance);
+            var least = hides is double past ? Reach.Sight + pace.Seconds(row.Distance + past) - pace.Seconds(row.Distance) : 0;
             var times = Mix.Select(m => m * usual).Where(t => t >= least).ToArray();
             return times.Length > 1 ? times : new[] { least, least + Extra };
         }

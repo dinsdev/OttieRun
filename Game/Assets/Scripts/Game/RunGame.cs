@@ -301,7 +301,7 @@ namespace OttieRun
             // The score has stopped. He still needs room to brake, so the trail slides on under him.
             var distance = Session.Sim.Distance() + ottie.Moves.Braking(clock);
             trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
-            hazards.ShowTag(distance, seconds);
+            hazards.ShowTag(Session.Sim.Clock(), distance, clock, seconds);
             if (resultShown || clock < ResultAfter) return;
             resultShown = true;
             screen.ShowCaught(Session.Meters, Best.Meters, counts && Session.Meters > bestBefore);
@@ -319,7 +319,7 @@ namespace OttieRun
             chase.Follow(x, seconds);
             trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
             sign.Place(distance);
-            hazards.Show(distance, x, (float)sim.TargetX, chase.X, seconds);
+            hazards.Show(sim.Clock(ahead), distance, x, (float)sim.TargetX, chase.X, seconds);
         }
 
         // A call, a notification or the app switcher. Only a tap starts the run again.

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -19,7 +20,7 @@ namespace OttieRun
         }
 
         public override string ToString() =>
-            System.FormattableString.Invariant($"section,{Index},{Start},{FirstRow},{Pattern}");
+            FormattableString.Invariant($"section,{Index},{Start},{FirstRow},{Pattern}");
     }
 
     /// <summary>
@@ -39,6 +40,12 @@ namespace OttieRun
         readonly List<Section> sections = new List<Section>();
         public readonly uint Seed;
 
+        /// <summary>Meters from the middle of a boulder to the middle of the deepest thing it may not touch, a trunk.</summary>
+        public const double Apart = 1.65;
+        // Where the last boulder in each lane came into view.
+        readonly double[] rolls = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
+        bool taught;
+
         // A copy, so numbers changed during a run wait for the next one.
         public readonly Challenge Challenge;
 
@@ -49,6 +56,7 @@ namespace OttieRun
             Seed = seed;
             Challenge = challenge.Copy();
             Pace = Challenge.Pace();
+            Roll = Challenge.BoulderSpeed;
             dice = new Dice(seed);
         }
 
@@ -64,13 +72,20 @@ namespace OttieRun
             }
         }
 
-        void Extend()
+        Pattern Pick(double here)
         {
-            var here = rows.Count == 0 ? 0 : rows[rows.Count - 1].Distance;
             var choices = Pattern.All.Where(p => Challenge.Allows(p, here) && (sections.Count == 0
                 || Pattern.MayFollow(sections[sections.Count - 1].Pattern, p)
                 && !sections.Skip(sections.Count - Rest).Any(s => s.Pattern.Name == p.Name))).ToArray();
-            var pattern = choices[dice.Roll(choices.Length)];
+            return choices[dice.Roll(choices.Length)];
+        }
+
+        void Extend()
+        {
+            var here = rows.Count == 0 ? 0 : rows[rows.Count - 1].Distance;
+            var first = !taught && Challenge.Teaches(here);
+            taught |= first;
+            var pattern = first ? Pattern.First : Pick(here);
             for (var i = 0; i < pattern.Count; i++)
             {
                 var row = pattern[i];
@@ -79,8 +94,14 @@ namespace OttieRun
                 {
                     var before = rows[rows.Count - 1];
                     var times = Challenge.TimesAfter(before, Pace);
-                    row.Distance = Challenge.Next(before, times[dice.Roll(times.Count)], Pace);
+                    row.Distance = Challenge.Next(before, first && i == 0 ? Challenge.FirstBoulderTime : times[dice.Roll(times.Count)], Pace);
                 }
+                // The patterns leave a boulder enough room at most speeds. Where they do not, the row waits.
+                for (var lane = -1; lane <= 1; lane++)
+                    if (row[lane] != Hazard.None && row[lane] != Hazard.Boulder && row.Distance < rolls[lane + 1] + Apart)
+                        row.Distance = Math.Ceiling((rolls[lane + 1] + Apart) * 20) / 20;
+                for (var lane = -1; lane <= 1; lane++)
+                    if (row[lane] == Hazard.Boulder) rolls[lane + 1] = Rolls(row.Distance).far;
                 if (i == 0) sections.Add(new Section(sections.Count, rows.Count, row.Distance, pattern));
                 rows.Add(row);
             }

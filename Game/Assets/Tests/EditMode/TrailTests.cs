@@ -10,7 +10,8 @@ namespace OttieRun.Tests
 {
     public class TrailTests
     {
-        const Hazard None = Hazard.None, Trunk = Hazard.Trunk, Log = Hazard.Log, Branch = Hazard.Branch;
+        const Hazard None = Hazard.None, Trunk = Hazard.Trunk, Log = Hazard.Log, Branch = Hazard.Branch,
+            Boulder = Hazard.Boulder;
         static readonly MoveSettings Set = new MoveSettings();
 
         /// <summary>The trail from before Phase 9 and the one that gets harder.</summary>
@@ -26,7 +27,14 @@ namespace OttieRun.Tests
             var placed = rows.ToArray();
             placed[0].Distance = from + Trail.ClearStart;
             for (var i = 1; i < placed.Length; i++)
+            {
                 placed[i].Distance = Challenge.Next(placed[i - 1], pick(i - 1, challenge.TimesAfter(placed[i - 1], pace)), pace);
+                // A row waits where a boulder still needs one of its lanes, as on a trail.
+                var before = new Course(100000, placed.Take(i).ToArray()) { Pace = pace };
+                foreach (var boulder in Enumerable.Range(0, i).SelectMany(before.Boulders).ToArray())
+                    if (placed[i][boulder.Lane] != None && placed[i][boulder.Lane] != Boulder)
+                        placed[i].Distance = Math.Max(placed[i].Distance, Math.Ceiling((boulder.Far + Trail.Apart) * 20) / 20);
+            }
             // Leave out the empty way there. The pace starts at the speed he would have here by then.
             for (var i = 0; i < placed.Length; i++) placed[i].Distance -= from;
             return new Course(100000, placed)
@@ -37,7 +45,15 @@ namespace OttieRun.Tests
 
         // From the slowest to the fastest, with a stop wherever the patterns change and one far beyond.
         // The last of an early pattern can meet the first of a late one, so there is a stop just before that.
-        static readonly double[] Stretches = { 0, 100, 200, 350, 480, 500, 650, 780, 800, 900, 1000, 3000 };
+        static readonly double[] Stretches = { 0, 100, 130, 160, 200, 350, 480, 500, 650, 780, 800, 900, 1000, 3000 };
+
+        /// <summary>The patterns that are picked, and the first boulder, which comes by itself.</summary>
+        static readonly Pattern[] Every = Pattern.All.Append(Pattern.First).ToArray();
+
+        /// <summary>Whether a trail may start a pattern when its last row was this far in.</summary>
+        static bool May(Challenge challenge, Pattern pattern, double here) => pattern == Pattern.First
+            ? challenge.Teaches(here) && here < challenge.FirstBoulder + 60
+            : challenge.Allows(pattern, here);
 
         static Row[] Rows(Pattern p) => Enumerable.Range(0, p.Count).Select(i => p[i]).ToArray();
 
@@ -58,12 +74,12 @@ namespace OttieRun.Tests
         {
             var challenge = Pick(kind);
             var least = 9.0;
-            int joins = 0, courses = 0, states = 0;
+            int joins = 0, old = 0, courses = 0, states = 0;
             var problems = new List<string>();
             var tried = new HashSet<string>();
-            Parallel.ForEach(Pattern.All, before =>
+            Parallel.ForEach(Every, before =>
             {
-                foreach (var next in Pattern.All.Where(p => Pattern.MayFollow(before, p)))
+                foreach (var next in Every.Where(p => Pattern.MayFollow(before, p)))
                 {
                     var met = false;
                     var rows = Rows(before).Concat(Rows(next)).ToArray();
@@ -71,13 +87,14 @@ namespace OttieRun.Tests
                     {
                         // The first was chosen up to a gap earlier, and the next one on its last row.
                         var last = Join(challenge, from, rows, (_, times) => times.Min())[before.Count - 1];
-                        if (!challenge.Allows(before, from) && !challenge.Allows(before, from + Trail.ClearStart)
-                            || !challenge.Allows(next, from + last.Distance)) continue;
+                        if (!May(challenge, before, from) && !May(challenge, before, from + Trail.ClearStart)
+                            || !May(challenge, next, from + last.Distance)) continue;
                         met = true;
                         // Every time the trail may leave at the join, with the shortest inside each pattern.
                         for (var i = 0; i < challenge.TimesAfter(last, challenge.Pace()).Count; i++)
                         {
-                            var course = Join(challenge, from, rows, (row, times) => row == before.Count - 1 ? times[i] : times.Min());
+                            var course = Join(challenge, from, rows, (row, times) => row != before.Count - 1 ? times.Min()
+                                : next == Pattern.First ? challenge.FirstBoulderTime : times[i]);
                             var reach = new Reach(Set, course, rows.Length, -1, 0, 1);
                             lock (problems)
                             {
@@ -91,12 +108,14 @@ namespace OttieRun.Tests
                     }
                     if (!met) continue;
                     Interlocked.Increment(ref joins);
+                    if (before.Since < 10 && next.Since < 10) Interlocked.Increment(ref old);
                     lock (tried) tried.Add($"{before} then {next}");
                 }
             });
             Assert.That(problems, Is.Empty);
-            TestContext.WriteLine($"{Pattern.All.Count} patterns, {joins} joins, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
-            Assert.That(joins, Is.EqualTo(kind == "steady" ? 508 : 1530));
+            TestContext.WriteLine($"{Every.Length} patterns, {joins} joins, {old} of them from before the boulders, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
+            Assert.That(old, Is.EqualTo(kind == "steady" ? 508 : 1530));
+            Assert.That(joins, kind == "steady" ? Is.EqualTo(508) : Is.GreaterThan(2500));
             // Nothing that real trails do may be missing from that.
             for (uint seed = 1; seed <= 3000; seed++)
             {
@@ -104,6 +123,8 @@ namespace OttieRun.Tests
                 for (var i = 0; trail[i].Distance < 1100; i++) { }
                 for (var i = 1; i < trail.Sections.Count; i++)
                     Assert.That(tried, Does.Contain($"{trail.Sections[i - 1].Pattern} then {trail.Sections[i].Pattern}"));
+                // A boulder's lane can run on past the next pattern, so whole trails are looked at too.
+                for (var i = 0; trail[i].Distance < 1100; i++) Assert.That(trail.RollsInto(i, Set), Is.Null, $"Seed {seed}");
             }
             if (kind == "steady") Assert.That(courses, Is.EqualTo(1440), "Nothing changed for old runs");
         }
@@ -111,13 +132,13 @@ namespace OttieRun.Tests
         [Test]
         public void Every_pattern_works_with_every_gap_inside_it()
         {
-            foreach (var pattern in Pattern.All)
+            foreach (var pattern in Every)
             {
                 var rows = Rows(pattern);
                 IEnumerable<int[]> all = new[] { new int[0] };
                 foreach (var _ in rows.Skip(1)) all = all.SelectMany(g => new[] { 0, 1, 2 }.Select(n => g.Append(n).ToArray())).ToArray();
                 foreach (var kind in new[] { "steady", "rising" })
-                    foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches.Where(s => Pick(kind).Allows(pattern, s)))
+                    foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches.Where(s => May(Pick(kind), pattern, s)))
                         foreach (var picks in all)
                             Assert.That(new Reach(Set, Join(Pick(kind), from, rows, (i, times) => times[Math.Min(picks[i], times.Count - 1)]),
                                 rows.Length, -1, 0, 1).Problem, Is.Null, $"{pattern}, {kind}, from {from} m");
@@ -261,16 +282,21 @@ namespace OttieRun.Tests
             Assert.That(late.Gap / 8, Is.EqualTo(2).Within(0.1), "A decision about every two seconds");
         }
 
-        /// <summary>The table in the review comes from here.</summary>
-        [Test]
-        public void Rows_come_sooner_and_leave_fewer_empty_lanes()
+        /// <summary>
+        /// The tables in the reviews come from here. A boulder's lane has to stay empty for a while. The limits
+        /// were set before there were boulders, so they leave out a lane that is empty only for that.
+        /// </summary>
+        [TestCase(9)]
+        [TestCase(10)]
+        public void Rows_come_sooner_and_leave_fewer_empty_lanes(int rules)
         {
             var ends = new[] { 200.0, 400, 600, 800, 1000, 2000, 4000 };
-            var stretches = ends.Select(_ => (times: new List<double>(), open: 0, one: 0)).ToArray();
-            var speeds = new Challenge();
+            var stretches = ends.Select(_ => (times: new List<double>(), open: 0, any: 0, one: 0, rolls: 0)).ToArray();
+            var speeds = new Challenge { Rules = rules };
             for (uint seed = 1; seed <= 300; seed++)
             {
-                var trail = new Trail(seed);
+                var trail = new Trail(seed, speeds);
+                var lately = new List<Rolling>();
                 Assert.That(trail[0].Distance, Is.EqualTo(Trail.ClearStart), "The start stays clear");
                 for (var i = 1; trail[i].Distance < ends[^1]; i++)
                 {
@@ -278,9 +304,13 @@ namespace OttieRun.Tests
                     ref var s = ref stretches[Array.FindIndex(ends, e => row.Distance < e)];
                     s.times.Add(trail.Pace.Seconds(row.Distance) - trail.Pace.Seconds(trail[i - 1].Distance));
                     var lanes = new[] { row.Left, row.Center, row.Right };
-                    if (lanes.Contains(None)) s.open++;
-                    if (lanes.Count(l => l == Trunk) == 2) s.one++;
-                    Assert.That(lanes.Count(l => l == Trunk), Is.LessThan(3));
+                    lately.AddRange(trail.Boulders(i));
+                    lately.RemoveAll(b => b.Far < row.Distance);
+                    if (lanes.Contains(None)) s.any++;
+                    if (Enumerable.Range(-1, 3).Any(lane => row[lane] == None && !lately.Any(b => b.Lane == lane))) s.open++;
+                    if (lanes.Count(l => l is Trunk or Boulder) == 2) s.one++;
+                    if (lanes.Contains(Boulder)) s.rolls++;
+                    Assert.That(lanes.Count(l => l is Trunk or Boulder), Is.LessThan(3));
                 }
                 for (var i = 1; i < trail.Sections.Count; i++)
                     Assert.That(trail.Sections.Skip(Math.Max(0, i - 3)).Take(Math.Min(3, i)).Select(s => s.Pattern.Name),
@@ -289,12 +319,13 @@ namespace OttieRun.Tests
             var from = 0.0;
             for (var i = 0; i < ends.Length; from = ends[i++])
             {
-                var (times, open, one) = stretches[i];
+                var (times, open, any, one, rolls) = stretches[i];
                 times.Sort();
                 var pace = speeds.Pace();
                 TestContext.WriteLine($"{from} to {ends[i]} m: {pace.Speed(pace.Seconds(from)):F1} to {pace.Speed(pace.Seconds(ends[i])):F1} m/s, "
-                    + $"rows {times.Average():F2} s apart, from {times[0]:F2} to {times[^1]:F2}, an empty lane in {100.0 * open / times.Count:F0}%, "
-                    + $"one way through in {100.0 * one / times.Count:F0}%");
+                    + $"rows {times.Average():F2} s apart, from {times[0]:F2} to {times[^1]:F2}, an empty lane in {100.0 * any / times.Count:F0}%, "
+                    + $"one that no boulder needs in {100.0 * open / times.Count:F0}%, "
+                    + $"one way through in {100.0 * one / times.Count:F0}%, a boulder in {100.0 * rolls / times.Count:F0}%");
             }
             for (var i = 1; i < 5; i++)
             {

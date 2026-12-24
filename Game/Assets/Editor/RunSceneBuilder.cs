@@ -35,8 +35,10 @@ namespace OttieRun
             // Opening a new scene unloads assets nothing uses yet, so it comes first.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             settings = AssetDatabase.LoadAssetAtPath<RunSettings>(Settings);
+            // Writes down the first values of numbers a new phase added, so they can be tuned.
+            EditorUtility.SetDirty(settings);
             Paints();
-            var (trunk, log, branch) = (Obstacle("Trunk"), Obstacle("Log"), Obstacle("Branch"));
+            var (trunk, log, branch, boulder) = (Obstacle("Trunk"), Obstacle("Log"), Obstacle("Branch"), Obstacle("Boulder"));
             var section = Section();
             var ottie = Actor<OttieView>("Ottie", "Ottie Eye", 2);
             // She is longer than he is tall, with her tail behind her.
@@ -66,7 +68,7 @@ namespace OttieRun
             Set(trail, ("pieces", tiles), ("map", AssetDatabase.LoadAssetAtPath<GroveMap>(Grove + "/Trail light.grove")),
                 ("front", Painting("Horizon front")), ("wide", Painting("Horizon wide")), ("section", section));
             var hazards = new GameObject("Hazards").AddComponent<HazardField>();
-            Set(hazards, ("trunk", trunk), ("log", log), ("branch", branch));
+            Set(hazards, ("trunk", trunk), ("log", log), ("branch", branch), ("boulder", boulder));
             var actor = (GameObject)PrefabUtility.InstantiatePrefab(ottie);
 
             var chaser = (GameObject)PrefabUtility.InstantiatePrefab(luna);
@@ -269,8 +271,12 @@ namespace OttieRun
         {
             var piece = Piece($"Hazards/{name}");
             var root = new GameObject($"Grove {name.ToLowerInvariant()}");
-            (string, string)[] paints = { ("_Paint", "Bark"), ("_Moss", "Moss") };
-            var solid = Surface("Grove hazard", "Grove Hazard", paints);
+            // A boulder turns, so it works out its own light. The others all share one surface.
+            var rolls = name == "Boulder";
+            var look = rolls ? "boulder" : "hazard";
+            var shader = rolls ? "Grove Boulder" : "Grove Hazard";
+            (string, string)[] paints = { ("_Paint", rolls ? "Felt" : "Bark"), ("_Moss", "Moss") };
+            var solid = Surface($"Grove {look}", shader, paints);
             var shape = Layer("Shape", root.transform, solid);
             shape.sharedMesh = piece.levels[0];
             shape.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.On;
@@ -282,8 +288,37 @@ namespace OttieRun
             under.transform.localScale = Vector3.one * piece.underSize;
             Set(root.AddComponent<HazardView>(), ("shape", shape), ("look", shape.GetComponent<Renderer>()),
                 ("under", under.GetComponent<Renderer>()), ("solid", solid),
-                ("faded", Surface("Grove hazard faded", "Grove Hazard Faded", paints)), ("levels", piece.levels));
+                ("faded", Surface($"Grove {look} faded", $"{shader} Faded", paints)), ("levels", piece.levels),
+                ("dust", rolls ? Dust(root.transform) : null));
             return SavePrefab(root).GetComponent<HazardView>();
+        }
+
+        /// <summary>One square for each puff. The shader makes them face the camera and moves them.</summary>
+        static Renderer Dust(Transform parent)
+        {
+            const int puffs = 14;
+            const string path = Grove + "/Dust.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null)
+            {
+                mesh = new Mesh { name = "Dust" };
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+            var corners = new Vector3[puffs * 4];
+            var faces = new int[puffs * 6];
+            for (var i = 0; i < puffs; i++)
+            {
+                for (var k = 0; k < 4; k++) corners[4 * i + k] = new Vector3(k % 2 * 2 - 1, k / 2 * 2 - 1, i);
+                for (var k = 0; k < 6; k++) faces[6 * i + k] = 4 * i + new[] { 0, 2, 1, 1, 2, 3 }[k];
+            }
+            mesh.Clear();
+            (mesh.vertices, mesh.triangles) = (corners, faces);
+            // The corners are not places, so it is told where the dust is.
+            mesh.bounds = new Bounds(new Vector3(0, 0.5f, 1.2f), new Vector3(3, 1.4f, 3.4f));
+            EditorUtility.SetDirty(mesh);
+            var dust = Layer("Dust", parent, Surface("Grove dust", "Grove Dust"));
+            dust.sharedMesh = mesh;
+            return dust.GetComponent<Renderer>();
         }
 
         /// <summary>A finished character. Its files come from Art/Tools and are never edited here.</summary>

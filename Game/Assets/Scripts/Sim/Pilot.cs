@@ -37,7 +37,7 @@ namespace OttieRun
                 var contact = Contact(row);
                 var wrong = mistakes.Contains(row);
                 var lanes = new[] { -1, 0, 1 }.Where(l =>
-                    wrong ? hazards[l] != Hazard.None : hazards[l] != Hazard.Trunk).ToArray();
+                    wrong ? hazards[l] != Hazard.None : hazards[l] != Hazard.Trunk && hazards[l] != Hazard.Boulder).ToArray();
                 var to = lanes[dice.Roll(lanes.Length)];
                 for (var at = contact - DodgeAt; lane != to; at += BetweenSwipes)
                 {

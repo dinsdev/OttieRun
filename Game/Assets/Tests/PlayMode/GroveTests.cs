@@ -15,7 +15,7 @@ namespace OttieRun.Tests
     {
         // The shapes of screen the game can meet, from an iPhone SE to an iPhone 17 Pro.
         static readonly (string name, int wide, int tall)[] Screens = { ("9:16", 360, 640), ("iPhone 17 Pro", 302, 656) };
-        static readonly Hazard[] Kinds = { Hazard.Trunk, Hazard.Log, Hazard.Branch };
+        static readonly Hazard[] Kinds = { Hazard.Trunk, Hazard.Log, Hazard.Branch, Hazard.Boulder };
         RunGame game;
 
         IEnumerator Open()
@@ -36,8 +36,9 @@ namespace OttieRun.Tests
         }
 
         /// <summary>One row with one obstacle, far enough along to be placed in any tile.</summary>
-        static Course One(double at, Hazard kind, int lane) => new Course(1000, new Row(at,
-            lane < 0 ? kind : Hazard.None, lane == 0 ? kind : Hazard.None, lane > 0 ? kind : Hazard.None));
+        static Course One(double at, Hazard kind, int lane, Pace pace = null) => new Course(100000, new Row(at,
+            lane < 0 ? kind : Hazard.None, lane == 0 ? kind : Hazard.None, lane > 0 ? kind : Hazard.None))
+        { Pace = pace ?? Pace.Steady };
 
         [UnityTest]
         public IEnumerator Every_pair_of_tiles_was_lit_side_by_side()
@@ -101,7 +102,7 @@ namespace OttieRun.Tests
             foreach (var kind in Kinds)
             {
                 game.Hazards.Begin(game.Settings, One(4, kind, 0));
-                game.Hazards.Show(0, 0, 0, 0, 1);
+                game.Hazards.Show(0.5, 0, 0, 0, 0, 1);
                 var size = game.Settings.Move.Size(kind);
                 foreach (var away in new[] { 5f, 50f, 90f })
                 {
@@ -187,11 +188,11 @@ namespace OttieRun.Tests
                 {
                     if (before[from] == Hazard.Trunk && !all) continue;
                     game.Chase.Follow(from * 2, 10);
-                    var front = See(new Course(100000, before));
+                    var front = See(new Course(100000, before) { Pace = pace });
                     for (var lane = -1; lane <= 1; lane++)
                     {
                         if (next[lane] == Hazard.None) continue;
-                        var alone = See(One(next.Distance, next[lane], lane));
+                        var alone = See(One(next.Distance, next[lane], lane, pace));
                         int body = 0, clear = 0;
                         for (var i = 0; i < alone.Length; i++)
                         {
@@ -205,7 +206,7 @@ namespace OttieRun.Tests
                     Color32[] See(Course course)
                     {
                         game.Hazards.Begin(game.Settings, course);
-                        game.Hazards.Show(here, from * 2, from * 2, game.Chase.X, 1);
+                        game.Hazards.Show(pace.Seconds(here), here, from * 2, from * 2, game.Chase.X, 1);
                         return eye.Look();
                     }
                 }
@@ -256,7 +257,9 @@ namespace OttieRun.Tests
                         {
                             game.Hazards.gameObject.SetActive(true);
                             game.Hazards.Begin(game.Settings, One(at, kind, lane));
-                            game.Hazards.Show(at - ahead, from * 2, from * 2, game.Chase.X, 1);
+                            game.Hazards.Show((at - ahead) / 8, at - ahead, from * 2, from * 2, game.Chase.X, 1);
+                            // The dust beside a boulder is thin on purpose and not part of what has to stand out.
+                            foreach (var dust in game.Hazards.GetComponentsInChildren<Renderer>().Where(r => r.name == "Dust")) dust.enabled = false;
                             var full = eye.Look();
                             // The obstacle alone, against black.
                             game.Scenery.gameObject.SetActive(false);

@@ -23,6 +23,11 @@ namespace OttieRun.Tests
         [TestCase(Hazard.Branch, Swipe.Up, 1)]
         [TestCase(Hazard.Branch, Swipe.Down, 0)]
         [TestCase(Hazard.Branch, Swipe.Right, 0)]
+        [TestCase(Hazard.Boulder, null, 1)]
+        [TestCase(Hazard.Boulder, Swipe.Up, 1)]
+        [TestCase(Hazard.Boulder, Swipe.Down, 1)]
+        [TestCase(Hazard.Boulder, Swipe.Left, 0)]
+        [TestCase(Hazard.Boulder, Swipe.Right, 0)]
         public void Each_hazard_asks_for_its_own_move(Hazard kind, Swipe? move, int hits)
         {
             var sim = Row(None, kind, None);
@@ -34,10 +39,11 @@ namespace OttieRun.Tests
         }
 
         [Test]
-        public void No_jump_or_slide_timing_beats_a_trunk_and_no_jump_beats_a_branch()
+        public void No_jump_or_slide_timing_beats_a_trunk_or_a_boulder_and_no_jump_beats_a_branch()
         {
             foreach (var (kind, move) in new[]
-                { (Hazard.Trunk, Swipe.Up), (Hazard.Trunk, Swipe.Down), (Hazard.Branch, Swipe.Up), (Hazard.Log, Swipe.Down) })
+                { (Hazard.Trunk, Swipe.Up), (Hazard.Trunk, Swipe.Down), (Hazard.Branch, Swipe.Up), (Hazard.Log, Swipe.Down),
+                  (Hazard.Boulder, Swipe.Up), (Hazard.Boulder, Swipe.Down) })
             {
                 var (first, last) = Window(kind, move);
                 Assert.That(last, Is.LessThan(first), $"{move} cleared a {kind}");
@@ -59,6 +65,9 @@ namespace OttieRun.Tests
             }
             var late = Window(Hazard.Trunk, Swipe.Left).last;
             TestContext.WriteLine($"Trunk: dodge at least {Early(late):F3} s before the middle");
+            Assert.That(Early(late), Is.LessThan(0.25));
+            late = Window(Hazard.Boulder, Swipe.Left).last;
+            TestContext.WriteLine($"Boulder: dodge at least {Early(late):F3} s before the middle");
             Assert.That(Early(late), Is.LessThan(0.25));
         }
 
@@ -120,10 +129,11 @@ namespace OttieRun.Tests
         public void One_tick_cannot_step_over_a_solid()
         {
             var set = new MoveSettings();
-            foreach (var kind in new[] { Trunk, Log, Branch })
+            foreach (var kind in new[] { Trunk, Log, Branch, Boulder })
             {
                 var size = set.Size(kind);
-                Assert.That(new Challenge().TopSpeed / RunSim.Rate * 4, Is.LessThan(size.SolidDepth + set.BodyDepth));
+                var closing = new Challenge().TopSpeed + (kind == Boulder ? new Challenge().BoulderSpeed : 0);
+                Assert.That(closing / RunSim.Rate * 4, Is.LessThan(size.SolidDepth + set.BodyDepth));
                 Assert.That(size.SolidWidth, Is.LessThanOrEqualTo(size.Width));
                 Assert.That(size.SolidDepth, Is.LessThanOrEqualTo(size.Depth));
             }

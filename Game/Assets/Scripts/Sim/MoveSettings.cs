@@ -46,11 +46,19 @@ namespace OttieRun
             SolidWidth = 1.70, SolidDepth = 0.70, SolidBottom = 1.00, SolidTop = 2.30,
         };
 
+        // Too tall to jump at any moment. The solid is a box, so its corners are cut off for fairness.
+        public HazardSize Boulder = new HazardSize
+        {
+            Width = 1.60, Depth = 1.60, Height = 1.60,
+            SolidWidth = 1.20, SolidDepth = 1.10, SolidBottom = 0, SolidTop = 1.50,
+        };
+
         public HazardSize Size(Hazard kind) => kind switch
         {
             Hazard.Trunk => Trunk,
             Hazard.Log => Log,
             Hazard.Branch => Branch,
+            Hazard.Boulder => Boulder,
             _ => null,
         };
     }

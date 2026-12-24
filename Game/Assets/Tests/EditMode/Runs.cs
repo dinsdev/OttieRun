@@ -6,7 +6,8 @@ namespace OttieRun.Tests
     /// <summary>Short runs for the movement and collision tests.</summary>
     static class Runs
     {
-        public const Hazard None = Hazard.None, Trunk = Hazard.Trunk, Log = Hazard.Log, Branch = Hazard.Branch;
+        public const Hazard None = Hazard.None, Trunk = Hazard.Trunk, Log = Hazard.Log, Branch = Hazard.Branch,
+            Boulder = Hazard.Boulder;
 
         /// <summary>A trail with one row at 24 m and nothing else for a long way.</summary>
         public static RunSim Row(Hazard left, Hazard center, Hazard right) =>

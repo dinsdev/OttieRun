@@ -6,11 +6,14 @@ namespace OttieRun
     /// <summary>Places the hazards near Ottie, reuses them, and clears his view of anything he passed.</summary>
     public sealed class HazardField : MonoBehaviour
     {
-        [SerializeField] HazardView trunk, log, branch;
+        [SerializeField] HazardView trunk, log, branch, boulder;
 
-        public const float Ahead = 110;     // Past the haze
-        public const float Behind = 8;      // Past the camera
+        public const float Ahead = (float)Course.SeenAhead;     // Past the haze
+        public const float Behind = (float)Course.SeenBehind;   // Past the camera
         const float HalfOttie = 0.46f;      // Half his width with fur and tail
+        const float RollOut = 1.2f;         // Seconds a boulder takes to come to rest after the tag
+
+        static readonly Hazard[] Kinds = { Hazard.Trunk, Hazard.Log, Hazard.Branch, Hazard.Boulder };
 
         readonly Dictionary<Hazard, Stack<HazardView>> spare = new Dictionary<Hazard, Stack<HazardView>>();
         readonly List<(int row, float z, HazardView view)> active = new List<(int row, float z, HazardView view)>();
@@ -21,12 +24,15 @@ namespace OttieRun
         public IReadOnlyList<(int row, float z, HazardView view)> Active => active;
 
         /// <summary>One more than 12,000 trails ever showed of a kind at once, so a run does not have to make any.</summary>
-        public static int Enough(Hazard kind) => kind == Hazard.Log ? 21 : kind == Hazard.Branch ? 16 : 15;
+        public static int Enough(Hazard kind) => kind switch
+        {
+            Hazard.Log => 21, Hazard.Branch => 16, Hazard.Boulder => 7, _ => 15,
+        };
 
         public void Begin(RunSettings settings, Course course)
         {
             if (spare.Count == 0)
-                foreach (var kind in new[] { Hazard.Trunk, Hazard.Log, Hazard.Branch })
+                foreach (var kind in Kinds)
                     for (var i = 0; i < Enough(kind); i++) Store(Make(kind));
             this.settings = settings;
             this.course = course;
@@ -35,7 +41,8 @@ namespace OttieRun
             active.Clear();
         }
 
-        public void Show(double distance, float ottieX, float targetX, float cameraX, float seconds)
+        /// <summary>Draw them for a moment of the run. The clock and the distance both come from RunSim.</summary>
+        public void Show(double clock, double distance, float ottieX, float targetX, float cameraX, float seconds)
         {
             while (course[nextRow].Distance < distance + Ahead)
             {
@@ -47,7 +54,7 @@ namespace OttieRun
             for (var i = active.Count - 1; i >= 0; i--)
             {
                 var (row, _, view) = active[i];
-                var z = (float)(course[row].Distance - distance);
+                var z = Place(row, view, clock, distance);
                 if (z < -Behind)
                 {
                     Store(view);
@@ -55,8 +62,6 @@ namespace OttieRun
                     continue;
                 }
                 active[i] = (row, z, view);
-                view.transform.localPosition =
-                    new Vector3(view.Lane * (float)settings.Move.LaneWidth, 0, z);
                 view.Show(z + settings.CameraBack);
                 // Start early when Ottie is about to step behind something.
                 var hides = Hides(view, z, ottieX, cameraX)
@@ -68,23 +73,40 @@ namespace OttieRun
                     && z + (float)(size.Depth + settings.Move.BodyDepth) / 2 < 0;
                 view.Fade(Mathf.MoveTowards(view.Alpha, !hides ? 1 : past ? 0 : settings.FadedAlpha,
                     seconds / settings.FadeTime));
+                if (view.Kind == Hazard.Boulder) view.Dust(course.Roll * clock, 1, z + settings.CameraBack);
             }
+        }
+
+        /// <summary>Put one where it is at this moment. Gives the meters from Ottie to its middle.</summary>
+        float Place(int row, HazardView view, double clock, double distance)
+        {
+            var at = course.Place(course[row], view.Lane, clock);
+            var z = (float)(at - distance);
+            view.transform.localPosition = new Vector3(view.Lane * (float)settings.Move.LaneWidth, 0, z);
+            if (view.Kind != Hazard.Boulder) return z;
+            // Its row is still a long way off when it comes into view, or the other way around.
+            view.gameObject.SetActive(z <= Ahead);
+            view.Roll(course[row].Distance - at, (float)settings.Move.Boulder.Height / 2, (row * 137 + view.Lane * 97) % 360);
+            return z;
         }
 
         /// <summary>
         /// After the second hit. Whatever he runs into or past while braking clears away, so
-        /// nothing stands in front of the tag. The rows ahead stay solid.
+        /// nothing stands in front of the tag. The rows ahead stay solid. The clock has stopped, so boulders
+        /// roll out from where they were.
         /// </summary>
-        public void ShowTag(double distance, float seconds)
+        public void ShowTag(double clock, double distance, float sinceHit, float seconds)
         {
+            var slowing = Mathf.Min(sinceHit, RollOut);
+            clock += slowing - slowing * slowing / (2 * RollOut);
             for (var i = 0; i < active.Count; i++)
             {
                 var (row, _, view) = active[i];
-                var z = (float)(course[row].Distance - distance);
+                var z = Place(row, view, clock, distance);
                 active[i] = (row, z, view);
-                view.transform.localPosition = new Vector3(view.Lane * (float)settings.Move.LaneWidth, 0, z);
                 var reached = z - (float)settings.Move.Size(view.Kind).Depth / 2 < 0.4f;
                 view.Fade(Mathf.MoveTowards(view.Alpha, reached ? 0 : 1, seconds / settings.FadeTime));
+                if (view.Kind == Hazard.Boulder) view.Dust(course.Roll * clock, 1 - slowing / RollOut, z + settings.CameraBack);
             }
         }
 
@@ -115,7 +137,10 @@ namespace OttieRun
 
         HazardView Make(Hazard kind)
         {
-            var view = Instantiate(kind == Hazard.Trunk ? trunk : kind == Hazard.Log ? log : branch, transform);
+            var view = Instantiate(kind switch
+            {
+                Hazard.Trunk => trunk, Hazard.Log => log, Hazard.Branch => branch, _ => boulder,
+            }, transform);
             view.Kind = kind;
             return view;
         }

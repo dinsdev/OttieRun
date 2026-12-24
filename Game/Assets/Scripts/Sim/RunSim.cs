@@ -94,12 +94,20 @@ namespace OttieRun
         static int Ticks(double seconds) => (int)Math.Round(seconds * Rate);
 
         // A drawn frame can fall between two ticks. These take the leftover time in seconds.
-        public double Distance(double ahead = 0) => Course.Pace.Meters(Tick * Dt + ahead);
+        /// <summary>
+        /// Seconds into the run. Ottie's distance and every boulder come from this one clock, so they
+        /// always meet where the trail says.
+        /// </summary>
+        public double Clock(double ahead = 0) => Tick * Dt + ahead;
+        public double Distance(double ahead = 0) => Course.Pace.Meters(Clock(ahead));
         /// <summary>Meters a second along the trail.</summary>
-        public double Speed(double ahead = 0) => Course.Pace.Speed(Tick * Dt + ahead);
+        public double Speed(double ahead = 0) => Course.Pace.Speed(Clock(ahead));
         public double DrawnX(double ahead) => X + step * ahead * Rate;
         public double SideSpeed => step * Rate;
         public double TargetX => TargetLane * set.LaneWidth;
+        public double LaneWidth => set.LaneWidth;
+        /// <summary>The first row he has not passed yet.</summary>
+        public int NextRow => nextRow;
 
         /// <summary>Height of Ottie's lowest point.</summary>
         public double Lift(double ahead = 0)
@@ -191,12 +199,13 @@ namespace OttieRun
         void Touch()
         {
             var row = Course[nextRow];
-            var offset = Distance() - row.Distance;
+            var (clock, distance) = (Clock(), Distance());
             var passed = true;
             for (var lane = -1; lane <= 1; lane++)
             {
                 var size = set.Size(row[lane]);
                 if (size == null) continue;
+                var offset = distance - Course.Place(row, lane, clock);
                 var reach = (size.SolidDepth + set.BodyDepth) / 2;
                 if (offset < reach) passed = false;
                 if (spent || Math.Abs(offset) >= reach) continue;

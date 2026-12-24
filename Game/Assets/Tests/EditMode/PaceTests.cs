@@ -62,16 +62,16 @@ namespace OttieRun.Tests
             Assert.That(Course.Practice().Pace, Is.SameAs(Pace.Steady));
         }
 
-        /// <summary>Later phases add patterns. A run saved in Phase 9 must never meet one.</summary>
+        /// <summary>Later phases add patterns. A saved run must never meet one.</summary>
         [Test]
         public void A_saved_run_meets_only_patterns_from_its_own_phase()
         {
             for (uint seed = 1; seed <= 50; seed++)
-                foreach (var challenge in new[] { new Challenge { Rules = 9 }, new Challenge { Rules = 8 }, Challenge.Steady })
+                foreach (var challenge in new[] { new Challenge { Rules = 10 }, new Challenge { Rules = 9 }, new Challenge { Rules = 8 }, Challenge.Steady })
                 {
                     var trail = new Trail(seed, challenge);
                     while (trail.Sections.Count < 150) _ = trail[trail.Sections.LastOrDefault().FirstRow + 5];
-                    Assert.That(trail.Sections.Max(s => s.Pattern.Since), challenge.Rules == 9 ? Is.EqualTo(9) : Is.Zero);
+                    Assert.That(trail.Sections.Max(s => s.Pattern.Since), challenge.Rules > 8 ? Is.EqualTo(challenge.Rules) : Is.Zero);
                 }
             Assert.That(Pattern.All.Select(p => p.Since), Is.Ordered, "New patterns go at the end");
         }
@@ -82,10 +82,12 @@ namespace OttieRun.Tests
         /// </summary>
         [TestCase(8, 8097699232570770315UL)]
         [TestCase(9, 12163666127490495799UL)]
+        [TestCase(10, 16146141081698349263UL)]
         public void Saved_seeds_keep_their_trails(int rules, ulong print)
         {
             var challenge = rules == 8 ? Challenge.Steady
-                : new Challenge { Speed = 8, TopSpeed = 11, TopAt = 1000, RowTime = 2, LeastRowTime = 1.3, Rules = rules };
+                : new Challenge { Speed = 8, TopSpeed = 11, TopAt = 1000, RowTime = 2, LeastRowTime = 1.3, Rules = rules,
+                    BoulderSpeed = 4, FirstBoulder = 150, FirstBoulderTime = 3 };
             var sum = 14695981039346656037UL;
             for (uint seed = 1; seed <= 200; seed++)
             {
@@ -131,11 +133,13 @@ namespace OttieRun.Tests
         public void A_log_rebuilds_its_own_trail()
         {
             var other = new Trail(5, new Challenge { Speed = 7.5, TopSpeed = 12.25, TopAt = 640, RowTime = 1.9, LeastRowTime = 1.21, Rules = 8 });
-            foreach (var trail in new[] { other, new Trail(5), new Trail(5, Challenge.Steady) })
+            foreach (var trail in new[] { other, new Trail(5), new Trail(5, Challenge.Steady),
+                new Trail(5, new Challenge { Rules = 9 }), new Trail(5, new Challenge { BoulderSpeed = 5.5, FirstBoulder = 90, FirstBoulderTime = 2.6 }) })
             {
                 var again = Trace.ReadRun(Trace.Write(trail)).trail;
                 for (var i = 0; i < 300; i++) Assert.That(again[i], Is.EqualTo(trail[i]));
                 Assert.That(again.Pace.Meters(200), Is.EqualTo(trail.Pace.Meters(200)));
+                Assert.That(again.Roll, Is.EqualTo(trail.Roll));
             }
             // Before Phase 9 a log named only its seed.
             var old = Trace.ReadRun("seed,7\nswipe,12,Up\n");
