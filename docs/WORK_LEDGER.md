@@ -1033,3 +1033,19 @@ Din said, "Approve Phase 5," when asked to approve it with the custom character 
 **Carried forward.** The [limits](reviews/phase-5.md#limits) stay listed. For Phase 6, the graphics chip has under 7 ms to spare on average before the grove is added. Watch for the single 182 ms frame, run ten minutes on the phone to learn about heat, and look again at the green tint behind see-through leaves. The detailed character models hold about 39 MB that can be reclaimed.
 
 **Resume** with `Build Phase 6` for the [grove and the iPhone](PHASES.md#phase-6).
+
+## 2026-12-24 | The grove in the game, ready for review
+
+Din said, "Start phase 6 from beginning to end," first on the simulator only and then on his iPhone. The simple forest is replaced by the approved Blender grove. Watch [the chase](../Art/Review/Final/Game.mp4) with [the review](reviews/phase-6.md). Din has not approved this phase.
+
+- **Built.** `5ee0a72` adds [ten forest tiles](../Game/Assets/Grove), three obstacles and their renderer. `09291dd` fixes what the iPhone showed. The approved Blender files are unchanged.
+- **Own files again.** The grove is not FBX. Like the [characters](reviews/phase-5.md#decision-for-din), it uses compact files from Blender, because the film's light is stored in every point.
+- **Checks.** 70 rule tests and 44 scene tests pass on `09291dd`. A fresh clone with no Unity cache passes the 44 scene tests.
+- **iPhone 17 Pro, iOS 27.2.1.** Ten minutes with 42 hits. Median 16.66 ms and 95th percentile 17.04 ms in minute 2, 16.66 and 17.06 ms in minute 10. One late frame in about 36,000. Memory stayed at 139 MB and nothing new was made. No crash, error or heat warning. That run used the code just before `09291dd`. The final build then played one minute with no late frames.
+- **Found on the phone.** A pause of 0.27 to 0.32 seconds on the first run after an install, and a late frame at nearly every hit. Both are [fixed](reviews/phase-6.md#fixed-along-the-way).
+- **Heat was a false alarm.** The graphics chip reads about 15 ms because the phone lowers its speed to save power. At full speed the same view takes about 7 ms.
+- **Reviewed.** Four fresh reviewers and four verifiers. The confirmed flaws are fixed.
+
+**Open.** A new player's run, Airplane Mode, swipes by hand, a relaunch and a screen recording on the phone. Din's view on whether every obstacle reads at speed. Whether to delete the [unused stand-ins](reviews/phase-6.md#limits). A loading screen, which Din suggested, fits [Phase 8](PHASES.md#phase-8). It is no longer needed to hide the pause.
+
+**Resume** with Din's notes on Phase 6. After approval, start `Build Phase 7` for the [screens](PHASES.md#phase-7).
