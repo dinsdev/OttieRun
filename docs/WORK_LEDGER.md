@@ -1049,3 +1049,11 @@ Din said, "Start phase 6 from beginning to end," first on the simulator only and
 **Open.** A new player's run, Airplane Mode, swipes by hand, a relaunch and a screen recording on the phone. Din's view on whether every obstacle reads at speed. Whether to delete the [unused stand-ins](reviews/phase-6.md#limits). A loading screen, which Din suggested, fits [Phase 8](PHASES.md#phase-8). It is no longer needed to hide the pause.
 
 **Resume** with Din's notes on Phase 6. After approval, start `Build Phase 7` for the [screens](PHASES.md#phase-7).
+
+## 2026-12-24 | Phase 6 approved
+
+Din approved Phase 6 with the new player test still listed as open. That accepts [the review](reviews/phase-6.md) from `dd5c1cf`. This change updates the docs only. The game is unchanged, and the checks were not repeated.
+
+**Carried forward.** The [new player test](reviews/phase-6.md#new-player-test) has not been done, so [check A](PRD.md#what-the-build-needs-to-prove) is not complete. No results have been recorded yet for Airplane Mode, swipes by hand, a relaunch or a screen recording on the iPhone. The [limits](reviews/phase-6.md#limits) stay listed, including the unused stand-ins. Phase 7 changes the screens, so repeat the timed iPhone run there.
+
+**Resume** with `Build Phase 7` for the [screens](PHASES.md#phase-7).

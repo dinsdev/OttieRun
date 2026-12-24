@@ -1,6 +1,6 @@
 # Phase 6 | The grove in the game
 
-**Ready for Din's review.** The run now goes through the finished Blender forest, with the finished Ottie and Luna. It holds 60 fps on the iPhone 17 Pro for ten minutes. One part needs a person: a [new player's first run](#new-player-test).
+**Approved by Din on 24 December 2026.** The run now goes through the finished Blender forest, with the finished Ottie and Luna. It holds 60 fps on the iPhone 17 Pro for ten minutes. One check is still open: a [new player's first run](#new-player-test).
 
 [**Watch the 30-second chase**](../../Art/Review/Final/Game.mp4). It has the same moves, hits and distance as the [Phase 5 film](../../Art/Review/Characters/Game.mp4).
 
@@ -36,7 +36,7 @@ These are the checks in the [brief](../PRD.md#what-the-build-needs-to-prove).
 | B, one action for each swipe | Passed in Unity with simulated touches. Not swiped by hand in this build. |
 | C, every join can be survived | Passed. The rules are unchanged since [Phase 4](phase-4.md#finish-checks) and its checks pass again. |
 | D, counting, ten retries and the best | Passed in Unity. The best also survived closing and reopening the app in the simulator. |
-| E, everything reads in time | Passed by measurement, in all ten kinds of scenery, from all three lanes, 12 m and 20 m ahead. At least 80% of every obstacle stands out from what is behind it. **Din's eye decides.** |
+| E, everything reads in time | Passed by measurement, in all ten kinds of scenery, from all three lanes, 12 m and 20 m ahead. At least 80% of every obstacle stands out from what is behind it. Din approved the phase. |
 | F, ten minutes on an iPhone | Passed, as [below](#on-the-iphone) |
 
 All 70 rule tests and 44 scene tests pass. Five more only save review pictures and are skipped unless asked for. A fresh clone with no Unity cache passes the same 44.
