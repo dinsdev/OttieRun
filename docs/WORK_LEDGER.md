@@ -1010,3 +1010,18 @@ Din said, "Luna looks good. The film is perfect," and asked to mark it approved.
 **Carried forward.** The [known flaws](reviews/luna-moves.md#known-flaws) stay listed. Luna and Ottie both need a mirrored tag for his left shoulder. Start Ottie's Tag 21 frames after hers. Her clips play in place, so the game needs their paths over the ground. Her eye, lid, fold and heel shapes must be baked, and her coat needs a game version. GPU time on the iPhone 17 Pro was already [close to the 60 fps limit](reviews/grove-phone.md#on-the-iphone) before she was added.
 
 **Resume** with `Build Phase 5` for the [Unity character integration](PHASES.md#phase-5). Bake her shapes from [Luna.blend](../Art/Characters/Luna.blend), then test one in-place stride on each rig in Unity before importing the remaining clips. The [review notes](reviews/luna-moves.md#reproduce) list every build command.
+
+## 2026-12-23 | Ottie and Luna in the game, ready for review
+
+Din said, "Start cooking and finish phase 5 completely." The stand-ins are replaced. Watch [the chase](../Art/Review/Characters/Game.mp4) with [the review](reviews/phase-5.md). Din has not approved this part.
+
+- **Built.** [Both characters](../Game/Assets/Characters) with their coats, eyes and 15 clips, drawn by a small renderer of their own. The approved Blender files are unchanged since `ac17b36`.
+- **Changed from the plan.** The [plan](PLAN.md#toolchain-and-verification) asked for FBX and Generic rigs. FBX cannot carry Ottie's skinning, Luna's eight joints per point, the combed hair or the facial shapes. The cost is no preview or retiming in Unity. This is [Din's decision](reviews/phase-5.md#decision-for-din).
+- **Checks.** 70 rule tests and 39 scene tests pass on `74be847`. A fresh clone of that commit with no Unity cache passes the 12 character tests and 8 replays. The replays were saved with the stand-ins in `d2c1ce4` and give the same contacts and score.
+- **iPhone 17 Pro.** 60 seconds at full resolution. Median 16.65 ms, 95th percentile 17.12 ms, longest 18.71 ms. The graphics chip averages 9.99 ms.
+- **Reviewed.** Five fresh reviewers and five verifiers found no blockers and about twenty real flaws. The visible ones are fixed. The rest are in the [limits](reviews/phase-5.md#limits).
+- **Limits restored.** Two test limits were loosened to get a green run, then put back to 200 mm and 20 mm once the slide itself was fixed.
+
+**Carried forward.** An earlier build showed one unexplained 182 ms frame that did not return in three more runs. The graphics chip has under 7 ms to spare on average before the grove is added. No ten-minute phone run yet, so heat is unknown. See-through leaves tint the coats. Unity rewrote `GraphicsSettings.asset` and `MultiplayerManager.asset` with default values and added `ProjectSettings/Packages`. Those are left uncommitted.
+
+**Resume** with Din's notes on Phase 5. After approval, start `Build Phase 6` for the [grove](PHASES.md#phase-6). The [review](reviews/phase-5.md#rebuild-it) lists every command.

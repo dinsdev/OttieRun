@@ -12,7 +12,11 @@ The [endless chase](docs/reviews/phase-4.md) is approved. [Watch Luna chase, los
 
 ![Luna closes in, falls behind, tags Ottie and the run starts again](Art/Review/Run/Chase.png)
 
-Luna's finished look and all five of her moves are approved too. Watch her [idle and run](Art/Review/Luna/Luna.mp4), then her [crouch, bound and tag](Art/Review/Luna/Moves.mp4). She is not in the game yet.
+The finished Ottie and Luna are now [in the game](docs/reviews/phase-5.md) and waiting for review. [Watch the same chase with both of them](Art/Review/Characters/Game.mp4).
+
+![Ottie winks, Luna leaps after him, chases and tags him](Art/Review/Characters/Game.png)
+
+Luna's look and all five of her moves are approved. Watch her [idle and run](Art/Review/Luna/Luna.mp4), then her [crouch, bound and tag](Art/Review/Luna/Moves.mp4).
 
 The [movement prototype](docs/reviews/phase-3.md) is approved. It plays on an iPhone with swipes and in Unity with the arrow keys.
 
@@ -56,7 +60,7 @@ Open [Ottie's rig in Blender](Art/Characters/Ottie-Rig.blend) to try the eleven 
 
 The [film character](docs/reviews/ottie-film.md) is the default Ottie, with wet eyes, whiskers, furred paws and a layered coat. Open [Ottie.blend](Art/Characters/Ottie.blend) or [rotate him in Quick Look](Art/Characters/Ottie.usdz). The rig and the movies above still show the original [Storybook model](Art/Characters/Ottie-Storybook.blend). For that version, [watch the turntable](Art/Review/Ottie/Turntable.mp4) or [compare the model with the character sheet](docs/reviews/phase-1.md).
 
-The [Phase 1 guide](docs/reviews/phase-1.md#motion-previews) lists all eleven Blender actions. The forest and Ottie join the Unity game in later phases.
+The [Phase 1 guide](docs/reviews/phase-1.md#motion-previews) lists all eleven Blender actions. The finished forest joins the Unity game in Phase 6.
 
 ## Get the large files
 

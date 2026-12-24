@@ -27,9 +27,9 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [Live grove on the iPhone](reviews/grove-phone.md) | Yes | No | [Live movie](../Art/Review/Grove-Phone/Live.mp4), [film comparison](../Art/Review/Grove-Phone/Film-and-live.png), [exporter](../Art/Tools/export_grove_phone.py) and [test app](../Art/PhoneTest/project.yml) | Film color match, motion and [unchanged Ottie views](reviews/grove-phone.md#checks). [One minute at 60 fps](reviews/grove-phone.md#on-the-iphone) on an iPhone 17 Pro | Yes, 22 Dec 2026 |
 | [3. Unity movement prototype](PHASES.md#phase-3) | Yes | No | [Unity project](../Game), [29-second run](../Art/Review/Run/Practice.mp4) and [iPhone views](../Art/Review/Run/Phone.png) | [Swipes, hazards, 30 and 60 fps traces, Blender framing and iPhone replay](reviews/phase-3.md#finish-checks) | Yes, 22 Dec 2026 |
 | [4. Endless chase](PHASES.md#phase-4) | Yes | No | [Playable loop](../Game), [30-second chase](../Art/Review/Run/Chase.mp4) and [four screens](../Art/Review/Run/Screens.png) | [Every join, 100 long runs, chase rules, ten retries and a ten-minute run](reviews/phase-4.md#finish-checks). Not yet run on the iPhone | Yes, 22 Dec 2026 |
-| [5. Luna's look, rig, coat, idle and run](PHASES.md#phase-5) | Yes | No | [Animated model](../Art/Characters/Luna.blend), [film](../Art/Review/Luna/Luna.mp4), [idle](../Art/Review/Luna/Idle.mp4), [run](../Art/Review/Luna/Run.mp4) and [review notes](reviews/phase-5.md) | [Loops, paw contacts, clearance and coat](reviews/phase-5.md#checks) | Yes, 23 Dec 2026 |
+| [5. Luna's look, rig, coat, idle and run](PHASES.md#phase-5) | Yes | No | [Animated model](../Art/Characters/Luna.blend), [film](../Art/Review/Luna/Luna.mp4), [idle](../Art/Review/Luna/Idle.mp4), [run](../Art/Review/Luna/Run.mp4) and [review notes](reviews/phase-5.md#lunas-idle-and-run) | [Loops, paw contacts, clearance and coat](reviews/phase-5.md#checks) | Yes, 23 Dec 2026 |
 | [5. Luna's crouch, bound and tag](PHASES.md#phase-5) | Yes | No | [Animated model](../Art/Characters/Luna.blend), [film](../Art/Review/Luna/Moves.mp4) and [review notes](reviews/luna-moves.md) | [Joins, contacts, clearance, the pat and coat](reviews/luna-moves.md#checks) | Yes, 23 Dec 2026 |
-| [5. Unity character integration](PHASES.md#phase-5) | Yes | No | No | No | Pending |
+| [5. Unity character integration](PHASES.md#phase-5) | Yes | No | [Finished characters in the game](../Game/Assets/Characters), [30-second chase](../Art/Review/Characters/Game.mp4) and [iPhone views](../Art/Review/Characters/Phone.png) | [Clean reimport, foot contacts, slide, eight replays, Luna's framing and one minute on the iPhone](reviews/phase-5.md#finish-checks) | Pending |
 | [6. Grove integration and iPhone verification](PHASES.md#phase-6) | Yes | No | No | No | Pending |
 | [7. HUD and screen design](PHASES.md#phase-7) | Yes | No | No | No | Pending |
 | [8. Icon, launch, settings and design session](PHASES.md#phase-8) | Yes | No | No | No | Pending |
@@ -52,6 +52,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [Phase 4 endless chase](reviews/phase-4.md) on 22 December 2026.**
 
-**Din approved [Luna's look, rig, coat, idle and run](reviews/phase-5.md) on 23 December 2026.** Approval of her [crouch, bound and tag](reviews/luna-moves.md) followed later that day.
+**Din approved [Luna's look, rig, coat, idle and run](reviews/phase-5.md#lunas-idle-and-run) on 23 December 2026.** Approval of her [crouch, bound and tag](reviews/luna-moves.md) followed later that day.
 
-**In progress** is `Build Phase 5` for [Luna and the characters](PHASES.md#phase-5). All the Unity work remains. Follow the [handoff](WORK_LEDGER.md#2026-12-23--lunas-crouch-bound-and-tag-approved).
+**Waiting for Din** is [Phase 5](reviews/phase-5.md), with the finished Ottie and Luna in the game. His approval also accepts [how they are exported](reviews/phase-5.md#decision-for-din). `Build Phase 6` comes next. Follow the [handoff](WORK_LEDGER.md#2026-12-23--ottie-and-luna-in-the-game-ready-for-review).

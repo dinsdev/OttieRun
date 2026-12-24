@@ -86,7 +86,7 @@ namespace OttieRun.Tests
             yield return null;
             try
             {
-                yield return Film(() => frame >= 270);
+                yield return Film(() => frame >= 312);
                 game.Primary();
                 game.Autopilot(true, EscapeRow, TagRow, TagRow + 1);
                 yield return Film(() => game.Stage == Stage.Caught);

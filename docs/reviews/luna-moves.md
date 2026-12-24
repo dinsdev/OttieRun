@@ -1,6 +1,6 @@
 # Luna's crouch, bound and tag
 
-**Approved by Din on 23 December 2026.** This covers her crouch, bound and tag. Her look, coat, idle and run were [approved](phase-5.md) earlier the same day and have not changed. The Unity work in Phase 5 is still open.
+**Approved by Din on 23 December 2026.** This covers her crouch, bound and tag. Her look, coat, idle and run were [approved](phase-5.md) earlier the same day and have not changed. All three now [play in the game](phase-5.md).
 
 [Watch the film](../../Art/Review/Luna/Moves.mp4). The three moves also have their own clips: [crouch](../../Art/Review/Luna/Crouch.mp4), [bound](../../Art/Review/Luna/Bound.mp4) and [tag](../../Art/Review/Luna/Tag.mp4). All five of her actions are in [Luna.blend](../../Art/Characters/Luna.blend). None of this is in the game yet.
 
@@ -63,7 +63,7 @@ Din has watched the film. Before that, the moves were judged only from still fra
 - **Bound.** Her chest and hips fold together only a little before the spring. In slow motion the middle of the leap is its calmest part.
 - **Crouch.** Her body is nearly still for about ten frames where the loop repeats. A small dark notch shows between haunch and flank at the widest wiggle, only from behind.
 - **Blink.** A pale sliver of a few pixels shows at the inner corner of her right eye when it is half closed.
-- **Unity.** None of this has been exported. The new heel correction must be baked with her other shapes.
+- **Unity.** Exported since, with the heel correction baked in. See the [game review](phase-5.md).
 
 ## Reproduce
 
