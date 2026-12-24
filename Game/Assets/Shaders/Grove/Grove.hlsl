@@ -65,7 +65,7 @@ float Beyond(float3 way)
 }
 
 /// The last step for every surface. Only distant tiles pay for the horizon.
-float4 Finish(float3 color, float3 way, float2 pixel)
+float4 Finish(float3 color, float3 way)
 {
 #if defined(_GROVE_FAR)
     float gone = Beyond(way);

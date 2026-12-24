@@ -39,6 +39,6 @@ float3 Wood(Seen f)
     bark.r *= Ridges(bark.gb, f.chart, f.way.xyz, 0.4);
     float grain = 2 * lerp(bark.r, pile, f.color.w);
     float3 color = Hazed(f.color.rgb * lerp(1, grain, f.way.w), f.way.xyz);
-    return Finish(color, f.way.xyz, f.position.xy).rgb;
+    return Finish(color, f.way.xyz).rgb;
 }
 #endif

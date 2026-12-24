@@ -95,7 +95,7 @@ Shader "Ottie Run/Grove Trail"
                     // In the sun his real shadow does most of this.
                     light *= (1 - 0.60 * feet) * (1 - lerp(1, 0.45, open) * hips);
                 }
-                return Finish(Hazed(base * (light + 0.10), way), way, f.position.xy);
+                return Finish(Hazed(base * (light + 0.10), way), way);
             }
             ENDHLSL
         }

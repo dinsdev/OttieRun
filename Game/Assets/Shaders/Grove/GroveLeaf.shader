@@ -17,7 +17,13 @@ Shader "Ottie Run/Grove Leaf"
             #include "Grove.hlsl"
 
             struct Point { float4 place : POSITION; float4 light : COLOR; float4 arm : TEXCOORD0; };
-            struct Seen { float4 position : SV_POSITION; half3 color : TEXCOORD0; float3 way : TEXCOORD1; };
+            struct Seen
+            {
+                float4 position : SV_POSITION;
+                centroid half3 color : TEXCOORD0;
+                nointerpolation half3 corner : TEXCOORD2;
+                float3 way : TEXCOORD1;
+            };
 
             Seen Leaf(Point v)
             {
@@ -31,11 +37,16 @@ Shader "Ottie Run/Grove Leaf"
                 Seen f;
                 f.way = world - _WorldSpaceCameraPos;
                 f.position = TransformWorldToHClip(world);
-                f.color = (half3)Hazed(Light8(v.light.rgb), f.way);
+                f.color = f.corner = (half3)Hazed(Light8(v.light.rgb), f.way);
                 return f;
             }
 
-            float4 Fill(Seen f) : SV_Target { return Finish(f.color, f.way, f.position.xy); }
+            float4 Fill(Seen f) : SV_Target
+            {
+                // A sprig seen from its edge is thinner than a pixel, and its color can run far past its
+                // corners there. Held near one of them, it never leaves a black dot.
+                return Finish(clamp(f.color, 0.3 * f.corner, 3 * f.corner + 0.1), f.way);
+            }
             ENDHLSL
         }
     }

@@ -29,9 +29,10 @@ import export_grove_phone as phone
 from export_grove_game import FIRST, NAMED, SHEET, WORK
 from grove import ROOT
 from grove_forest import BARK
-from grove_ground import DETAIL, EARTH, GRAIN, PILE, RELIEF, RISE, STEP
+from grove_ground import DETAIL, EARTH, GRAIN, RELIEF, RISE, STEP
 from grove_light import SUNWARD
 from grove_obstacles import WOOD
+from grove_sprigs import sprig_picture
 
 OUT = ROOT / "Game/Assets/Grove"
 OPEN_SUN = np.array([1.545, 1.313, 0.865])
@@ -45,9 +46,26 @@ SPRIG_FACES, SPRIG_SIZE = 420, 0.75
 BEHIND = ("Glade 1", "Approach", "Clearing", "Exit 1", "Daylight 2", "Cathedral 2")
 # Ground runs this far under the next tile, so no hairline opens between them.
 LAP = 0.03
+# How far the sprigs on the roots are lifted.
+LIFT = 0.032
+# How much longer than in the bake a cap's fibres are. Short ones see the light of the cap they lie on.
+WOOL = 1.3
 # Smallest visible size of a leaf near the camera, in pixels on an iPhone 17 Pro.
 SPECK = 14
+# Light left at the stalk, both sides and the tip of a small blade.
+DEEP = 0.56, 0.88, 0.96, 1.12
+# Color of the border grass in the shade and in the sun, and how much broader than the film's.
+SHADY, SUNNY, BROAD = np.array([0.74, 1.08, 1.5]), np.array([0.36, 0.47, 0.45]), 1.25
+WOOLLY = 0.9, 0.38, 0.38
+# The same for the broad leaves of `rounded` in export_grove_game.py, by how many points they have.
+CROWN = (0.55, 0.78, 0.78, 0.96, 0.90, 0.96, 1.04, 1.04, 1.07)
+CROWN = {13: (*CROWN, 0.88, 1.07, 1.07, 0.88), 11: (*CROWN, 1.07, 1.07)}
+# Plainer versions of those leaves, in eight and four triangles.
+PLAIN = (0, 2, 1), (1, 4, 3), (1, 2, 4), (2, 5, 4), (3, 4, 6), (4, 8, 6), (4, 7, 8), (4, 5, 7)
+HALF = (0, 5, 3), (3, 5, 7), (3, 7, 6), (6, 7, 8)
 KIND = {"Forest | Bark": 1, "Forest | Cap": 2}
+# Pixels a broad leaf must cover near the camera to keep its round outline.
+ROUND = 300
 # The shaders know these too. How far a leaf reaches from its stalk, and the paint's chart.
 REACH, CHART_LOW, CHART_SIZE = 2.4, -8.0, 32.0
 # The leafy branch is lit alone on bare soil, which leaves it redder and darker than in the film.
@@ -95,14 +113,36 @@ def sprigs(d, looks):
     return group, ground
 
 
+def raised(d, looks):
+    """Lift the sprigs on the roots, whose lighter shape bulges over more of them than the film's does.
+
+    A cap's fibres get their full length here.
+    """
+    tris, leaf = d["tris"], d["leaf"]
+    bark = (d["slots"] == looks.index("Forest | Bark")) & (leaf[tris[:, 0]] < 0)
+    tree = BVHTree.FromPolygons(d["xyz"].tolist(), tris[bark].tolist())
+    on = np.unique(tris[d["slots"] == looks.index("Forest | Moss pile")])
+    _, first, mine = np.unique(leaf[on], return_index=True, return_inverse=True)
+    near = np.array([tree.find_nearest(Vector(p), 0.12)[0] is not None for p in d["xyz"][on[first]]])
+    d["xyz"][on] += (LIFT * near[:, None] * d["normal"][on[first]])[mine]
+    on = np.unique(tris[d["slots"] == looks.index("Forest | Wool")])
+    if len(on):
+        _, first, mine = np.unique(leaf[on], return_index=True, return_inverse=True)
+        foot = d["xyz"][on[first]][mine]
+        d["xyz"][on] = foot + (d["xyz"][on] - foot) * WOOL
+
+
 def see():
     looks = json.loads((WORK / "looks.json").read_text())
-    for old in (*WORK.glob("*.see"), *WORK.glob("*.seen")):
+    for old in WORK.glob("*.see"):
         old.unlink()
-    for path in (*WORK.glob("strip-*.npz"), *WORK.glob("hazard-*.npz")):
+    for path in [WORK / f"strip-{ONLY}.npz"] if ONLY else (*WORK.glob("strip-*.npz"), *WORK.glob("hazard-*.npz")):
         d = np.load(path)
         name = path.stem.split("-", 1)[1]
         hazard = path.stem.startswith("hazard")
+        if not hazard:
+            d = dict(d)
+            raised(d, looks)
         head = struct.pack(
             "<IIfI",
             len(d["xyz"]),
@@ -226,8 +266,8 @@ def bank(d, glow, name, ground):
     s0 = start(name)
     xyz, tris = d["xyz"], d["tris"][ground]
     tree = BVHTree.FromPolygons(xyz.tolist(), tris.tolist())
-    across = np.r_[2.96, np.linspace(3.25, 10, 16), 11.5, 13.5, 16, 19, 23, 28, 34, 41, 47.9]
-    along = np.linspace(0, STEP, 41)
+    across = np.r_[2.96, np.linspace(3.1, 6.6, 15), np.linspace(7.2, 10, 6), 11.5, 13.5, 16, 19, 23, 28, 34, 41, 47.9]
+    along = np.linspace(0, STEP, 65)
     points, tones = [], []
     for side in (1, -1):
         for v in along:
@@ -255,7 +295,8 @@ def bank(d, glow, name, ground):
     points = np.concatenate((points, points[ends] - [0, 0, 0.4]))
     tones = np.concatenate((tones, tones[ends]))
     levels = []
-    for step in (1, 2, 5):
+    # The first two are the same, so nothing moves where a tile comes near.
+    for step in (1, 1, 4):
         cols = sorted({*range(0, wide, step), wide - 1})
         rows = list(range(0, tall, step))
         faces = []
@@ -292,15 +333,130 @@ def floor(d, name, looks):
     return np.array(points), np.array(tones), np.array(faces)
 
 
+def matte(d, glow, looks):
+    """Shade the moss and grass for the game.
+
+    Take the bluish sheen off sunlit moss. It was recorded for one camera and looks pale from others.
+    """
+    dye = np.maximum(d["dye"][:, :3], 0.004)
+    look = np.zeros(len(glow), int)
+    look[d["tris"]] = d["slots"][:, None]
+    blade = (d["leaf"] >= 0) & np.isin(look, [looks.index(n) for n in ("Forest | Moss pile", "Verge grass")])
+    moss = np.where(look == looks.index("Forest | Bark"), np.clip(d["dye"][:, 3], 0, 1), blade)[:, None]
+    light = glow / dye
+    most = light[:, 1] * np.interp(light[:, 1], (0.3, 0.8), (1, 0.58))
+    # The sheen is as strong on a dark sprig as on a pale one, so there it takes over the hue.
+    yellow = dye[:, 1] / dye[:, 2] * np.interp(light[:, 1], (0.8, 1.3), (1, 0.10))
+    pile = blade & (look == looks.index("Forest | Moss pile"))
+    most = np.where(pile, np.minimum(most, light[:, 1] * yellow), most)
+    calm = np.column_stack((light[:, :2], np.minimum(light[:, 2], most)))
+    glow = glow + (calm * dye - glow) * moss
+    # The film's grade turns very bright green pale. Held just under that, moss and sprigs stay yellow-green.
+    peak = np.maximum(glow[:, 1:2], 1e-4)
+    glow *= np.where((moss > 0.5) & (peak > 0.9), (0.9 + 0.4 * (peak - 0.9)) / peak, 1)
+    # Bright hairs would show as dots along a cap's edge.
+    glow[look == looks.index("Forest | Wool")] *= WOOLLY
+    # Each blade was lit as one piece. In the film its stalk sinks into the shade between its neighbors.
+    # The whole blade takes the hue of its tip, because a pale stalk looks dead.
+    on = np.flatnonzero(blade)
+    _, first, many = np.unique(d["leaf"][on], return_index=True, return_counts=True)
+    first = on[first[many == 4]]
+    tip = glow[first + 3]
+    for i, deep in enumerate(DEEP):
+        tone = np.minimum(glow[first + i, 1] / np.maximum(tip[:, 1], 1e-4), 1.1)
+        glow[first + i] = tip * (tone * deep)[:, None]
+    grass = first[look[first] == looks.index("Verge grass")]
+    sunny = np.interp(light[grass + 3, 1], (0.9, 1.7), (0, 1))[:, None]
+    middle = d["xyz"][grass + 1] / 2 + d["xyz"][grass + 2] / 2
+    for i in range(4):
+        glow[grass + i] *= SHADY + (SUNNY - SHADY) * sunny
+    for i in (1, 2):
+        d["xyz"][grass + i] = middle + (d["xyz"][grass + i] - middle) * BROAD
+    on = np.flatnonzero((d["leaf"] >= 0) & (look == looks.index("Forest | Leaves")))
+    _, first, many = np.unique(d["leaf"][on], return_index=True, return_counts=True)
+    for points, tones in CROWN.items():
+        for i, deep in enumerate(tones):
+            glow[on[first[many == points]] + i] *= deep
+    return glow
+
+
+def clumps(xyz, s0):
+    """Where the bank's sprigs stand in a clump, 1, or in a pocket between clumps, 0. Joins at every tile's end."""
+    rng = np.random.default_rng(11)
+    out = np.zeros(len(xyz))
+    for _ in range(12):
+        long, turn = rng.uniform(1.0, 1.9), rng.uniform(0, np.pi)
+        along = np.round(STEP / long * np.cos(turn)) / STEP
+        out += np.sin(2 * np.pi * (xyz[:, 0] / long * np.sin(turn) + (-xyz[:, 1] - s0) * along + rng.random()))
+    out = np.clip(0.55 + out / 12**0.5 * 0.55, 0, 1)
+    return out * out * (3 - 2 * out)
+
+
+def crowd(tips, xyz, cell=0.14):
+    """How many of the tips stand around each point, blended smoothly between the cells of a grid."""
+    low = np.minimum(tips.min(axis=0), xyz.min(axis=0)) - cell
+    size = np.ceil((np.maximum(tips.max(axis=0), xyz.max(axis=0)) - low) / cell).astype(int) + 3
+
+    def corners(p):
+        at = (p - low) / cell
+        base = np.floor(at).astype(int)
+        for k in np.ndindex(2, 2, 2):
+            share = np.abs(1 - np.array(k) - (at - base)).prod(axis=1)
+            yield np.ravel_multi_index((base + k).T, size), share
+
+    full = np.zeros(size.prod(), np.float32)
+    for at, share in corners(tips):
+        full += np.bincount(at, share, len(full)).astype(np.float32)
+    return sum(full[at] * share for at, share in corners(xyz))
+
+
+def settle(d, points, faces, ground):
+    """How far each blade and sprig on the banks moves, to stand on the grid instead of the film's bank."""
+    xyz, leaf = d["xyz"], d["leaf"]
+    film = BVHTree.FromPolygons(xyz.tolist(), d["tris"][ground].tolist())
+    grid = BVHTree.FromPolygons(points.tolist(), faces.tolist())
+    on = np.flatnonzero(leaf >= 0)
+    _, first, mine = np.unique(leaf[on], return_index=True, return_inverse=True)
+    move = np.zeros(len(first))
+    for i, (x, y, z) in enumerate(xyz[on[first]]):
+        if not 2.97 < abs(x) < 7:
+            continue
+        a, b = (t.ray_cast(Vector((x, y, 60)), Vector((0, 0, -1)))[0] for t in (film, grid))
+        if a and b and abs(z - a.z) < 0.06:
+            move[i] = b.z - a.z
+    out = np.zeros(len(xyz))
+    out[on] = move[mine]
+    return out
+
+
 def tile(name, looks, rng):
     path = WORK / f"strip-{name}.npz"
     d = dict(np.load(path))
     s0 = start(name)
     glow = phone.spread(d, phone.probe(d), np.load(WORK / f"raw-{name}.npy"))
-    glow = np.clip(glow, 0, BRIGHT)
+    glow = np.clip(matte(d, glow, looks), 0, BRIGHT)
+    raised(d, looks)
     tris, xyz = d["tris"], d["xyz"]
     seen = np.fromfile(WORK / f"{name}.seen", "<u4").reshape(-1, 4).astype(float)
     group, ground = sprigs(d, looks)
+    points, tones, levels = bank(d, glow, name, d["slots"] == looks.index("Moss banks"))
+    move = settle(d, points, levels[0], ground)
+    xyz[:, 2] += move
+    # Sprigs in the pockets lie in the shade of the clumps around them.
+    pile = np.isin(np.arange(len(xyz)), tris[d["slots"] == looks.index("Forest | Moss pile")]) & (move != 0)
+    root = np.full(d["leaf"].max() + 1, len(xyz))
+    np.minimum.at(root, d["leaf"][pile], np.flatnonzero(pile))
+    clump = clumps(xyz, s0)
+    clump[pile] = clump[root[d["leaf"][pile]]]
+    glow[pile] *= (0.66 + 0.62 * clump[pile])[:, None]
+    ends = tris.max(axis=1)[pile[tris[:, 0]]]
+    glow[np.unique(ends)] *= 1.15
+    # Moss under a cluster of sprigs on a root lies in their shade.
+    clear = np.isin(d["slots"], looks.index("Forest | Moss pile")) & (seen[:, :2].max(axis=1) > 0) & ~pile[tris[:, 0]]
+    root = np.unique(tris[(d["slots"] == looks.index("Forest | Bark")) & (d["leaf"][tris[:, 0]] < 0)])
+    many = crowd(xyz[np.unique(tris[clear].max(axis=1))], xyz[root])
+    glow[root] *= (1.08 - 0.40 * np.clip(many / 2.5, 0, 1) * np.clip(d["dye"][root, 3], 0, 1))[:, None]
+    tones *= (0.48 + 0.68 * clumps(points, s0))[:, None]
     here = unity(xyz, s0)
     rays = [np.array(r) for r in json.loads((WORK / "beams.json").read_text()).get(name[:-2], [])]
     air = [unity(r.reshape(-1, 4)[:, :3], 0) for r in rays]
@@ -310,9 +466,11 @@ def tile(name, looks, rng):
 
     def leaves(label, chosen, weight):
         """Loose pieces as one mesh in four parts, nearest-only pieces last."""
-        faces = np.flatnonzero((group >= 0) & chosen[np.maximum(group, 0)])
+        faces = np.flatnonzero((group >= 0) & chosen[np.maximum(group, 0)] & ~spare)
         ids, mine = np.unique(group[faces], return_inverse=True)
         rank = order(weight[ids], rng)
+        # A cap never loses its spots, and its wool goes first.
+        rank = np.where(spots[ids], rank * 0.06, np.where(wool[ids], 0.75 + rank / 4, rank))
         # A point can belong to one piece only.
         owner = np.full(len(xyz), -1)
         owner[tris[faces]] = mine[:, None]
@@ -328,13 +486,15 @@ def tile(name, looks, rng):
             raise ValueError(f"{name} has a leaf {np.abs(reach).max():.2f} m long")
         ranks = np.zeros(len(xyz))
         ranks[keep] = rank[owner[keep]]
-        sway = np.where(d["leaf"] >= 0, np.clip(d["height"] * 40 / 255, 0, 1), 0)
+        still = np.zeros(len(xyz), bool)
+        still[keep] = (spots | wool)[ids[owner[keep]]]
+        sway = np.where((d["leaf"] >= 0) & ~still, np.clip(d["height"] * 40 / 255, 0, 1), 0)
         light = np.column_stack((code(glow), np.floor(ranks * 255.99).astype(np.uint8)))
         # Only small leaves may grow with distance. A shrub's whole heart would show as a blot.
         extent = np.zeros(len(ids))
         np.maximum.at(extent, owner[keep], np.linalg.norm(reach[keep], axis=1))
         grows = np.zeros(len(xyz))
-        grows[keep] = np.clip((0.45 - extent[owner[keep]]) / 0.25, 0, 1)
+        grows[keep] = np.clip((0.45 - extent[owner[keep]]) / 0.25, 0, 1) * ~still[keep]
         arm = np.round(np.column_stack((reach / REACH, grows)) * 127).astype(np.int8)
         part = np.searchsorted(PARTS, rank, side="right") - 1
         rows = [faces[part[mine] == k] for k in range(4)]
@@ -367,7 +527,24 @@ def tile(name, looks, rng):
     px = np.stack([np.bincount(group[group >= 0], seen[group >= 0, b], pieces) for b in range(4)], 1)
     faces = np.bincount(group[group >= 0], minlength=pieces)
     show = np.maximum(px[:, 0] / 6, np.maximum(px[:, 1], px[:, 2] * 4))
-    chosen = show * 6 / SPECK > np.maximum(1, faces / 6)
+    look = np.zeros(pieces, int)
+    look[group[group >= 0]] = d["slots"][group >= 0]
+    spots = np.isin(look, [looks.index("Forest | Flesh")]) & (faces == 90)
+    wool = look == looks.index("Forest | Wool")
+    # Single hairs are thin. Together they make the soft edge of a cap.
+    chosen = np.where(wool, px[:, 0] > 3, show * 6 / SPECK > np.maximum(1, faces / 6))
+    # In the film even the tips of sunken sprigs break up the moss.
+    chosen |= (look == looks.index("Forest | Moss pile")) & (show * 6 / SPECK > 0.5)
+    # A broad leaf that never comes near keeps its outline in fewer triangles.
+    spare = np.zeros(len(tris), bool)
+    broad = look == looks.index("Forest | Leaves")
+    large, small = px[:, 0] > ROUND, (px[:, 0] < 60) & (px[:, 1] < 260)
+    for many in (12, 10):
+        for pick, plain in ((~large & ~small, PLAIN), (small, HALF)):
+            thin = np.flatnonzero((group >= 0) & (broad & pick & (faces == many))[np.maximum(group, 0)])
+            thin = thin[np.argsort(group[thin], kind="stable")].reshape(-1, many)
+            tris[thin[:, : len(plain)]] = tris[thin].min(axis=(1, 2))[:, None, None] + np.array(plain)
+            spare[thin[:, len(plain) :]] = True
     # A big plain leaf is worth more than a small one with many faces.
     weight = np.maximum(px[:, 1] + 4 * px[:, 2], 0.02 * px[:, 0]) / np.sqrt(faces + 1)
     count["leaves"] = leaves("Leaves", chosen, weight)
@@ -375,17 +552,15 @@ def tile(name, looks, rng):
     near = grown(tris, big & (seen[:, :3].max(axis=1) > 0), 1, xyz) & big
     middle = grown(tris, big & (seen[:, 1:3].max(axis=1) > 0), 1, xyz) & big
     away = grown(tris, big & (seen[:, 2] > 1), 1, xyz) & big
-    for label, pick, budget in (("Solid 0", near, 44000), ("Solid 1", middle, 11000), ("Solid 2", away, 2600)):
-        share = min(1, budget / max(1, pick.sum()))
-        count[f"seen {label}"] = int(pick.sum())
-        count[label] = solid(label, reduced(d, glow, pick, share, looks))
+    # No version is simplified, only cut down to what shows. A simpler root would jump where it swaps.
+    for label, pick in (("Solid 0", near), ("Solid 1", middle), ("Solid 2", away)):
+        count[label] = solid(label, reduced(d, glow, pick, 1, looks))
     if name in BEHIND:
         extra = (px[:, 3] > SPECK * 1.5) & ~chosen
         if extra.any():
             count["back leaves"] = leaves("Back leaves", extra, px[:, 3])
         back = grown(tris, big & (seen[:, 3] > 3), 1, xyz) & big & ~near
         count["back solid"] = solid("Back solid", reduced(d, glow, back, 0.5, looks))
-    points, tones, levels = bank(d, glow, name, d["slots"] == looks.index("Moss banks"))
     u = unity(points, s0)
     light = np.column_stack((code(tones), np.zeros(len(u), np.uint8)))
     vertex = [("place", ("<u2", 4), pack.place(u, np.zeros(len(u)))), ("light", ("u1", 4), light), ("chart", ("<u2", 2), np.zeros((len(u), 2)))]
@@ -550,6 +725,8 @@ def hazard(name):
 def pack():
     looks = json.loads((WORK / "looks.json").read_text())
     rng = np.random.default_rng(6)
+    if ONLY:
+        return tile(ONLY, looks, rng)
     for name in NAMED:
         tile(name, looks, rng)
     trail()
@@ -711,7 +888,7 @@ def paint():
     png(folder / "Earth.png", np.dstack((np.round(earth[..., :3] * 255), np.round(relief[..., 1] * 255)))[:, ::-1])
     png(folder / "Lean.png", lean[:, ::-1])
     png(folder / "Soil.png", np.dstack((np.round(soil * 255), fine))[:, ::-1])
-    png(folder / "Moss.png", np.round(pixels(PILE)[..., 0] * 255))
+    png(folder / "Moss.png", np.round(sprig_picture() * 255))
     bark = pixels(BARK)[..., :3] @ GRAY
     keep, across, along = sunk(bark * 0.05, 2 / len(bark))
     png(folder / "Bark.png", np.round(np.clip(np.dstack((bark * keep, 0.5 + across / 2, 0.5 + along / 2)), 0, 1) * 255))
@@ -740,8 +917,12 @@ def paint():
 
 
 def main():
+    global ONLY
     steps = {"see": see, "pack": pack, "hazards": hazards, "paint": paint}
-    for name in sys.argv[sys.argv.index("--") + 1 :]:
+    names = sys.argv[sys.argv.index("--") + 1 :]
+    # `pack "Cathedral 1"` does one tile, after `bake` did the same.
+    ONLY = names.pop() if names[-1] in NAMED else None
+    for name in names:
         steps[name]()
 
 

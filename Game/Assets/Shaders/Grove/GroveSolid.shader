@@ -28,7 +28,7 @@ Shader "Ottie Run/Grove Solid"
             struct Seen
             {
                 float4 position : SV_POSITION;
-                float4 color : TEXCOORD0;   // Moss cover in w
+                centroid float4 color : TEXCOORD0;   // Moss cover in w
                 float3 way : TEXCOORD1;
                 float2 chart : TEXCOORD2;
             };
@@ -52,11 +52,14 @@ Shader "Ottie Run/Grove Solid"
             {
                 float3 color = f.color.rgb;
             #if defined(_BARK)
-                // Fine and faint, since a strong pattern here looks like scales.
-                float pile = lerp(0.47, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 6.3).r, 0.22);
+                // The moss ends tuft by tuft, and the bark just below it is brown and lies in its shade.
+                // The real sprigs are lighter than this, as in the film.
+                float pile = SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart).r;
+                float cover = smoothstep(0.25, 0.75, f.color.w + (pile - 0.48) * 1.2);
                 float3 bark = SAMPLE_TEXTURE2D_BIAS(_Paint, sampler_Paint, f.chart, -0.2).rgb;
                 bark.r *= Ridges(bark.gb, f.chart, f.way, 0.65);
-                color *= 2 * lerp(bark.r, pile, f.color.w);
+                color *= lerp(lerp(1, float3(0.80, 0.50, 0.65), saturate(f.color.w * 4)), 1, cover);
+                color *= 2 * lerp(bark.r, 0.62 * pile, cover);
             #elif defined(_FELT)
                 // The chart is the cap from above. Each slice turns the picture, so the wool lies down the cap.
                 float slice = TWO_PI / 14, turn = slice * round(atan2(f.chart.y, f.chart.x) / slice);
@@ -70,7 +73,7 @@ Shader "Ottie Run/Grove Solid"
                 float side = dot(normalize(cross(ddx(f.way), ddy(f.way))), normalize(f.way));
                 color *= lerp(0.72, 1, smoothstep(0, 0.45, abs(side)));
             #endif
-                return Finish(Hazed(color, f.way), f.way, f.position.xy);
+                return Finish(Hazed(color, f.way), f.way);
             }
             ENDHLSL
         }
