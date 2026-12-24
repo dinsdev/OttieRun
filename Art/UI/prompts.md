@@ -4,7 +4,17 @@ The parts of every sign, cut free of the approved pictures. Codex CLI 0.177.1 ma
 
 The words are not in these pictures. [build_ui_letters.py](../Tools/build_ui_letters.py) cuts them, so numbers can change. Only "Ottie Run" is painted. [build_ui_sprites.py](../Tools/build_ui_sprites.py) removes the flat background and saves the game's sprites. Both write to [the game](../../Game/Assets/UI/Art).
 
-The loading picture is not new. It is [the approved chase](../Concept/Loading/03-chase.png), made four times larger on the Mac by [sharpen_picture.swift](../Tools/sharpen_picture.swift), then saved at 1472 by 2870 pixels.
+The loading picture is not new. It is [the approved chase](../Concept/Loading/03-chase.png), made four times larger on the Mac by [sharpen_picture.swift](../Tools/sharpen_picture.swift), then saved at 1472 by 2870 pixels. [ui-requirements.txt](../Tools/ui-requirements.txt) lists the Python packages all three steps use.
+
+```sh
+mkdir -p .work
+swiftc -O Art/Tools/sharpen_picture.swift -o .work/sharpen
+.work/sharpen Art/Concept/Loading/03-chase.png .work/chase4.png
+uv run --no-project --python 3.12 --with-requirements Art/Tools/ui-requirements.txt python -c "
+from PIL import Image
+Image.open('.work/chase4.png').convert('RGB').resize((1472, 2870), Image.LANCZOS).save(
+    'Game/Assets/UI/Art/chase.jpg', quality=93, subsampling=0, optimize=True)"
+```
 
 ## Shared setup
 

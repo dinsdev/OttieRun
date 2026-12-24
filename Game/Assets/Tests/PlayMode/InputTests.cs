@@ -229,6 +229,58 @@ namespace OttieRun.Tests
             Best.Key = key;
         }
 
+        /// <summary>Swiping up to go home, or down for Control Center, is not a tap.</summary>
+        [UnityTest]
+        public IEnumerator A_swipe_to_leave_does_not_start_or_resume_a_run()
+        {
+            yield return Open();
+            game.Open();
+            yield return null;
+            var glass = game.Overlay.Document.rootVisualElement.worldBound.size;
+            Vector2 low = glass * 0.7f, high = low + Vector2.down * 60;
+            foreach (var stage in new[] { Stage.Ready, Stage.Paused })
+            {
+                if (stage == Stage.Paused)
+                {
+                    game.Primary();
+                    yield return null;
+                    game.Pause();
+                    yield return null;
+                }
+                Press(low);
+                yield return null;
+                Lift(high);
+                yield return null;
+                Assert.That(game.Stage, Is.EqualTo(stage), "A swipe");
+                Press(low);
+                yield return null;
+                game.Overlay.DropTouch();
+                Lift(low);
+                yield return null;
+                Assert.That(game.Stage, Is.EqualTo(stage), "A touch that iOS took back");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator A_touch_that_iOS_takes_back_is_dropped()
+        {
+            yield return Open();
+            var dropped = 0;
+            using var input = new PlayerInput();
+            input.Dropped += () => dropped++;
+            var spot = new Vector2(Screen.width * 0.5f, Screen.height * 0.3f);
+            BeginTouch(1, spot, queueEventOnly: true);
+            yield return null;
+            EndTouch(1, spot, queueEventOnly: true);
+            yield return null;
+            Assert.That(dropped, Is.Zero);
+            BeginTouch(2, spot, queueEventOnly: true);
+            yield return null;
+            CancelTouch(2, spot, queueEventOnly: true);
+            yield return null;
+            Assert.That(dropped, Is.EqualTo(1));
+        }
+
         [UnityTest]
         public IEnumerator A_swipe_that_starts_in_the_count_still_dodges()
         {

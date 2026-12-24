@@ -1,8 +1,8 @@
 """Carve the letters that go on the wooden signs, and pack them into one picture.
 
-.work/p7/venv/bin/python Art/Tools/build_ui_letters.py
+uv run --no-project --python 3.12 --with-requirements Art/Tools/ui-requirements.txt Art/Tools/build_ui_letters.py
 
-Needs Python 3.12 with numpy, scipy, pillow and fonttools. Reads Lilita One from
+Then run OttieRun.RunSceneBuilder.Build in Unity, which reads where each letter is. Reads Lilita One from
 Game/Assets/UI and writes letters.png and letters.json to Game/Assets/UI/Art.
 
 Every letter is a groove cut into a board, lit by a sun at the upper left. The upper

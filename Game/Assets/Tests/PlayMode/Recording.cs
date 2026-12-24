@@ -158,6 +158,12 @@ namespace OttieRun.Tests
                 game.Overlay.ShowCaught(252, 252, true);
                 yield return Wait(1);
                 Save("best");
+                game.Overlay.ShowCaught(8888, 8888, true);
+                yield return Wait(1);
+                Save("best-long");
+                game.Overlay.ShowCaught(2888, 8888, false);
+                yield return Wait(1);
+                Save("caught-long");
             }
             finally
             {

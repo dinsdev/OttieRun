@@ -1,6 +1,6 @@
 """Cut the painted signs, vines, Luna and the honey bar out of their flat key color.
 
-python Art/Tools/build_ui_sprites.py            (numpy, scipy, pillow, opencv)
+uv run --no-project --python 3.12 --with-requirements Art/Tools/ui-requirements.txt Art/Tools/build_ui_sprites.py
 
 Reads Art/UI/Source. Writes Game/Assets/UI/Art/*.png with straight alpha at 3.3 pixels
 per point, and Art/UI/parts.json, which says where each picture's board, bare wood and

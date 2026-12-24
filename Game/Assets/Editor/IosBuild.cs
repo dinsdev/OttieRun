@@ -58,6 +58,9 @@ namespace OttieRun
 
         static void Export(iOSSdkVersion sdk, string folder, BuildOptions options = BuildOptions.None)
         {
+            // A letters picture that changed since the last scene build would scramble every word.
+            RunSceneBuilder.Engraving();
+            AssetDatabase.SaveAssets();
             var before = PlayerSettings.iOS.sdkVersion;
             PlayerSettings.iOS.sdkVersion = sdk;
             try

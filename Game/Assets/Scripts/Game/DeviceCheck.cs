@@ -84,6 +84,7 @@ namespace OttieRun
             {
                 // The close-up with both fuller models, and then the swing in the first minute.
                 game.Open();
+                while (game.Overlay.Loading) yield return null;
                 yield return new WaitForSeconds(0.5f);
                 for (var end = Time.unscaledTime + wait; Time.unscaledTime < end;)
                 {

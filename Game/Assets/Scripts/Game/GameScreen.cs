@@ -16,6 +16,7 @@ namespace OttieRun
         // A finger that slides further than this was swiping, not tapping. In points.
         const float Slip = 24;
         const float Bright = 0.9f, Dim = 0.54f, Breath = 3.5f;
+        const float Gone = 0.15f;
         const float StampAfter = 0.3f, StampTime = 0.13f;
 
         VisualElement root, tap, line, lunaHead, lunaPaws, bestTag, paw, bestPaw;
@@ -29,7 +30,7 @@ namespace OttieRun
         Vector2 pressed;
         int shown, finger = -1, counted;
         float breath, appear, appearTime, peek, peekSpeed, stamp;
-        bool lunaClose, strict;
+        bool lunaClose, silent;
 
         /// <summary>The one large action on whichever screen is up.</summary>
         public event Action Primary;
@@ -88,9 +89,9 @@ namespace OttieRun
             {
                 if (e.pointerId != finger) return;
                 finger = -1;
-                if (!strict || Vector2.Distance(pressed, e.position) < Slip) Primary?.Invoke();
+                if (Vector2.Distance(pressed, e.position) < Slip) Primary?.Invoke();
             });
-            tap.RegisterCallback<PointerCancelEvent>(_ => finger = -1);
+            tap.RegisterCallback<PointerCancelEvent>(_ => DropTouch());
             root.Q<Button>("pause").clicked += () => Pause?.Invoke();
             root.RegisterCallback<GeometryChangedEvent>(_ => Place());
             area = default;
@@ -134,9 +135,14 @@ namespace OttieRun
             stamp = Calm.Motion ? StampAfter + StampTime : 0;
             Stamp();
             Swap(result);
-            // A finger that was still dodging when Luna caught him must not skip the result.
-            Say("Tap to run again", 0.2f, true);
+            Say("Tap to run again");
         }
+
+        /// <summary>
+        /// Forget the finger that is down. iOS takes a touch back when the player leaves the app,
+        /// and Unity's interface hears that as a normal lift.
+        /// </summary>
+        public void DropTouch() => finger = -1;
 
         /// <param name="bestDistance">Hidden until there is one.</param>
         public void ShowRun(int bestDistance)
@@ -184,13 +190,18 @@ namespace OttieRun
             up?.Drop();
         }
 
-        void Say(string text, float fade = 0.2f, bool strict = false)
+        /// <summary>
+        /// A new line starts with no finger down, so one that was still dodging when Luna caught
+        /// Ottie can not skip the result. With no text the old line fades out by itself.
+        /// </summary>
+        void Say(string text, float fade = 0.2f)
         {
-            this.strict = strict;
-            (finger, breath, appear, appearTime) = (-1, 0, 0, fade);
-            tap.EnableInClassList("hidden", text == null);
-            line.EnableInClassList("hidden", text == null);
-            if (text != null) words.text = text;
+            DropTouch();
+            silent = text == null;
+            tap.EnableInClassList("hidden", silent);
+            if (silent) return;
+            (words.text, breath, appear, appearTime) = (text, 0, 0, fade);
+            line.RemoveFromClassList("hidden");
             line.style.opacity = 0;
             area = default;
         }
@@ -221,7 +232,9 @@ namespace OttieRun
         void Breathe(float seconds)
         {
             if (loading.Up) return;
-            appear = Mathf.Min(1, appear + seconds / appearTime);
+            appear = Mathf.Clamp01(appear + (silent ? -seconds / Gone : seconds / appearTime));
+            line.EnableInClassList("hidden", silent && appear <= 0);
+            if (silent && appear <= 0) return;
             if (appear >= 1) breath += seconds;
             var dim = Calm.Motion ? 0 : (1 - Mathf.Cos(breath / Breath * 2 * Mathf.PI)) / 2;
             line.style.opacity = appear;
@@ -269,7 +282,7 @@ namespace OttieRun
             Top("pause", top + 59);
             Top("pausedSign", Mathf.Max(12, top + 27));
             Top("countSign", Mathf.Max(12, top + 27));
-            Top("resultSign", Mathf.Max(12, top - 5));
+            Top("resultSign", Mathf.Max(12, top + 8));
             // To the middle of the line. The paused one keeps its place on the path ahead of Ottie.
             line.style.bottom = words.text switch
             {

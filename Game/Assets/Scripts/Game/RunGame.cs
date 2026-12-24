@@ -67,6 +67,7 @@ namespace OttieRun
             input = new PlayerInput();
             input.Primary += () => { if (!screen.Loading) Primary(); };
             input.Pause += Pause;
+            input.Dropped += screen.DropTouch;
             screen.Primary += Primary;
             screen.Pause += Pause;
             screen.Ready = () => !compiling || states.isWarmedUp;
@@ -319,6 +320,7 @@ namespace OttieRun
             recorder?.Flush();
             if (away) Pause();
             input?.Reset();
+            screen.DropTouch();
             DropTouches();
         }
 

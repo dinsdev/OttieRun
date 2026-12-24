@@ -12,9 +12,12 @@ namespace OttieRun
         const float WordsIn = 0.2f, Fill = 2, WordsOut = 0.15f, Cross = 0.35f;
         // Where the honey waits if the iPhone is still compiling, and the longest it waits.
         const float Wait = 0.86f, Longest = 8;
+        // LaunchCover.mm still shows the splash over the first few pictures Unity draws.
+        const int Hidden = 5;
 
         readonly VisualElement cover, words, honey;
         float clock, filled, leaving;
+        int drawn;
 
         /// <summary>Up, with the grove still hidden behind it.</summary>
         public bool Covers { get; private set; } = true;
@@ -37,7 +40,7 @@ namespace OttieRun
 
         public void Move(float seconds, bool ready)
         {
-            if (!Up) return;
+            if (!Up || ++drawn <= Hidden) return;
             clock += seconds;
             if (clock > WordsIn) filled += seconds / Fill;
             if (!ready && clock < Longest) filled = Mathf.Min(filled, Wait);

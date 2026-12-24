@@ -21,6 +21,8 @@ namespace OttieRun
         public event Action Primary;
         /// <summary>Escape.</summary>
         public event Action Pause;
+        /// <summary>iOS took a touch back, so it must not count as a tap.</summary>
+        public event Action Dropped;
 
         public PlayerInput()
         {
@@ -96,9 +98,12 @@ namespace OttieRun
         void Down(Finger finger) => Note(finger, TouchKind.Down);
         void Move(Finger finger) => Note(finger, TouchKind.Move);
 
-        void Up(Finger finger) => Note(finger,
-            finger.lastTouch.phase == UnityEngine.InputSystem.TouchPhase.Canceled
-                ? TouchKind.Cancel : TouchKind.Up);
+        void Up(Finger finger)
+        {
+            var dropped = finger.lastTouch.phase == UnityEngine.InputSystem.TouchPhase.Canceled;
+            Note(finger, dropped ? TouchKind.Cancel : TouchKind.Up);
+            if (dropped) Dropped?.Invoke();
+        }
 
         void Note(Finger finger, TouchKind kind)
         {
