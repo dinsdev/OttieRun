@@ -81,7 +81,7 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 | Blender checks | Pass. Nothing else in `Grove.blend` changed |
 | Simulator | Opening, run, tag, retry, pause and resume work. A pilot run went 1,272 m past 17 boulders with no hit and no errors |
 | Din can tell at speed that it comes toward him | **Open.** Din played it on the iPhone and has not answered this yet |
-| iPhone timings within Phase 9 | Yes for [ten minutes](#the-ten-minutes), against the film look, because Phase 9 has no timing of its own. One of five fresh installs had [two slow seconds](#two-slow-seconds) that did not come back |
+| iPhone timings within Phase 9 | Yes for [ten minutes](#the-ten-minutes), against the film look, because Phase 9 has no timing of its own. One of five fresh installs had [two slow seconds](#two-slow-seconds) that did not come back. With [Low Power Mode](#low-power-mode) on, the first seconds are less smooth |
 | iPhone shader list recorded again | Yes. It names the boulder, the faded boulder and the dust, and [the freeze is gone](#on-the-iphone). It is not in the game yet, because Phase 11 adds shaders and will record it once more |
 
 ### Changed checks
@@ -105,6 +105,8 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 ## On the iPhone
 
 Din played it on 24 December 2026, on the iPhone 17 Pro with iOS 27.2.1: **"I played it! Looks amazing. No freeze this time. I'm done playing"**. That is first feedback, not acceptance. Their best went from 849 to 1,542 m.
+
+Then Din played a fresh install as a new player, with no best: **"Game looks good! I do have one little request. The game feels too easy once you've played it a couple times like I did. I feel like we could make the game progressively harder every 500m. Maybe more obstacles or just faster. Around 5000m it should be playable but hard to keep up."** They mentioned no freeze. This is not acceptance either. The harder pace becomes its own step after Phase 11.
 
 **The first boulder froze the very first run for a fifth of a second.** The iPhone prepares the shaders in a list while the loading screen is up. The old list did not name the boulder, its faded version or the dust, so iOS compiled them when the first boulder came into view. The new list names them. The same 30 seconds of seed 3, played by the pilot:
 
@@ -140,7 +142,23 @@ A test app with its own ID starts like a fresh install, with nothing kept from b
 
 **It happened once and the cause was not found.** In one of the five fresh installs, frames took 20 to 81 ms for about two seconds, from the end of the opening to 9 m into the run. No boulder was near and nothing took the game off the screen. The other four played exactly the same run without it, three of them afterwards to look for it. So it is more likely the phone doing something else than the game, but that is not proven.
 
-**Low Power Mode was not recorded for any run on this page.** Din reported afterwards that the phone had gone into it and locked itself. It slows the phone, so it may explain the slow seconds. It is not known when it came on, or whether it was on during the ten minutes below. A test app that records it with every run is ready.
+Low Power Mode is a likely cause. Din thinks it came on a few seconds to a minute before the phone locked at about 17:59, and this run began at 17:58. But no run recorded the mode at that time, and its frames were slower than in the [test with it on](#low-power-mode).
+
+### Low Power Mode
+
+Players use it, so the same first run was played with it on, unplugged, at 45% battery. The test app reported the mode as on at the start and end of every run.
+
+| New list | Unity's start to the end of loading | Longest frame after loading | Frames settle after Unity's start |
+| --- | --- | --- | --- |
+| Fresh install, first | 8.59 s | 44 ms | 13.0 s |
+| Fresh install, second | 8.14 s | 44 ms | 13.3 s |
+| Later launch | 2.65 s | 44 ms | 7.0 s |
+
+- **No freeze at a boulder**, and none anywhere else after loading.
+- **Every launch starts less smoothly.** For about seven seconds after the first frame, many frames take 20 to 30 ms instead of 17. That covers the end of loading, the opening and the first 3 m. After that the game holds 60 frames a second.
+- **The shaders are not the cause.** A later launch does it too, and the loading screen never ran into its limit of 8 seconds.
+- **A fresh install loads about three seconds slower.** The splash picture stands still for about 6 of its 8 seconds, while Unity starts.
+- **One more fresh install does not count**, because the app lost focus for a moment. It looked the same.
 
 ### The ten minutes
 
@@ -154,6 +172,8 @@ The pilot played ten minutes from a cool start, with the same settings as in the
 | Memory | 139 MB | 139 MB |
 | Late frames in ten minutes | 2, at 29 ms | 1, at 29 ms |
 | Heat | No warning | Nominal from start to end |
+
+Low Power Mode was not recorded. By Din's estimate it came on about 12 minutes after this run ended.
 
 The late frame came in minute 3. Every minute had a median of 16.66 or 16.67 ms. No obstacle was made after the start.
 
@@ -180,13 +200,12 @@ Each has a value in the game now.
 5. **Luna's sidestep.** She can move fast, up to 12 m/s for a moment after a very late dodge.
 6. **The roll to a stop** at the tag.
 7. **The dust.** It is faint. More would show the rolling better and hide more of the trail.
-8. **The more open trail.** [More rows have an empty lane](#changed-checks) than in Phase 9. Accept that, or have fewer boulders or fuller rows around them?
+8. **The more open trail.** [More rows have an empty lane](#changed-checks) than in Phase 9. **Answered:** Din finds the game too easy, so the trail should get fuller again. That comes with the harder pace after Phase 11.
 
 ## Still open
 
-1. Play a fresh install with Low Power Mode on, because players use it too.
-2. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
-3. Din answers the questions above.
+1. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
+2. Din answers the first seven questions above.
 
 ## Reproduce
 

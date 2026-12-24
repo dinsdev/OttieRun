@@ -86,7 +86,9 @@ Two smaller changes. His legs take 0.10 seconds to sweep into a slide, where it 
 
 ## Still open
 
-Din settles the numbers.
+Din settles the numbers. After playing a fresh install on 24 December 2026 they said: **"Game looks good! I do have one little request. The game feels too easy once you've played it a couple times like I did. I feel like we could make the game progressively harder every 500m. Maybe more obstacles or just faster. Around 5000m it should be playable but hard to keep up."**
+
+Today the pace stops rising at 1,000 m. The harder pace becomes its own step after Phase 11.
 
 ## Reproduce
 
