@@ -70,6 +70,12 @@ namespace OttieRun
                     var twist = Mathf.DeltaAngle(0, 2 * Mathf.Atan2(q.z, q.w) * Mathf.Rad2Deg);
                     into.Bend(bone, 0, 0, -twist * TurnLess);
                 }
+                // Mirrored, he would wink with the eye behind the far lens.
+                for (int i = 0, half = body.Info.blink.Length / 2; i < half; i++)
+                {
+                    int one = body.Info.blink[i], two = body.Info.blink[i + half];
+                    (into.Shapes[one], into.Shapes[two]) = (into.Shapes[two], into.Shapes[one]);
+                }
                 var over = Mathf.Min(since, look.frames - since) / Shift;
                 if (over < 1)
                 {
