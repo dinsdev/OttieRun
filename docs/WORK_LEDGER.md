@@ -1254,3 +1254,17 @@ Din picked the grin for the app icon. It is now a layered [Icon Composer file](.
 The game is unchanged and no Unity tests were run.
 
 **Resume** with Din's review of the icon, then the splash, then `DESIGN.md`.
+
+## 2026-12-24 | Splash and DESIGN.md
+
+The last two parts of the design are ready for Din's review.
+
+- **Splash.** The approved chase picture with no word or bar, so the loading screen appears over it with no jump. A [film of the whole launch](../Art/Concept/Splash/02-launch.mp4) shows it. The two pictures are identical above the word. This was made with a script from approved pictures, not a new generation.
+- **[DESIGN.md](DESIGN.md).** Type, colors, sizes, shapes, motion and wording for every screen. Colors and sizes were read off the approved pictures. Text widths were calculated from the font.
+- **Engraved words.** Din said, "The words have to look engraved into the wood as well! That's an important design note". It is now a [rule for every sign](DESIGN.md#engraved-words), including the live distance.
+- **Lettering.** The painted words match no font and live numbers need one, so the page proposes Lilita One. The [test](../Art/Concept/Pause/04-lilita-one-test.png) engraves it on the paused and run signs. Din has not decided on the font for signs.
+- **Not checked.** Nothing has run on an iPhone or in Unity. The motion for signs and Luna's ears is only a proposal.
+
+The game is unchanged and no Unity tests were run.
+
+**Resume** with Din's review of the icon styles, splash and `DESIGN.md`, and his answers to its [open questions](DESIGN.md#still-open). Build Phase 7 only when he says so.

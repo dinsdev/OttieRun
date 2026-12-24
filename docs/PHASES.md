@@ -166,7 +166,7 @@ Show Din a glade before and after beside its concept image before carrying the l
 
 **Build Phase 7** replaces the simple [Phase 4 screens](reviews/phase-4.md#try-it) with a finished design. It covers the distance counter, the pause button and the opening, paused and tagged screens. Use the finished grove and characters from [Phase 6](#phase-6) as the background, and follow the [first run](PRD.md#a-first-run).
 
-- Show Din two or three directions as still pictures over real game views, in the glade and under the roots. Build only the one he picks. Record its type, colors, spacing and button shapes in `DESIGN.md`.
+- Show Din two or three directions as still pictures over real game views, in the glade and under the roots. Build only the one he picks. Its type, colors, spacing and shapes are in [DESIGN.md](DESIGN.md).
 - Build it in the existing UI Toolkit files in `Game/Assets/UI`. The screens only show the game's state, so leave the chase, scoring and controls alone. Keep the distance and pause at the top, one large action per screen, and the lane ahead and thumb area clear.
 - Add motion only where it explains a change, such as pausing, a new best or the tag. Respect Reduce Motion. Keep retry as quick as it is now.
 
@@ -176,7 +176,7 @@ Show Din a glade before and after beside its concept image before carrying the l
 
 ## Phase 8
 
-**Build Phase 8** finishes everything around the run, then steps back to see what could be better. Use the type, colors and buttons recorded in `DESIGN.md` during [Phase 7](#phase-7).
+**Build Phase 8** finishes everything around the run, then steps back to see what could be better. Use the type, colors and shapes in [DESIGN.md](DESIGN.md).
 
 ### First impressions and settings
 
