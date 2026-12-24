@@ -140,6 +140,8 @@ A test app with its own ID starts like a fresh install, with nothing kept from b
 
 **It happened once and the cause was not found.** In one of the five fresh installs, frames took 20 to 81 ms for about two seconds, from the end of the opening to 9 m into the run. No boulder was near and nothing took the game off the screen. The other four played exactly the same run without it, three of them afterwards to look for it. So it is more likely the phone doing something else than the game, but that is not proven.
 
+**Low Power Mode was not recorded for any run on this page.** Din reported afterwards that the phone had gone into it and locked itself. It slows the phone, so it may explain the slow seconds. It is not known when it came on, or whether it was on during the ten minutes below. A test app that records it with every run is ready.
+
 ### The ten minutes
 
 The pilot played ten minutes from a cool start, with the same settings as in the [film look](film-look.md#ten-minutes). The run is faster now, so it went 6,442 m instead of 4,800, with 46 hits on purpose.
@@ -182,8 +184,9 @@ Each has a value in the game now.
 
 ## Still open
 
-1. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
-2. Din answers the questions above.
+1. Play a fresh install with Low Power Mode on, because players use it too.
+2. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
+3. Din answers the questions above.
 
 ## Reproduce
 
