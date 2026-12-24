@@ -1,6 +1,6 @@
 # Film look | Closer to the Blender renders
 
-**Waiting for Din's review.** Built overnight on 24 December 2026, on the branch `film-look`. It is not merged into `main` or pushed.
+**Approved by Din on 24 December 2026.** Built overnight on the branch `film-look`, then merged into `main`.
 
 Din asked to "get Ottie, Luna and the Grove as close to the film as possible". The film here means the approved Blender renders. Ottie, Luna, the forest and the obstacles all look closer to them now, and the iPhone does less work than before.
 
@@ -54,7 +54,7 @@ From left to right: the film, Phase 7 and now.
 
 ## Try it
 
-The final build is on the iPhone 17 Pro. In Unity, open `Assets/Scenes/Run.unity` in this branch and press Play.
+The final build is on the iPhone 17 Pro. In Unity, open `Assets/Scenes/Run.unity` and press Play.
 
 | Do this | Expect | Why it matters |
 | --- | --- | --- |

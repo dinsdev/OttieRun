@@ -1338,3 +1338,11 @@ Before going to bed Din asked to "optimize the game as much as you can so we can
 - **Tests.** 70 rule tests and 69 scene tests pass, with the usual one skipped. The final build ran ten minutes on the iPhone with a median of 16.66 ms, two late frames and 139 MB. That build is on the phone, and the best of 849 m is kept.
 
 **Resume** with Din's review of the [film look](reviews/film-look.md#try-it), above all Luna in the shade. If Din approves, merge `film-look` into `main`. Run `Build Phase 8` only when Din says so.
+
+## 2026-12-24 | The film look is approved
+
+Din said, "The optimization was a success! Looks amazing. Now push and merge to main". That accepts the [film look](reviews/film-look.md) from `c638a2f`. `main` had not changed since the branch began, so the merge is a fast-forward and the tested files are the merged files. Only docs changed after the tests, so they were not run again.
+
+Din did not comment on Luna being lighter than the film in the shade, so she stays that way.
+
+**Resume** with `Build Phase 8`, the [review and improvement list](PHASES.md#phase-8), when Din asks for it.
