@@ -1089,3 +1089,9 @@ Din said, "I like the carved sign more. It's more on brand with the game. Howeve
 The game is unchanged and no tests were run.
 
 **Resume** with Din's notes on the smaller sign. Then look at the opening screen before building, as Din asked.
+
+## 2026-12-24 | Carved sign approved as the HUD reference
+
+Din said, "looks good! Mark this concept as approved. We'll use this as reference to build later. Right now we're just going for the design direction." That accepts the [smaller carved sign](../Art/Concept/HUD/04-carved-grove-small.png) from `c83fbdf` as a picture to build from. Phase 7 is still open and nothing is built in Unity.
+
+**Resume** with the opening screen. Din asked for three pictures in similar styles, after research on how *Subway Surfers* does it and a discussion with him. Do not generate them before that talk.
