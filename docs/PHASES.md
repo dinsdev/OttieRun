@@ -15,6 +15,9 @@
 | [Build Phase 6](#phase-6) | Integrate the grove and verify on iPhone | Local iPhone build, video and device report | [Phase 2F](#phase-2f) grove, [Phase 4](#phase-4) loop, [Phase 5](#phase-5) actors |
 | [Build Phase 7](#phase-7) | Build the approved design: every screen, the launch and the app icon | Finished screens, launch and icon on the iPhone, with captures | [Phase 4](#phase-4) screens, [Phase 6](#phase-6) iPhone build |
 | [Build Phase 8](#phase-8) | Review the whole game with Din | Ranked list of improvements with his decisions | [Phase 7](#phase-7) build |
+| [Build Phase 9](#phase-9) | Rising pace and tougher rows | A run that gets harder, on the iPhone | [Phase 8](#phase-8) decisions, [Phase 7](#phase-7) build |
+| [Build Phase 10](#phase-10) | Rolling boulders | Boulders in the game, modeled from the chosen picture | [Phase 9](#phase-9) pace, [boulder](reviews/phase-8.md#the-chosen-boulder) |
+| [Build Phase 11](#phase-11) | Big logs to run on | Ramped and blunt logs in the game | [Phase 10](#phase-10), Din's approval of the [log pictures](reviews/phase-8.md) |
 
 Run one requested phase or lettered milestone per chat. Stop after each for Din's review. Unity work begins in Phase 3.
 
@@ -191,6 +194,47 @@ Add motion only where it explains a change, such as pausing, a new best or the t
 **Review** in `docs/reviews/phase-8.md` with what was noticed, the ideas compared and the ranked list with his decisions.
 
 **Finish when** every idea is marked built, planned or dropped, and Din has decided on settings and sound. Anything built here passes the [Unity checks](#unity-checks). Stop before distribution.
+
+## Phase 9
+
+**Build Phase 9** makes the run harder with the obstacles it already has. Start from the [Phase 8 decisions](reviews/phase-8.md#what-din-decided) and [starting values](reviews/phase-8.md#starting-values).
+
+1. **Pace.** Let speed rise with distance, then hold. Fixed speed is assumed in `RunSim`, `Reach`, `Pilot`, `OttieView`, `LunaView` and the braking in `OttieMoves`. Give them one shared source. Keep the practice sequence and saved replays at a steady 8 m/s, so they still prove that nothing else changed.
+2. **Rows.** Set the space between rows by time, and bring it down as the run goes on. Add patterns with fewer empty lanes. Bring the hardest ones in later.
+3. **Fairness.** Teach the checker about the changing speed. Every join must pass at the slowest and fastest speeds and in between, with the same half second to react. If a row cannot pass, give it more room. Do not loosen the check.
+4. **Animation.** Match both runs to the ground at every speed. Look for sliding feet and a stride that is too quick at the top speed.
+
+Before finishing, ask Din whether his 849 m best stays, since it was set on the easy trail.
+
+**Review** in `docs/reviews/phase-9.md` with a film of an early and a late stretch, a table of speed and row time by distance, test results and the build on Din's iPhone.
+
+**Finish when** every join and 100 long seeded runs have a safe route, the old replays end at the same distance, feet hold the ground at the lowest and highest speeds, and the [Unity checks](#unity-checks) pass. Ten minutes on the iPhone stay within the [film look timings](reviews/film-look.md#ten-minutes). Din plays it and settles the numbers.
+
+## Phase 10
+
+**Build Phase 10** adds boulders that roll toward Ottie. Model the [chosen boulder](reviews/phase-8.md#the-chosen-boulder) and use the pace from [Phase 9](#phase-9).
+
+1. **Rules first.** Use a plain ball in Unity. Its place must follow only from the game's own clock, so replays stay exact. It can only be dodged, and hitting it counts like any other hit.
+2. **A clear lane.** The boulder's lane stays empty for as far as it rolls in view, worked out for the speed at that point. It never touches an obstacle, not even in the distance. Add this to the fairness check and test it on long seeded runs.
+3. **Teach it.** The first boulder of a run comes alone, in plain sight.
+4. **Model.** Build it in `Art/World/Grove.blend` with the other obstacles, with three levels of detail. Turn it by the distance it rolls. Add its shadow and a little dust, then record the iPhone's shader list again.
+
+**Review** in `docs/reviews/phase-10.md` with a film in sun and shade, the boulder beside its picture and the test results.
+
+**Finish when** no boulder passes through anything on 100 long seeded runs, each one has a safe answer from every lane, it rolls without sliding, and Din can tell at speed that it is coming toward him. The [Unity checks](#unity-checks) pass and iPhone timings stay within Phase 9.
+
+## Phase 11
+
+**Build Phase 11** adds [big logs](../Art/Concept/BigLog/01-big-log.png) that Ottie can run on. It is the largest of the three, because the ground is no longer flat. Build it in this order and show Din the plain version before modeling.
+
+1. **Height.** Give the simulation a ground height for each lane and distance. Ottie runs up a ramp, along the top and off the far end, and can jump, slide and change lanes up there. Settle what happens when he steps off the side, steers into the side from the ground or meets the blunt end. The [starting idea](reviews/phase-8.md#starting-values) for the blunt end is a scramble up that counts as a hit.
+2. **Routes.** Make the log worth taking. Trunks, small logs and boulders fill the lanes beside it. The checker must follow both heights.
+3. **View.** Let the camera rise part of the way with him. Then run [see_grove_game.swift](../Art/Tools/see_grove_game.swift) for the new heights and pack the grove again, because it was trimmed to the present view. Keep Luna, both shadows and the tag right on top of a log.
+4. **Model.** Build both ends from the picture, with green moss for the way up and a ringed face for the wall. Add levels of detail and record the shader list again.
+
+**Review** in `docs/reviews/phase-11.md` with a film of every way on and off a log, in sun and shade, and the test results.
+
+**Finish when** every route on both heights is fair, feet stay on the ramp and the top, no holes show in the grove from up there, and Din can tell the two ends apart at speed. The [Unity checks](#unity-checks) pass and iPhone timings stay within Phase 10.
 
 ## Checks
 

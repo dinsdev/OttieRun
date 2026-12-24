@@ -1352,8 +1352,17 @@ Din did not comment on Luna being lighter than the film in the shade, so she sta
 Din said the game "is too easy currently". He suggested boulders that roll toward the player and big logs Ottie can jump on top of.
 
 - **Decision.** From three versions Din picked "Rising pace, boulders, and big logs with ramps. Pictures of both come first". The [brief](PRD.md#scope-from-din) now says so. Ramps replace jumping up, because Ottie's jump peaks at 0.69 m and a log that feels big is about 1 m high.
-- **Pictures.** Codex drew [four boulders](../Art/Concept/Boulder/00-side-by-side.png) and the [big log](../Art/Concept/BigLog/00-side-by-side.png) with both ends, each in real game frames in sun and shade. Blocks at the true sizes, rendered in Unity, fixed their scale. Checked by eye, and the boulders also by [color distance](reviews/phase-8.md#which-boulder).
+- **Pictures.** Codex drew [four boulders](../Art/Concept/Boulder/00-side-by-side.png) and the [big log](../Art/Concept/BigLog/00-side-by-side.png) with both ends, each in real game frames in sun and shade. Blocks at the true sizes, rendered in Unity, fixed their scale. Checked by eye, and the boulders also by [color distance](reviews/phase-8.md#the-four-boulders).
 - **Approval.** Din said, "You have my permission for any art in this conversation". It covers pictures only.
 - **Not done.** Nothing in the game changed and no Unity tests were run. Settings and sound are not discussed yet.
 
-**Resume** with Din's pick of a boulder and his view of the log. Then plan the [suggested order](reviews/phase-8.md#suggested-order) as phases.
+**Resume** with Din's pick of a boulder and his view of the log. Then plan the [suggested order](reviews/phase-8.md#order) as phases.
+
+## 2026-12-24 | The mossy boulder and three new phases
+
+- **Decision.** Din said, "we're gonna go with Mossy fieldstone for the boulder".
+- **Redrawn.** The first picture was the closest in color to the trail and looked a bit like a globe. Codex redrew it with cool, pale stone and moss along the cracks. Its [color distance from the trail](reviews/phase-8.md#the-four-boulders) went from 17 to 44 in the sun and from 17 to 39 in the shade. Din has not approved the redraw yet, and has not commented on the big log.
+- **Phases.** The work is now [Phase 9](PHASES.md#phase-9) for the pace, [Phase 10](PHASES.md#phase-10) for boulders and [Phase 11](PHASES.md#phase-11) for big logs. The plan and tracker list them.
+- **Not done.** Nothing in the game changed and no Unity tests were run.
+
+**Resume** with Din's view of the redrawn boulder and the log, then `Build Phase 9`. Phase 9 needs neither picture.

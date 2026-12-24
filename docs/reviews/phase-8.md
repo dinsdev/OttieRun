@@ -2,7 +2,15 @@
 
 **In progress.** Din started the review on 24 December 2026. The graphics and the 60 fps are right, he said, but the game is too easy. Nothing in the game has changed yet.
 
-![Four boulders in the game, in the sun above and in the shade below](../../Art/Concept/Boulder/00-side-by-side.png)
+## The chosen boulder
+
+Din chose the mossy fieldstone on 24 December 2026.
+
+![The first mossy boulder and the new one, in the sun and in the shade](../../Art/Concept/Boulder/06-before-and-after.png)
+
+From left to right: before and now in the sun, then before and now in the shade. The first one blended into the trail and looked a bit like a globe. The [new one](../../Art/Concept/Boulder/05-fieldstone-v2.png) has cool, pale stone, and its moss grows along the cracks. Din has not approved the change yet.
+
+## The big log
 
 ![Both ends of the big log in the sun and in the shade, and Ottie running on top while a boulder comes](../../Art/Concept/BigLog/00-side-by-side.png)
 
@@ -16,7 +24,7 @@
 | Idea | Decision | State |
 | --- | --- | --- |
 | Rising pace | Yes. This replaces the brief's steady speed and challenge | Planned |
-| Rolling boulders | Yes. They never touch another obstacle | Pictures ready, look not chosen |
+| Rolling boulders | Yes. They never touch another obstacle | Mossy fieldstone chosen. The redraw waits for his approval |
 | Big logs to run on | Yes, with ramps | Pictures ready, not approved |
 | Settings and sound | Not discussed yet | Open |
 
@@ -36,7 +44,9 @@ These are proposals. Playtests settle them.
 
 There is nothing to collect on top of a log, so it has to be the safe way past trunks and boulders.
 
-## Which boulder
+## The four boulders
+
+![Four boulders in the game, in the sun above and in the shade below](../../Art/Concept/Boulder/00-side-by-side.png)
 
 This is the average color distance between the boulder and the trail in front of it, measured on the pictures. Higher stands out more.
 
@@ -45,15 +55,17 @@ This is the average color distance between the boulder and the trail in front of
 | [Mossy fieldstone](../../Art/Concept/Boulder/01-fieldstone.png) | 17 | 17 | Fits the grove, but its color is close to the trail and the moss makes it look like a globe |
 | [Banded river stone](../../Art/Concept/Boulder/02-river.png) | 38 | 31 | Clearest, but looks like a toy ball |
 | [Fossil](../../Art/Concept/Boulder/03-fossil.png) | 23 | 20 | The spiral will show it rolling |
-| [Blue fossil](../../Art/Concept/Boulder/04-blue-fossil.png) | 33 | 25 | **Suggested.** The spiral, in the river stone's color |
+| [Blue fossil](../../Art/Concept/Boulder/04-blue-fossil.png) | 33 | 25 | Was suggested. The spiral, in the river stone's color |
+| [**Mossy fieldstone, redrawn**](../../Art/Concept/Boulder/05-fieldstone-v2.png) | 44 | 39 | Din's pick, now the clearest |
 
-These are still pictures. Whether the spiral reads while it rolls at speed is not tested.
+These are still pictures. Whether the moss is enough to show it rolling at speed is not tested.
 
-## Suggested order
+## Order
 
-1. Pace and tougher rows.
-2. Boulders.
-3. Big logs, as a phase of their own. They change movement, landing, the fairness check, the camera and Luna. The grove was [trimmed](../../Art/Tools/see_grove_game.swift) to what the camera sees from its present height, so that has to be redone for the view from on top.
-4. Settings and sound, still to discuss.
+1. [Phase 9](../PHASES.md#phase-9): pace and tougher rows.
+2. [Phase 10](../PHASES.md#phase-10): boulders.
+3. [Phase 11](../PHASES.md#phase-11): big logs. They change movement, landing, the fairness check, the camera and Luna. The grove was [trimmed](../../Art/Tools/see_grove_game.swift) to what the camera sees from its present height, so that has to be redone for the view from on top.
+
+Settings and sound are still to discuss here in Phase 8.
 
 The [boulder](../../Art/Concept/Boulder/prompts.md) and [log](../../Art/Concept/BigLog/prompts.md) prompts are saved.

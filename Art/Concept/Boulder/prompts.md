@@ -43,6 +43,20 @@ Boulder: FOSSIL STONE. A rounded pale sandy-cream limestone boulder, softly pitt
 Boulder: BLUE FOSSIL STONE. Image 3 is an earlier version. Keep its idea, shape and raised ammonite spirals, and change the colors and the balance. The boulder is a rough, softly pitted, rounded pale cool blue-gray stone with a few broad worn facets, clearly natural rock and never a smooth toy ball. One huge raised spiral ammonite fossil with chunky ridges is set into its front, almost as wide as the stone, in creamy off-white, the brightest part of the object. A second, smaller creamy spiral sits on the opposite upper side, so a spiral shows from most angles as it rolls. One small patch of fresh green leafy moss grows at the edge.
 ```
 
+## [The chosen boulder, redrawn](05-fieldstone-v2.png)
+
+Din chose the mossy fieldstone. This edit makes it stand out from the trail. Attach the [first sheet](01-fieldstone.png), then the [2D glade](../../Review/Grove/2D/Glade.png). [Before and after](06-before-and-after.png) compares both in the game.
+
+```text
+Use case: precise edit of image 1, a model reference sheet of a mossy boulder that the art director has chosen.
+Keep the sheet's layout, the three views in the same order, the plain sage-gray background, soft light, scale, round rollable shape, broad worn facets, and the same chunky, leafy, fresh green moss. Image 2 is the game world it must stand out in, on a honey-tan trail.
+Change ONLY these things, the same way in all three views:
+1. STONE COLOR. Replace the warm beige with a clean, very pale, cool silver-gray granite with a faint blue tint in its shaded facets. No beige, tan, cream or yellow anywhere in the stone. The lit facets are nearly white.
+2. FACETS. Make the broad facets a little crisper and more visible, with a few soft chips and shallow cracks between them, so it reads as heavy natural rock and not as a smooth ball. The outline stays round.
+3. MOSS. The patches must not look like continents on a globe. Moss grows out of the cracks between the facets: one thick, ragged moss cap over the top left, and two narrower, uneven tufted strips that follow cracks. All together it covers about one fifth of the stone, leaving large calm pale areas.
+No text, numbers, arrows, characters, faces, dust or other props.
+```
+
 In every sheet the middle view is not a true quarter turn. The moss stays where it was. Model the markings from the front view.
 
 ## In the game

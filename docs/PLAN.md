@@ -10,6 +10,7 @@ The [product brief](PRD.md) records Din's choices. The numbers below are startin
 4. [Finish Luna and integrate both characters in Unity](PHASES.md#phase-5), then [integrate the forest and verify on iPhone](PHASES.md#phase-6).
 5. [Build the approved design](PHASES.md#phase-7): the screens, launch and app icon.
 6. [Review the whole game](PHASES.md#phase-8) with Din and rank the improvements.
+7. Make the run harder with a [rising pace](PHASES.md#phase-9), then [boulders](PHASES.md#phase-10), then [big logs to run on](PHASES.md#phase-11).
 
 ## Opening sequence
 
@@ -39,6 +40,8 @@ Use a small C# simulation driven by elapsed game time. Resolve one dominant dire
 ## Fair, endless ground
 
 Keep Ottie near the origin and move reusable trail sections toward the camera. Store distance separately. Pick from a small library of authored patterns using a recorded seed. Track each pattern's identity and section offset to reproduce bad joins. Reset consumed hazards on reuse. Choose scenery independently of obstacles so the same glade can carry more than one pattern. Din wants the order, lanes and combinations of obstacles to keep changing so runs never feel repetitive.
+
+These rules describe the first build. [Phase 9](PHASES.md#phase-9) replaces the steady speed and gaps.
 
 Aim for a decision every two seconds. Use the same mix of 14, 16 and 18 meter gaps throughout the run to vary the rhythm without increasing difficulty. Leave at least 16 meters after a center trunk, because a shorter gap [hides the next center hazard](reviews/phase-2.md#measurements-for-unity). Give clear sight of each hazard at least 1.5 seconds before reaching it. At 8 meters per second that requires 12 unobstructed meters. Tune speed and sight time together from recordings.
 
