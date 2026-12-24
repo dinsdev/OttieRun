@@ -106,8 +106,8 @@ LEAVES = {
 # Share of small blades to keep, near and far. The rest grow to fill the gaps.
 SHARE = {"Forest | Moss pile": (0.55, 0.25), "Forest | Wool": (0.22, 0.1)}
 SHARE[FRINGE] = (0.7, 0.3)
-# First ring of a cap that belongs to its rolled edge, of 48.
-RIM = 37
+# First ring of a cap that belongs to its rolled edge, of 48. The wool thins out over the rings above.
+RIM, ABOVE = 36, 13
 # Triangles left for the trunks, caps and stems of one plant.
 SOLID = {
     "Broadleaf": 3200,
@@ -202,7 +202,7 @@ def inverted(xyz, tris, part, count):
 
 
 def at_rim(xyz, roots, first, size):
-    """Fibres on the rolled edge of a cap. Paint shows the rest of the wool."""
+    """How much each fibre belongs to the rolled edge of a cap, as 0 to 1. Paint shows the wool above."""
     rings, sides = 48, 240
     (cap,) = np.flatnonzero(size == rings * sides)
     tree = KDTree(rings * sides)
@@ -210,7 +210,7 @@ def at_rim(xyz, roots, first, size):
         tree.insert(p, i)
     tree.balance()
     near = np.array([tree.find(p)[1] for p in xyz[roots]])
-    return near // sides >= RIM
+    return np.clip((near // sides - RIM + ABOVE) / ABOVE, 0, 1)
 
 
 def light(source, budget, far, seed, whole=False):
@@ -257,7 +257,8 @@ def light(source, budget, far, seed, whole=False):
             if full:
                 keep, tris = SPRIG
             if whole and name == "Forest | Wool" and len(pick):
-                pick = pick[at_rim(xyz, first[pick], first, size)]
+                edge = at_rim(xyz, first[pick], first, size)
+                pick = pick[rng.random(len(pick)) < edge**1.5]
             if name in SHARE and len(pick) > 40:
                 share = 0.45 if full else SHARE[name][min(far, 1)]
                 pick = rng.permutation(pick)[: int(len(pick) * share)]
@@ -269,6 +270,9 @@ def light(source, budget, far, seed, whole=False):
             ids = first[pick][:, None] + np.array(keep)
             points = xyz[ids]
             foot = xyz[first[pick]][:, None]
+            if whole and name == "Forest | Wool" and len(pick):
+                # Short on the edge and shorter still where it thins out.
+                grow = (0.45 + 0.3 * at_rim(xyz, first[pick], first, size))[:, None, None]
             points = foot + (points - foot) * grow
             paint = dye[ids]
             if whole and shape in ((6, 2), (7, 3)):

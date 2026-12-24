@@ -176,7 +176,7 @@ SMALL = {(6, 2): (SPRIG,) * 3, (7, 3): (GRASS,) * 3, (90, 72): (SPOT,) * 3, (19,
 SMALL[(30, 20)] = CLOVER, *FEW[(30, 20)][1:]
 # Share of the film's small blades to keep, beside the trail and behind.
 WOOL, VERGE = {"Forest | Wool": (0.9, 0)}, {phone.FRINGE: (0.95, 0.4)}
-DENSE = {"Root arch": (0.85, 0.5), "Moss": (0.62, 0.3)}
+DENSE = {"Root arch": (1, 0.5), "Moss": (0.62, 0.3)}
 
 
 def light(source, budget, far, seed):
@@ -188,25 +188,30 @@ def light(source, budget, far, seed):
     phone.SHARE = {"Forest | Moss pile": pile} | WOOL | VERGE
     arrays, names = LIGHT(source, budget, far, seed, whole=True)
     if name.startswith("Root arch"):
-        seat(arrays)
+        seat(source.data, arrays)
     return arrays, names
 
 
-def seat(arrays):
-    """Set each sprig back on its root, a little higher than in the film.
+def seat(mesh, arrays):
+    """Set each sprig on the lighter root exactly as deep as it sits in the film's.
 
-    The lighter root runs inside or outside the film's, and would swallow half of the leaves.
+    In the film many sprigs sink into the moss, and the ones that stand clear make clusters.
     """
     xyz, normal, _, _, tris, _, _, leaf = arrays
-    tree = BVHTree.FromPolygons(xyz.tolist(), tris[leaf[tris[:, 0]] < 0].tolist())
+    points = read_values(mesh.vertices, "co", 3)
+    faces = read_values(mesh.loop_triangles, "vertices", 3, np.int32)
+    slot = read_values(mesh.loop_triangles, "material_index", 1, np.int32).ravel()
+    bark = faces[slot == [m.name for m in mesh.materials].index("Forest | Bark")]
+    film = BVHTree.FromPolygons(points.tolist(), bark.tolist())
+    light = BVHTree.FromPolygons(xyz.tolist(), tris[leaf[tris[:, 0]] < 0].tolist())
     on = np.flatnonzero(leaf >= 0)
     _, first, mine = np.unique(leaf[on], return_index=True, return_inverse=True)
     root = xyz[on[first]]
     move = np.zeros_like(root)
     for i, p in enumerate(root):
-        spot, _, _, off = tree.find_nearest(Vector(p))
+        spot, _, _, off = film.find_nearest(Vector(p))
         if off < 0.2:
-            move[i] = np.array(spot) - p + 0.02 * normal[on[first[i]]]
+            move[i] = np.array(light.find_nearest(spot)[0]) - spot + 0.004 * normal[on[first[i]]]
     xyz[on] += move[mine]
     print(f"  moved {len(root):,} sprigs by {np.linalg.norm(move, axis=1).mean() * 100:.1f} cm")
 

@@ -28,7 +28,7 @@ Shader "Ottie Run/Grove Solid"
             struct Seen
             {
                 float4 position : SV_POSITION;
-                float4 color : TEXCOORD0;   // Moss cover in w
+                centroid float4 color : TEXCOORD0;   // Moss cover in w
                 float3 way : TEXCOORD1;
                 float2 chart : TEXCOORD2;
             };
@@ -48,11 +48,12 @@ Shader "Ottie Run/Grove Solid"
             {
                 float3 color = f.color.rgb;
             #if defined(_BARK)
-                // Painted sprigs as large as the real ones. The moss ends leaf by leaf on the bark.
-                float pile = SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart).r, cover = f.color.w;
-                cover = saturate(cover + (pile - 0.48) * 5 * cover * (1 - cover));
-                // They stay a little darker and softer than the real ones, which lie on top.
-                color *= 2 * lerp(SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r, 0.10 + 0.52 * pile, cover);
+                // The moss ends tuft by tuft, and the bark just below it is brown and lies in its shade.
+                // The real sprigs are lighter than this, as in the film.
+                float pile = SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart).r;
+                float cover = smoothstep(0.25, 0.75, f.color.w + (pile - 0.48) * 1.2);
+                color *= lerp(lerp(1, float3(0.80, 0.50, 0.65), saturate(f.color.w * 4)), 1, cover);
+                color *= 2 * lerp(SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r, 0.62 * pile, cover);
             #elif defined(_FELT)
                 color *= 2 * SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r;
             #endif

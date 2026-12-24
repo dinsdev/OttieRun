@@ -37,7 +37,8 @@ Shader "Ottie Run/Grove Bank"
             {
                 // Near the camera real sprigs stand here, so the painted ones lie in their shade.
                 float near = lerp(1, 0.22, saturate((length(f.way) - 9) / 31));
-                float3 color = f.color * 2 * lerp(0.5, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 3).r * 0.8, near);
+                float pile = max(0.1, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 3).r * 1.9 - 0.52);
+                float3 color = f.color * 2 * lerp(0.5, pile, near);
                 color *= lerp(1, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 0.75 + float2(0.37, 0)).r, 0.45) / 0.775;
                 return Finish(Hazed(color, f.way), f.way, f.position.xy);
             }
