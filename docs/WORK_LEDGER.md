@@ -1122,3 +1122,14 @@ Din said, "The trail sign looks the best here. However I don't like the 'tap to 
 The game is unchanged and no tests were run.
 
 **Resume** with Din's notes on this version. The paused and tagged screens still wait.
+
+## 2026-12-24 | "Tap to run" in Lilita One, smaller
+
+Din said, "I like the lilita one for the font. Let's do that and make it smaller, more subtle." The [picture](../Art/Concept/Opening/04-trail-sign-tap.png) and [preview](../Art/Concept/Opening/04-trail-sign-tap.mp4) are redone in place and await his review.
+
+- **Changed.** Lilita One at about 32 points, down from 43 in National Park Bold. The shadow is fainter. The pulse goes from solid to 60 percent and back every 3.5 seconds.
+- **For the build.** Lilita One is already in Din's SuperOttie project with its license. Bring both files over. The [readability and sign notes](#2026-12-24--din-picked-the-trail-sign-with-plain-tap-to-run) from the last entry still apply, more so at this size.
+
+The game is unchanged and no tests were run.
+
+**Resume** with Din's notes on this version. The paused and tagged screens still wait.

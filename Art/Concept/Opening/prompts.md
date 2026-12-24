@@ -51,7 +51,7 @@ Edit the attached iPhone opening screen. Remove the red toadstool button complet
 Keep everything else exactly as it is: the portrait picture, plain background, rounded phone screen, black Dynamic Island, the wooden "Ottie Run" trail sign, the "Best 240 m" arrow plank, Ottie, Luna, the forest, the lighting and the camera.
 ```
 
-The words are real type, added afterwards with Pillow. They are National Park Bold in white, about 43 points high on a 402 point wide iPhone, with a soft brown shadow (74, 38, 14). The [preview](04-trail-sign-tap.mp4) fades them smoothly from solid to 55 percent and back every 3 seconds. The [font sheet](05-tap-fonts.png) compares four fonts, all under the SIL Open Font License.
+The words are real type, added afterwards with Pillow. They are Lilita One in white, about 32 points high on a 402 point wide iPhone and a third of the screen width, with a faint brown shadow (74, 38, 14). The [preview](04-trail-sign-tap.mp4) fades them smoothly from solid to 60 percent and back every 3.5 seconds. Din chose the font from [this sheet](05-tap-fonts.png), then asked for it smaller and more subtle. All four fonts on it are under the SIL Open Font License. Commit `cf15fb5` holds the first version in National Park Bold.
 
 ## [Big carved letters](03-carved-letters.png)
 
