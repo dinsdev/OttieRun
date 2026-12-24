@@ -45,7 +45,7 @@ Jumps and slides have no vibration. They happen all the time, and hits feel stro
 ## Settings
 
 - Follow the iPhone's silent switch, and let the player's own music keep playing in place of ours.
-- Three switches: Music, Sounds and Vibration. They need a carved sign, which has no picture yet.
+- Three switches: Music, Sounds and Vibration. Din approved [the button and sign](phase-8.md#settings) on 24 December 2026. Build them together with the sound. Neither has a phase yet.
 
 ## Building it
 
