@@ -1404,3 +1404,12 @@ In a separate conversation Din asked for music that follows the chase, vibration
 - **Not done.** Docs only. Nothing in the game changed and no tests were run.
 
 **Resume** stays with settings and sound in [Phase 8](PHASES.md#phase-8). `Build Phase 9` can start at any time.
+
+## 2026-12-24 | Pictures of the settings sign
+
+- **Decision.** Din picked "Music, Sounds and Vibration, opened from the opening and paused screens. No reset".
+- **Pictures.** Codex drew the [button and the open sign](../Art/Concept/Settings/00-side-by-side.png) on the game's own opening and paused screens. Wording, both switch states in grayscale and what stays uncovered were checked by eye. Din has not approved them yet.
+- **For the build.** The [rules](reviews/phase-8.md#settings) are written down, with two sizes in the picture that need correcting.
+- **Not done.** Nothing in the game changed and no Unity tests were run.
+
+**Resume** with Din's view of the settings pictures. The music and sounds go on in [their own conversation](reviews/sound.md). `Build Phase 9` can start at any time.

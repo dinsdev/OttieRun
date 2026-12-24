@@ -167,4 +167,4 @@ Short, warm and plain. Sentence case. No full stops on signs. Say "Tag! Luna got
 
 - The 3, 2, 1 count was built without an approved picture: a slice of log with the number carved in, where the paused sign was. It is in the [Phase 7 review](reviews/phase-7.md#every-size), which Din approved.
 - The layout table and the picture disagree about the [result sign](reviews/phase-7.md#where-it-differs). The game follows the picture, and Din approved Phase 7 that way.
-- Settings and sound are not designed. They are topics for the [Phase 8](PHASES.md#phase-8) review.
+- The [settings button and sign](reviews/phase-8.md#settings) have pictures that Din has not approved yet. [Sound](reviews/sound.md) has a design of its own.
