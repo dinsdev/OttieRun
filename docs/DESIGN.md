@@ -1,6 +1,6 @@
 # Ottie Run design
 
-How the game looks outside the run itself. Build the [Phase 7](PHASES.md#phase-7) and [Phase 8](PHASES.md#phase-8) screens from this page and the pictures it links. If a picture and this page disagree, ask Din.
+How the game looks outside the run itself. Build the [Phase 7](PHASES.md#phase-7) and [Phase 8](PHASES.md#phase-8) screens from this page and the pictures it links. If a picture and this page disagree, ask Din. He approved this design on 24 December 2026.
 
 ## The idea
 
@@ -16,8 +16,8 @@ Everything the player reads is a real thing in the grove: carved wood, moss, dai
 
 | Screen | Picture | Words | Status |
 | --- | --- | --- | --- |
-| App icon | [Every style](../Art/Concept/Icon/06-all-styles.png) | None | Din picked the grin. Dark, clear and tinted await his review |
-| Splash | [The chase alone](../Art/Concept/Splash/01-chase-alone.png) | None | Awaits his review |
+| App icon | [Every style](../Art/Concept/Icon/06-all-styles.png) | None | Approved |
+| Splash | [The chase alone](../Art/Concept/Splash/01-chase-alone.png) | None | Approved |
 | Loading | [Honey bar](../Art/Concept/Loading/08-chase-honey.mp4) | Loading | Approved |
 | Opening | [Trail sign](../Art/Concept/Opening/04-trail-sign-tap.png), [pulse](../Art/Concept/Opening/04-trail-sign-tap.mp4) | Ottie Run, Best 240 m, Tap to run | Approved |
 | During a run | [Small carved signs](../Art/Concept/HUD/04-carved-grove-small.png) | 107 m, Best 240 m | Approved |
@@ -123,6 +123,7 @@ Sizes and positions are points on a 402 by 874 point iPhone, including moss and 
 | Loading | Honey fills in 2 s with a soft start and end, and a rounded front |
 | Loading to opening | The word and bar fade out in 0.15 s, the pictures cross in 0.35 s, then "Tap to run" fades in over 0.5 s |
 | Tap lines | White eases from 90 to 54 percent and back every 3.5 s |
+| Resuming | A tap anywhere starts a 3, 2, 1 count, then the run moves again |
 | Luna close behind | Her ears and paws rise over the distance sign, then drop when she falls back |
 
 Only loading, the pulse and the launch have been previewed. Try the rest in the game and show Din. Retry must stay as quick as it is now.
@@ -161,6 +162,5 @@ Short, warm and plain. Sentence case. No full stops on signs. Say "Tag! Luna got
 
 ## Still open
 
-- Does a tap anywhere resume a paused run, or only a tap on the words? The suggestion is anywhere.
-- Does a 3, 2, 1 count come before the run moves again? The suggestion is yes, so the player can find Ottie first.
+- The 3, 2, 1 count has no picture yet. Show Din how it looks and how long it lasts before finishing it.
 - The settings screen and sound are not designed. Agree the list with Din in [Phase 8](PHASES.md#phase-8).

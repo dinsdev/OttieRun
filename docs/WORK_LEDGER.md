@@ -1268,3 +1268,16 @@ The last two parts of the design are ready for Din's review.
 The game is unchanged and no Unity tests were run.
 
 **Resume** with Din's review of the icon styles, splash and `DESIGN.md`, and his answers to its [open questions](DESIGN.md#still-open). Build Phase 7 only when he says so.
+
+## 2026-12-24 | Design approved, build Phase 7 next
+
+Din said, "Approved! I'll start in a fresh conversation". That accepts the icon styles, the splash and launch, and [DESIGN.md](DESIGN.md) from `8ac751b`. The message he answered also suggested Lilita One for the signs, and a tap anywhere with a 3, 2, 1 count to resume. Both are recorded as accepted with it.
+
+This change updates the docs only. The game is unchanged, and no tests were run.
+
+- **First, try the riskiest part.** Build the distance sign with [engraved digits](DESIGN.md#engraved-words) that change during a run, and look at it on the iPhone in full sun and under the roots.
+- **Art to make.** The pictures are concepts at phone size with the scene behind them. The game needs separate, sharper, see-through signs without words, plus the engraved letters and digits.
+- **Behavior that changes.** Paused resumes from a tap anywhere, after a count. A new best gets its own sign. The best distance shows during a run. Luna's ears rise over the sign when she is close. A tap just after the tag must not skip the result.
+- **Then.** Work through [Check when building](DESIGN.md#check-when-building). The loading screen, splash and icon belong to [Phase 8](PHASES.md#phase-8).
+
+**Resume** with `Build Phase 7` for the [screens](PHASES.md#phase-7).

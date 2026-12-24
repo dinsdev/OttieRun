@@ -166,7 +166,7 @@ Show Din a glade before and after beside its concept image before carrying the l
 
 **Build Phase 7** replaces the simple [Phase 4 screens](reviews/phase-4.md#try-it) with a finished design. It covers the distance counter, the pause button and the opening, paused and tagged screens. Use the finished grove and characters from [Phase 6](#phase-6) as the background, and follow the [first run](PRD.md#a-first-run).
 
-- Show Din two or three directions as still pictures over real game views, in the glade and under the roots. Build only the one he picks. Its type, colors, spacing and shapes are in [DESIGN.md](DESIGN.md).
+- Din has picked the direction and approved every screen, so make no new directions. Build the [approved pictures](DESIGN.md#screens). Their type, colors, spacing and shapes are in [DESIGN.md](DESIGN.md). Words on wood must look [engraved](DESIGN.md#engraved-words).
 - Build it in the existing UI Toolkit files in `Game/Assets/UI`. The screens only show the game's state, so leave the chase, scoring and controls alone. Keep the distance and pause at the top, one large action per screen, and the lane ahead and thumb area clear.
 - Add motion only where it explains a change, such as pausing, a new best or the tag. Respect Reduce Motion. Keep retry as quick as it is now.
 
@@ -180,8 +180,8 @@ Show Din a glade before and after beside its concept image before carrying the l
 
 ### First impressions and settings
 
-- **App icon.** Show Din two or three ideas at home screen size, next to other icons. Build the one he picks for the light, dark and tinted home screens.
-- **Splash and loading.** Time a cold launch on the iPhone first. Design a splash that leads into the opening screen without a jump. Show a loading screen on every launch, even when the game is ready sooner. Din decided this on 24 December 2026, because it feels better than being dropped straight into the game. Agree how long it stays with him.
+- **App icon.** Din approved the grin in every style. Build it from [Ottie.icon](DESIGN.md#app-icon).
+- **Splash and loading.** Time a cold launch on the iPhone first. Build the approved [launch](DESIGN.md#launch), with no jump on the way to the opening screen. Show a loading screen on every launch, even when the game is ready sooner. Din decided this on 24 December 2026, because it feels better than being dropped straight into the game. He approved the honey filling in 2 seconds.
 - **Settings.** Agree the list with Din before designing. The game has no sound yet, so decide whether to add it. Until then, consider vibration, reduced motion and resetting the best distance. Ask before erasing the best. Keep settings one tap from the opening and paused screens, and never in the way of a run.
 
 ### Open design session
