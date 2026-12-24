@@ -56,7 +56,7 @@ Shader "Ottie Run/Actor Fur"
                     clip(cover - 0.06);
                 }
                 f.color = coat.rgb;
-                return Tone(FurLight(f, lerp(0.92, 1.04, sqrt(height))), cover);
+                return Tone(FurLight(f, lerp(0.92, 1.04, sqrt(height)), 0.6 + 0.4 * height), cover);
             }
             ENDHLSL
         }
