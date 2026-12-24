@@ -1133,3 +1133,14 @@ Din said, "I like the lilita one for the font. Let's do that and make it smaller
 The game is unchanged and no tests were run.
 
 **Resume** with Din's notes on this version. The paused and tagged screens still wait.
+
+## 2026-12-24 | "Tap to run" one step subtler
+
+Din asked for "One more step down in size and strength, same font". The [picture](../Art/Concept/Opening/04-trail-sign-tap.png) and [preview](../Art/Concept/Opening/04-trail-sign-tap.mp4) are redone in place and await his review.
+
+- **Changed.** Lilita One at about 25 points, down from 32. The white peaks at 90 percent and dips to 54 percent every 3.5 seconds. The shadow is barely visible.
+- **For the build.** This is about as faint as the words should go. Check them on the iPhone in full sun, where the path has no leaf shade yet, before going any lower.
+
+The game is unchanged and no tests were run.
+
+**Resume** with Din's notes on this version. The paused and tagged screens still wait.
