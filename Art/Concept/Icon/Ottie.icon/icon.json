@@ -1,0 +1,109 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.86000,0.86000,0.20000,1.00000",
+          "srgb:0.25000,0.48000,0.09000,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.17000,0.24000,0.41000,1.00000",
+          "srgb:0.05000,0.06000,0.13000,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Ottie",
+      "layers": [
+        {
+          "name": "ottie",
+          "glass": true,
+          "image-name-specializations": [
+            {
+              "value": "ottie.png"
+            },
+            {
+              "appearance": "dark",
+              "value": "ottie-night.png"
+            },
+            {
+              "appearance": "tinted",
+              "value": "ottie-mono.png"
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      },
+      "specular": true
+    },
+    {
+      "name": "Forest",
+      "layers": [
+        {
+          "name": "forest",
+          "image-name": "forest.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "night",
+          "image-name": "night.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      },
+      "specular": false
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

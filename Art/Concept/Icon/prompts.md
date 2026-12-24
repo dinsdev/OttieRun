@@ -45,3 +45,18 @@ Two faces, one simple stack. Ottie is large in the lower front, grinning nervous
 THE IDEA: IN THE GLASSES.
 A very tight close-up of Ottie's face, seen straight on: his two huge round black glasses span nearly the whole icon, with his nose and two little teeth just below, in a surprised, delighted smile. His left lens, on the right side of the picture, shows his wide amber-brown eye. The other lens carries a clear, bold, simple reflection of Luna's indigo face with bright amber eyes and a sly smile, sneaking up on him. The reflection fills that lens and reads as one simple shape. Background: just his warm fur, with a sliver of fresh green at the top corners.
 ```
+
+## The grin in every iPhone style
+
+Din picked the grin because "It's simple enough but beautiful", then asked how it looks in dark mode and Liquid Glass. [Every style on one sheet](06-all-styles.png) shows the answer. [Ottie.icon](Ottie.icon/icon.json) is a real Icon Composer file. Open the `Ottie.icon` folder in Icon Composer to change it.
+
+- **Layers.** Apple's Vision framework cut Ottie from the picture. The green edge was cleaned off his fur. The forest behind him is rebuilt as a soft layer of its own.
+- **Dark.** The same forest at night, in Luna's indigo. Ottie is a little dimmer and cooler.
+- **Clear and tinted.** A high contrast grey Ottie with no forest, so the system can color him or let the wallpaper through.
+- **Tried and dropped.** Glass on his lenses greyed out his pupils. Luna's amber eyes in the dark corner became two specks at home screen size.
+
+The large pictures come from Icon Composer 27 on Xcode 27, where clear icons sit on plain grey and the tint is a sample. The small ones are from the home screen of an iPhone 18 Pro Max simulator on iOS 27, using a throwaway app. To render one style again from the repository root:
+
+```sh
+"/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool" Art/Concept/Icon/Ottie.icon --export-image --output-file /tmp/dark.png --platform iOS --rendition Dark --width 1024 --height 1024 --scale 1
+```

@@ -1243,3 +1243,14 @@ Codex made [three icon ideas](../Art/Concept/Icon/00-at-real-size.png): the grin
 The game is unchanged and no Unity tests were run.
 
 **Resume** with Din's icon pick, then the splash, then `DESIGN.md`.
+
+## 2026-12-24 | The grin in dark mode and Liquid Glass
+
+Din picked the grin for the app icon. It is now a layered [Icon Composer file](../Art/Concept/Icon/Ottie.icon/icon.json) with default, dark, clear and tinted styles, all on [one sheet](../Art/Concept/Icon/06-all-styles.png).
+
+- **Checked.** Rendered with Apple's tool. Default, dark, clear and tinted were also viewed on the home screen of an iPhone 18 Pro Max simulator on iOS 27. The throwaway apps were removed and the simulator was set back to its default style.
+- **Not checked.** Din's own iPhone, older iOS versions, and whether Unity's iOS export accepts an `.icon` file or needs it added to the Xcode project after each build.
+
+The game is unchanged and no Unity tests were run.
+
+**Resume** with Din's review of the icon, then the splash, then `DESIGN.md`.
