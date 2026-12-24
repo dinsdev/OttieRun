@@ -72,4 +72,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the pictures of the [mossy boulder](reviews/phase-8.md#the-chosen-boulder) and the [big log](reviews/phase-8.md#the-big-log) on 24 December 2026.**
 
-**Next** is Din's view of the [settings pictures](reviews/phase-8.md#settings) and the [sound design](reviews/sound.md), the last open parts of Phase 8. `Build Phase 9` can start at any time. The [latest handoff](WORK_LEDGER.md#2026-12-24--pictures-of-the-settings-sign) has the details.
+**Din approved the [settings button and sign](reviews/phase-8.md#settings) on 24 December 2026.** They are built with the music and sounds.
+
+**Next** is the [sound design](reviews/sound.md), the last open part of Phase 8. `Build Phase 9` runs in a conversation of its own. The [latest handoff](WORK_LEDGER.md#2026-12-24--the-settings-sign-is-approved) has the details.

@@ -30,7 +30,7 @@ From left to right: before and now in the sun, then before and now in the shade.
 | Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. Planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13) |
 | Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Style chosen, prompts ready |
-| [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Pictures ready, not approved |
+| [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Pictures approved. To build with the [music and sounds](sound.md) |
 
 ## Starting values
 
@@ -52,7 +52,7 @@ There is nothing to collect on top of a log, so it has to be the safe way past t
 
 ![The settings button and the open sign, on the opening screen and on a paused run](../../Art/Concept/Settings/00-side-by-side.png)
 
-Din chose three switches on 24 December 2026. He has not approved the pictures yet.
+**Approved by Din on 24 December 2026.**
 
 | Part | How it works |
 | --- | --- |

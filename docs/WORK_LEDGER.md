@@ -1413,3 +1413,11 @@ In a separate conversation Din asked for music that follows the chase, vibration
 - **Not done.** Nothing in the game changed and no Unity tests were run.
 
 **Resume** with Din's view of the settings pictures. The music and sounds go on in [their own conversation](reviews/sound.md). `Build Phase 9` can start at any time.
+
+## 2026-12-24 | The settings sign is approved
+
+Din said, "Approve it". That accepts the [settings button and sign](../Art/Concept/Settings/00-side-by-side.png) with their [rules](reviews/phase-8.md#settings). [DESIGN.md](DESIGN.md#screens) lists them. The sign has no phase yet, and should be built with the music and sounds, because the switches do nothing without them.
+
+Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation. Nothing in the game changed here and no Unity tests were run.
+
+**Resume** with the sound design. `Build Phase 9` runs in a conversation of its own.

@@ -24,8 +24,10 @@ Everything the player reads is a real thing in the grove: carved wood, moss, dai
 | Paused | [Resting sign](../Art/Concept/Pause/01-resting-sign.png) | Paused, 78 m, Tap to keep running | Approved |
 | Game over | [Paw print](../Art/Concept/GameOver/04-paw-print-refined.png) | Tag! Luna got you, 131 m, Best 240 m, Tap to run again | Approved |
 | New best | [Paw print with honey](../Art/Concept/GameOver/05-paw-print-new-best.png) | Tag! Luna got you, 252 m, New best!, Tap to run again | Approved |
+| Settings button | [Opening](../Art/Concept/Settings/01-opening-button.png), [paused](../Art/Concept/Settings/03-paused-button.png) | None | Approved, not built |
+| Settings | [Over the opening](../Art/Concept/Settings/02-opening-settings.png), [over a paused run](../Art/Concept/Settings/04-paused-settings.png) | Settings, Music, Sounds, Vibration, Tap to go back | Approved, not built |
 
-Hide "Best" until there is one.
+Hide "Best" until there is one. The [settings rules](reviews/phase-8.md#settings) say how the button and switches work.
 
 ## Colors
 
@@ -167,4 +169,4 @@ Short, warm and plain. Sentence case. No full stops on signs. Say "Tag! Luna got
 
 - The 3, 2, 1 count was built without an approved picture: a slice of log with the number carved in, where the paused sign was. It is in the [Phase 7 review](reviews/phase-7.md#every-size), which Din approved.
 - The layout table and the picture disagree about the [result sign](reviews/phase-7.md#where-it-differs). The game follows the picture, and Din approved Phase 7 that way.
-- The [settings button and sign](reviews/phase-8.md#settings) have pictures that Din has not approved yet. [Sound](reviews/sound.md) has a design of its own.
+- [Sound](reviews/sound.md) has a design of its own, still open.
