@@ -1187,3 +1187,7 @@ Din picked the honey bar and asked to see it flow "along the hollow branch, over
 The game is unchanged and no Unity tests were run.
 
 **Resume** with Din's review of the preview.
+
+## 2026-12-24 | Loading screen approved as a reference
+
+Din said, "looks amazing! approved. Keep this as reference". That accepts [the chase with the honey bar](../Art/Concept/Loading/08-chase-honey.mp4) from `92fbef7`, filling over 2 seconds, as a picture to build from. Nothing is built in Unity. He asked for the game over screen next, then pause.
