@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Profiling;
+using UnityEngine.Rendering;
 
 namespace OttieRun
 {
@@ -14,9 +15,9 @@ namespace OttieRun
     /// recorded practice touches, and OTTIE_SHOTS saves screenshots too. OTTIE_PILOT set to a
     /// number of seconds plays one long run on the trail in OTTIE_SEED. It is clean unless
     /// OTTIE_TRIPS lists rows to get wrong, which brings Luna in. OTTIE_WAIT times the opening for
-    /// that many seconds first. OTTIE_LEAVES thins the forest to a share such as 0.6, and OTTIE_SIZE
-    /// such as 1206x2622 draws out of sight at a phone's size on a Mac, so two builds can be compared
-    /// there. It cannot be combined with OTTIE_SHOTS.
+    /// that many seconds first. OTTIE_LEAVES thins the forest
+    /// to a share such as 0.6. OTTIE_STATES records which shaders the phone needs, for the title
+    /// screen to prepare. Record them again after a change to a shader, material or mesh layout.
     /// iOS gives Unity no launch arguments, so these are environment variables.
     /// </summary>
     public sealed class DeviceCheck : MonoBehaviour
@@ -25,11 +26,18 @@ namespace OttieRun
         static readonly float[] Shots = { 1.5f, 3.5f, 5.5f, 7.6f, 13.2f };
         const float Seconds = 29;
 
+        static GraphicsStateCollection states;
+
         static string Setting(string name) => Environment.GetEnvironmentVariable(name);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Launch()
         {
+            if (Setting("OTTIE_STATES") != null)
+            {
+                states = new GraphicsStateCollection();
+                states.BeginTrace();
+            }
             if (int.TryParse(Setting("OTTIE_TRACE"), out var fps))
             {
                 Application.targetFrameRate = fps;
@@ -66,16 +74,11 @@ namespace OttieRun
             yield return new WaitForSeconds(1);
             if (float.TryParse(Setting("OTTIE_LEAVES"), NumberStyles.Float, CultureInfo.InvariantCulture, out var leaves))
                 game.Scenery.Density = leaves;
-            if (Setting("OTTIE_SIZE")?.Split('x') is { Length: 2 } size)
-            {
-                QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "Mobile"));
-                game.Chase.Lens.targetTexture = new RenderTexture(int.Parse(size[0]), int.Parse(size[1]), 24) { antiAliasing = 4 };
-            }
             game.FixedSeed = int.TryParse(Setting("OTTIE_SEED"), out var seed) ? seed : 1;
             var minutes = new List<string>();
             var frames = new List<float>(4000);
             var timing = new FrameTiming[1];
-            int next = 0, near = 0;
+            int next = 0, near = 0, minute = 1;
             double heavy = 0, chip = 0;
             if (float.TryParse(Setting("OTTIE_WAIT"), NumberStyles.Float, CultureInfo.InvariantCulture, out var wait))
             {
@@ -103,8 +106,8 @@ namespace OttieRun
                 if (game.Luna.Shown) near++;
                 if (next < shots?.Length && game.Session.Time >= shots[next])
                     ScreenCapture.CaptureScreenshot($"shot-{++next}.png");
-                if (game.Session.Time < Math.Min(seconds, 60 * (minutes.Count + 1))) continue;
-                minutes.Add(FormattableString.Invariant($"minute {minutes.Count + 1},{Summary(frames)},")
+                if (game.Session.Time < Math.Min(seconds, 60 * minute)) continue;
+                minutes.Add(FormattableString.Invariant($"minute {minute++},{Summary(frames)},")
                     + Chip() + FormattableString.Invariant($"Luna near in {near},")
                     + $"active {game.Hazards.Active.Count}+{game.Scenery.Active.Count},"
                     + $"made {game.Hazards.transform.childCount}+{game.Scenery.transform.childCount},"
@@ -115,7 +118,9 @@ namespace OttieRun
             minutes.Add(FormattableString.Invariant(
                 $"PILOT DONE {game.Stage},{game.Session.Meters} m,hits {game.Session.Sim.Hits},")
                 + FormattableString.Invariant($"{game.Session.Time:F1} s played in {Time.unscaledTime - started:F1} s,")
-                + $"{game.Chase.Lens.pixelWidth}x{game.Chase.Lens.pixelHeight},{SystemInfo.deviceModel},{SystemInfo.operatingSystem}");
+                + $"{Screen.width}x{Screen.height},{SystemInfo.deviceModel},{SystemInfo.operatingSystem}");
+            // Let a tag play out, so its screen is recorded too.
+            if (states != null) yield return new WaitForSeconds(4);
             yield return Finish(string.Join("\n", minutes));
 
             void Measure()
@@ -132,15 +137,23 @@ namespace OttieRun
         static string Summary(List<float> frames)
         {
             var worst = frames.IndexOf(frames.Max());
+            // Long enough for the screen to repeat a picture.
+            var late = frames.Count(f => f > 25);
             frames.Sort();
             return FormattableString.Invariant($"frames {frames.Count},median {frames[frames.Count / 2]:F2} ms,")
-                + FormattableString.Invariant($"p95 {frames[frames.Count * 95 / 100]:F2} ms,longest {frames[^1]:F2} ms at frame {worst}");
+                + FormattableString.Invariant($"p95 {frames[frames.Count * 95 / 100]:F2} ms,longest {frames[^1]:F2} ms at frame {worst},late {late}");
         }
 
         static IEnumerator Finish(string result)
         {
             File.WriteAllText(Path.Combine(Application.persistentDataPath, "frames.txt"), result);
             Debug.Log(result);
+            if (states != null)
+            {
+                states.EndTrace();
+                states.SaveToFile(Path.Combine(Application.persistentDataPath, "iPhone.graphicsstate"));
+                Debug.Log($"STATES {states.variantCount} variants, {states.totalGraphicsStateCount} states");
+            }
             yield return new WaitForSeconds(1);
             Application.Quit();
         }

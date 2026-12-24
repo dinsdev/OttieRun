@@ -75,7 +75,8 @@ namespace OttieRun
             Set(game, ("settings", settings), ("ottie", actor.GetComponent<OttieView>()),
                 ("luna", chaser.GetComponent<LunaView>()), ("screen", Words()),
                 ("chase", camera.GetComponent<ChaseCamera>()), ("hazards", hazards), ("trail", trail),
-                ("practice", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Traces/Practice.csv")));
+                ("practice", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Traces/Practice.csv")),
+                ("states", AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.GraphicsStateCollection>("Assets/Settings/iPhone.graphicsstate")));
             EditorSceneManager.SaveScene(scene, Scene);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
             AssetDatabase.SaveAssets();

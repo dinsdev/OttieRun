@@ -130,6 +130,8 @@ namespace OttieRun.Tests
             yield return Open(60);
             game.Replay(Practice());
             int frames = 0, behind = 0, hidden = 0, streak = 0, longest = 0, most = 0;
+            // One full set is made before the run.
+            var made = game.Hazards.transform.childCount;
             while (game.Session.Time < 28.9)
             {
                 yield return null;
@@ -146,7 +148,8 @@ namespace OttieRun.Tests
             }
             TestContext.WriteLine($"{frames} frames, {behind} with something in the way, {hidden} before it had faded, at most {longest} in a row, {most} hazards made");
             Assert.That(longest, Is.LessThanOrEqualTo(4));
-            Assert.That(most, Is.LessThanOrEqualTo(24));
+            Assert.That(most, Is.EqualTo(made), "None are made during the run");
+            Assert.That(made, Is.EqualTo(HazardField.Enough(Hazard.Trunk) + HazardField.Enough(Hazard.Log) + HazardField.Enough(Hazard.Branch)));
         }
 
         static Rect Seen01(Camera lens, Bounds b)

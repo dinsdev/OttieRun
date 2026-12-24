@@ -48,35 +48,10 @@ namespace OttieRun
 
         public static void Device() => Export(iOSSdkVersion.DeviceSDK, "Builds/Device");
         public static void Simulator() => Export(iOSSdkVersion.SimulatorSDK, "Builds/Simulator");
+        /// <summary>Unity records shader states only in a development build. See OTTIE_STATES in DeviceCheck.</summary>
+        public static void Recorder() => Export(iOSSdkVersion.DeviceSDK, "Builds/Recorder", BuildOptions.Development);
 
-        /// <summary>
-        /// A Mac app for comparing the graphics cost of two versions while no phone is at hand.
-        /// Its times are not phone times.
-        /// </summary>
-        public static void Mac()
-        {
-            // The iPhone's quality level is normally left out of Mac apps.
-            var mobile = Array.IndexOf(QualitySettings.names, "Mobile");
-            QualitySettings.TryIncludePlatformAt("Standalone", mobile, out _);
-            try
-            {
-                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
-                {
-                    scenes = new[] { "Assets/Scenes/Run.unity" },
-                    locationPathName = "Builds/Mac/OttieRun.app",
-                    target = BuildTarget.StandaloneOSX,
-                });
-                if (report.summary.result != BuildResult.Succeeded)
-                    throw new Exception($"Build {report.summary.result}, {report.summary.totalErrors} errors");
-            }
-            finally
-            {
-                QualitySettings.TryExcludePlatformAt("Standalone", mobile, out _);
-                AssetDatabase.SaveAssets();
-            }
-        }
-
-        static void Export(iOSSdkVersion sdk, string folder)
+        static void Export(iOSSdkVersion sdk, string folder, BuildOptions options = BuildOptions.None)
         {
             var before = PlayerSettings.iOS.sdkVersion;
             PlayerSettings.iOS.sdkVersion = sdk;
@@ -87,6 +62,7 @@ namespace OttieRun
                     scenes = new[] { "Assets/Scenes/Run.unity" },
                     locationPathName = folder,
                     target = BuildTarget.iOS,
+                    options = options,
                 });
                 if (report.summary.result != BuildResult.Succeeded)
                     throw new Exception($"Build {report.summary.result}, {report.summary.totalErrors} errors");

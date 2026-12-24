@@ -15,7 +15,8 @@ namespace OttieRun
         readonly Dice dice;
         readonly HashSet<int> mistakes;
         readonly double speed;
-        int row, lane;
+        int row;
+        int? from;
 
         public Pilot(MoveSettings settings, uint seed, params int[] mistakes)
         {
@@ -28,6 +29,8 @@ namespace OttieRun
         public void Drive(RunSession session)
         {
             var course = session.Sim.Course;
+            // The player may have moved him before the pilot took over.
+            var lane = from ?? session.Sim.TargetLane;
             for (; course[row].Distance < session.Sim.Distance() + Ahead + speed; row++)
             {
                 var hazards = course[row];
@@ -44,6 +47,7 @@ namespace OttieRun
                 if (wrong || hazards[to] == Hazard.None) continue;
                 session.Add(hazards[to] == Hazard.Log ? Swipe.Up : Swipe.Down, contact - MoveAt);
             }
+            from = lane;
         }
     }
 }

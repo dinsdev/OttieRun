@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace OttieRun
 {
@@ -20,6 +21,8 @@ namespace OttieRun
         [SerializeField] TrailView trail;
         [SerializeField] GameScreen screen;
         [SerializeField] TextAsset practice;
+        [Tooltip("What the iPhone has to compile before it can draw the run. DeviceCheck records it.")]
+        [SerializeField] GraphicsStateCollection states;
         [Tooltip("Plays this trail every time. 0 picks a new one for each run.")]
         [SerializeField] int seed;
 
@@ -54,6 +57,9 @@ namespace OttieRun
         void Awake()
         {
             Application.targetFrameRate = 60;
+            // Compile the shaders in the background while the title is up. Otherwise the first run
+            // after an install stops for a third of a second.
+            if (states != null && states.runtimePlatform == Application.platform) states.WarmUp();
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             input = new PlayerInput();
             input.Primary += Primary;

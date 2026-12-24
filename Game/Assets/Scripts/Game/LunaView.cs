@@ -47,6 +47,7 @@ namespace OttieRun
             z = waiting ? Waiting : Far;
             left = waiting ? 0 : -1;
             (step, waited, tagging, near) = (0, 0, false, 0);
+            body.Coat = ActorBody.Coats;
             body.Cut();
             gameObject.SetActive(waiting);
         }
@@ -78,6 +79,8 @@ namespace OttieRun
                 body.Cut();
             }
             if (!shown) return;
+            // Her head comes into view about halfway. The coat fills in while she is still rushing.
+            body.Coat = near < 0.45f ? 1 : near < 0.65f ? 2 : near < 0.85f ? 3 : ActorBody.Coats;
             // Her paws turn over as fast as she covers the ground.
             var speed = seconds > 0 ? Speed + (z - before) / seconds : Speed;
             step += Mathf.Clamp(speed / Speed, 0.4f, 1.8f) * seconds * Fps;
@@ -139,6 +142,7 @@ namespace OttieRun
             if (!tagging)
             {
                 tagging = true;
+                body.Coat = ActorBody.Coats;
                 left = -1;
                 gameObject.SetActive(true);
                 body.Motion.Sample(tag, 0, mirror, pose);

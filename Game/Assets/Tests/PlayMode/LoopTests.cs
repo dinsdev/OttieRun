@@ -254,6 +254,29 @@ namespace OttieRun.Tests
             return all;
         }
 
+        [Test]
+        public void Enough_hazards_are_made_before_the_run_for_any_trail()
+        {
+            var most = new Dictionary<Hazard, int>();
+            for (uint seed = 1; seed <= 500; seed++)
+            {
+                var trail = new Trail(seed);
+                var seen = new Dictionary<Hazard, int> { [Hazard.Trunk] = 0, [Hazard.Log] = 0, [Hazard.Branch] = 0 };
+                // Ten minutes of rows, with everything that can be out at the same moment.
+                for (int first = 0, last = 0; trail[first].Distance < 4800; last++)
+                {
+                    for (; trail[last].Distance - trail[first].Distance > HazardField.Ahead + HazardField.Behind; first++)
+                        for (var lane = -1; lane <= 1; lane++)
+                            if (trail[first][lane] != Hazard.None) seen[trail[first][lane]]--;
+                    for (var lane = -1; lane <= 1; lane++)
+                        if (trail[last][lane] != Hazard.None) seen[trail[last][lane]]++;
+                    foreach (var (kind, count) in seen) most[kind] = Mathf.Max(count, most.GetValueOrDefault(kind));
+                }
+            }
+            TestContext.WriteLine(string.Join(", ", most.Select(m => $"{m.Key} {m.Value}")));
+            foreach (var (kind, count) in most) Assert.That(HazardField.Enough(kind), Is.GreaterThanOrEqualTo(count), $"{kind}");
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator Ten_minutes_reuse_the_same_objects_and_leave_no_gaps()
         {
@@ -290,7 +313,7 @@ namespace OttieRun.Tests
             Assert.That(mostHazards, Is.LessThanOrEqualTo(27));
             Assert.That(mostSections, Is.LessThanOrEqualTo(13));
             Assert.That(made.Last(), Is.LessThanOrEqualTo(80));
-            Assert.That(made.Last() - made[4], Is.LessThanOrEqualTo(3), "The pools have stopped growing");
+            Assert.That(made, Has.All.EqualTo(made[0]), "The pools never grow during a run");
         }
     }
 }

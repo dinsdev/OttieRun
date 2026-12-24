@@ -9,7 +9,7 @@ namespace OttieRun
         [SerializeField] HazardView trunk, log, branch;
 
         public const float Ahead = 110;     // Past the haze
-        const float Behind = 8;             // Past the camera
+        public const float Behind = 8;      // Past the camera
         const float HalfOttie = 0.46f;      // Half his width with fur and tail
 
         readonly Dictionary<Hazard, Stack<HazardView>> spare = new Dictionary<Hazard, Stack<HazardView>>();
@@ -20,8 +20,14 @@ namespace OttieRun
 
         public IReadOnlyList<(int row, float z, HazardView view)> Active => active;
 
+        /// <summary>The most of one kind that any trail shows at once, so a run never has to make more.</summary>
+        public static int Enough(Hazard kind) => kind == Hazard.Trunk ? 14 : 16;
+
         public void Begin(RunSettings settings, Course course)
         {
+            if (spare.Count == 0)
+                foreach (var kind in new[] { Hazard.Trunk, Hazard.Log, Hazard.Branch })
+                    for (var i = 0; i < Enough(kind); i++) Store(Make(kind));
             this.settings = settings;
             this.course = course;
             nextRow = 0;
@@ -95,14 +101,17 @@ namespace OttieRun
 
         HazardView Take(Hazard kind, int lane)
         {
-            HazardView view;
-            if (spare.TryGetValue(kind, out var stack) && stack.Count > 0) view = stack.Pop();
-            else view = Instantiate(
-                kind == Hazard.Trunk ? trunk : kind == Hazard.Log ? log : branch, transform);
-            view.Kind = kind;
+            var view = spare[kind].Count > 0 ? spare[kind].Pop() : Make(kind);
             view.Lane = lane;
             view.Fade(1);
             view.gameObject.SetActive(true);
+            return view;
+        }
+
+        HazardView Make(Hazard kind)
+        {
+            var view = Instantiate(kind == Hazard.Trunk ? trunk : kind == Hazard.Log ? log : branch, transform);
+            view.Kind = kind;
             return view;
         }
 

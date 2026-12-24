@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -44,6 +45,12 @@ namespace OttieRun
         public float CloseUp { get; set; }
         /// <summary>A brief warm flash after a hit.</summary>
         public float Flash { get; set; }
+        /// <summary>
+        /// How many of the four parts of the coat to draw, each a fur shell and a quarter of the
+        /// hairs. All of it at once is more than the graphics chip can take on without a late frame.
+        /// </summary>
+        public int Coat { get; set; } = Coats;
+        public const int Coats = 4;
         /// <summary>From Blender's space to the world, as last drawn.</summary>
         public Matrix4x4 Place { get; private set; }
         public Quaternion[] Turns => turns;
@@ -326,7 +333,7 @@ namespace OttieRun
                 Fur.Shade(commands, body.block);
                 Bare.Shade(commands, body.block);
                 Graphics.ExecuteCommandBuffer(commands);
-                foreach (var part in parts) part.Show(body.block);
+                foreach (var part in parts) part.Show(body.block, body.Coat);
             }
 
             public void Dispose()
@@ -343,7 +350,9 @@ namespace OttieRun
             readonly MeshRenderer look;
             readonly bool hair;
             readonly Material first;
+            readonly Material[][] coats;
             readonly int shade;
+            int coat = Coats;
             int kernel = -1;
             public readonly int Rows;
 
@@ -370,7 +379,15 @@ namespace OttieRun
                     mesh.SetIndexBufferData(file, at, 0, indices * 4, Quiet);
                     at += indices * 4;
                 }
-                mesh.SetSubMesh(0, new SubMeshDescriptor(0, indices), Quiet);
+                // The hairs come in quarters, each spread over the whole body.
+                var pieces = hair ? Coats : 1;
+                var parts = new SubMeshDescriptor[pieces];
+                for (int i = 0, from = 0; i < pieces; i++)
+                {
+                    parts[i] = new SubMeshDescriptor(from, hair ? Quarter(rows, i) * 9 : indices);
+                    from += parts[i].indexCount;
+                }
+                mesh.SetSubMeshes(parts, Quiet);
                 mesh.UploadMeshData(true);
                 skins = Take(file, ref at, rows * (influences == 8 ? 7 : 4), 4);
                 morphs = Take(file, ref at, offsets, 32);
@@ -379,8 +396,12 @@ namespace OttieRun
                 holder.transform.SetParent(parent, false);
                 holder.AddComponent<MeshFilter>().sharedMesh = mesh;
                 look = holder.AddComponent<MeshRenderer>();
-                look.sharedMaterials = materials;
                 first = materials[0];
+                // Unity draws the last piece of a mesh again for each further material, which makes the shells.
+                var all = hair ? Enumerable.Repeat(first, Coats).ToArray() : materials;
+                coats = Enumerable.Range(0, Coats + 1)
+                    .Select(n => name is "Fur" or "Hairs" ? all.Take(Mathf.Max(1, n * all.Length / Coats)).ToArray() : all).ToArray();
+                look.sharedMaterials = all;
                 shade = first.FindPass("SelfShadow");
                 look.shadowCastingMode = name is "Fur" or "Bare" ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 look.receiveShadows = false;
@@ -393,14 +414,18 @@ namespace OttieRun
             const MeshUpdateFlags Quiet = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds
                 | MeshUpdateFlags.DontNotifyMeshUsers;
 
+            static int Quarter(int count, int piece) => (count + Coats - 1 - piece) / Coats;
+
             /// <summary>Five corners a hair, in three triangles.</summary>
             int Ribbons(int count)
             {
                 var list = new NativeArray<uint>(count * 9, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
                 ReadOnlySpan<uint> corners = stackalloc uint[] { 0, 1, 3, 0, 3, 2, 2, 3, 4 };
-                for (var i = 0; i < count; i++)
-                    for (var k = 0; k < 9; k++)
-                        list[i * 9 + k] = (uint)i * 5 + corners[k];
+                var at = 0;
+                for (var piece = 0; piece < Coats; piece++)
+                    for (var i = piece; i < count; i += Coats)
+                        for (var k = 0; k < 9; k++)
+                            list[at++] = (uint)i * 5 + corners[k];
                 mesh.SetIndexBufferParams(list.Length, IndexFormat.UInt32);
                 mesh.SetIndexBufferData(list, 0, 0, list.Length, Quiet);
                 list.Dispose();
@@ -443,9 +468,10 @@ namespace OttieRun
                 commands.DrawMesh(mesh, Matrix4x4.identity, first, 0, shade, block);
             }
 
-            public void Show(MaterialPropertyBlock block)
+            public void Show(MaterialPropertyBlock block, int coat)
             {
                 if (Rows == 0) return;
+                if (this.coat != coat) look.sharedMaterials = coats[this.coat = coat];
                 Point(block);
                 look.SetPropertyBlock(block);
             }
