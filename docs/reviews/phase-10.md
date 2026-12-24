@@ -1,6 +1,6 @@
 # Phase 10 | Rolling boulders
 
-**Waiting for Din.** Mossy boulders now roll toward Ottie. He can only dodge them. They are [on the iPhone](#on-the-iphone) and Din has played them. The ten-minute timing is [still to do](#still-open).
+**Waiting for Din.** Mossy boulders now roll toward Ottie. He can only dodge them. They are [on the iPhone](#on-the-iphone) and Din has played them. It [keeps 60 frames a second](#the-ten-minutes) there for ten minutes.
 
 [**Watch the boulders in sun, in shade and at top speed**](../../Art/Review/Boulder/Boulders.mp4), 22 seconds from three runs. The first two show the first boulder of a run. [The plain ball](../../Art/Review/Boulder/Plain-ball.mp4) that the rules were built with is there too.
 
@@ -81,7 +81,7 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 | Blender checks | Pass. Nothing else in `Grove.blend` changed |
 | Simulator | Opening, run, tag, retry, pause and resume work. A pilot run went 1,272 m past 17 boulders with no hit and no errors |
 | Din can tell at speed that it comes toward him | **Open.** Din played it on the iPhone and has not answered this yet |
-| iPhone timings within Phase 9 | **Not done.** Short runs are on time. The ten minutes [did not finish](#the-ten-minutes), and Phase 9 has no timing of its own |
+| iPhone timings within Phase 9 | Yes for [ten minutes](#the-ten-minutes), against the film look, because Phase 9 has no timing of its own. [Two slow seconds](#two-slow-seconds) in one fresh install are open |
 | iPhone shader list recorded again | Yes. It names the boulder, the faded boulder and the dust, and [the freeze is gone](#on-the-iphone). It is not in the game yet, because Phase 11 adds shaders and will record it once more |
 
 ### Changed checks
@@ -121,11 +121,46 @@ A late frame takes more than 25 ms. Din saw no freeze because an earlier run had
 
 Another cold run with the new list hit a log, a boulder, a trunk and a branch in 55 seconds. It had no late frame and 18.3 ms at most.
 
+### A new player's first run
+
+A test app with its own ID starts like a fresh install, with nothing kept from before. It played the same first run each time: loading, the opening, 491 m with five hits, the tag, the result, a new best, a retry, a pause and the count.
+
+| Fresh install | Freezes in the run | Unity's start to the end of loading |
+| --- | --- | --- |
+| Old list | 198.5, 116.7 and 100.0 ms, all with boulders | 5.01 s |
+| **New list, first try** | None. One frame of 28.8 ms, 382 m in | 5.09 s |
+| **New list, second try** | None at a boulder. [Two slow seconds](#two-slow-seconds) at the start | 5.00 s |
+
+- **The boulder freezes are gone.** The old list caused three, not one.
+- **Loading is no longer than before.** From the second launch on it takes 2.6 seconds with either list.
+- **The loading screen moves.** The splash picture stands still for the first 2.7 seconds of a fresh install, while Unity starts. After that no frame of the loading screen takes longer than 25 ms.
+- **The single frame of 28.8 ms** is one picture shown twice. The second try had two like it, in the run and on the result. The ten-minute runs of Phases 6 and 7 had a few like it, and their cause was never found.
+- **One more try does not count.** The phone took the game off the screen in the middle of it.
+
+#### Two slow seconds
+
+**Open.** In one of the two fresh installs, frames took 20 to 81 ms for about two seconds, from the end of the opening to 9 m into the run. No boulder was near and nothing took the game off the screen. The other fresh install played exactly the same run without it. That points to the phone doing something else, but it is not shown. Three more tries were planned and the phone locked before the first.
+
 ### The ten minutes
 
-**They did not finish, so there is no timing.** iOS reported the phone's heat as "Serious", and Unity lowered the game to 30 frames a second. The project asks for that. Din then left the game at 4 minutes and 40 seconds. The heat came first. The game writes its times at the end, so none were saved.
+The pilot played ten minutes from a cool start, with the same settings as in the [film look](film-look.md#ten-minutes). The run is faster now, so it went 6,442 m instead of 4,800, with 46 hits on purpose.
 
-The phone was already warm, after Din's play and seven automatic runs in 25 minutes. So this does not show whether boulders heat it more than before. Phases 6 and 7 finished the same ten minutes, one without a heat warning and one with mild warming. It needs another try from a cool phone.
+| Measure | Film look | Now |
+| --- | --- | --- |
+| Median frame, minute 10 | 16.66 ms | 16.66 ms |
+| 95th percentile, minute 10 | 17.04 ms | 17.10 ms |
+| Graphics chip, average in minute 10 | 15.30 ms | 15.29 ms |
+| Memory | 139 MB | 139 MB |
+| Late frames in ten minutes | 2, at 29 ms | 1, at 29 ms |
+| Heat | No warning | Nominal from start to end |
+
+The late frame came in minute 3. Every minute had a median of 16.66 or 16.67 ms. No obstacle was made after the start.
+
+**An earlier try got too hot.** The phone was already warm from Din's play and seven automatic runs in 25 minutes. iOS reported "Serious" heat, and Unity lowered the game to 30 frames a second, as the project asks. Din left the game at 4 minutes and 40 seconds, and no times were saved. So after long use the game can still drop to 30. How long that takes was not measured.
+
+![Boulders on the iPhone in the sun at 179 and 314 m, and in the shade at 413 m](../../Art/Review/Boulder/Phone.jpg)
+
+These are from the iPhone, at 179, 314 and 413 m.
 
 ## Good to know
 
@@ -148,11 +183,9 @@ Each has a value in the game now.
 
 ## Still open
 
-1. Time ten minutes on the iPhone from a cool start, for Phase 9 and 10 together, with the heat and the times of every minute.
-2. Prove that a fresh install has no freeze anywhere in its first run, including the tag, the result, a retry and a pause. Measure how long loading takes with the old and the new list. The test builds are ready.
-3. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
-4. Take iPhone pictures of a boulder in the sun and in the shade.
-5. Din answers the questions above.
+1. Repeat the fresh install three times and find out where the [two slow seconds](#two-slow-seconds) come from.
+2. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
+3. Din answers the questions above.
 
 ## Reproduce
 

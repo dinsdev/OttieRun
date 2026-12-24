@@ -1,6 +1,6 @@
 # Phase 9 | Rising pace and tougher rows
 
-**Waiting for Din.** A run now starts at the old speed and gets faster and fuller for its first 1,000 meters. Then it stays there. Din has played it on the iPhone, together with [Phase 10](phase-10.md#on-the-iphone). The ten-minute timing is [still to do](#still-open).
+**Waiting for Din.** A run now starts at the old speed and gets faster and fuller for its first 1,000 meters. Then it stays there. Din has played it on the iPhone, together with [Phase 10](phase-10.md#on-the-iphone). It [keeps 60 frames a second](phase-10.md#the-ten-minutes) there for ten minutes.
 
 [**Watch 12 seconds of the start beside 12 seconds after 1,000 m**](../../Art/Review/Pace/Early-and-late.mp4). Both come from the same run. The pilot gets one row wrong in each, so Luna shows up.
 
@@ -51,7 +51,7 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 | Feet hold the ground at the lowest and highest speed | Yes, [measured below](#feet-and-stride) |
 | [Unity checks](../PHASES.md#unity-checks) | All 85 rule tests and 86 scene tests pass |
 | Simulator | Opening, run, tag, retry, pause and resume work. A pilot run went 1,492 m with no errors |
-| Ten minutes on the iPhone | **Not done.** The first try got too hot and [did not finish](phase-10.md#the-ten-minutes) |
+| Ten minutes on the iPhone | Yes, timed [together with Phase 10](phase-10.md#the-ten-minutes). One late frame in 36,000, and the phone stayed cool |
 | Din plays it and settles the numbers | Played on 24 December 2026, with the boulders in. The numbers are still open |
 
 The ten-minute run in Unity went 6,442 m without a hit and never made a new obstacle after the start. The old one went 4,800 m in the same time.
@@ -86,8 +86,7 @@ Two smaller changes. His legs take 0.10 seconds to sweep into a slide, where it 
 
 ## Still open
 
-1. Time ten minutes on the iPhone from a cool start against the [film look](film-look.md#ten-minutes).
-2. Din settles the numbers.
+Din settles the numbers.
 
 ## Reproduce
 
