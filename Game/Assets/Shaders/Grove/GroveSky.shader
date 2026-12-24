@@ -21,7 +21,7 @@ Shader "Ottie Run/Grove Sky"
                 f.position = TransformObjectToHClip(place.xyz);
                 return f;
             }
-            float4 Fill(Seen f) : SV_Target { return float4(Horizon(f.way) * Vignette(f.position.xy), 1); }
+            float4 Fill(Seen f) : SV_Target { return float4(Horizon(f.way), 1); }
             ENDHLSL
         }
     }

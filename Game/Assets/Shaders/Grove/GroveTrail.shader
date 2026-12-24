@@ -5,7 +5,7 @@ Shader "Ottie Run/Grove Trail"
     {
         _Earth ("Soil color, moss in alpha", 2D) = "white" {}
         _Lean ("Lean of the ruts to the sun", 2D) = "grey" {}
-        _Soil ("Grain, and its lean to the sun", 2D) = "grey" {}
+        _Soil ("Color of the grain, and its lean to the sun", 2D) = "grey" {}
         _Moss ("Moss", 2D) = "grey" {}
     }
     SubShader
@@ -49,12 +49,13 @@ Shader "Ottie Run/Grove Trail"
                 float2 p = float2(f.world.x, f.world.z - _GroveStart);
                 float2 at = float2((p.x + 3) / 6, p.y / 16);
                 float4 earth = SAMPLE_TEXTURE2D(_Earth, sampler_Earth, at);
-                float2 grain = SAMPLE_TEXTURE2D(_Soil, sampler_Soil, p / 2).rg;
-                float3 ground = lerp(f.dye, earth.rgb, 0.90) * 2 * grain.r;
+                // Half a repeat over, so every grain lies where the film has it.
+                float4 grain = SAMPLE_TEXTURE2D(_Soil, sampler_Soil, p / 2 + float2(0.5, 0));
+                float3 ground = lerp(f.dye, earth.rgb, 0.90) * 2 * grain.rgb;
                 float3 green = f.dye * 2 * SAMPLE_TEXTURE2D(_Moss, sampler_Moss, p * 0.75).r;
                 float3 base = lerp(ground, green, earth.a);
                 // Tiny slopes toward and away from the low sun.
-                float lean = SAMPLE_TEXTURE2D(_Lean, sampler_Lean, at).r - 0.5 + 2 * (grain.g - 0.5);
+                float lean = SAMPLE_TEXTURE2D(_Lean, sampler_Lean, at).r + grain.a - 1;
                 float slope = clamp(1 - 2 * lean, 0.45, 1.7);
 
                 float3 spot = GroveSpot(f.world);
@@ -80,13 +81,19 @@ Shader "Ottie Run/Grove Trail"
                     }
                     for (int k = 0; k < 2; k++)
                     {
-                        // A little back and to the right, away from the light.
-                        float2 d = (f.world.xz - _GroveBodies[k].xz - float2(0.09, -0.07))
-                            / float2(0.36, _GroveBodies[k].w > 0.4 ? 0.62 : 0.30);
-                        hips = max(hips, exp(-dot(d, d)) * exp(-max(0, _GroveBodies[k].y) * 1.5));
+                        float2 from = f.world.xz - _GroveBodies[k].xz;
+                        // A little back and to the right, away from the sun.
+                        float2 near = (from - float2(0.09, -0.07)) / float2(0.36, _GroveBodies[k].w > 0.4 ? 0.62 : 0.30);
+                        // Under the roots a low lamp throws a longer shadow, from behind his tail to ahead on the right.
+                        from = (from - float2(0.11, -0.07)) / _GroveBodies[k].w;
+                        float across = dot(from, float2(0.77, -0.64)), along = dot(from, float2(0.64, 0.77)) / 2.9;
+                        // Dark most of the way out, then a soft edge.
+                        float far = across * across + along * along;
+                        float shade = lerp(0.68 * exp(-far * far), 0.55 * exp(-dot(near, near)), lit.a);
+                        hips = max(hips, shade * exp(-max(0, _GroveBodies[k].y) * 1.5));
                     }
                     // In the sun his real shadow does most of this.
-                    light *= (1 - 0.60 * feet) * (1 - lerp(0.55, 0.25, open) * hips);
+                    light *= (1 - 0.60 * feet) * (1 - lerp(1, 0.45, open) * hips);
                 }
                 return Finish(Hazed(base * (light + 0.10), way), way, f.position.xy);
             }

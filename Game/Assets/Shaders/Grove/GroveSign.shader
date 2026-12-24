@@ -44,7 +44,7 @@ Shader "Ottie Run/Grove Sign"
                     half4 c = SAMPLE_TEXTURE2D(_Picture, sampler_Picture, at + spots[i].x * x + spots[i].y * y);
                     sum += half4(c.rgb * c.a, c.a) / 4;
                 }
-                return half4(sum.rgb * f.light.rgb * Vignette(f.position.xy), sum.a) * f.light.a;
+                return half4(sum.rgb * f.light.rgb, sum.a) * f.light.a;
             }
             ENDHLSL
         }

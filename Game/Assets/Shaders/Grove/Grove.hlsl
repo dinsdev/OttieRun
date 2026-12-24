@@ -9,6 +9,8 @@
 #define REACH 2.4
 #define CHART_LOW -8.0
 #define CHART_SIZE 32.0
+// Meters in one repeat of the bark.
+#define BARK_SIZE 2.0
 
 float4 _GroveEdge;      // Where tiles fade into the horizon, ahead from and to, then behind
 float _GroveLeaves;     // Share of the leaves to draw
@@ -69,7 +71,16 @@ float4 Finish(float3 color, float3 way, float2 pixel)
     float gone = Beyond(way);
     if (gone > 0) color = lerp(color, Horizon(way), gone);
 #endif
-    return float4(color * Vignette(pixel), 1);
+    return float4(color, 1);
+}
+
+/// How bark catches the sun on its own ridges. The picture holds their lean along the chart, and
+/// the step from one pixel to the next says which way the chart lies on the surface.
+float Ridges(float2 lean, float2 chart, float3 way, float depth)
+{
+    float3 step = ddy(way);
+    float rise = dot(lean * 2 - 1, ddy(chart)) * BARK_SIZE;
+    return clamp(1 - depth * rise * dot(step, GROVE_SUN) / max(dot(step, step), 1e-9), 0.6, 1.45);
 }
 
 /// A light breeze. Tall crowns move slowly and grass flutters.

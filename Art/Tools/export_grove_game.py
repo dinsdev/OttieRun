@@ -13,8 +13,9 @@ Each step changes the open scene, so each needs a fresh Blender.
 
 `meshes` makes light copies of the approved plants. `bake` stores the film light.
 `hazards` lights the three obstacles once by the sun and once by the sky, so the game
-can mix them for any spot. `far` paints what lies beyond the last tile. The results
-land in .work/grove-game, where pack_grove_game.py picks them up.
+can mix them for any spot, and keeps the faint light of their own apart. `far` paints
+what lies beyond the last tile. The results land in .work/grove-game, where
+pack_grove_game.py picks them up.
 """
 
 import sys
@@ -32,7 +33,7 @@ from check_ottie import read_values
 from grove import ROOT
 from grove_ground import HILLS, STEP
 from grove_light import AIR, BEAMS
-from grove_obstacles import HAZARDS, LIBRARY, OBSTACLES
+from grove_obstacles import HAZARDS, LIBRARY, OBSTACLES, WOOD
 from grove_run import SCENE
 
 WORK = ROOT / ".work/grove-game"
@@ -136,7 +137,7 @@ def rounded(wide, row, tip):
     return keep, [(0, 2, 1), (1, 4, 3), (1, 2, 4), (2, 5, 4), (3, 4, 6), (4, 8, 6), (4, 7, 8), (4, 5, 7)]
 
 
-GATHER, LIGHT = phone.gather, phone.light
+GATHER, LIGHT, LEAN = phone.gather, phone.light, phone.lean
 FEW = phone.LEAVES
 # Bushes and trees beside the trail come within a few meters of the opening camera.
 CLOSE = FEW | {
@@ -257,13 +258,77 @@ def view(scene):
     eye.location = (0, 12, 2.89)
 
 
+# The branch passes right in front of the camera, so its leaves keep the film's whole outline.
+# Each canopy leaf also keeps its fold. The hem's round leaves are flat enough to do without.
+FULL = (
+    [1, *range(3, 12), 12, 14],
+    [(0, 2, 1), (0, 3, 2)]
+    + [t for a in (1, 2, 4, 5) for t in ((a, a + 1, a + 4), (a, a + 4, a + 3))]
+    + [(7, 8, 10), (8, 11, 10), (8, 9, 11)],
+)
+HEM = [1, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17], [(0, 2, 1), *((a, a + i, a + j) for a in (1, 3, 5, 7) for i, j in ((1, 3), (3, 2)))]
+# Sawn faces by their points, as rings out from the middle and points around each.
+SAWN = {960: (15, 64), 480: (12, 40), 420: (15, 28), 360: (15, 24)}
+
+
+def way(xyz, tris):
+    """Where a set of faces points as a whole."""
+    a, b, c = (xyz[tris[:, i]] for i in range(3))
+    return np.cross(b - a, c - a).sum(axis=0)
+
+
+def sawn(xyz, tris):
+    """Thin the big sawn faces around their middle only. Collapsing them would smear the painted rings."""
+    label = np.arange(len(xyz))
+    while True:
+        low, before = label[tris].min(axis=1), label.copy()
+        for i in range(3):
+            np.minimum.at(label, tris[:, i], low)
+        if (label == before).all():
+            break
+    faces, rest = [], np.ones(len(tris), bool)
+    for part in np.unique(label[tris]):
+        mine = label[tris[:, 0]] == part
+        spots = np.unique(tris[mine])
+        if len(spots) not in SAWN:
+            continue
+        rings, around = SAWN[len(spots)]
+        a = spots.reshape(rings, around)[:, :: 2 if around > 28 else 1]
+        b = np.roll(a, -1, axis=1)
+        fresh = [np.stack(t, -1).reshape(-1, 3) for t in ((a[:-1], b[:-1], b[1:]), (a[:-1], b[1:], a[1:]))]
+        fresh = np.concatenate(fresh)
+        # Keep the side that the player sees.
+        faces.append(fresh if way(xyz, fresh) @ way(xyz, tris[mine]) > 0 else fresh[:, ::-1])
+        rest &= ~mine
+    return np.concatenate(faces), rest
+
+
+def reducer(names):
+    """The usual reducer, with the sawn faces kept apart from it."""
+
+    def lean(xyz, dye, chart, tris, slot, share):
+        if names[slot] != WOOD:
+            return LEAN(xyz, dye, chart, tris, slot, share)
+        faces, rest = sawn(xyz, tris)
+        # Cut wood has no picture, so its chart can stay empty.
+        out = [LEAN(xyz, dye, np.zeros((faces.size, 2)), faces, slot, 1)]
+        if rest.any():
+            out.append(LEAN(xyz, dye, chart[np.repeat(rest, 3)], tris[rest], slot, share))
+            out[1][4][:] += len(out[0][0])
+        return [np.concatenate(p) for p in zip(*out)]
+
+    return lean
+
+
 def hazards(scene):
     """Each obstacle alone on open ground, lit by the sun and then by the sky."""
     library = bpy.data.scenes[LIBRARY]
     sources = {n: next(o for o in library.objects if o.data and o.data.name == n) for n in OBSTACLES}
     copies = {}
+    phone.LEAVES = FEW | {(15, 8): (FULL, *FEW[(15, 8)][1:]), (18, 10): (HEM, *FEW[(18, 10)][1:])}
     for n, ob in sources.items():
         ob.data.calc_loop_triangles()
+        phone.lean = reducer([m.name for m in ob.data.materials])
         copies[n] = phone.light(ob, 6000, 0, 1)
     for ob in scene.objects:
         ob.hide_render = not (ob.type == "LIGHT" and ob.data.type == "SUN")
@@ -301,6 +366,8 @@ def hazards(scene):
     phone.cycles(scene)
     scene.cycles.samples = 16 if ROUGH else 512
     view(scene)
+    # The film gives every plant a faint light of its own, the same in sun and shade.
+    scene.render.bake.use_pass_emit = False
     sun = next(o for o in scene.objects if o.type == "LIGHT" and not o.hide_render)
     sky = scene.world.node_tree.nodes["Background"].inputs["Strength"]
     full = sky.default_value
@@ -314,11 +381,14 @@ def hazards(scene):
         ob = bpy.data.objects.new(f"Lit {n}", data)
         scene.collection.objects.link(ob)
         data.color_attributes.active_color = data.color_attributes.new("Light", "FLOAT_COLOR", "POINT")
-        out = {}
+        glow = np.empty(len(d["xyz"]))
+        for k, name in enumerate(names):
+            surface = bpy.data.materials[name].node_tree.nodes["Principled BSDF"]
+            glow[d["tris"][d["slots"] == k]] = surface.inputs["Emission Strength"].default_value
+        out = {"glow": glow}
         for lamp in ("sun", "sky"):
             sun.hide_render = lamp == "sky"
             sky.default_value = full if lamp == "sky" else 0
-            scene.render.bake.use_pass_emit = lamp == "sky"
             for target, start in ((sheet, 0), (ob, len(d["xyz"]))):
                 phone.only(target)
                 bpy.ops.object.bake(type="COMBINED")

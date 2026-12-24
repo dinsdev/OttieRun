@@ -30,9 +30,11 @@ float4 GroveLight(float3 world)
         SAMPLE_TEXTURE2D_ARRAY_LOD(_GroveLight, sampler_GroveLight, sun.xy, sun.z, 1).a);
 }
 
-/// The film grade, then the grove scene's own view transform, Khronos PBR Neutral.
+/// The film's glow on bright spots, kept where it starts since there is no second pass to spread
+/// it. Then the film grade and the grove scene's own view transform, Khronos PBR Neutral.
 float3 Develop(float3 c)
 {
+    c += float3(0.22, 0.20, 0.16) * max(c - 0.95, 0);
     c = pow(max(c * float3(1.12, 1.03, 0.88) + float3(-0.001, 0.001, 0.004), 0), float3(1.01, 1.02, 1.03));
     float low = min(c.r, min(c.g, c.b));
     c -= low < 0.08 ? low - 6.25 * low * low : 0.04;
@@ -41,11 +43,5 @@ float3 Develop(float3 c)
     float fresh = 1 - 0.0576 / (peak + 0.24 - 0.76);
     c *= fresh / peak;
     return saturate(lerp(c, fresh, 1 - 1 / (0.15 * (peak - fresh) + 1)));
-}
-
-float Vignette(float2 pixel)
-{
-    float2 d = (pixel / _ScaledScreenParams.xy - float2(0.5, 0.55)) * float2(0.8, 1);
-    return 1 - 0.32 * smoothstep(0.30, 0.75, length(d));
 }
 #endif
