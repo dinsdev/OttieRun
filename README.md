@@ -2,7 +2,7 @@
 
 Ottie adjusts his glasses. Luna crouches. One tap and the chase is on.
 
-Ottie Run is a 3D endless runner in progress for iPhone. Guide Ottie along three paths through a sunlit grove of giant mushrooms and arching roots. Swipe sideways to dodge trees, up to jump fallen logs and down to slide under branches.
+Ottie Run is a 3D endless runner in progress for iPhone. Guide Ottie along three paths through a sunlit grove of giant mushrooms and arching roots. Swipe sideways to dodge trees and rolling boulders, up to jump fallen logs and down to slide under branches.
 
 Luna, a black panther, plays tag. One stumble brings her close. A second lets her catch Ottie. Run clean for a few seconds and she falls behind again.
 

@@ -120,6 +120,7 @@ done
 swift Art/Tools/see_grove_game.swift .work/grove-game
 "$B" --factory-startup -b Art/World/Grove.blend --python-exit-code 1 -P Art/Tools/pack_grove_game.py -- pack hazards paint
 "$editor" -batchmode -quit -projectPath "$PWD/Game" -executeMethod OttieRun.RunSceneBuilder.Build -logFile .work/scene.log
+# The boulder has its own export, in reviews/phase-10.md
 # The film
 mkdir -p .work/final
 OTTIE_STEP=1 OTTIE_OUT="$PWD/.work/final" "$editor" -batchmode -projectPath "$PWD/Game" -runTests -testPlatform PlayMode -testFilter OttieRun.Tests.Recording.Save_the_chase -logFile .work/final.log

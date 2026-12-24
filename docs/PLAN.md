@@ -26,6 +26,8 @@ Open on Ottie steadying the big glasses with both paws. Luna crouches for a frie
 | 9 | Two trunks leave a clear middle opening | Return to center |
 | Following sections | Fresh combinations of the same silhouettes at the same speed and decision rate | Read the next opening and beat the last distance |
 
+The last line describes the first build. Runs now [get faster](PHASES.md#phase-9) and [boulders](PHASES.md#phase-10) join in.
+
 Use this short sequence as a reproducible test. Vary the order during normal runs after a safe start. A first collision at 3 seconds brings Luna close. Another at 5 seconds earns the tag. With six clean seconds she drops back at 9. A mistake exactly at expiry starts a new chase. Use game time, so pause cannot clear a chase.
 
 ## Controls before animation
@@ -34,15 +36,15 @@ Use a small C# simulation driven by elapsed game time. Resolve one dominant dire
 
 - Start at 8 meters per second with 2 meters between lane centers. Cross one lane in about 0.20 seconds. A second valid swipe may queue one more step or reverse a move. Clamp targets to three lanes. Check the actual swept path through the middle lane.
 - Start with a jump lasting 0.72 seconds and a slide lasting 0.72 seconds. Din [lengthened the slide](reviews/phase-3.md#slide-length) from 0.62 on 22 December 2026. Allow sideways steering through both. Only start a vertical action on the ground. Keep required actions far enough apart to avoid needing a jump cancel, double jump or slide chain.
-- Give each hazard a simple, slightly forgiving solid shape. Use one body volume with a shorter sliding height. Ignore paws, tail and frames for collision. Size the log below the jump apex. Keep the bottom of the branch between sliding and standing height and its canopy above the jump apex. Trunks block every height. Sweep the actual shapes against a range of early, correct and late swipes to measure each safe window.
-- On the first collision, mark the entire row spent until recycled. Two trunks touched on consecutive frames still count as one mistake. Show a glancing stumble toward the nearest gap for a trunk, a trip over a log or a startled duck under a branch. Keep input live. Keep the camera and simulation at normal speed. On the next distinct hit within six seconds, freeze score and trigger one tag.
+- Give each hazard a simple, slightly forgiving solid shape. Use one body volume with a shorter sliding height. Ignore paws, tail and frames for collision. Size the log below the jump apex. Keep the bottom of the branch between sliding and standing height and its canopy above the jump apex. Trunks and boulders block every height. Sweep the actual shapes against a range of early, correct and late swipes to measure each safe window.
+- On the first collision, mark the entire row spent until recycled. Two trunks touched on consecutive frames still count as one mistake. Show a glancing stumble toward the nearest gap for a trunk or a boulder, a trip over a log or a startled duck under a branch. Keep input live. Keep the camera and simulation at normal speed. On the next distinct hit within six seconds, freeze score and trigger one tag.
 - Represent Luna with far, close and tagging poses driven by the chase state. Let the panther follow the trail of Ottie's recent positions, low in frame. No pathfinding or separate damage system. The cue that danger has passed is Luna visibly falling back.
 
 ## Fair, endless ground
 
 Keep Ottie near the origin and move reusable trail sections toward the camera. Store distance separately. Pick from a small library of authored patterns using a recorded seed. Track each pattern's identity and section offset to reproduce bad joins. Reset consumed hazards on reuse. Choose scenery independently of obstacles so the same glade can carry more than one pattern. Din wants the order, lanes and combinations of obstacles to keep changing so runs never feel repetitive.
 
-These rules describe the first build. [Phase 9](PHASES.md#phase-9) replaces the steady speed and gaps. The [measured pace](reviews/phase-9.md#how-it-climbs) waits for Din's playtest.
+These rules describe the first build. [Phase 9](PHASES.md#phase-9) replaces the steady speed and gaps. The [measured pace](reviews/phase-9.md#how-it-climbs) waits for Din's playtest. [Phase 10](PHASES.md#phase-10) adds boulders, the first hazard that moves. Their [clear lane](reviews/phase-10.md#a-clear-lane) is worked out from the speed.
 
 Aim for a decision every two seconds. Use the same mix of 14, 16 and 18 meter gaps throughout the run to vary the rhythm without increasing difficulty. Leave at least 16 meters after a center trunk, because a shorter gap [hides the next center hazard](reviews/phase-2.md#measurements-for-unity). Give clear sight of each hazard at least 1.5 seconds before reaching it. At 8 meters per second that requires 12 unobstructed meters. Tune speed and sight time together from recordings.
 

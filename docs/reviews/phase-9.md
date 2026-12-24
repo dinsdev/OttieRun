@@ -92,7 +92,9 @@ Two smaller changes. His legs take 0.10 seconds to sweep into a slide, where it 
 
 ## Reproduce
 
-Run the [Unity checks](../PHASES.md#unity-checks) first. The table comes from the test `Rows_come_sooner_and_leave_fewer_empty_lanes`, and the feet from `Feet_hold_the_ground_in_the_run`. The film:
+**Use commit `809c0cd` for the film and the simulator run.** Since [Phase 10](phase-10.md), seed 8 gives a trail with boulders in it.
+
+Run the [Unity checks](../PHASES.md#unity-checks) first. The table comes from the test `Rows_come_sooner_and_leave_fewer_empty_lanes(9)`, and the feet from `Feet_hold_the_ground_in_the_run`. The film:
 
 ```sh
 editor="/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity"

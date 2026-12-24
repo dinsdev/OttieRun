@@ -1454,3 +1454,18 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Not done.** No iPhone build and no ten-minute timing. No person has played it. Din's best of 849 m was not touched.
 
 **Resume** `Build Phase 9` with the iPhone: build, install over the old app, time ten minutes against the [film look](reviews/film-look.md#ten-minutes) and add the result to the [review](reviews/phase-9.md#still-open). Then Din plays it, settles the numbers and decides about the 849 m best. New numbers go in both `RunSettings.asset` and `Challenge.cs`, and the tests that name the old ones need them too. Saved runs carry their own numbers, so they stay the same.
+
+## 2026-12-24 | Phase 10 in the simulator
+
+- **Asked.** Built while Din was away, under the same words as Phase 9: full creative freedom inside the approved plan, and "Simulator only tests for now".
+- **Made.** Boulders roll toward Ottie at 4 m/s, with eight new patterns and a first one that comes alone. The [review](reviews/phase-10.md) has the film, the numbers and the questions for Din.
+- **Commits.** `7d8fa8d` has the rules, the trail and how they are drawn. `5cccba3` has the model in `Grove.blend` and its scripts. `1b63984` has the fixes from the review.
+- **How a boulder moves.** `Course.Place` works out where it is from a row, a lane and a clock. The clock comes from `RunSim.Clock`, the same one Ottie's distance uses. `Row.Distance` is where it meets him. `Course.Boulders` gives the lane and the stretch each boulder needs.
+- **Rows can wait.** The trail moves a row back when it would stand in a boulder's lane. With the present numbers and patterns that is rare.
+- **Rules are 10.** Logs carry three more numbers: the boulder's speed, how far in the first one comes and the clear time before it. Seeds 2, 13 and 31 are saved as replay tests. Runs from Phases 8 and 9 give the same trails as before.
+- **Changed from approved work.** The dark patch under every obstacle has a new depth setting. Only the boulder uses it, so the others look the same.
+- **Measured differently.** The Phase 9 test of empty lanes no longer counts a lane that a boulder is about to use. The [review](reviews/phase-10.md#changed-checks) has both numbers. No limit changed.
+- **Checked.** All 103 rule tests and 96 scene tests on the real project, the Blender checks, and in the simulator the opening, a run, a tag, a retry, pause and resume, and a pilot run of 1,272 m. Four reviewers read the work and four more doubted their findings.
+- **Not done.** No iPhone build, timing or shader list. No person has played it. Boulders have no sound, and the [sound plan](reviews/sound.md) does not name one.
+
+**Resume** `Build Phase 10` with the iPhone, together with [Phase 9](reviews/phase-9.md#still-open): build, record the [shader list](reviews/phase-10.md#still-open) again and check that it names the boulder and its dust, then time ten minutes. Then Din plays it and answers the [questions](reviews/phase-10.md#for-din-to-judge). New numbers go in `RunSettings.asset` and in `Challenge.cs` or `MoveSettings.cs`. `Build Phase 11` can start before that, in its own conversation.

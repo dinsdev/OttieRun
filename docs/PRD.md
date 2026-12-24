@@ -29,7 +29,7 @@ The following defaults flesh out the interview choices. Start on iPhone in portr
 
 1. **Ready.** Ottie looks over a shoulder at Luna. The player sees the grin and glasses. One tap starts the run. The view settles behind Ottie before the first obstacle.
 2. **Run.** Three worn routes share one wide trail. Forward motion is automatic. One thumb is enough. Distance in meters and a pause control stay at the top of the portrait screen. Leave the lane ahead and the thumb area clear.
-3. **Read.** A standing trunk blocks its lane. A horizontal log has room above it. A low branch has clear daylight underneath. Ordinary bushes stay off the playable path until a distinct hazardous shape is proven. The forest alternates between open glades and root tunnels at the same pace.
+3. **Read.** A standing trunk blocks its lane. A horizontal log has room above it. A low branch has clear daylight underneath. A [boulder](reviews/phase-10.md) rolls toward him and can only be dodged. Ordinary bushes stay off the playable path until a distinct hazardous shape is proven. The forest alternates between open glades and root tunnels at the same pace.
 4. **Recover.** After a hit, Ottie stumbles past the obstacle and Luna's ears and shoulders appear at the bottom of the screen. Keep steering available. A clean stretch sends Luna back out of frame. A second hit while she's near earns a playful paw tap.
 5. **Retry.** Show distance, local best and a single retry action. Start immediately in a safe center lane. Pause or leaving the app freezes the run until an explicit resume.
 
