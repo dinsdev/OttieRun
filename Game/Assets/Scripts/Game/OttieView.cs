@@ -7,7 +7,7 @@ namespace OttieRun
     {
         [SerializeField] ActorBody body;
 
-        const float FlashTime = 0.3f, RunSpeed = 8;
+        const float FlashTime = 0.3f;
         const float FromReady = 0.16f;      // Seconds to drop into the run
         const float Lean = 0.8f;            // Degrees for each meter a second sideways, without the dodge clip
         const float LeanTime = 0.07f;
@@ -26,10 +26,10 @@ namespace OttieRun
         public ActorBody Body => body;
         public OttieMoves Moves => moves;
 
-        public void Begin(MoveSettings settings)
+        public void Begin(MoveSettings settings, Pace pace)
         {
             body.Load();
-            moves = new OttieMoves(body.Motion, settings);
+            moves = new OttieMoves(body.Motion, settings, pace);
             pose ??= new ActorPose(body.Info);
             ready ??= new ActorPose(body.Info);
             other ??= new ActorPose(body.Info);
@@ -103,7 +103,7 @@ namespace OttieRun
             body.Flash = Mathf.Clamp01(1 - since / FlashTime);
             var lean = moves.Free ? -(float)sim.SideSpeed * Lean : 0;
             roll = Mathf.Lerp(lean, roll, Mathf.Exp(-seconds / LeanTime));
-            Place((float)sim.DrawnX(ahead), roll, seconds, RunSpeed);
+            Place((float)sim.DrawnX(ahead), roll, seconds, (float)sim.Speed(ahead));
         }
 
         /// <summary>The second hit has landed. He runs on until the pat, brakes and turns to Luna.</summary>

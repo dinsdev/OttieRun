@@ -159,6 +159,74 @@ namespace OttieRun.Tests
             }
         }
 
+        /// <summary>
+        /// The same in the running game, from the slowest to the fastest. The run is watched 240 times a
+        /// second, first for him and then for her on his heels. A sole that is down has to go back with
+        /// the ground. Toes drag a little as a foot lands and rolls off in the approved clips too. That may
+        /// grow no more than the speed does. And the legs may not hurry.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Feet_hold_the_ground_in_the_run()
+        {
+            yield return Launch();
+            const Hazard T = Hazard.Trunk;
+            var made = new Dictionary<string, (double drag, double rate)>();
+            foreach (var speed in new[] { 8, 9.5, 11 })
+            {
+                Time.captureDeltaTime = 1 / 60f;
+                game.RunOn(new Course(100000, new Row(speed * 3, T, T, T)) { Pace = new Pace(speed, speed, 0) });
+                foreach (var body in Both)
+                {
+                    // The first row is the hit that brings her close. She has settled in behind him a second later.
+                    var from = body == game.Ottie.Body ? 1.3 : 4.2;
+                    Time.captureDeltaTime = 1 / 60f;
+                    yield return Until(() => game.Session.Time >= from);
+                    Time.captureDeltaTime = 1 / 240f;
+                    yield return null;
+                    List<Vector3> before = null;
+                    var steps = new List<(double time, int points, float slip)>();
+                    double at = 0;
+                    while (game.Session.Time < from + 1.6)
+                    {
+                        yield return null;
+                        var now = Points(body);
+                        var meters = game.Session.Sim.Distance(game.Session.Ahead);
+                        if (before != null)
+                        {
+                            var down = Enumerable.Range(0, now.Count).Where(i => now[i].y < 0.004f && before[i].y < 0.004f).ToArray();
+                            steps.Add((game.Session.Time, down.Length, down.Length == 0 ? 0
+                                : Median(down.Select(i => now[i].z - before[i].z + (float)(meters - at)))));
+                        }
+                        (before, at) = (now, meters);
+                    }
+                    // A foot is down when a good part of a sole is, and has been for a moment and stays for one.
+                    var sole = steps.Max(s => s.points) * 0.4f;
+                    bool Down(int i) => i >= 0 && i < steps.Count && steps[i].points > sole;
+                    var slips = steps.Where((s, i) => Down(i - 1) && Down(i) && Down(i + 1)).Select(s => s.slip).ToArray();
+                    var falls = steps.Skip(1).Where((s, i) => s.points > sole && steps[i].points <= sole).Select(s => s.time).ToArray();
+                    Assert.That(sole, Is.GreaterThan(10));
+                    Assert.That(falls.Length, Is.GreaterThan(2));
+                    Assert.That(slips.Length, Is.GreaterThan(falls.Length * 2));
+                    // Her paws come down in groups that split as they spread, so her strides are counted instead.
+                    var rate = body == game.Ottie.Body ? (falls.Length - 1) / (falls[^1] - falls[0])
+                        : 1 / body.Motion.Ends(body.Info.Clip("Run"), 0, 0, _ => speed);
+                    // Everything that touches, by how much of the sole does, over whole footfalls.
+                    var drag = steps.Where(s => s.time >= falls[0] && s.time < falls[^1])
+                        .Sum(s => Mathf.Abs(s.slip) * s.points) / (sole / 0.4f) / (falls.Length - 1);
+                    // As in the check of the clips, for every 60th of a second.
+                    TestContext.WriteLine($"{body.Info.name} at {speed} m/s: slips up to {slips.Max(Mathf.Abs) * 4000:F1} mm for each 60th of a second "
+                        + $"with a foot down, {slips.Average() * 4000:F1} mm on average. Landing and rolling off drag {drag * 1000:F1} mm "
+                        + $"a footfall. {rate:F2} {(body == game.Ottie.Body ? "steps" : "strides")} a second");
+                    Assert.That(slips.Max(Mathf.Abs) * 4, Is.LessThan(0.012f));
+                    Assert.That(Mathf.Abs(slips.Average()) * 4, Is.LessThan(0.004f));
+                    if (speed == 8) made[body.Info.name] = (drag, rate);
+                    var (slow, usual) = made[body.Info.name];
+                    Assert.That(drag, Is.LessThanOrEqualTo(slow * speed / 8 * 1.1 + 0.002), "Drags more than the speed explains");
+                    Assert.That(rate, Is.LessThanOrEqualTo(usual * 1.2), "Hurried legs");
+                }
+            }
+        }
+
         static List<Vector3> Points(ActorBody body) => new[] { body.Shown.Fur, body.Shown.Bare }
             .SelectMany(part => Drawn.Rows(part).Where((_, i) => i % 4 == 0)).Select(p => body.Place.MultiplyPoint3x4(p)).ToList();
 
@@ -293,15 +361,14 @@ namespace OttieRun.Tests
 
         /// <summary>Every change of clip in a long messy run, at the speed the player sees it.</summary>
         [UnityTest]
-        public IEnumerator Nothing_snaps_when_the_clips_change()
+        public IEnumerator Nothing_snaps_when_the_clips_change([Values(false, true)] bool flatOut)
         {
             yield return Launch();
             Time.captureDeltaTime = 1 / 60f;
             var moves = new Dictionary<string, (float step, float time, string joint)>();
-            foreach (var seed in new[] { 1, 3, 7, 12, 29 })
+            foreach (var seed in new[] { 1, 3, 7, 9, 12, 22, 28, 29 })
             {
-                game.FixedSeed = seed;
-                game.Retry();
+                game.RunOn(new Trail((uint)seed, flatOut ? Drawn.FlatOut : new Challenge()));
                 game.Autopilot(false, 1, 9);
                 yield return Until(() => game.Session.Time > 0.1);
                 Vector3[] one = null, two = null;
@@ -313,12 +380,18 @@ namespace OttieRun.Tests
                     var now = Joints(game.Ottie.Body).Select(p => p - side).ToArray();
                     if (two != null)
                     {
-                        // How sharply any joint changes speed, in meters a frame, frame to frame.
+                        // How sharply any joint changes speed, in meters a frame, frame to frame. A foot
+                        // has to catch the ground, so only a foot is judged against the speed that has.
+                        var ground = 8 / (float)game.Session.Sim.Speed();
                         var jolt = 0f;
                         var joint = "";
                         for (var i = 0; i < now.Length; i++)
-                            if ((now[i] - 2 * one[i] + two[i]).magnitude is var change && change > jolt)
-                                (jolt, joint) = (change, game.Ottie.Body.Info.bones[i]);
+                        {
+                            var name = game.Ottie.Body.Info.bones[i];
+                            var change = (now[i] - 2 * one[i] + two[i]).magnitude;
+                            if (name.Contains("Foot") || name.Contains("Toes")) change *= ground;
+                            if (change > jolt) (jolt, joint) = (change, name);
+                        }
                         var clip = game.Ottie.Moves.Now;
                         if (!moves.TryGetValue(clip, out var most) || jolt > most.step) moves[clip] = (jolt, (float)game.Session.Time, joint);
                     }
@@ -419,7 +492,17 @@ namespace OttieRun.Tests
             return (pressed, jolt.Most);
         }
 
-        const float Lap = 400;
+        /// <summary>A full row after 3 seconds and one obstacle after 6, at one speed all the way.</summary>
+        static Course Two(double speed, int lane, Hazard second)
+        {
+            const Hazard T = Hazard.Trunk, o = Hazard.None;
+            return new Course(speed * 50, new Row(speed * 3, T, T, T),
+                new Row(speed * 6, lane == -1 ? second : o, lane == 0 ? second : o, lane == 1 ? second : o))
+            {
+                Pace = new Pace(speed, speed, 0),
+            };
+        }
+
         enum Last { Run, Jump, LateJump, Slide, FromLeft, FromRight }
 
         /// <summary>
@@ -427,7 +510,7 @@ namespace OttieRun.Tests
         /// time the paw meets his coat, presses no deeper than it did in Blender, and nothing jumps.
         /// </summary>
         [UnityTest]
-        public IEnumerator The_tag_lands_whatever_he_was_doing([Values(-1, 0, 1)] int lane)
+        public IEnumerator The_tag_lands_whatever_he_was_doing([Values(-1, 0, 1)] int lane, [Values(8, 11)] double speed)
         {
             yield return Launch();
             Time.captureDeltaTime = 1 / 60f;
@@ -437,11 +520,9 @@ namespace OttieRun.Tests
             {
                 var from = lane + (last == Last.FromLeft ? -1 : last == Last.FromRight ? 1 : 0);
                 if (from is < -1 or > 1) continue;
-                const Hazard T = Hazard.Trunk, o = Hazard.None;
                 // A trunk ends a jump or slide from any height. A log only catches him early in a jump.
-                var second = last == Last.LateJump ? Hazard.Log : T;
-                game.RunOn(new Course(Lap, new Row(24, T, T, T),
-                    new Row(48, lane == -1 ? second : o, lane == 0 ? second : o, lane == 1 ? second : o)));
+                var second = last == Last.LateJump ? Hazard.Log : Hazard.Trunk;
+                game.RunOn(Two(speed, lane, second));
                 if (from != 0) game.Session.Add(from < 0 ? Swipe.Left : Swipe.Right, 0.2);
                 switch (last)
                 {
@@ -485,14 +566,13 @@ namespace OttieRun.Tests
         /// narrowest and the widest shape of iPhone. In a side lane his tail used to be cut off.
         /// </summary>
         [UnityTest]
-        public IEnumerator The_tag_stays_on_the_glass([Values(-1, 0, 1)] int lane, [Values(0.46f, 0.562f)] float shape)
+        public IEnumerator The_tag_stays_on_the_glass([Values(-1, 0, 1)] int lane, [Values(0.46f, 0.562f)] float shape,
+            [Values(8, 11)] double speed)
         {
             yield return Launch();
             Time.captureDeltaTime = 1 / 60f;
             game.Chase.Lens.aspect = shape;
-            const Hazard T = Hazard.Trunk, o = Hazard.None;
-            game.RunOn(new Course(Lap, new Row(24, T, T, T),
-                new Row(48, lane == -1 ? T : o, lane == 0 ? T : o, lane == 1 ? T : o)));
+            game.RunOn(Two(speed, lane, Hazard.Trunk));
             if (lane != 0) game.Session.Add(lane < 0 ? Swipe.Left : Swipe.Right, 0.2);
             yield return Until(() => game.Stage == Stage.Caught);
             // -1 is the left edge of the glass and 1 the right one.
@@ -510,7 +590,7 @@ namespace OttieRun.Tests
                     if (x > right) (right, rightAt) = (x, frame / 60f);
                 }
             }
-            TestContext.WriteLine($"Lane {lane}, {shape}: from {left:F3} at {leftAt:F1} s to {right:F3} at {rightAt:F1} s");
+            TestContext.WriteLine($"Lane {lane}, {shape}, {speed} m/s: from {left:F3} at {leftAt:F1} s to {right:F3} at {rightAt:F1} s");
             Assert.That(left, Is.GreaterThan(-0.97f));
             Assert.That(right, Is.LessThan(0.97f));
         }

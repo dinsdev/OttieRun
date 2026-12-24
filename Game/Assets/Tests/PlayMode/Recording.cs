@@ -83,7 +83,7 @@ namespace OttieRun.Tests
                 var caught = frame;
                 yield return Film(() => frame >= caught + 210);
                 File.WriteAllText(Path.Combine(folder, "chase-log.csv"), string.Join("\n",
-                    game.Session.Sim.Events.Select(e => $"event,{e}").Prepend(Trace.WriteSeed(game.Trail.Seed))
+                    game.Session.Sim.Events.Select(e => $"event,{e}").Prepend(Trace.Write(game.Trail))
                         .Append($"meters,{game.Session.Meters}")));
                 game.FixedSeed = ChaseSeed + 1;
                 game.Primary();
@@ -107,6 +107,34 @@ namespace OttieRun.Tests
                     phone.Save(Path.Combine(folder, $"{frame / step:D4}.jpg"));
                 }
             }
+        }
+
+        /// <summary>
+        /// From OTTIE_FROM to OTTIE_TO seconds of one run on OTTIE_SEED, as the pilot plays it. OTTIE_WRONG is
+        /// a row it gets wrong, so that Luna shows up. The way there is played quickly.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Save_a_stretch()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            Time.captureDeltaTime = 1 / 20f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            using var phone = new Phone(game, 720, 1564);
+            game.RunOn(new Trail(uint.Parse(Environment.GetEnvironmentVariable("OTTIE_SEED") ?? "1")));
+            game.Autopilot(false, int.Parse(Environment.GetEnvironmentVariable("OTTIE_WRONG") ?? "-1"));
+            while (game.Session.Time < From - 1) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            while (game.Session.Time < From) yield return null;
+            for (var frame = 0; game.Session.Time < To; frame++)
+            {
+                yield return null;
+                phone.Save(Path.Combine(folder, $"{frame:D4}.jpg"));
+            }
+            TestContext.WriteLine($"Ends at {game.Session.Meters} m, {game.Session.Sim.Speed():F1} m/s, {game.Session.Sim.Hits} hits");
+            Time.captureDeltaTime = 0;
         }
 
         /// <summary>

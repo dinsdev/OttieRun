@@ -10,17 +10,15 @@ namespace OttieRun
     /// </summary>
     public sealed class Pilot
     {
-        const double DodgeAt = 1.0, BetweenSwipes = 0.15, MoveAt = 0.36, Ahead = 24;
+        const double DodgeAt = 1.0, BetweenSwipes = 0.15, MoveAt = 0.36, Ahead = 4;
 
         readonly Dice dice;
         readonly HashSet<int> mistakes;
-        readonly double speed;
         int row;
         int? from;
 
-        public Pilot(MoveSettings settings, uint seed, params int[] mistakes)
+        public Pilot(uint seed, params int[] mistakes)
         {
-            speed = settings.Speed;
             dice = new Dice(seed);
             this.mistakes = new HashSet<int>(mistakes);
         }
@@ -29,12 +27,14 @@ namespace OttieRun
         public void Drive(RunSession session)
         {
             var course = session.Sim.Course;
+            // Seconds from the start until he reaches a row.
+            double Contact(int row) => course.Pace.Seconds(course[row].Distance);
             // The player may have moved him before the pilot took over.
             var lane = from ?? session.Sim.TargetLane;
-            for (; course[row].Distance < session.Sim.Distance() + Ahead + speed; row++)
+            for (; Contact(row) < (double)session.Sim.Tick / RunSim.Rate + Ahead; row++)
             {
                 var hazards = course[row];
-                var contact = hazards.Distance / speed;
+                var contact = Contact(row);
                 var wrong = mistakes.Contains(row);
                 var lanes = new[] { -1, 0, 1 }.Where(l =>
                     wrong ? hazards[l] != Hazard.None : hazards[l] != Hazard.Trunk).ToArray();

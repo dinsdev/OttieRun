@@ -11,16 +11,21 @@ using UnityEngine.TestTools;
 namespace OttieRun.Tests
 {
     /// <summary>
-    /// The files in Replays were written with the stand-ins, before the finished characters
-    /// went in. The same touches must still give the same contacts and score.
+    /// The first files in Replays were written with the stand-ins, before the finished characters
+    /// went in, and the longer ones when the pace first rose. The same touches must still give the
+    /// same contacts and score.
     /// </summary>
     public class ReplayTests
     {
         static string Folder => Path.Combine(Application.dataPath, "Tests/PlayMode/Replays");
         static readonly string[] Traces = { "Practice", "Phone-1", "Phone-2" };
         // A trail and the rows the pilot gets wrong on it. The last pair is always the tag.
-        static readonly (int seed, int[] wrong)[] Chases =
-            { (7, new[] { 1, 6, 7 }), (1, new[] { 2, 3 }), (3, new[] { 5, 6 }), (12, new[] { 0, 5, 9, 10 }), (29, new[] { 4, 9, 14, 15 }) };
+        // The first five are from the steady game. The others go on past the point where it is hardest.
+        static readonly (int rules, int seed, int[] wrong)[] Chases =
+        {
+            (8, 7, new[] { 1, 6, 7 }), (8, 1, new[] { 2, 3 }), (8, 3, new[] { 5, 6 }), (8, 12, new[] { 0, 5, 9, 10 }), (8, 29, new[] { 4, 9, 14, 15 }),
+            (9, 5, new[] { 3, 70, 71 }), (9, 18, new[] { 20, 45, 95, 96 }), (9, 41, new[] { 110, 111 }),
+        };
         RunGame game;
         string realBest;
 
@@ -80,21 +85,24 @@ namespace OttieRun.Tests
 
         static IEnumerable<int> Seeds() => Chases.Select(c => c.seed);
 
-        /// <summary>Writes the files again. Only do this after a change to the rules, never for a change of looks.</summary>
+        /// <summary>
+        /// Writes the files of one set of rules, for the runs of a new set. A file that is already there
+        /// must go on giving the same result, whatever later phases add, so it is never written again.
+        /// </summary>
         [UnityTest, Explicit]
-        public IEnumerator Save_the_replays()
+        public IEnumerator Save_the_replays([Values(8, 9)] int rules)
         {
             Directory.CreateDirectory(Folder);
-            foreach (var name in Traces)
+            bool Missing(string name) => !File.Exists(Path.Combine(Folder, name + "-result.csv"));
+            foreach (var name in Traces.Where(n => rules == 8 && Missing(n)))
             {
                 yield return Touches(name);
                 File.WriteAllText(Path.Combine(Folder, $"{name}-result.csv"), Outcome() + "\n");
             }
-            foreach (var (seed, wrong) in Chases)
+            foreach (var (_, seed, wrong) in Chases.Where(c => c.rules == rules && Missing($"Seed-{c.seed}")))
             {
                 yield return Open();
-                game.FixedSeed = seed;
-                game.Retry();
+                game.RunOn(new Trail((uint)seed, rules == 8 ? Challenge.Steady : new Challenge { Rules = rules }));
                 game.Autopilot(false, wrong);
                 while (game.Stage != Stage.Caught) yield return null;
                 File.WriteAllText(Path.Combine(Folder, $"Seed-{seed}-log.csv"), File.ReadAllText(RunRecorder.FilePath));

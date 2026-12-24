@@ -1441,3 +1441,16 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Not done.** Nothing in the game changed and no Unity tests were run. Vibration is designed but not built.
 
 **Resume** with Din listening to the sounds and approving the [plan](reviews/sound.md) for putting them in the game with the settings sign. That work still needs a phase.
+
+## 2026-12-24 | Phase 9 in the simulator
+
+- **Asked.** Din said to build Phase 9 with full creative freedom inside the approved plan, and "Simulator only tests for now". Din was away while it was built.
+- **Made.** Speed climbs from 8 to 11 m/s over 1,000 m and rows come closer, with nine new patterns. The [review](reviews/phase-9.md) has the film, the table and the checks. `Pace` is the one source of speed and `Challenge` holds the numbers.
+- **Row time.** It aims for 1.3 seconds and averages 1.6 at the hardest, because rows after a center trunk or a branch need more room. The fairness check was not loosened.
+- **Saved runs in later phases.** Every log now says which phase's rules it was played with. `Challenge.Rules` is 9, and each pattern's `Since` names the phase that added it. Phases 10 and 11 raise `Rules`, append their patterns with their own number and keep the old way for lower numbers. This was chosen over an on or off value for each new kind of row, because it also covers changed spacing or odds. Three Phase 9 runs, seeds 5, 18 and 41, are saved as replay tests, and another test fails if the trail of any earlier phase changes. A log from before Phase 9 replays on the steady trail.
+- **Changed from approved work.** The sweep into a slide takes 0.10 seconds, was 0.06. The old value snapped at top speed, and now and then at 8 m/s too.
+- **Checked.** All 85 rule tests and 86 scene tests, in copies of the project so they could run side by side. The last change was to one scene test, which was run again by itself. Four reviewers read the work and others doubted their findings. The simulator ran the opening, a run, a tag, a retry, pause and resume, and a pilot run of 1,492 m.
+- **For the sound.** Ottie takes 5.5 steps a second at the top, up from 5. The tempo of 150 fits only the start.
+- **Not done.** No iPhone build and no ten-minute timing. No person has played it. Din's best of 849 m was not touched.
+
+**Resume** `Build Phase 9` with the iPhone: build, install over the old app, time ten minutes against the [film look](reviews/film-look.md#ten-minutes) and add the result to the [review](reviews/phase-9.md#still-open). Then Din plays it, settles the numbers and decides about the 849 m best. New numbers go in both `RunSettings.asset` and `Challenge.cs`, and the tests that name the old ones need them too. Saved runs carry their own numbers, so they stay the same.

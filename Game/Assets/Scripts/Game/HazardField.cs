@@ -20,8 +20,8 @@ namespace OttieRun
 
         public IReadOnlyList<(int row, float z, HazardView view)> Active => active;
 
-        /// <summary>The most of one kind that any trail shows at once, so a run never has to make more.</summary>
-        public static int Enough(Hazard kind) => kind == Hazard.Trunk ? 14 : 16;
+        /// <summary>One more than 12,000 trails ever showed of a kind at once, so a run does not have to make any.</summary>
+        public static int Enough(Hazard kind) => kind == Hazard.Log ? 21 : kind == Hazard.Branch ? 16 : 15;
 
         public void Begin(RunSettings settings, Course course)
         {

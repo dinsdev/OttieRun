@@ -23,18 +23,13 @@ namespace OttieRun
     }
 
     /// <summary>
-    /// An endless trail chosen from a seed. The patterns, their odds and the mix of gaps never
-    /// change with distance. Rows are made as they are asked for.
+    /// An endless trail chosen from a seed. It gets faster, closer and harder the way its
+    /// challenge says. Rows are made as they are asked for.
     /// </summary>
     public sealed class Trail : Course
     {
-        /// <summary>Clear ground at the start, so the first contact comes at 3 seconds.</summary>
+        /// <summary>Clear ground at the start, so the first contact comes after just under 3 seconds.</summary>
         public const double ClearStart = 24;
-
-        // A decision about every two seconds at 8 m/s.
-        static readonly double[] Gaps = { 14, 16, 18 };
-        // A center trunk he has just passed hides the next center hazard at 14 m.
-        static readonly double[] AfterCenterTrunk = { 16, 18 };
 
         // Patterns seen this recently wait their turn.
         const int Rest = 3;
@@ -44,17 +39,21 @@ namespace OttieRun
         readonly List<Section> sections = new List<Section>();
         public readonly uint Seed;
 
-        public Trail(uint seed)
+        // A copy, so numbers changed during a run wait for the next one.
+        public readonly Challenge Challenge;
+
+        public Trail(uint seed) : this(seed, new Challenge()) { }
+
+        public Trail(uint seed, Challenge challenge)
         {
             Seed = seed;
+            Challenge = challenge.Copy();
+            Pace = Challenge.Pace();
             dice = new Dice(seed);
         }
 
         /// <summary>The sections made so far.</summary>
         public IReadOnlyList<Section> Sections => sections;
-
-        public static IReadOnlyList<double> GapsAfter(Row row) =>
-            row.Center == Hazard.Trunk ? AfterCenterTrunk : Gaps;
 
         public override Row this[int index]
         {
@@ -67,9 +66,10 @@ namespace OttieRun
 
         void Extend()
         {
-            var choices = Pattern.All.Where(p => sections.Count == 0
+            var here = rows.Count == 0 ? 0 : rows[rows.Count - 1].Distance;
+            var choices = Pattern.All.Where(p => Challenge.Allows(p, here) && (sections.Count == 0
                 || Pattern.MayFollow(sections[sections.Count - 1].Pattern, p)
-                && !sections.Skip(sections.Count - Rest).Any(s => s.Pattern.Name == p.Name)).ToArray();
+                && !sections.Skip(sections.Count - Rest).Any(s => s.Pattern.Name == p.Name))).ToArray();
             var pattern = choices[dice.Roll(choices.Length)];
             for (var i = 0; i < pattern.Count; i++)
             {
@@ -78,8 +78,8 @@ namespace OttieRun
                 else
                 {
                     var before = rows[rows.Count - 1];
-                    var gaps = GapsAfter(before);
-                    row.Distance = before.Distance + gaps[dice.Roll(gaps.Count)];
+                    var times = Challenge.TimesAfter(before, Pace);
+                    row.Distance = Challenge.Next(before, times[dice.Roll(times.Count)], Pace);
                 }
                 if (i == 0) sections.Add(new Section(sections.Count, rows.Count, row.Distance, pattern));
                 rows.Add(row);

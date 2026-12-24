@@ -28,6 +28,8 @@ namespace OttieRun
     {
         readonly Row[] rows;
         public readonly double Lap;
+        /// <summary>How fast he runs here. A fixed list of rows keeps the steady speed it was laid out for.</summary>
+        public Pace Pace { get; set; } = Pace.Steady;
 
         protected Course() { }
 

@@ -71,8 +71,8 @@ namespace OttieRun.Tests
             Assert.That(game.Stage, Is.EqualTo(Stage.Running));
             yield return Until(() => game.Chase.Settled);
             TestContext.WriteLine($"Settled {game.Session.Time:F2} s after the tap");
-            Assert.That(game.Session.Time, Is.LessThan(1.5));
-            Assert.That(game.Trail[0].Distance / game.Settings.Move.Speed, Is.EqualTo(3));
+            Assert.That(game.Session.Time, Is.LessThan(game.Trail.Pace.Seconds(game.Trail[0].Distance) - Reach.Sight));
+            Assert.That(game.Trail.Pace.Seconds(game.Trail[0].Distance), Is.EqualTo(3).Within(0.02));
             yield return Seconds(0.2f);
             Assert.That(game.Luna.Shown, Is.False, "Luna starts out of sight");
         }
@@ -193,12 +193,12 @@ namespace OttieRun.Tests
                 yield return Until(() => game.Stage == Stage.Caught);
                 Assert.That(game.Session.Sim.Events, Is.EqualTo(events), $"{fps} fps");
             }
-            Assert.That(log, Does.Contain("seed,7").And.Contain("section,3,"));
+            Assert.That(log, Does.Contain("seed,7").And.Contain("challenge,8,11,1000,2,1.3,9").And.Contain("section,3,"));
         }
 
         /// <summary>Checks the whole picture the player gets while Luna is near.</summary>
         [UnityTest]
-        public IEnumerator Luna_stays_below_his_feet_and_clear_of_the_next_row()
+        public IEnumerator Luna_stays_below_his_feet_and_clear_of_the_next_row([Values(false, true)] bool flatOut)
         {
             yield return Launch();
             float highest = 0, room = 1, leastSeen = 1;
@@ -206,8 +206,7 @@ namespace OttieRun.Tests
             var lanes = new HashSet<int>();
             for (var seed = 1; seed <= 12; seed++)
             {
-                game.FixedSeed = seed;
-                game.Retry();
+                game.RunOn(new Trail((uint)seed, flatOut ? Drawn.FlatOut : new Challenge()));
                 game.Autopilot(false, 1);
                 game.Chase.Lens.aspect = Phone;
                 yield return Until(() => game.Session.Chase.Close);
@@ -262,16 +261,29 @@ namespace OttieRun.Tests
             return all;
         }
 
+        /// <summary>
+        /// Every check of fairness uses the numbers in Challenge.cs. The game uses the ones in its settings. If
+        /// this fails after tuning, bring Challenge.cs up to date and run the rule tests on the new numbers.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_game_plays_the_numbers_that_the_rule_tests_check()
+        {
+            yield return Launch();
+            Assert.That(Trace.Write(new Trail(1, game.Settings.Challenge)), Is.EqualTo(Trace.Write(new Trail(1))));
+            Assert.That(JsonUtility.ToJson(game.Settings.Move), Is.EqualTo(JsonUtility.ToJson(new MoveSettings())));
+            Assert.That(Trace.Write(game.Trail), Is.EqualTo(Trace.Write(new Trail(game.Trail.Seed))));
+        }
+
         [Test]
         public void Enough_hazards_are_made_before_the_run_for_any_trail()
         {
             var most = new Dictionary<Hazard, int>();
-            for (uint seed = 1; seed <= 500; seed++)
+            for (uint seed = 1; seed <= 3000; seed++)
             {
                 var trail = new Trail(seed);
                 var seen = new Dictionary<Hazard, int> { [Hazard.Trunk] = 0, [Hazard.Log] = 0, [Hazard.Branch] = 0 };
                 // Ten minutes of rows, with everything that can be out at the same moment.
-                for (int first = 0, last = 0; trail[first].Distance < 4800; last++)
+                for (int first = 0, last = 0; trail[first].Distance < 6500; last++)
                 {
                     for (; trail[last].Distance - trail[first].Distance > HazardField.Ahead + HazardField.Behind; first++)
                         for (var lane = -1; lane <= 1; lane++)
@@ -294,6 +306,7 @@ namespace OttieRun.Tests
             game.Autopilot(false);
             var minutes = new List<string>();
             var made = new List<int>();
+            float slowest = 99, quickest = 0;
             int mostHazards = 0, mostSections = 0, fewestSections = int.MaxValue;
             while (game.Session.Time < 600)
             {
@@ -302,6 +315,8 @@ namespace OttieRun.Tests
                 mostHazards = Mathf.Max(mostHazards, game.Hazards.Active.Count);
                 mostSections = Mathf.Max(mostSections, game.Scenery.Active.Count);
                 fewestSections = Mathf.Min(fewestSections, game.Scenery.Active.Count);
+                var speed = (float)game.Session.Sim.Speed();
+                (slowest, quickest) = (Mathf.Min(slowest, speed), Mathf.Max(quickest, speed));
                 var expected = game.Scenery.Active.First().index;
                 foreach (var (index, view) in game.Scenery.Active)
                 {
@@ -314,7 +329,7 @@ namespace OttieRun.Tests
                 made.Add(game.Hazards.transform.childCount + game.Scenery.transform.childCount);
                 minutes.Add($"{game.Hazards.transform.childCount}+{game.Scenery.transform.childCount}");
             }
-            TestContext.WriteLine($"{game.Session.Meters} m, {game.Trail.Sections.Count} sections, {Count(EventKind.Clear)} rows, {game.Session.Sim.Hits} hits");
+            TestContext.WriteLine($"{game.Session.Meters} m, {game.Trail.Sections.Count} sections, {Count(EventKind.Clear)} rows, {game.Session.Sim.Hits} hits, {slowest:F1} to {quickest:F1} m/s");
             TestContext.WriteLine($"Active at once: at most {mostHazards} hazards, {fewestSections} to {mostSections} trail pieces");
             TestContext.WriteLine($"Hazards and pieces made by the end of each minute: {string.Join(", ", minutes)}");
             Assert.That(game.Session.Sim.Hits, Is.Zero);

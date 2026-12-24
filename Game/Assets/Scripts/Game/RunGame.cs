@@ -94,7 +94,7 @@ namespace OttieRun
         /// <summary>The first thing a player sees. Ottie waits, Luna crouches.</summary>
         public void Open()
         {
-            Prepare(new Trail(NextSeed()), true);
+            Prepare(NextTrail(), true);
             chase.Begin(settings, true);
             luna.Begin(true);
             sign.Begin(true, Best.Meters);
@@ -108,7 +108,7 @@ namespace OttieRun
         /// <summary>Straight into a fresh run from clear ground, with no close-up.</summary>
         public void Retry()
         {
-            Prepare(new Trail(NextSeed()), true);
+            Prepare(NextTrail(), true);
             Run();
         }
 
@@ -142,7 +142,7 @@ namespace OttieRun
         /// </summary>
         public void Autopilot(bool counts, params int[] mistakes)
         {
-            pilot = new Pilot(settings.Move, Trail.Seed, mistakes);
+            pilot = new Pilot(Trail.Seed, mistakes);
             replaying = true;
             this.counts = counts;
         }
@@ -151,7 +151,7 @@ namespace OttieRun
         public void ReplayLog(string log)
         {
             var (saved, swipes) = Trace.ReadRun(log);
-            Prepare(new Trail(saved ?? throw new ArgumentException("The log has no seed")), true);
+            Prepare(saved ?? throw new ArgumentException("The log has no seed"), true);
             replaying = true;
             counts = false;
             foreach (var (tick, swipe) in swipes) Session.Add(swipe, (double)tick / RunSim.Rate);
@@ -178,7 +178,8 @@ namespace OttieRun
             }
         }
 
-        uint NextSeed() => seed != 0 ? (uint)seed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
+        Trail NextTrail() =>
+            new Trail(seed != 0 ? (uint)seed : (uint)UnityEngine.Random.Range(1, int.MaxValue), settings.Challenge);
 
         void Prepare(Course course, bool chased)
         {
@@ -194,7 +195,7 @@ namespace OttieRun
             hazards.Begin(settings, course);
             trail.Begin(new SceneryPlan(Trail?.Seed ?? 0));
             chase.Begin(settings);
-            ottie.Begin(settings.Move);
+            ottie.Begin(settings.Move, course.Pace);
             luna.Begin(false);
             sign.Begin(false, 0);
             screen.ShowMeters(0);

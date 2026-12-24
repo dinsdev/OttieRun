@@ -117,6 +117,104 @@ namespace OttieRun.Tests
         }
 
         /// <summary>
+        /// The checker lets a row stand close behind logs and side trunks, because they do not hide it. This
+        /// looks. At top speed, 1.5 seconds before every kind of row, each obstacle shows past the closest row
+        /// that may stand before it. Someone still in the lane of a trunk then sees less, but has to be out of
+        /// it when he gets there. So it looks again at that moment, which leaves him more than a second.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Every_row_shows_past_the_one_before()
+        {
+            yield return Open();
+            game.Retry();
+            game.enabled = false;
+            game.Ottie.gameObject.SetActive(false);
+            game.Luna.gameObject.SetActive(false);
+            game.Scenery.gameObject.SetActive(false);
+            var lens = game.Chase.Lens;
+            (lens.clearFlags, lens.backgroundColor) = (CameraClearFlags.SolidColor, Color.black);
+            // Every two rows that follow each other, as close as they come.
+            var pairs = new Dictionary<string, (Row before, Row next)>();
+            for (uint seed = 1; seed <= 60; seed++)
+            {
+                var trail = new Trail(seed, Drawn.FlatOut);
+                for (var i = 1; i < 250; i++)
+                {
+                    Row a = trail[i - 1], b = trail[i];
+                    var name = $"{a.Left} {a.Center} {a.Right}, then {b.Left} {b.Center} {b.Right}";
+                    if (!pairs.TryGetValue(name, out var had) || b.Distance - a.Distance < had.next.Distance - had.before.Distance)
+                        pairs[name] = (a, b);
+                }
+            }
+            using var eye = new Eye(lens, 302, 656);
+            var pace = Drawn.FlatOut.Pace();
+            List<(float share, string where)> early = new List<(float, string)>(), late = new List<(float, string)>();
+            var least = 9.0;
+            foreach (var (name, (before, next)) in pairs)
+            {
+                var contact = pace.Seconds(next.Distance) - pace.Seconds(before.Distance);
+                var trunk = Enumerable.Range(-1, 3).Any(l => before[l] == Hazard.Trunk);
+                Look(before, next, Reach.Sight, name, early);
+                if (trunk && contact < Reach.Sight)
+                {
+                    least = Math.Min(least, contact);
+                    Look(before, next, contact, name, late);
+                }
+                yield return null;
+            }
+            foreach (var seen in new[] { early, late })
+            {
+                seen.Sort((a, b) => a.share.CompareTo(b.share));
+                TestContext.WriteLine($"{pairs.Count} pairs of rows, {seen.Count} views, {seen.Count(s => s.share > 0.99f) / (float)seen.Count:P0} of them all clear. "
+                    + $"The worst shows {seen[0].share:P0}. {seen[0].where}");
+                Assert.That(seen[0].share, Is.GreaterThan(0.95f), seen[0].where);
+            }
+            TestContext.WriteLine($"Whoever leaves a trunk's lane at the last moment still sees the next row {least:F2} s ahead");
+            Assert.That(pairs.Count, Is.GreaterThan(200));
+            Assert.That(late.Count, Is.GreaterThan(200));
+            Assert.That(least, Is.GreaterThan(1.1));
+
+            // It has to be able to tell. A log right behind a center trunk can not be seen.
+            var hidden = new List<(float share, string where)>();
+            Look(new Row(100, Hazard.None, Hazard.Trunk, Hazard.None), new Row(102, Hazard.None, Hazard.Log, Hazard.None), 1.5, "hidden", hidden, true);
+            Assert.That(hidden.Min(h => h.share), Is.LessThan(0.5f));
+
+            // The part of each obstacle that shows this many seconds ahead, from every lane that a trunk does not fill.
+            void Look(Row before, Row next, double ahead, string name, List<(float, string)> seen, bool all = false)
+            {
+                var here = pace.Meters(pace.Seconds(next.Distance) - ahead);
+                foreach (var from in new[] { -1, 0, 1 })
+                {
+                    if (before[from] == Hazard.Trunk && !all) continue;
+                    game.Chase.Follow(from * 2, 10);
+                    var front = See(new Course(100000, before));
+                    for (var lane = -1; lane <= 1; lane++)
+                    {
+                        if (next[lane] == Hazard.None) continue;
+                        var alone = See(One(next.Distance, next[lane], lane));
+                        int body = 0, clear = 0;
+                        for (var i = 0; i < alone.Length; i++)
+                        {
+                            if (!Lit(alone[i])) continue;
+                            body++;
+                            if (!Lit(front[i])) clear++;
+                        }
+                        if (body >= 40) seen.Add((clear / (float)body, $"{name}, {ahead:F2} s ahead, lane {lane} from lane {from}"));
+                    }
+
+                    Color32[] See(Course course)
+                    {
+                        game.Hazards.Begin(game.Settings, course);
+                        game.Hazards.Show(here, from * 2, from * 2, game.Chase.X, 1);
+                        return eye.Look();
+                    }
+                }
+            }
+
+            static bool Lit(Color32 c) => c.r + c.g + c.b >= 12;
+        }
+
+        /// <summary>
         /// Supports PRD check E, which still needs a person's eye. In every tile, in the open and under the
         /// roots, each obstacle is drawn with and without the forest. The share that changes the picture is
         /// not hidden by foliage. The step in color across its left and right outline shows that it does not

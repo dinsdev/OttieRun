@@ -13,14 +13,31 @@ namespace OttieRun.Tests
         const Hazard None = Hazard.None, Trunk = Hazard.Trunk, Log = Hazard.Log, Branch = Hazard.Branch;
         static readonly MoveSettings Set = new MoveSettings();
 
-        /// <summary>Two patterns with chosen gaps, starting on clear ground.</summary>
-        static Course Join(IReadOnlyList<Row> rows, IReadOnlyList<double> gaps)
+        /// <summary>The trail from before Phase 9 and the one that gets harder.</summary>
+        static Challenge Pick(string name) => name == "steady" ? Challenge.Steady : new Challenge();
+
+        /// <summary>
+        /// Rows some way into a run, each at a time its trail may leave after the one before. The
+        /// caller picks which.
+        /// </summary>
+        static Course Join(Challenge challenge, double from, IReadOnlyList<Row> rows, Func<int, IReadOnlyList<double>, double> pick)
         {
+            var pace = challenge.Pace();
             var placed = rows.ToArray();
-            placed[0].Distance = Trail.ClearStart;
-            for (var i = 1; i < placed.Length; i++) placed[i].Distance = placed[i - 1].Distance + gaps[i - 1];
-            return new Course(100000, placed);
+            placed[0].Distance = from + Trail.ClearStart;
+            for (var i = 1; i < placed.Length; i++)
+                placed[i].Distance = Challenge.Next(placed[i - 1], pick(i - 1, challenge.TimesAfter(placed[i - 1], pace)), pace);
+            // Leave out the empty way there. The pace starts at the speed he would have here by then.
+            for (var i = 0; i < placed.Length; i++) placed[i].Distance -= from;
+            return new Course(100000, placed)
+            {
+                Pace = from == 0 ? pace : new Pace(pace.Speed(pace.Seconds(from)), challenge.TopSpeed, Math.Max(0, challenge.TopAt - from)),
+            };
         }
+
+        // From the slowest to the fastest, with a stop wherever the patterns change and one far beyond.
+        // The last of an early pattern can meet the first of a late one, so there is a stop just before that.
+        static readonly double[] Stretches = { 0, 100, 200, 350, 480, 500, 650, 780, 800, 900, 1000, 3000 };
 
         static Row[] Rows(Pattern p) => Enumerable.Range(0, p.Count).Select(i => p[i]).ToArray();
 
@@ -33,33 +50,62 @@ namespace OttieRun.Tests
             return $"{reach.Problem}. Saved to Game/{path}";
         }
 
-        [Test]
-        public void Every_allowed_join_has_a_safe_route_from_all_three_lanes()
+        // The rising one takes a minute or two, and longer beside other work.
+        [Timeout(600000)]
+        [TestCase("steady")]
+        [TestCase("rising")]
+        public void Every_allowed_join_has_a_safe_route_from_all_three_lanes(string kind)
         {
+            var challenge = Pick(kind);
+            var least = 9.0;
             int joins = 0, courses = 0, states = 0;
             var problems = new List<string>();
+            var tried = new HashSet<string>();
             Parallel.ForEach(Pattern.All, before =>
             {
                 foreach (var next in Pattern.All.Where(p => Pattern.MayFollow(before, p)))
                 {
-                    Interlocked.Increment(ref joins);
+                    var met = false;
                     var rows = Rows(before).Concat(Rows(next)).ToArray();
-                    // Every gap the trail may put at the join, with the shortest inside each pattern.
-                    foreach (var join in Trail.GapsAfter(rows[before.Count - 1]))
+                    foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches)
                     {
-                        var gaps = rows.Take(rows.Length - 1).Select((r, i) =>
-                            i == before.Count - 1 ? join : Trail.GapsAfter(r).Min()).ToArray();
-                        var reach = new Reach(Set, Join(rows, gaps), rows.Length, -1, 0, 1);
-                        if (reach.Problem != null)
-                            lock (problems) problems.Add($"{before} then {next} at {join} m: {reach.Report()}");
-                        Interlocked.Increment(ref courses);
-                        Interlocked.Add(ref states, reach.Checked);
+                        // The first was chosen up to a gap earlier, and the next one on its last row.
+                        var last = Join(challenge, from, rows, (_, times) => times.Min())[before.Count - 1];
+                        if (!challenge.Allows(before, from) && !challenge.Allows(before, from + Trail.ClearStart)
+                            || !challenge.Allows(next, from + last.Distance)) continue;
+                        met = true;
+                        // Every time the trail may leave at the join, with the shortest inside each pattern.
+                        for (var i = 0; i < challenge.TimesAfter(last, challenge.Pace()).Count; i++)
+                        {
+                            var course = Join(challenge, from, rows, (row, times) => row == before.Count - 1 ? times[i] : times.Min());
+                            var reach = new Reach(Set, course, rows.Length, -1, 0, 1);
+                            lock (problems)
+                            {
+                                if (reach.Problem != null) problems.Add($"{before} then {next} from {from} m, time {i}: {reach.Report()}");
+                                for (var row = 1; row < rows.Length; row++)
+                                    least = Math.Min(least, course.Pace.Seconds(course[row].Distance) - course.Pace.Seconds(course[row - 1].Distance));
+                            }
+                            Interlocked.Increment(ref courses);
+                            Interlocked.Add(ref states, reach.Checked);
+                        }
                     }
+                    if (!met) continue;
+                    Interlocked.Increment(ref joins);
+                    lock (tried) tried.Add($"{before} then {next}");
                 }
             });
             Assert.That(problems, Is.Empty);
-            TestContext.WriteLine($"{Pattern.All.Count} patterns, {joins} joins, {courses} joins with gaps, {states} lanes and moves");
-            Assert.That(joins, Is.GreaterThan(400));
+            TestContext.WriteLine($"{Pattern.All.Count} patterns, {joins} joins, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
+            Assert.That(joins, Is.EqualTo(kind == "steady" ? 508 : 1530));
+            // Nothing that real trails do may be missing from that.
+            for (uint seed = 1; seed <= 3000; seed++)
+            {
+                var trail = new Trail(seed, challenge);
+                for (var i = 0; trail[i].Distance < 1100; i++) { }
+                for (var i = 1; i < trail.Sections.Count; i++)
+                    Assert.That(tried, Does.Contain($"{trail.Sections[i - 1].Pattern} then {trail.Sections[i].Pattern}"));
+            }
+            if (kind == "steady") Assert.That(courses, Is.EqualTo(1440), "Nothing changed for old runs");
         }
 
         [Test]
@@ -68,29 +114,32 @@ namespace OttieRun.Tests
             foreach (var pattern in Pattern.All)
             {
                 var rows = Rows(pattern);
-                IEnumerable<double[]> all = new[] { new double[0] };
-                foreach (var row in rows.Take(rows.Length - 1))
-                    all = all.SelectMany(g => Trail.GapsAfter(row).Select(n => g.Append(n).ToArray())).ToArray();
-                foreach (var gaps in all)
-                    Assert.That(new Reach(Set, Join(rows, gaps), rows.Length, -1, 0, 1).Problem, Is.Null, $"{pattern}");
+                IEnumerable<int[]> all = new[] { new int[0] };
+                foreach (var _ in rows.Skip(1)) all = all.SelectMany(g => new[] { 0, 1, 2 }.Select(n => g.Append(n).ToArray())).ToArray();
+                foreach (var kind in new[] { "steady", "rising" })
+                    foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches.Where(s => Pick(kind).Allows(pattern, s)))
+                        foreach (var picks in all)
+                            Assert.That(new Reach(Set, Join(Pick(kind), from, rows, (i, times) => times[Math.Min(picks[i], times.Count - 1)]),
+                                rows.Length, -1, 0, 1).Problem, Is.Null, $"{pattern}, {kind}, from {from} m");
             }
         }
 
-        [Test]
-        public void A_hundred_seeded_runs_of_a_hundred_sections_have_a_safe_route()
+        [TestCase("steady")]
+        [TestCase("rising")]
+        public void A_hundred_seeded_runs_of_a_hundred_sections_have_a_safe_route(string kind)
         {
             int rows = 0, states = 0, played = 0;
             var problems = new List<string>();
             Parallel.For(1, 101, seed =>
             {
-                var trail = new Trail((uint)seed);
+                var trail = new Trail((uint)seed, Pick(kind));
                 var count = RowsIn(trail, 100);
                 var reach = new Reach(Set, trail, count);
                 if (reach.Problem != null)
                     lock (problems) problems.Add(Save(reach, $"seed-{seed}"));
                 // Then play it through once, start to finish, as one unbroken run.
                 var session = new RunSession(Set, trail, 0.07, true);
-                var pilot = new Pilot(Set, (uint)seed);
+                var pilot = new Pilot((uint)seed);
                 var end = trail[count - 1].Distance + 4;
                 while (session.Sim.Distance() < end && !session.Over)
                 {
@@ -130,6 +179,18 @@ namespace OttieRun.Tests
             // Two trunks close together, with the only gap two lanes away.
             var cross = new Reach(Set, Rows(new Row(24, None, Trunk, Trunk), new Row(25.8, Trunk, Trunk, None)), 2);
             Assert.That(cross.Problem, Is.Not.Null);
+
+            // At full speed the same 1.5 seconds need 16.5 m, so what was enough room before is not now.
+            Course Fast(params Row[] rows) => new Course(100000, rows) { Pace = new Pace(11, 11, 0) };
+            Assert.That(new Reach(Set, Fast(new Row(33, None, Trunk, None), new Row(49, None, Log, None)), 2).Problem,
+                Is.EqualTo("Row 1 can only be read 1.09 s ahead"));
+            Assert.That(new Reach(Set, Fast(new Row(33, None, Trunk, None), new Row(53.5, None, Log, None)), 2).Problem, Is.Null);
+            // A branch hides what is behind it for a shorter way.
+            Assert.That(new Reach(Set, Fast(new Row(33, Branch, None, None), new Row(51.4, None, Log, None)), 2).Problem,
+                Is.EqualTo("Row 1 can only be read 1.49 s ahead"));
+            Assert.That(new Reach(Set, Fast(new Row(33, Branch, None, None), new Row(51.5, None, Log, None)), 2).Problem, Is.Null);
+            Assert.That(new Reach(Set, Fast(new Row(33, Log, Log, Log), new Row(38, Branch, Branch, Branch)), 2).Problem,
+                Does.Contain("no safe answer"));
         }
 
         [Test]
@@ -142,12 +203,12 @@ namespace OttieRun.Tests
             Assert.That(reach.Problem, Is.Not.Null);
             var path = Path.Combine("Logs", "Failed-route-self-test.csv");
             Assert.That(Save(reach, "self-test"), Does.Contain("Failed-route-self-test"));
-            var (seed, swipes) = Trace.ReadRun(File.ReadAllText(path));
+            var (saved, swipes) = Trace.ReadRun(File.ReadAllText(path));
             File.Delete(path);
-            Assert.That(seed, Is.EqualTo(4u));
+            Assert.That(saved.Seed, Is.EqualTo(4u));
             Assert.That(swipes, Is.EqualTo(reach.Steps));
             // The saved file is enough to stand Ottie in front of the same row again.
-            var again = new RunSim(broken, new Trail(seed.Value));
+            var again = new RunSim(broken, saved);
             foreach (var (tick, swipe) in swipes)
             {
                 while (again.Tick < tick) again.Step();
@@ -173,17 +234,17 @@ namespace OttieRun.Tests
         }
 
         [Test]
-        public void The_mix_stays_the_same_from_start_to_finish()
+        public void The_steady_mix_stays_the_same_from_start_to_finish()
         {
             var early = new Mix();
             var late = new Mix();
             for (uint seed = 1; seed <= 200; seed++)
             {
-                var trail = new Trail(seed);
+                var trail = new Trail(seed, Challenge.Steady);
                 for (var i = 1; i < 400; i++)
                 {
                     var gap = trail[i].Distance - trail[i - 1].Distance;
-                    Assert.That(Trail.GapsAfter(trail[i - 1]), Does.Contain(gap));
+                    Assert.That(trail[i - 1].Center == Trunk ? new[] { 16.0, 18 } : new[] { 14.0, 16, 18 }, Does.Contain(gap));
                     (i <= 200 ? early : late).Add(trail[i], gap);
                 }
                 Assert.That(trail[0].Distance, Is.EqualTo(Trail.ClearStart));
@@ -197,7 +258,60 @@ namespace OttieRun.Tests
             TestContext.WriteLine($"Next 200 rows: {late}");
             Assert.That(late.Gap, Is.EqualTo(early.Gap).Within(0.05));
             for (var i = 0; i < 4; i++) Assert.That(late.Share(i), Is.EqualTo(early.Share(i)).Within(0.01));
-            Assert.That(late.Gap / Set.Speed, Is.EqualTo(2).Within(0.1), "A decision about every two seconds");
+            Assert.That(late.Gap / 8, Is.EqualTo(2).Within(0.1), "A decision about every two seconds");
+        }
+
+        /// <summary>The table in the review comes from here.</summary>
+        [Test]
+        public void Rows_come_sooner_and_leave_fewer_empty_lanes()
+        {
+            var ends = new[] { 200.0, 400, 600, 800, 1000, 2000, 4000 };
+            var stretches = ends.Select(_ => (times: new List<double>(), open: 0, one: 0)).ToArray();
+            var speeds = new Challenge();
+            for (uint seed = 1; seed <= 300; seed++)
+            {
+                var trail = new Trail(seed);
+                Assert.That(trail[0].Distance, Is.EqualTo(Trail.ClearStart), "The start stays clear");
+                for (var i = 1; trail[i].Distance < ends[^1]; i++)
+                {
+                    var row = trail[i];
+                    ref var s = ref stretches[Array.FindIndex(ends, e => row.Distance < e)];
+                    s.times.Add(trail.Pace.Seconds(row.Distance) - trail.Pace.Seconds(trail[i - 1].Distance));
+                    var lanes = new[] { row.Left, row.Center, row.Right };
+                    if (lanes.Contains(None)) s.open++;
+                    if (lanes.Count(l => l == Trunk) == 2) s.one++;
+                    Assert.That(lanes.Count(l => l == Trunk), Is.LessThan(3));
+                }
+                for (var i = 1; i < trail.Sections.Count; i++)
+                    Assert.That(trail.Sections.Skip(Math.Max(0, i - 3)).Take(Math.Min(3, i)).Select(s => s.Pattern.Name),
+                        Does.Not.Contain(trail.Sections[i].Pattern.Name));
+            }
+            var from = 0.0;
+            for (var i = 0; i < ends.Length; from = ends[i++])
+            {
+                var (times, open, one) = stretches[i];
+                times.Sort();
+                var pace = speeds.Pace();
+                TestContext.WriteLine($"{from} to {ends[i]} m: {pace.Speed(pace.Seconds(from)):F1} to {pace.Speed(pace.Seconds(ends[i])):F1} m/s, "
+                    + $"rows {times.Average():F2} s apart, from {times[0]:F2} to {times[^1]:F2}, an empty lane in {100.0 * open / times.Count:F0}%, "
+                    + $"one way through in {100.0 * one / times.Count:F0}%");
+            }
+            for (var i = 1; i < 5; i++)
+            {
+                Assert.That(stretches[i].times.Average(), Is.LessThan(stretches[i - 1].times.Average()));
+                Assert.That(Open(i), Is.LessThan(Open(i - 1)));
+            }
+            Assert.That(stretches[0].times.Average(), Is.EqualTo(2).Within(0.1), "The start is as easy as it was");
+            Assert.That(Open(0), Is.GreaterThan(0.6));
+            Assert.That(Open(5), Is.LessThan(0.3));
+            // Rows after a center trunk or a branch need more room than the 1.3 seconds that others work with.
+            Assert.That(stretches[5].times.Average(), Is.EqualTo(1.6).Within(0.03));
+            Assert.That(stretches[5].times[0], Is.InRange(1.1, 1.2));
+            // Once it has climbed it stays the same.
+            Assert.That(stretches[6].times.Average(), Is.EqualTo(stretches[5].times.Average()).Within(0.02));
+            Assert.That(Open(6), Is.EqualTo(Open(5)).Within(0.02));
+
+            double Open(int i) => (double)stretches[i].open / stretches[i].times.Count;
         }
 
         sealed class Mix

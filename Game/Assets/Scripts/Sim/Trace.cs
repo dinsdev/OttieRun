@@ -10,10 +10,17 @@ namespace OttieRun
     /// </summary>
     public static class Trace
     {
-        const string Tag = "touch", SwipeTag = "swipe", SeedTag = "seed";
+        const string Tag = "touch", SwipeTag = "swipe", SeedTag = "seed", ChallengeTag = "challenge";
 
         public static string Write(int tick, Swipe swipe) => FormattableString.Invariant($"{SwipeTag},{tick},{swipe}");
-        public static string WriteSeed(uint seed) => FormattableString.Invariant($"{SeedTag},{seed}");
+
+        /// <summary>The seed and the numbers it was played with, one line each. Together they rebuild the trail.</summary>
+        public static string Write(Trail trail)
+        {
+            var c = trail.Challenge;
+            return FormattableString.Invariant($"{SeedTag},{trail.Seed}\n")
+                + FormattableString.Invariant($"{ChallengeTag},{c.Speed},{c.TopSpeed},{c.TopAt},{c.RowTime},{c.LeastRowTime},{c.Rules}");
+        }
 
         public static string Write(TouchSample s) => FormattableString.Invariant(
             $"{Tag},{s.Time:F6},{s.Kind},{s.Finger},{s.X:F6},{s.Y:F6}");
@@ -33,19 +40,30 @@ namespace OttieRun
             return samples;
         }
 
-        /// <summary>The trail's seed and every swipe, whether it came from a finger, a key or the pilot.</summary>
-        public static (uint? seed, List<(int tick, Swipe swipe)> swipes) ReadRun(string text)
+        /// <summary>
+        /// The trail, or null without a seed, and every swipe, whether it came from a finger, a key or the
+        /// pilot. A log from before Phase 9 has no challenge line and gets the steady trail it was played on.
+        /// </summary>
+        public static (Trail trail, List<(int tick, Swipe swipe)> swipes) ReadRun(string text)
         {
             uint? seed = null;
+            var challenge = Challenge.Steady;
             var swipes = new List<(int tick, Swipe swipe)>();
             foreach (var line in text.Split('\n'))
             {
                 var p = line.Trim().Split(',');
                 if (p[0] == SeedTag) seed = uint.Parse(p[1], CultureInfo.InvariantCulture);
+                if (p[0] == ChallengeTag)
+                    challenge = new Challenge
+                    {
+                        Speed = Number(p[1]), TopSpeed = Number(p[2]), TopAt = Number(p[3]),
+                        RowTime = Number(p[4]), LeastRowTime = Number(p[5]),
+                        Rules = int.Parse(p[6], CultureInfo.InvariantCulture),
+                    };
                 if (p[0] == SwipeTag)
                     swipes.Add((int.Parse(p[1], CultureInfo.InvariantCulture), (Swipe)Enum.Parse(typeof(Swipe), p[2])));
             }
-            return (seed, swipes);
+            return (seed is uint s ? new Trail(s, challenge) : null, swipes);
         }
 
         static double Number(string s) => double.Parse(s, CultureInfo.InvariantCulture);

@@ -71,12 +71,15 @@ namespace OttieRun
             slideTicks = Ticks(set.SlideTime);
         }
 
-        /// <summary>A copy that can be played on without changing this one. It starts with no events.</summary>
+        /// <summary>
+        /// A copy that can be played on without changing this one. It starts with no events and keeps no
+        /// past, because the checker makes millions of them.
+        /// </summary>
         public RunSim Fork()
         {
             var copy = (RunSim)MemberwiseClone();
             copy.Events = new List<RunEvent>();
-            copy.path = ((double x, double lift)[])path.Clone();
+            copy.path = null;
             return copy;
         }
 
@@ -91,7 +94,9 @@ namespace OttieRun
         static int Ticks(double seconds) => (int)Math.Round(seconds * Rate);
 
         // A drawn frame can fall between two ticks. These take the leftover time in seconds.
-        public double Distance(double ahead = 0) => (Tick * Dt + ahead) * set.Speed;
+        public double Distance(double ahead = 0) => Course.Pace.Meters(Tick * Dt + ahead);
+        /// <summary>Meters a second along the trail.</summary>
+        public double Speed(double ahead = 0) => Course.Pace.Speed(Tick * Dt + ahead);
         public double DrawnX(double ahead) => X + step * ahead * Rate;
         public double SideSpeed => step * Rate;
         public double TargetX => TargetLane * set.LaneWidth;
@@ -154,7 +159,7 @@ namespace OttieRun
                     Begin(next);
                 }
             }
-            path[Tick % path.Length] = (X, Lift());
+            if (path != null) path[Tick % path.Length] = (X, Lift());
             Touch();
         }
 

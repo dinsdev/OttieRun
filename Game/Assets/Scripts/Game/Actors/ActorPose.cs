@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OttieRun
@@ -162,6 +163,79 @@ namespace OttieRun
             var whole = Mathf.Min((int)frame, clip.frames - 1);
             var at = (clip.start + whole) * width + width - 1;
             return Mathf.Lerp(rows[at], rows[at + width], frame - whole);
+        }
+
+        // Every running clip was made over ground that passes at this speed.
+        const double Made = 8;
+        readonly Dictionary<string, bool[]> treads = new Dictionary<string, bool[]>();
+
+        /// <summary>
+        /// For each step from one baked frame to the next, whether a foot is on the ground. It is
+        /// when it lies low and moves back as fast as the trail.
+        /// </summary>
+        public bool[] Tread(Clip clip)
+        {
+            if (treads.TryGetValue(clip.name, out var down)) return down;
+            down = treads[clip.name] = new bool[clip.frames];
+            for (var f = 0; f < down.Length; f++)
+                for (var i = 0; i < info.feet.Length; i++)
+                {
+                    Vector3 before = Foot(f, i), after = Foot(f + 1, i);
+                    down[f] |= after.z - ActorInfo.Point(info.feetAt, i).z < 0.012f && (after.y - before.y) * 60 > Made * 0.9;
+                }
+            return down;
+
+            Vector3 Foot(int frame, int foot)
+            {
+                var k = (clip.start + frame) * width + info.feet[foot] * 8;
+                return new Quaternion(rows[k], rows[k + 1], rows[k + 2], rows[k + 3]) * ActorInfo.Point(info.feetAt, foot)
+                    + new Vector3(rows[k + 4], rows[k + 5], rows[k + 6]);
+            }
+        }
+
+        /// <summary>
+        /// Seconds for one step between baked frames when the ground passes at this speed. With a
+        /// foot down the clip keeps up with the ground, so nothing slides. In the air it keeps its own
+        /// speed, so more speed gives longer bounds instead of hurried legs.
+        /// </summary>
+        double Beat(Clip clip, bool[] down, int step, double speed)
+        {
+            bool Down(int i) => clip.loop ? down[(i + down.Length) % down.Length] : i >= 0 && i < down.Length && down[i];
+            var quick = speed / Made;
+            // The step on either side of a footfall goes halfway, so the legs do not change speed at once.
+            var rate = Down(step) ? quick : Down(step - 1) || Down(step + 1) ? (1 + quick) / 2 : 1;
+            return 1 / (60 * rate);
+        }
+
+        /// <summary>The frame a running clip has reached, from one frame at one time to another time.</summary>
+        public double Run(Clip clip, double frame, double since, double time, Func<double, double> speed)
+        {
+            var down = Tread(clip);
+            while (true)
+            {
+                if (frame >= clip.frames)
+                {
+                    if (!clip.loop) return clip.frames;
+                    frame -= clip.frames;
+                }
+                var step = (int)frame;
+                var beat = Beat(clip, down, step, speed(since));
+                var next = since + (step + 1 - frame) * beat;
+                if (next > time) return frame + (time - since) / beat;
+                (frame, since) = (step + 1, next);
+            }
+        }
+
+        /// <summary>When a running clip that is on one frame at one time comes to its end.</summary>
+        public double Ends(Clip clip, double frame, double since, Func<double, double> speed)
+        {
+            var down = Tread(clip);
+            for (var step = (int)frame; step < clip.frames; step++)
+            {
+                since += (step + 1 - frame) * Beat(clip, down, step, speed(since));
+                frame = step + 1;
+            }
+            return since;
         }
 
         void Joints(int row, bool mirror, Quaternion[] turn, Vector3[] shift)

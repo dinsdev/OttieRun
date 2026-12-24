@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OttieRun
+{
+    /// <summary>
+    /// How a run gets harder. Speed and rows change together over the same stretch and then stay.
+    /// The trail reads these, so a seed gives the same run only while they are the same.
+    /// </summary>
+    [Serializable]
+    public class Challenge
+    {
+        /// <summary>Meters a second at the start and at the most.</summary>
+        public double Speed = 8, TopSpeed = 11;
+        /// <summary>Meters until everything is as hard as it gets.</summary>
+        public double TopAt = 1000;
+        /// <summary>Seconds from one row to the next, in the middle of the mix, at the start and at the hardest.</summary>
+        public double RowTime = 2, LeastRowTime = 1.3;
+        /// <summary>
+        /// The phase whose patterns and spacing it uses. Raise it with any change that would give a
+        /// seed another trail, and keep the old way for lower numbers. Then saved runs stay the same.
+        /// It belongs to the code, so the settings do not hold it.
+        /// </summary>
+        [NonSerialized] public int Rules = 9;
+
+        /// <summary>
+        /// The first build. It never gets harder. Runs saved back then name only a seed and still
+        /// need the trail it gave.
+        /// </summary>
+        public static Challenge Steady => new Challenge { TopSpeed = 8, TopAt = double.PositiveInfinity, Rules = 8 };
+
+        public Pace Pace() => new Pace(Speed, TopSpeed, TopAt);
+
+        public Challenge Copy() => (Challenge)MemberwiseClone();
+
+        /// <summary>0 at the start and 1 once everything is as hard as it gets.</summary>
+        public double Climbed(double meters) => meters < TopAt ? meters / TopAt : 1;
+
+        /// <summary>Whether the trail may use a pattern this far in.</summary>
+        public bool Allows(Pattern pattern, double meters) => pattern.Since <= Rules && pattern.Fits(Climbed(meters));
+
+        /// <summary>Seconds between rows here, before the mix and any extra room.</summary>
+        public double RowTimeAt(double meters) => RowTime + (LeastRowTime - RowTime) * Climbed(meters);
+
+        // The mix that keeps the rhythm from settling. 14, 16 and 18 m at the start.
+        static readonly double[] Mix = { 0.875, 1, 1.125 };
+        const double Extra = 0.1;
+
+        /// <summary>
+        /// Every time the trail may leave after a row. A row that hides the next one needs more
+        /// room, so a time too short for that gives way to the least that is fair.
+        /// </summary>
+        public IReadOnlyList<double> TimesAfter(Row row, Pace pace)
+        {
+            var usual = RowTimeAt(row.Distance);
+            var hides = Reach.Hides(row);
+            var least = hides == 0 ? 0 : Reach.Sight + pace.Seconds(row.Distance + hides) - pace.Seconds(row.Distance);
+            var times = Mix.Select(m => m * usual).Where(t => t >= least).ToArray();
+            return times.Length > 1 ? times : new[] { least, least + Extra };
+        }
+
+        /// <summary>Where the next row stands, a set time after this one. Rounded up to 5 cm so a log reads well.</summary>
+        public static double Next(Row row, double time, Pace pace) =>
+            Math.Ceiling(pace.Meters(pace.Seconds(row.Distance) + time) * 20 - 1e-6) / 20;
+    }
+}

@@ -9,6 +9,13 @@ namespace OttieRun
     {
         public readonly string Name;
         public readonly bool Mirrored;
+        /// <summary>
+        /// The phase that added it. A saved run gets only the patterns its own phase knew. So add
+        /// new ones at the end with their phase, and leave the rows and the climb of these alone.
+        /// </summary>
+        public int Since;
+        /// <summary>The part of the climb it belongs to, from 0 at the start to 1 at the hardest.</summary>
+        public double From, Until = double.PositiveInfinity;
         readonly Row[] rows;
 
         /// <summary>Each row is three letters from left to right. T trunk, L log, B branch, . clear.</summary>
@@ -26,7 +33,13 @@ namespace OttieRun
 
         /// <summary>The same rows with left and right swapped.</summary>
         public Pattern Mirror() =>
-            new Pattern(Name, !Mirrored, rows.Select(r => new Row(0, r.Right, r.Center, r.Left)).ToArray());
+            new Pattern(Name, !Mirrored, rows.Select(r => new Row(0, r.Right, r.Center, r.Left)).ToArray())
+            {
+                Since = Since, From = From, Until = Until,
+            };
+
+        /// <summary>Whether it is used this far into the climb.</summary>
+        public bool Fits(double climbed) => climbed >= From && climbed < Until;
 
         public override string ToString() => Mirrored ? $"{Name} mirrored" : Name;
 
@@ -43,9 +56,9 @@ namespace OttieRun
 
         static readonly Pattern[] Authored =
         {
-            new Pattern("Weave", ".T.", "T.T"),
-            new Pattern("Stairs", "T..", ".T.", "..T"),
-            new Pattern("Cross over", "TT.", ".TT"),
+            new Pattern("Weave", ".T.", "T.T") { Until = 0.5 },
+            new Pattern("Stairs", "T..", ".T.", "..T") { Until = 0.5 },
+            new Pattern("Cross over", "TT.", ".TT") { Until = 0.8 },
             new Pattern("Hop then pick", "LLL", ".T."),
             new Pattern("Duck then pick", "BBB", "T.T"),
             new Pattern("Hop then duck", "LLL", "BBB"),
@@ -55,6 +68,17 @@ namespace OttieRun
             new Pattern("Grove start", "TL.", ".BL", "T.B"),
             new Pattern("Grove end", "BLT", ".BT"),
             new Pattern("Low road", "LB.", ".LB"),
+            // No empty lane, but every lane has an answer.
+            new Pattern("Hedge", "LBL", "BLB") { Since = 9, From = 0.2 },
+            new Pattern("Log pile", "LLB", "TLL") { Since = 9, From = 0.2 },
+            new Pattern("Side doors", "LTL", "TLB") { Since = 9, From = 0.35 },
+            // One way through, with a move at the end of it.
+            new Pattern("Narrow hop", "TLT", "LLL") { Since = 9, From = 0.5 },
+            new Pattern("Two doors", "TLT", "BTL", "TLB") { Since = 9, From = 0.5 },
+            new Pattern("Drum roll", "LLL", "BLB", "LLL") { Since = 9, From = 0.65 },
+            new Pattern("Far hop", "LTT", "TLT", "TTL") { Since = 9, From = 0.65 },
+            new Pattern("Zigzag", "LTT", "TTB") { Since = 9, From = 0.8 },
+            new Pattern("Needle", "TLT", "TBT", "LLL") { Since = 9, From = 0.8 },
         };
 
         /// <summary>Every authored pattern followed by its mirror image. All are equally likely.</summary>

@@ -24,12 +24,15 @@ namespace OttieRun
         const int Stride = 24;
 
         // His arms and tail arrive this much after the rest of him, so a quick swipe does not fling them.
-        const float Loose = 0.08f, Sweep = 0.06f;
+        const float Loose = 0.08f;
+        // His legs take this much longer into a slide. The faster the ground, the further a planted foot has to turn back.
+        const float Sweep = 0.10f;
         // The most he is held off the ground so that a sole never touches down with a jerk.
         const float Cushion = 0.02f;
         // A second hit in the air or in a slide has him standing by the time the paw arrives.
         const double Fall = 0.3;
         const double Early = 0.1;
+        const double TagSpeed = 8;                          // Meters a second as the tag clip starts to brake
         const float TagFade = 0.12f;
 
         enum Kind { Run, Dodge, Jump, Landing, Slide, Trip, Tag }
@@ -43,12 +46,16 @@ namespace OttieRun
             public Clip Clip;
             public bool Mirror;
             public double Began;
-            public float From, Fade;
+            public float Fade;
+            // The frame he was on at a moment. A run moves it on after each stride, so it never counts far.
+            public double From, Since;
             public int Exit;        // The run frame it ends on
         }
 
         readonly ActorMotion motion;
         readonly MoveSettings set;
+        readonly Pace pace;
+        readonly Func<double, double> ground;
         readonly Clip idle, run, left, right, jump, landing, slide, trip, tag;
         readonly List<Layer> layers = new List<Layer>();
         readonly ActorPose other, rest;
@@ -65,10 +72,12 @@ namespace OttieRun
         double caughtAt = double.PositiveInfinity, tagAt = double.PositiveInfinity;
         int tagSide = 1;
 
-        public OttieMoves(ActorMotion motion, MoveSettings settings)
+        public OttieMoves(ActorMotion motion, MoveSettings settings, Pace pace)
         {
             this.motion = motion;
             set = settings;
+            this.pace = pace;
+            ground = Ground;
             var info = motion.Info;
             idle = info.Clip("Idle");
             run = info.Clip("Run");
@@ -181,7 +190,7 @@ namespace OttieRun
 
         void Push(Kind kind, Clip clip, bool mirror, double at, float from, float fade, int exit) => layers.Add(new Layer
         {
-            Kind = kind, Clip = clip, Mirror = mirror, Began = at, From = from, Fade = fade,
+            Kind = kind, Clip = clip, Mirror = mirror, Began = at, Since = at, From = from, Fade = fade,
             Exit = (exit + (mirror ? Stride / 2 : 0)) % Stride,
         });
 
@@ -202,16 +211,18 @@ namespace OttieRun
                 else
                     Push(Kind.Run, run, false, End(done), done.Exit, done.Mirror ? 0.1f : 0, 0);
             }
+            if (Top.Kind == Kind.Run)
+                for (double end; (end = motion.Ends(run, Top.From, Top.Since, ground)) <= time;) (Top.From, Top.Since) = (0, end);
             var whole = layers.Count - 1;
             while (whole > 0 && time - layers[whole].Began < (layers[whole].Fade > 0 ? layers[whole].Fade + Loose : 0)) whole--;
             if (whole > 0) layers.RemoveRange(0, whole);
         }
 
-        double End(Layer layer) => layer.Began + layer.Kind switch
+        double End(Layer layer) => layer.Kind switch
         {
-            Kind.Jump => Up(layer, set.JumpTime),
-            Kind.Slide => Up(layer, set.SlideTime) + (layer.Clip.frames - SlideEnd) / Fps,
-            _ => (layer.Clip.frames - layer.From) / Fps,
+            Kind.Jump => layer.Began + Up(layer, set.JumpTime),
+            Kind.Slide => motion.Ends(layer.Clip, SlideEnd, layer.Began + Up(layer, set.SlideTime), ground),
+            _ => motion.Ends(layer.Clip, layer.From, layer.Since, ground),
         };
 
         /// <summary>When his feet are back under him, counted from the start of the move.</summary>
@@ -229,23 +240,23 @@ namespace OttieRun
         /// <summary>The frame of the clip that belongs to this moment.</summary>
         float Frame(Layer layer, double time)
         {
-            var t = (float)(time - layer.Began);
-            if (layer.Kind == Kind.Jump) t = Hurried(layer, time, set.JumpTime);
-            if (layer.Kind == Kind.Slide && time - layer.Began < Up(layer, set.SlideTime)) t = Hurried(layer, time, set.SlideTime);
-            else if (layer.Kind == Kind.Slide) t += (float)(set.SlideTime - Up(layer, set.SlideTime));
             switch (layer.Kind)
             {
                 case Kind.Jump:
                     // The clip is in the air for exactly as long as the simulation says.
-                    return TakeOff + Airborne * Mathf.Clamp01(t / (float)set.JumpTime);
+                    return TakeOff + Airborne * Mathf.Clamp01(Hurried(layer, time, set.JumpTime) / (float)set.JumpTime);
                 case Kind.Slide:
+                    var stands = layer.Began + Up(layer, set.SlideTime);
+                    if (time >= stands) return (float)motion.Run(layer.Clip, SlideEnd, stands, time, ground);
+                    var t = Hurried(layer, time, set.SlideTime);
                     float down = (float)set.SlideDrop, up = (float)(set.SlideTime - set.SlideRise), end = (float)set.SlideTime;
                     if (t < down) return Mathf.Lerp(SlideFrom, SlideDown, t / down);
                     if (t < up) return Mathf.Lerp(SlideDown, SlideUp, (t - down) / (up - down));
-                    if (t < end) return Mathf.Lerp(SlideUp, SlideEnd, (t - up) / (end - up));
-                    return SlideEnd + (t - end) * Fps;
+                    return Mathf.Lerp(SlideUp, SlideEnd, (t - up) / (end - up));
+                case Kind.Tag:
+                    return (float)(layer.From + (time - layer.Since) * Fps);
                 default:
-                    return layer.From + t * Fps;
+                    return (float)motion.Run(layer.Clip, layer.From, layer.Since, time, ground);
             }
         }
 
@@ -253,7 +264,7 @@ namespace OttieRun
         bool Nearer(double at, float entry)
         {
             var top = Top;
-            var now = top.Kind == Kind.Run ? Frame(top, at) : top.Exit - (float)(End(top) - at) * Fps;
+            var now = top.Kind == Kind.Run ? Frame(top, at) : top.Exit - (top.Clip.frames - Frame(top, at));
             var off = Mathf.Abs(Mathf.DeltaAngle(now * 360 / Stride, entry * 360 / Stride));
             return off > 90;
         }
@@ -404,12 +415,25 @@ namespace OttieRun
 
         /// <summary>
         /// How far the trail still slides past after the second hit. He runs on until the pat,
-        /// then brakes. The score stopped at the hit.
+        /// easing to the speed the clip brakes from. The score stopped at the hit.
         /// </summary>
         public float Braking(double sinceHit)
         {
-            var before = (float)Math.Min(sinceHit, TagDelay) * (float)set.Speed;
-            return sinceHit <= TagDelay ? before : before + motion.Travel(tag, (float)(sinceHit - TagDelay) * Fps);
+            var speed = AtHit;
+            var part = Math.Min(1, sinceHit / TagDelay);
+            // The sum of the easing in Ground.
+            var before = TagDelay * (speed * part + (TagSpeed - speed) * part * part * part * (1 - part / 2));
+            return (float)before + (sinceHit <= TagDelay ? 0 : motion.Travel(tag, (float)(sinceHit - TagDelay) * Fps));
+        }
+
+        double AtHit => pace.Speed(double.IsPositiveInfinity(caughtAt) ? 0 : caughtAt);
+
+        /// <summary>Meters a second that the trail passes under him at this moment, up to the pat.</summary>
+        double Ground(double time)
+        {
+            if (time <= caughtAt) return pace.Speed(time);
+            var part = Math.Min(1, (time - caughtAt) / TagDelay);
+            return AtHit + (TagSpeed - AtHit) * part * part * (3 - 2 * part);
         }
     }
 }

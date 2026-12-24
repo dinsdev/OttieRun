@@ -132,9 +132,9 @@ namespace OttieRun.Tests
             {
                 var first = new RunSession(set, new Trail(seed), 0.07, true);
                 var log = new StringWriter();
-                log.WriteLine(Trace.WriteSeed(seed));
+                log.WriteLine(Trace.Write((Trail)first.Sim.Course));
                 first.Used += (_, swipe) => log.WriteLine(Trace.Write(first.Sim.Tick, swipe.Value));
-                var pilot = new Pilot(set, seed, 3, 9, 10);
+                var pilot = new Pilot(seed, 3, 9, 10);
                 while (!first.Over)
                 {
                     pilot.Drive(first);
@@ -142,7 +142,7 @@ namespace OttieRun.Tests
                 }
                 Assert.That(first.Sim.Events.Where(e => e.Kind == EventKind.Hit).Select(e => e.Row), Is.EqualTo(new[] { 3, 9, 10 }));
                 var (saved, swipes) = Trace.ReadRun(log.ToString());
-                var again = new RunSession(set, new Trail(saved.Value), 0.07, true);
+                var again = new RunSession(set, saved, 0.07, true);
                 foreach (var (tick, swipe) in swipes) again.Add(swipe, tick / 120.0);
                 while (!again.Over) again.Advance(1.0 / 30);
                 Assert.That(again.Sim.Events, Is.EqualTo(first.Sim.Events), $"Seed {seed}");

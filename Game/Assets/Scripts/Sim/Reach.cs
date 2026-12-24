@@ -12,12 +12,12 @@ namespace OttieRun
     /// </summary>
     public sealed class Reach
     {
-        /// <summary>Meters of clear view a row needs before Ottie gets there.</summary>
-        public const double Sight = 12;
+        /// <summary>Seconds of clear view a row needs before Ottie gets there. That is 12 m at 8 m/s.</summary>
+        public const double Sight = 1.5;
         /// <summary>Seconds kept for a person to react once a row can be read.</summary>
         public const double Reaction = 0.5;
-        /// <summary>Meters a passed center trunk has to be behind him before it stops hiding the middle.</summary>
-        const double TrunkBehind = 4;
+        // Meters a passed center trunk, or a branch, has to be behind him before the camera sees past it.
+        const double TrunkBehind = 4, BranchBehind = 2;
 
         // Ticks between the two swipes of a two-lane dodge, and between the timings tried.
         const int BetweenSwipes = 12, Try = 6;
@@ -55,21 +55,29 @@ namespace OttieRun
             return path;
         }
 
-        int Contact(int row) => (int)Math.Round(course[row].Distance / set.Speed * RunSim.Rate);
-        int Ticks(double meters) => (int)Math.Round(meters / set.Speed * RunSim.Rate);
+        /// <summary>Meters he has to be past a row before the next one is in clear view.</summary>
+        public static double Hides(Row row) => row.Center == Hazard.Trunk ? TrunkBehind
+            : row.Left == Hazard.Branch || row.Center == Hazard.Branch || row.Right == Hazard.Branch ? BranchBehind
+            : 0;
+
+        /// <summary>The tick on which he has run this far.</summary>
+        int At(double meters) => Ticks(course.Pace.Seconds(meters));
+        static int Ticks(double seconds) => (int)Math.Round(seconds * RunSim.Rate);
 
         List<Path> Cross(List<Path> paths, int row)
         {
-            var contact = Contact(row);
-            var readable = contact - Ticks(Sight);
-            if (row > 0 && course[row - 1].Center == Hazard.Trunk)
-                readable = Math.Max(readable, Contact(row - 1) + Ticks(TrunkBehind));
-            if (contact - readable < Ticks(Sight))
+            var contact = At(course[row].Distance);
+            var readable = course.Pace.Seconds(course[row].Distance) - Sight;
+            if (row > 0 && Hides(course[row - 1]) is var hides && hides > 0)
             {
-                Fail(paths[0], $"Row {row} can only be read {(contact - readable) / (double)RunSim.Rate:F2} s ahead");
-                return paths;
+                var clear = course.Pace.Seconds(course[row - 1].Distance + hides);
+                if (clear > readable + 1e-6)
+                {
+                    Fail(paths[0], $"Row {row} can only be read {readable + Sight - clear:F2} s ahead");
+                    return paths;
+                }
             }
-            var ready = readable + (int)Math.Round(Reaction * RunSim.Rate);
+            var ready = Ticks(readable + Reaction);
             // Most moves are over by the time he can react, so many paths have become the same.
             var starts = new Dictionary<object, Path>();
             foreach (var path in paths)
@@ -113,7 +121,7 @@ namespace OttieRun
             var path = new Path { Sim = from.Sim.Fork(), From = from };
             var next = path.Sim.Tick;
             // Until every solid in the row is behind him. The next row is further off than this.
-            var end = contact + Ticks((Deepest() + set.BodyDepth) / 2) + 1;
+            var end = At(course[row].Distance + (Deepest() + set.BodyDepth) / 2) + 1;
             while (path.Sim.Tick < end)
             {
                 var tick = path.Sim.Tick;
@@ -148,7 +156,7 @@ namespace OttieRun
             var lines = new List<string> { $"# {Problem ?? "No problem found"}" };
             if (course is Trail trail)
             {
-                lines.Add(Trace.WriteSeed(trail.Seed));
+                lines.Add(Trace.Write(trail));
                 lines.AddRange(trail.Sections.Select(s => s.ToString()));
             }
             lines.AddRange(Steps.Select(s => Trace.Write(s.tick, s.swipe)));

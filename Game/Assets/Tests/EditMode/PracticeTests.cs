@@ -23,8 +23,7 @@ namespace OttieRun.Tests
         public void The_opening_matches_the_plan()
         {
             var course = Course.Practice();
-            var set = new MoveSettings();
-            Assert.That(Enumerable.Range(0, 4).Select(i => course[i].Distance / set.Speed), Is.EqualTo(new[] { 3.0, 5, 7, 9 }));
+            Assert.That(Enumerable.Range(0, 4).Select(i => course.Pace.Seconds(course[i].Distance)), Is.EqualTo(new[] { 3.0, 5, 7, 9 }));
             for (var i = 1; i <= course.RowsPerLap * 2; i++)
             {
                 var gap = course[i].Distance - course[i - 1].Distance;

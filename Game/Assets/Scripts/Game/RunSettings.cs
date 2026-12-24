@@ -10,6 +10,10 @@ namespace OttieRun
             + "Visible sizes come from Blender. To change one, export and pack the obstacles again.")]
         public MoveSettings Move = new MoveSettings();
 
+        [Tooltip("Speed and rows from the start to the hardest part. The tests check these numbers for fairness, "
+            + "so run them after a change. Old run logs keep the numbers they were played with.")]
+        public Challenge Challenge = new Challenge();
+
         [Tooltip("How far a finger travels before it counts as a swipe, in screen widths.")]
         public double SwipeReach = 0.07;
 

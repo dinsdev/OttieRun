@@ -6,6 +6,9 @@ namespace OttieRun.Tests
     /// <summary>Reads back the points the graphics chip just posed, so checks see what the player sees.</summary>
     static class Drawn
     {
+        /// <summary>A trail that is as fast and as hard from its first step as others are after 1,000 m.</summary>
+        public static Challenge FlatOut => new Challenge { Speed = new Challenge().TopSpeed, TopAt = 1 };
+
         static readonly Dictionary<GraphicsBuffer, Vector4[]> rows = new Dictionary<GraphicsBuffer, Vector4[]>();
 
         /// <summary>Every row of one part as fours of numbers. The position comes first. The array is reused.</summary>

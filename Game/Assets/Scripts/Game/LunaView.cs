@@ -15,7 +15,8 @@ namespace OttieRun
         const float CatchUp = 0.6f, DropBack = 1.3f;    // Seconds to cover that
         const float BoundFrom = 14;                     // She is already coiled, so the leap starts close to the push
         const float Leaving = 1.25f;                    // From the tap until she is out of sight
-        const float Speed = 8, Fps = 60;
+        const float Fps = 60;
+        const float Stride = 8;                         // Meters a second that her run was made for
         // She stays low and a little inside his line, so his feet and the next row stay clear.
         const float Inside = 0.88f, LiftShare = 0.08f;
 
@@ -24,6 +25,8 @@ namespace OttieRun
         float z = Far, step, waited, left = -1;
         float x, yaw, roll, lift;   // As last drawn
         float near;                 // 0 far behind and 1 on his heels
+        double covers;              // Meters a second over the ground
+        System.Func<double, double> ground;
         bool tagging;
         Vector3 start;
         float startYaw;
@@ -64,7 +67,7 @@ namespace OttieRun
         {
             if (left >= 0)
             {
-                Spring(seconds);
+                Spring((float)game.Sim.Distance(ahead), seconds);
                 return;
             }
             var close = game.Chase != null && game.Chase.Close;
@@ -81,21 +84,23 @@ namespace OttieRun
             if (!shown) return;
             // Her head comes into view about halfway. The coat fills in while she is still rushing.
             body.Coat = near < 0.45f ? 1 : near < 0.65f ? 2 : near < 0.85f ? 3 : ActorBody.Coats;
-            // Her paws turn over as fast as she covers the ground.
-            var speed = seconds > 0 ? Speed + (z - before) / seconds : Speed;
-            step += Mathf.Clamp(speed / Speed, 0.4f, 1.8f) * seconds * Fps;
+            // Her paws hold the ground at whatever speed she covers it.
+            var his = (float)game.Sim.Speed(ahead);
+            var speed = seconds > 0 ? his + (z - before) / seconds : his;
+            covers = Mathf.Clamp(speed, 0.4f * his, 1.8f * his);
+            step = (float)body.Motion.Run(run, step, 0, seconds, ground ??= _ => covers);
             body.Motion.Sample(run, step, false, pose);
             var (at, lift) = Past(game.Sim, ahead, 0);
             // She turns into a lane change over a tenth of a second instead of snapping.
             var side = (Past(game.Sim, ahead, -6).x - Past(game.Sim, ahead, 6).x) / 0.1f;
-            Place(at, lift, z, Mathf.Clamp(side * 2.2f, -22, 22), -side * 0.7f, seconds, Speed);
+            Place(at, lift, z, Mathf.Clamp(side * 2.2f, -22, 22), -side * 0.7f, seconds, his);
         }
 
         /// <summary>
         /// The tap. She springs after him from the crouch, but he is away first and the view
         /// leaves her behind.
         /// </summary>
-        void Spring(float seconds)
+        void Spring(float covered, float seconds)
         {
             left += seconds;
             if (left >= Leaving)
@@ -112,16 +117,17 @@ namespace OttieRun
             // The bound starts from the first frame of the wiggle, so a tap in the middle of one is mixed in.
             body.Motion.Sample(crouch, (waited + left) * Fps, false, from);
             pose.Mix(from, 1 - Mathf.SmoothStep(0, 1, left / 0.15f));
-            var way = body.Motion.Travel(bound, frame) - body.Motion.Travel(bound, BoundFrom) + Mathf.Max(0, over) / Fps * Speed;
+            var way = body.Motion.Travel(bound, frame) - body.Motion.Travel(bound, BoundFrom) + Mathf.Max(0, over) / Fps * Stride;
             var straight = Mathf.SmoothStep(0, 1, way / 3);
-            z = Waiting + way - Speed * left;
-            Place(Mathf.Lerp(Aside, -1.7f, straight), 0, z, WaitingTurn * (1 - straight), 0, seconds, Speed);
+            z = Waiting + way - covered;
+            Place(Mathf.Lerp(Aside, -1.7f, straight), 0, z, WaitingTurn * (1 - straight), 0, seconds, Stride);
         }
 
         /// <summary>Where Ottie was when he passed the spot she is on now, give or take some steps.</summary>
         (float x, float lift) Past(RunSim sim, double ahead, float more)
         {
-            var ticks = Mathf.Max(0, -z / Speed * RunSim.Rate - (float)ahead * RunSim.Rate + more);
+            var there = sim.Course.Pace.Seconds(sim.Distance(ahead) + z);
+            var ticks = Mathf.Max(0, (float)(sim.Tick - there * RunSim.Rate) + more);
             var whole = Mathf.FloorToInt(ticks);
             var (nearX, nearLift) = sim.Past(whole);
             var (farX, farLift) = sim.Past(whole + 1);

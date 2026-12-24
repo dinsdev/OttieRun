@@ -2,11 +2,10 @@ using System;
 
 namespace OttieRun
 {
-    /// <summary>Starting values from PLAN.md. All lengths are meters and all times seconds.</summary>
+    /// <summary>Starting values from PLAN.md. The speed is in Challenge. All lengths are meters and all times seconds.</summary>
     [Serializable]
     public class MoveSettings
     {
-        public double Speed = 8;
         public double LaneWidth = 2;
 
         // One lane takes about CrossTime, including a ramp up and down.
