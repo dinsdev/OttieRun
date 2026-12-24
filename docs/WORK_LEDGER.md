@@ -1378,3 +1378,9 @@ In a separate conversation Din asked to "make the game more fun", with coins and
 - **Not done.** Nothing in the game changed and no Unity tests were run. The work has no phase yet.
 
 **Resume** stays with the [entry above](#2026-12-24--the-mossy-boulder-and-three-new-phases): the redrawn boulder and the log, then `Build Phase 9`.
+
+## 2026-12-24 | The boulder and log pictures are approved
+
+Din said, "Approve both". That accepts the [redrawn mossy boulder](../Art/Concept/Boulder/05-fieldstone-v2.png) and the [big log](../Art/Concept/BigLog/01-big-log.png) as the pictures to model from in Phases 10 and 11.
+
+**Resume** with the talk about settings and sound, the last open part of [Phase 8](PHASES.md#phase-8). `Build Phase 9` can start at any time.

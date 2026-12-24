@@ -68,4 +68,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [pictures of strawberries and three powerups](reviews/powerups.md) on 24 December 2026.** They are not built and have no phase yet.
 
-**Next** is Din's view of the [redrawn boulder and the big log](reviews/phase-8.md), then `Build Phase 9`. Settings and sound are still open in Phase 8. The [latest handoff](WORK_LEDGER.md#2026-12-24--the-mossy-boulder-and-three-new-phases) has the details.
+**Din approved the pictures of the [mossy boulder](reviews/phase-8.md#the-chosen-boulder) and the [big log](reviews/phase-8.md#the-big-log) on 24 December 2026.**
+
+**Next** is Din's decision on settings and sound, the last open part of Phase 8. `Build Phase 9` can start at any time. The [latest handoff](WORK_LEDGER.md#2026-12-24--the-boulder-and-log-pictures-are-approved) has the details.

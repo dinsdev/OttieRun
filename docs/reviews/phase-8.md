@@ -4,13 +4,15 @@
 
 ## The chosen boulder
 
-Din chose the mossy fieldstone on 24 December 2026.
+**Din chose the mossy fieldstone and approved the redraw on 24 December 2026.**
 
 ![The first mossy boulder and the new one, in the sun and in the shade](../../Art/Concept/Boulder/06-before-and-after.png)
 
-From left to right: before and now in the sun, then before and now in the shade. The first one blended into the trail and looked a bit like a globe. The [new one](../../Art/Concept/Boulder/05-fieldstone-v2.png) has cool, pale stone, and its moss grows along the cracks. Din has not approved the change yet.
+From left to right: before and now in the sun, then before and now in the shade. The first one blended into the trail and looked a bit like a globe. The [new one](../../Art/Concept/Boulder/05-fieldstone-v2.png) has cool, pale stone, and its moss grows along the cracks.
 
 ## The big log
+
+**Approved by Din on 24 December 2026.**
 
 ![Both ends of the big log in the sun and in the shade, and Ottie running on top while a boulder comes](../../Art/Concept/BigLog/00-side-by-side.png)
 
@@ -23,9 +25,9 @@ From left to right: before and now in the sun, then before and now in the shade.
 
 | Idea | Decision | State |
 | --- | --- | --- |
-| Rising pace | Yes. This replaces the brief's steady speed and challenge | Planned |
-| Rolling boulders | Yes. They never touch another obstacle | Mossy fieldstone chosen. The redraw waits for his approval |
-| Big logs to run on | Yes, with ramps | Pictures ready, not approved |
+| Rising pace | Yes. This replaces the brief's steady speed and challenge | Planned as [Phase 9](../PHASES.md#phase-9) |
+| Rolling boulders | Yes. They never touch another obstacle | Picture approved. Planned as [Phase 10](../PHASES.md#phase-10) |
+| Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. To build after the big logs, no phase yet |
 | Settings and sound | Not discussed yet | Open |
 
@@ -54,7 +56,7 @@ This is the average color distance between the boulder and the trail in front of
 | Boulder | Sun | Shade | By eye |
 | --- | --- | --- | --- |
 | [Mossy fieldstone](../../Art/Concept/Boulder/01-fieldstone.png) | 17 | 17 | Fits the grove, but its color is close to the trail and the moss makes it look like a globe |
-| [Banded river stone](../../Art/Concept/Boulder/02-river.png) | 38 | 31 | Clearest, but looks like a toy ball |
+| [Banded river stone](../../Art/Concept/Boulder/02-river.png) | 38 | 31 | Clearest of the first four, but looks like a toy ball |
 | [Fossil](../../Art/Concept/Boulder/03-fossil.png) | 23 | 20 | The spiral will show it rolling |
 | [Blue fossil](../../Art/Concept/Boulder/04-blue-fossil.png) | 33 | 25 | Was suggested. The spiral, in the river stone's color |
 | [**Mossy fieldstone, redrawn**](../../Art/Concept/Boulder/05-fieldstone-v2.png) | 44 | 39 | Din's pick, now the clearest |

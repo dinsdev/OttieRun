@@ -17,7 +17,7 @@
 | [Build Phase 8](#phase-8) | Review the whole game with Din | Ranked list of improvements with his decisions | [Phase 7](#phase-7) build |
 | [Build Phase 9](#phase-9) | Rising pace and tougher rows | A run that gets harder, on the iPhone | [Phase 8](#phase-8) decisions, [Phase 7](#phase-7) build |
 | [Build Phase 10](#phase-10) | Rolling boulders | Boulders in the game, modeled from the chosen picture | [Phase 9](#phase-9) pace, [boulder](reviews/phase-8.md#the-chosen-boulder) |
-| [Build Phase 11](#phase-11) | Big logs to run on | Ramped and blunt logs in the game | [Phase 10](#phase-10), Din's approval of the [log pictures](reviews/phase-8.md) |
+| [Build Phase 11](#phase-11) | Big logs to run on | Ramped and blunt logs in the game | [Phase 10](#phase-10), approved [log pictures](reviews/phase-8.md#the-big-log) |
 
 Run one requested phase or lettered milestone per chat. Stop after each for Din's review. Unity work begins in Phase 3.
 
