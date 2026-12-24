@@ -105,6 +105,7 @@ namespace OttieRun
         /// </summary>
         protected (double near, double far) Rolls(double meets)
         {
+            if (Roll <= 0) return (meets, meets);
             var contact = Pace.Seconds(meets);
             // He slows for nothing, so the boulder only ever comes closer. Halving finds the moment it is this far ahead.
             double When(double ahead)

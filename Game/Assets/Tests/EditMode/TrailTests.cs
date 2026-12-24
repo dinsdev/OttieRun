@@ -115,7 +115,7 @@ namespace OttieRun.Tests
             Assert.That(problems, Is.Empty);
             TestContext.WriteLine($"{Every.Length} patterns, {joins} joins, {old} of them from before the boulders, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
             Assert.That(old, Is.EqualTo(kind == "steady" ? 508 : 1530));
-            Assert.That(joins, kind == "steady" ? Is.EqualTo(508) : Is.GreaterThan(2500));
+            Assert.That(joins, kind == "steady" ? Is.EqualTo(508) : Is.EqualTo(3097));
             // Nothing that real trails do may be missing from that.
             for (uint seed = 1; seed <= 3000; seed++)
             {

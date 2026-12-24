@@ -21,7 +21,7 @@ namespace OttieRun
         public double BoulderSpeed = 4;
         /// <summary>
         /// The first pattern to start after this many meters is one boulder on its own, and others may
-        /// follow. He gets this many clear seconds to watch it come.
+        /// follow once it has passed. He gets this many clear seconds to watch it come.
         /// </summary>
         public double FirstBoulder = 150, FirstBoulderTime = 3;
         /// <summary>

@@ -45,6 +45,8 @@ namespace OttieRun
         // Where the last boulder in each lane came into view.
         readonly double[] rolls = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
         bool taught;
+        // Seconds into the run until which only the first boulder may be in view.
+        double alone;
 
         // A copy, so numbers changed during a run wait for the next one.
         public readonly Challenge Challenge;
@@ -74,7 +76,7 @@ namespace OttieRun
 
         Pattern Pick(double here)
         {
-            var choices = Pattern.All.Where(p => Challenge.Allows(p, here) && (sections.Count == 0
+            var choices = Pattern.All.Where(p => Challenge.Allows(p, here) && !(p.Rolls && Pace.Seconds(here) < alone) && (sections.Count == 0
                 || Pattern.MayFollow(sections[sections.Count - 1].Pattern, p)
                 && !sections.Skip(sections.Count - Rest).Any(s => s.Pattern.Name == p.Name))).ToArray();
             return choices[dice.Roll(choices.Length)];
@@ -102,6 +104,7 @@ namespace OttieRun
                         row.Distance = Math.Ceiling((rolls[lane + 1] + Apart) * 20) / 20;
                 for (var lane = -1; lane <= 1; lane++)
                     if (row[lane] == Hazard.Boulder) rolls[lane + 1] = Rolls(row.Distance).far;
+                if (first && i == 0) alone = Pace.Seconds(row.Distance) + SeenAhead / (Challenge.Speed + Roll);
                 if (i == 0) sections.Add(new Section(sections.Count, rows.Count, row.Distance, pattern));
                 rows.Add(row);
             }

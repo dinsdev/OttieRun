@@ -1,7 +1,7 @@
 // The soft dark patch where an obstacle keeps the sky off the ground.
 Shader "Ottie Run/Grove Under"
 {
-    Properties { _Under ("Open sky", 2D) = "white" {} _Alpha ("Alpha", Float) = 1 }
+    Properties { _Under ("Open sky", 2D) = "white" {} _Alpha ("Alpha", Float) = 1 _Depth ("Depth", Float) = 1 }
     SubShader
     {
         // After the trail and before the characters could ever stand on it in the queue's order.
@@ -19,7 +19,7 @@ Shader "Ottie Run/Grove Under"
             #pragma fragment Fill
             #include "Grove.hlsl"
             TEXTURE2D(_Under); SAMPLER(sampler_Under);
-            float _Alpha;
+            float _Alpha, _Depth;
             struct Seen { float4 position : SV_POSITION; float2 chart : TEXCOORD0; float share : TEXCOORD1; };
             Seen Patch(float3 place : POSITION, float2 chart : TEXCOORD0)
             {
@@ -35,7 +35,7 @@ Shader "Ottie Run/Grove Under"
             }
             float4 Fill(Seen f) : SV_Target
             {
-                return float4(lerp(1, SAMPLE_TEXTURE2D(_Under, sampler_Under, f.chart).rrr, f.share), 1);
+                return float4(lerp(1, pow(SAMPLE_TEXTURE2D(_Under, sampler_Under, f.chart).r, _Depth).xxx, f.share), 1);
             }
             ENDHLSL
         }

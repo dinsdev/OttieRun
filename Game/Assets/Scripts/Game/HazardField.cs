@@ -71,6 +71,8 @@ namespace OttieRun
                 var size = settings.Move.Size(view.Kind);
                 var past = view.Kind != Hazard.Log
                     && z + (float)(size.Depth + settings.Move.BodyDepth) / 2 < 0;
+                // A boulder that rolled into him stays gone when he steps aside, or it would come back in Luna's way.
+                hides |= view.Kind == Hazard.Boulder && past && view.Alpha <= 0;
                 view.Fade(Mathf.MoveTowards(view.Alpha, !hides ? 1 : past ? 0 : settings.FadedAlpha,
                     seconds / settings.FadeTime));
                 if (view.Kind == Hazard.Boulder) view.Dust(course.Roll * clock, 1, z + settings.CameraBack);

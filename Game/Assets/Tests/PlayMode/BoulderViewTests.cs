@@ -193,6 +193,52 @@ namespace OttieRun.Tests
             Assert.That(quickest, Is.LessThan(14), "She runs there and does not jump there");
         }
 
+        /// <summary>A boulder that hit him has faded away, so she has nothing to avoid and a trunk may stand beside it.</summary>
+        [UnityTest]
+        public IEnumerator One_that_hit_him_does_not_push_her_into_a_trunk()
+        {
+            yield return Open();
+            var size = game.Settings.Move.Size(Trunk);
+            float nearest = 9;
+            int looks = 0;
+            foreach (var speed in new[] { 8.0, 11 })
+            foreach (var (left, center, right, lane, then) in new[]
+            {
+                (Log, Boulder, Trunk, 0, 0), (Trunk, Boulder, Log, 0, 0), (Boulder, Trunk, None, -1, 0), (None, Trunk, Boulder, 1, 0),
+                // He steps aside right after the hit.
+                (None, Boulder, Trunk, 0, -1), (Trunk, Boulder, None, 0, 1),
+            })
+            {
+                var pace = new Pace(speed, speed, 0);
+                const double meets = 4;
+                game.RunOn(new Course(100000, new Row(pace.Meters(meets), left, center, right)) { Pace = pace });
+                if (lane != 0) game.Session.Add(lane < 0 ? Swipe.Left : Swipe.Right, 2);
+                if (then != 0) game.Session.Add(then < 0 ? Swipe.Left : Swipe.Right, meets + 0.05);
+                var where = $"{left} {center} {right} at {speed} m/s";
+                while (game.Session.Time < meets + 1.2)
+                {
+                    yield return null;
+                    if (!game.Luna.Shown || game.Session.Time < meets) continue;
+                    var coat = Drawn.Points(game.Luna.Body, 3).ToArray();
+                    foreach (var view in Shown.Select(a => a.view).Where(v => v.Alpha > 0))
+                    {
+                        var middle = view.transform.position;
+                        if (view.Kind == Boulder)
+                            Assert.That(coat.Min(p => (p - middle - Vector3.up * Radius).magnitude), Is.GreaterThan(Radius), where);
+                        if (view.Kind != Trunk) continue;
+                        var level = coat.Where(p => Mathf.Abs(p.z - middle.z) < size.Depth / 2).ToArray();
+                        if (level.Length == 0) continue;
+                        looks++;
+                        nearest = Mathf.Min(nearest, level.Min(p => Mathf.Abs(p.x - middle.x)) - (float)size.Width / 2);
+                        Assert.That(nearest, Is.GreaterThan(0), where);
+                    }
+                }
+                Assert.That(game.Session.Sim.Hits, Is.EqualTo(1), where);
+            }
+            TestContext.WriteLine($"{looks} looks beside a trunk. Her coat stays {nearest * 100:F0} cm from it");
+            Assert.That(looks, Is.GreaterThan(20));
+        }
+
         /// <summary>The run is over, so the clock has stopped. The boulders should not stop dead.</summary>
         [UnityTest]
         public IEnumerator They_roll_to_a_stop_at_the_tag()

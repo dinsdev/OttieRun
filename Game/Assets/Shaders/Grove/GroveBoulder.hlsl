@@ -52,7 +52,7 @@ float3 Stone(Seen f)
 {
     float pile = lerp(0.5, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 6.3).r, 0.5);
     float speck = SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart).r;
-    float grain = lerp(1, 2 * speck, f.way.w) * lerp(1, 2 * pile, f.dye.w);
+    float grain = lerp(1, 2 * speck, 0.55 * f.way.w) * lerp(1, 2 * pile, f.dye.w);
     // On flat ground the sun comes in at an angle, and its light was measured there.
     float3 sun = GROVE_OPEN * f.faces.w * saturate(dot(normalize(f.faces.xyz), GROVE_SUN)) / GROVE_SUN.y * lerp(1, f.around.w, 0.5);
     sun = lerp(sun, dot(sun, float3(0.3, 0.5, 0.2)) * PALE, 0.55 * COOL * f.way.w);

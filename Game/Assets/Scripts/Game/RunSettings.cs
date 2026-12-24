@@ -7,7 +7,7 @@ namespace OttieRun
     public sealed class RunSettings : ScriptableObject
     {
         [Tooltip("Movement, body and hazard sizes. Collisions use the solid sizes at once. "
-            + "Visible sizes come from Blender. To change one, export and pack the obstacles again.")]
+            + "Visible sizes come from Blender. To change one, export and pack the obstacles or the boulder again.")]
         public MoveSettings Move = new MoveSettings();
 
         [Tooltip("Speed and rows from the start to the hardest part. The tests check these numbers for fairness, "

@@ -167,6 +167,8 @@ namespace OttieRun
                     var since = clock - course.Pace.Seconds(course[row].Distance);
                     if (since < 0 && sim.TargetLane == lane) continue;
                     var his = since < 0 ? (float)sim.TargetX : (float)sim.Past((int)(since * RunSim.Rate)).x;
+                    // One that rolled right into him has faded away, and there may be a trunk beside it.
+                    if (since >= 0 && Mathf.Abs(his - middle) < 0.05f) continue;
                     var side = Mathf.Abs(his - middle) > 0.05f ? Mathf.Sign(his - middle) : Side(middle);
                     return middle + side * Berth;
                 }

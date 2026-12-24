@@ -82,7 +82,7 @@ namespace OttieRun.Tests
         /// </summary>
         [TestCase(8, 8097699232570770315UL)]
         [TestCase(9, 12163666127490495799UL)]
-        [TestCase(10, 16146141081698349263UL)]
+        [TestCase(10, 6555744017367248375UL)]
         public void Saved_seeds_keep_their_trails(int rules, ulong print)
         {
             var challenge = rules == 8 ? Challenge.Steady

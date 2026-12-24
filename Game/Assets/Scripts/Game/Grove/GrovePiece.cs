@@ -3,8 +3,8 @@ using UnityEngine;
 namespace OttieRun
 {
     /// <summary>
-    /// The meshes of one 16 m tile or one obstacle, already lit in Blender. GroveImporter makes it
-    /// from a .grove file. Tile points are packed into a unit box that Low and Size open up again.
+    /// The meshes of one 16 m tile or one obstacle, already lit in Blender. A boulder turns, so it
+    /// keeps its colors and its shader lights it. GroveImporter makes a piece from a .grove file. Tile points are packed into a unit box that Low and Size open up again.
     /// </summary>
     public sealed class GrovePiece : ScriptableObject
     {

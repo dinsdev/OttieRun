@@ -193,6 +193,7 @@ namespace OttieRun.Tests
         public void The_first_of_a_run_comes_alone_in_plain_sight()
         {
             var meets = new List<double>();
+            var second = new List<double>();
             for (uint seed = 1; seed <= 3000; seed++)
             {
                 var trail = new Trail(seed);
@@ -203,11 +204,15 @@ namespace OttieRun.Tests
                 Assert.That(trail.Sections.Single(s => s.FirstRow == i).Pattern, Is.SameAs(Pattern.First));
                 Assert.That(at - trail.Pace.Seconds(trail[i - 1].Distance), Is.GreaterThanOrEqualTo(3), "Clear trail to watch it come");
                 Assert.That(trail.Pace.Seconds(trail[i + 1].Distance) - at, Is.GreaterThan(1.5));
-                Assert.That(Lanes(trail[i + 1]).Concat(Lanes(trail[i + 2])), Has.None.EqualTo(Boulder));
+                var next = i + 1;
+                while (!Lanes(trail[next]).Contains(Boulder)) next++;
+                var lane = trail[next].Left == Boulder ? -1 : trail[next].Center == Boulder ? 0 : 1;
+                Assert.That(trail.Place(trail[next], lane, at) - trail[i].Distance, Is.GreaterThan(Course.SeenAhead), "No other in view until it has reached him");
+                second.Add(trail.Pace.Seconds(trail[next].Distance) - at);
                 Assert.That(trail.Sections.Count(s => s.Pattern == Pattern.First), Is.EqualTo(1));
                 meets.Add(trail[i].Distance);
             }
-            TestContext.WriteLine($"It meets him between {meets.Min():F0} and {meets.Max():F0} m, {meets.Average():F0} on average");
+            TestContext.WriteLine($"It meets him between {meets.Min():F0} and {meets.Max():F0} m, {meets.Average():F0} on average. The second meets him {second.Min():F1} s later or more, {second.Average():F1} on average");
             Assert.That(meets.Min(), Is.GreaterThan(150));
             Assert.That(meets.Max(), Is.LessThan(230));
         }
@@ -241,11 +246,21 @@ namespace OttieRun.Tests
             {
                 new Challenge { BoulderSpeed = 9 }, new Challenge { BoulderSpeed = 1.5 }, new Challenge { RowTime = 1.2, LeastRowTime = 0.8 },
                 new Challenge { Speed = 5, TopSpeed = 14, TopAt = 400, FirstBoulder = 0 },
+                new Challenge { Speed = 5, TopSpeed = 14, TopAt = 100, FirstBoulder = 0 },
+                new Challenge { BoulderSpeed = 1, TopAt = 1 }, new Challenge { BoulderSpeed = 1, Speed = 6, TopSpeed = 14, TopAt = 50 },
             })
                 for (uint seed = 1; seed <= 40; seed++)
                 {
                     var trail = new Trail(seed, challenge);
-                    for (var i = 0; i < 300; i++) Assert.That(trail.RollsInto(i, Set), Is.Null, $"Seed {seed}");
+                    for (var i = 0; i < 300; i++)
+                    {
+                        Assert.That(trail.RollsInto(i, Set), Is.Null, $"Seed {seed}");
+                        foreach (var boulder in trail.Boulders(i))
+                        {
+                            Assert.That(boulder.Near, Is.LessThan(boulder.Meets));
+                            Assert.That(boulder.Far, Is.InRange(boulder.Meets + 1, boulder.Meets + Course.SeenAhead));
+                        }
+                    }
                 }
         }
     }

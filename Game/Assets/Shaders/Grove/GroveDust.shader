@@ -38,6 +38,8 @@ Shader "Ottie Run/Grove Dust"
             {
                 // The corner is -1 or 1 each way, with the number of the puff in z.
                 float turn = _Rolled / LASTS + corner.z / PUFFS, birth = floor(turn), age = turn - birth;
+                // _Rolled starts again after 240 m, which is 100 puffs. So puff 100 has to look like puff 0.
+                birth = fmod(birth, 100);
                 float side = Chance(float2(corner.z, birth)) * 2 - 1, more = Chance(float2(birth, corner.z + 7));
                 float3 from = float3(side * (0.40 + 0.95 * sqrt(age)), 0.05 + (0.16 + 0.22 * more) * sqrt(age), age * LASTS);
                 float3 middle = TransformObjectToWorld(from);

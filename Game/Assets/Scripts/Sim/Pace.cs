@@ -26,10 +26,10 @@ namespace OttieRun
             full = gain > 0 ? (top - start) / gain : 0;
         }
 
-        /// <summary>Meters run after this many seconds.</summary>
+        /// <summary>Meters run after this many seconds. Before the start it goes on at the first speed.</summary>
         public double Meters(double seconds)
         {
-            if (gain == 0) return seconds * start;
+            if (gain == 0 || seconds < 0) return seconds * start;
             return seconds < full
                 ? (start + gain / 2 * seconds) * seconds
                 : climb + (seconds - full) * top;

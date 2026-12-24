@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 
 namespace OttieRun
 {
-    /// <summary>Reads the files that Art/Tools/pack_grove_game.py writes.</summary>
+    /// <summary>Reads the files that pack_grove_game.py and export_boulder_game.py in Art/Tools write.</summary>
     [ScriptedImporter(5, "grove")]
     public sealed class GroveImporter : ScriptedImporter
     {

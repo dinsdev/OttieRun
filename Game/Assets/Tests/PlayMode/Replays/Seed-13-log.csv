@@ -1,7 +1,7 @@
 # touch,seconds,kind,finger,x,y (screen widths)
 # swipe,tick,direction
 # event,tick,kind,lane,row,hazard (120 ticks per second)
-# challenge,speed,top speed (m/s),top at (m),row time,least row time (s),rules from phase
+# challenge,speed,top speed (m/s),top at (m),row time,least row time (s),rules from phase,boulder speed (m/s),first boulder after (m),clear time before it (s)
 # section,number,start in meters,first row,pattern
 seed,13
 challenge,8,11,1000,2,1.3,10,4,150,3
@@ -44,7 +44,7 @@ event,1451,Dodge,0,-1,None
 swipe,1528,Down
 event,1528,Slide,0,-1,None
 event,1582,Clear,0,5,None
-section,5,234.25,12,Side swipe
+section,5,234.25,12,Low road mirrored
 event,1614,Land,0,-1,None
 swipe,1683,Right
 event,1683,Dodge,1,-1,None
@@ -57,135 +57,122 @@ event,1941,Dodge,0,-1,None
 swipe,2018,Up
 event,2018,Jump,0,-1,None
 event,2072,Clear,0,7,None
+section,6,268.7,14,Weave
 event,2104,Land,0,-1,None
 swipe,2170,Left
 event,2170,Dodge,-1,-1,None
 swipe,2247,Up
 event,2247,Jump,-1,-1,None
 event,2295,Clear,-1,8,None
-section,6,288.1,15,Hop then duck
 event,2333,Land,-1,-1,None
 swipe,2530,Right
 event,2530,Dodge,0,-1,None
+section,7,303.25,16,Hop then duck
 event,2643,Hit,0,9,Boulder
 event,2643,Chased,0,-1,None
 swipe,2755,Right
 event,2755,Dodge,1,-1,None
-section,7,318.45,17,Low road
 event,2885,Clear,1,10,None
+section,8,333.6,18,Roll and hop mirrored
 swipe,3006,Left
 event,3006,Dodge,0,-1,None
 event,3136,Clear,0,11,None
-section,8,352.8,19,Duck then hop
+swipe,3305,Down
+event,3305,Slide,0,-1,None
 event,3355,Clear,0,12,None
 event,3363,Safe,0,-1,None
+event,3391,Land,0,-1,None
 swipe,3476,Right
 event,3476,Dodge,1,-1,None
-swipe,3553,Up
-event,3553,Jump,1,-1,None
-event,3606,Clear,1,13,None
-event,3639,Land,1,-1,None
-section,9,383.05,21,Hollow log mirrored
-swipe,3711,Left
-event,3711,Dodge,0,-1,None
-swipe,3787,Down
-event,3787,Slide,0,-1,None
-event,3840,Clear,0,14,None
-event,3873,Land,0,-1,None
-swipe,4032,Up
-event,4032,Jump,0,-1,None
-event,4080,Clear,0,15,None
-event,4118,Land,0,-1,None
-section,10,415.3,23,Hop then duck mirrored
-swipe,4144,Right
-event,4144,Dodge,1,-1,None
-swipe,4221,Down
-event,4221,Slide,1,-1,None
-event,4271,Clear,1,16,None
-event,4307,Land,1,-1,None
-swipe,4359,Left
-event,4359,Dodge,0,-1,None
-swipe,4377,Left
-event,4377,Dodge,-1,-1,None
-swipe,4436,Up
-event,4436,Jump,-1,-1,None
-event,4486,Clear,-1,17,None
-section,11,446.45,25,Cross over mirrored
-event,4522,Land,-1,-1,None
-swipe,4600,Right
-event,4600,Dodge,0,-1,None
-swipe,4676,Up
-event,4676,Jump,0,-1,None
-event,4727,Clear,0,18,None
-event,4762,Land,0,-1,None
-swipe,4812,Right
-event,4812,Dodge,1,-1,None
-swipe,4888,Down
-event,4888,Slide,1,-1,None
-event,4939,Clear,1,19,None
-section,12,484,27,Roll and hop mirrored
-event,4974,Land,1,-1,None
-swipe,5022,Left
-event,5022,Dodge,0,-1,None
-swipe,5040,Left
-event,5040,Dodge,-1,-1,None
-swipe,5099,Up
-event,5099,Jump,-1,-1,None
-event,5147,Clear,-1,20,None
-event,5185,Land,-1,-1,None
-swipe,5205,Right
-event,5205,Dodge,0,-1,None
-swipe,5282,Up
-event,5282,Jump,0,-1,None
-event,5335,Clear,0,21,None
-event,5368,Land,0,-1,None
-swipe,5440,Left
-event,5440,Dodge,-1,-1,None
-swipe,5517,Up
-event,5517,Jump,-1,-1,None
-event,5564,Clear,-1,22,None
-event,5603,Land,-1,-1,None
-swipe,5621,Right
-event,5621,Dodge,0,-1,None
-swipe,5639,Right
-event,5639,Dodge,1,-1,None
-section,13,532.35,30,Narrow hop
-swipe,5698,Up
-event,5698,Jump,1,-1,None
-event,5745,Clear,1,23,None
-event,5784,Land,1,-1,None
-swipe,5801,Left
-event,5801,Dodge,0,-1,None
-swipe,5877,Down
-event,5877,Slide,0,-1,None
-event,5927,Clear,0,24,None
-event,5963,Land,0,-1,None
-swipe,6018,Left
-event,6018,Dodge,-1,-1,None
-section,14,568,32,Duck then hop mirrored
+event,3603,Clear,1,13,None
+section,9,380,21,Hollow log
+event,3825,Clear,1,14,None
+swipe,3941,Left
+event,3941,Dodge,0,-1,None
+event,4071,Clear,0,15,None
+section,10,412.25,23,Duck then hop mirrored
+swipe,4158,Right
+event,4158,Dodge,1,-1,None
+swipe,4234,Up
+event,4234,Jump,1,-1,None
+event,4282,Clear,1,16,None
+event,4320,Land,1,-1,None
+swipe,4346,Left
+event,4346,Dodge,0,-1,None
+swipe,4364,Left
+event,4364,Dodge,-1,-1,None
+swipe,4422,Down
+event,4422,Slide,-1,-1,None
+event,4473,Clear,-1,17,None
+section,11,446.4,25,Cross over mirrored
+event,4508,Land,-1,-1,None
+swipe,4636,Up
+event,4636,Jump,-1,-1,None
+event,4686,Clear,-1,18,None
+event,4722,Land,-1,-1,None
+swipe,4772,Right
+event,4772,Dodge,0,-1,None
+swipe,4790,Right
+event,4790,Dodge,1,-1,None
+swipe,4848,Down
+event,4848,Slide,1,-1,None
+event,4899,Clear,1,19,None
+event,4934,Land,1,-1,None
+section,12,483.95,27,Roll and hop mirrored
+swipe,4983,Left
+event,4983,Dodge,0,-1,None
+event,5112,Clear,0,20,None
+swipe,5243,Up
+event,5243,Jump,0,-1,None
+event,5295,Clear,0,21,None
+event,5329,Land,0,-1,None
+swipe,5400,Left
+event,5400,Dodge,-1,-1,None
+swipe,5477,Up
+event,5477,Jump,-1,-1,None
+event,5525,Clear,-1,22,None
+event,5563,Land,-1,-1,None
+swipe,5582,Right
+event,5582,Dodge,0,-1,None
+swipe,5600,Right
+event,5600,Dodge,1,-1,None
+section,13,532.3,30,Narrow hop
+swipe,5659,Down
+event,5659,Slide,1,-1,None
+event,5709,Clear,1,23,None
+event,5745,Land,1,-1,None
+swipe,5788,Left
+event,5788,Dodge,0,-1,None
+swipe,5865,Up
+event,5865,Jump,0,-1,None
+event,5912,Clear,0,24,None
+event,5951,Land,0,-1,None
+swipe,6017,Left
+event,6017,Dodge,-1,-1,None
+section,14,567.95,32,Duck then hop mirrored
 event,6147,Clear,-1,25,None
-swipe,6249,Right
-event,6249,Dodge,0,-1,None
-swipe,6267,Right
-event,6267,Dodge,1,-1,None
+swipe,6248,Right
+event,6248,Dodge,0,-1,None
+swipe,6266,Right
+event,6266,Dodge,1,-1,None
 event,6378,Clear,1,26,None
-swipe,6492,Left
-event,6492,Dodge,0,-1,None
-section,15,601.55,34,Step aside
-swipe,6510,Left
-event,6510,Dodge,-1,-1,None
-swipe,6569,Up
-event,6569,Jump,-1,-1,None
+swipe,6491,Left
+event,6491,Dodge,0,-1,None
+section,15,601.5,34,Step aside
+swipe,6509,Left
+event,6509,Dodge,-1,-1,None
+swipe,6568,Up
+event,6568,Jump,-1,-1,None
 event,6618,Clear,-1,27,None
-event,6655,Land,-1,-1,None
-swipe,6793,Down
-event,6793,Slide,-1,-1,None
-event,6843,Clear,-1,28,None
-event,6879,Land,-1,-1,None
+event,6654,Land,-1,-1,None
+swipe,6792,Down
+event,6792,Slide,-1,-1,None
+event,6842,Clear,-1,28,None
+event,6878,Land,-1,-1,None
 swipe,6921,Right
 event,6921,Dodge,0,-1,None
 event,7050,Clear,0,29,None
-section,16,652.85,37,Side swipe mirrored
+section,16,652.8,37,Side swipe mirrored
 swipe,7170,Up
 event,7170,Jump,0,-1,None
 event,7222,Clear,0,30,None
@@ -194,131 +181,131 @@ swipe,7313,Left
 event,7313,Dodge,-1,-1,None
 swipe,7390,Up
 event,7390,Jump,-1,-1,None
-event,7438,Clear,-1,31,None
+event,7437,Clear,-1,31,None
 event,7476,Land,-1,-1,None
 swipe,7608,Down
 event,7608,Slide,-1,-1,None
-event,7658,Clear,-1,32,None
+event,7657,Clear,-1,32,None
 event,7694,Land,-1,-1,None
-section,17,706,40,Hop then pick mirrored
+section,17,705.95,40,Hop then pick mirrored
 swipe,7825,Up
 event,7825,Jump,-1,-1,None
-event,7873,Clear,-1,33,None
+event,7872,Clear,-1,33,None
 event,7911,Land,-1,-1,None
-swipe,7940,Right
-event,7940,Dodge,0,-1,None
-swipe,7958,Right
-event,7958,Dodge,1,-1,None
-event,8066,Clear,1,34,None
+swipe,7939,Right
+event,7939,Dodge,0,-1,None
+swipe,7957,Right
+event,7957,Dodge,1,-1,None
+event,8065,Clear,1,34,None
 swipe,8129,Left
 event,8129,Dodge,0,-1,None
 swipe,8147,Left
 event,8147,Dodge,-1,-1,None
-section,18,740,42,Hollow branch mirrored
-swipe,8206,Up
-event,8206,Jump,-1,-1,None
-event,8256,Clear,-1,35,None
-event,8292,Land,-1,-1,None
-swipe,8346,Right
-event,8346,Dodge,0,-1,None
+section,18,739.95,42,Hollow branch mirrored
+swipe,8205,Up
+event,8205,Jump,-1,-1,None
+event,8255,Clear,-1,35,None
+event,8291,Land,-1,-1,None
+swipe,8345,Right
+event,8345,Dodge,0,-1,None
 event,8474,Clear,0,36,None
-section,19,776.15,44,Roll and hop mirrored
+section,19,776.1,44,Roll and hop mirrored
 event,8682,Clear,0,37,None
-swipe,8742,Right
-event,8742,Dodge,1,-1,None
+swipe,8741,Right
+event,8741,Dodge,1,-1,None
 event,8870,Clear,1,38,None
-swipe,8970,Left
-event,8970,Dodge,0,-1,None
-swipe,9047,Down
-event,9047,Slide,0,-1,None
+swipe,8969,Left
+event,8969,Dodge,0,-1,None
+swipe,9046,Down
+event,9046,Slide,0,-1,None
 event,9098,Clear,0,39,None
-event,9133,Land,0,-1,None
-section,20,827.6,47,Drum roll
+event,9132,Land,0,-1,None
+section,20,827.55,47,Drum roll
 swipe,9262,Up
 event,9262,Jump,0,-1,None
 event,9309,Clear,0,40,None
-swipe,9344,Left
-event,9344,Dodge,-1,-1,None
+swipe,9343,Left
+event,9343,Dodge,-1,-1,None
 event,9348,Land,-1,-1,None
 event,9472,Clear,-1,41,None
 swipe,9583,Right
 event,9583,Dodge,0,-1,None
-swipe,9660,Down
-event,9660,Slide,0,-1,None
-event,9712,Clear,0,42,None
-event,9746,Land,0,-1,None
-swipe,9799,Left
-event,9799,Dodge,-1,-1,None
-section,21,876.55,50,Grove start
+swipe,9659,Down
+event,9659,Slide,0,-1,None
+event,9711,Clear,0,42,None
+event,9745,Land,0,-1,None
+swipe,9798,Left
+event,9798,Dodge,-1,-1,None
+section,21,876.5,50,Grove start
 swipe,9875,Down
 event,9875,Slide,-1,-1,None
-event,9925,Clear,-1,43,None
+event,9924,Clear,-1,43,None
 event,9961,Land,-1,-1,None
-swipe,10002,Right
-event,10002,Dodge,0,-1,None
-swipe,10020,Right
-event,10020,Dodge,1,-1,None
-swipe,10079,Up
-event,10079,Jump,1,-1,None
+swipe,10001,Right
+event,10001,Dodge,0,-1,None
+swipe,10019,Right
+event,10019,Dodge,1,-1,None
+swipe,10078,Up
+event,10078,Jump,1,-1,None
 event,10128,Clear,1,44,None
-event,10165,Land,1,-1,None
-swipe,10271,Down
-event,10271,Slide,1,-1,None
+event,10164,Land,1,-1,None
+swipe,10270,Down
+event,10270,Slide,1,-1,None
 event,10320,Clear,1,45,None
-event,10357,Land,1,-1,None
-swipe,10398,Left
-event,10398,Dodge,0,-1,None
-section,22,929.9,53,Log pile mirrored
-event,10526,Clear,0,46,None
+event,10356,Land,1,-1,None
+swipe,10397,Left
+event,10397,Dodge,0,-1,None
+section,22,929.85,53,Log pile mirrored
+event,10525,Clear,0,46,None
 swipe,10668,Up
 event,10668,Jump,0,-1,None
-event,10716,Clear,0,47,None
+event,10715,Clear,0,47,None
 event,10754,Land,0,-1,None
-swipe,10818,Up
-event,10818,Jump,0,-1,None
-section,23,960.95,55,Last gap mirrored
-event,10867,Clear,0,48,None
-event,10904,Land,0,-1,None
-swipe,11033,Up
-event,11033,Jump,0,-1,None
-event,11080,Clear,0,49,None
-event,11119,Land,0,-1,None
+swipe,10817,Up
+event,10817,Jump,0,-1,None
+section,23,960.9,55,Last gap mirrored
+event,10866,Clear,0,48,None
+event,10903,Land,0,-1,None
+swipe,11032,Up
+event,11032,Jump,0,-1,None
+event,11079,Clear,0,49,None
+event,11118,Land,0,-1,None
 swipe,11145,Right
 event,11145,Dodge,1,-1,None
 event,11273,Clear,1,50,None
-section,24,1017.45,58,Two doors
-swipe,11389,Up
-event,11389,Jump,1,-1,None
-event,11438,Clear,1,51,None
-event,11475,Land,1,-1,None
+section,24,1017.4,58,Two doors
+swipe,11388,Up
+event,11388,Jump,1,-1,None
+event,11437,Clear,1,51,None
+event,11474,Land,1,-1,None
 swipe,11526,Left
 event,11526,Dodge,0,-1,None
 event,11654,Clear,0,52,None
-swipe,11741,Left
-event,11741,Dodge,-1,-1,None
-swipe,11818,Down
-event,11818,Slide,-1,-1,None
-event,11867,Clear,-1,53,None
-event,11904,Land,-1,-1,None
-section,25,1073.65,61,Needle mirrored
+swipe,11740,Left
+event,11740,Dodge,-1,-1,None
+swipe,11817,Down
+event,11817,Slide,-1,-1,None
+event,11866,Clear,-1,53,None
+event,11903,Land,-1,-1,None
+section,25,1073.6,61,Needle mirrored
 swipe,12020,Up
 event,12020,Jump,-1,-1,None
-event,12072,Clear,-1,54,None
+event,12071,Clear,-1,54,None
 event,12106,Land,-1,-1,None
-swipe,12161,Up
-event,12161,Jump,-1,-1,None
+swipe,12160,Up
+event,12160,Jump,-1,-1,None
 event,12212,Clear,-1,55,None
-event,12247,Land,-1,-1,None
+event,12246,Land,-1,-1,None
 swipe,12276,Right
 event,12276,Dodge,0,-1,None
 event,12404,Clear,0,56,None
-swipe,12479,Left
-event,12479,Dodge,-1,-1,None
-swipe,12556,Down
-event,12556,Slide,-1,-1,None
-event,12607,Clear,-1,57,None
-section,26,1122.55,64,Hollow branch
-event,12642,Land,-1,-1,None
+swipe,12478,Left
+event,12478,Dodge,-1,-1,None
+swipe,12555,Down
+event,12555,Slide,-1,-1,None
+event,12606,Clear,-1,57,None
+section,26,1122.5,64,Hollow branch
+event,12641,Land,-1,-1,None
 swipe,12702,Right
 event,12702,Dodge,0,-1,None
 swipe,12779,Up
@@ -327,44 +314,44 @@ event,12830,Clear,0,58,None
 event,12865,Land,0,-1,None
 swipe,12878,Right
 event,12878,Dodge,1,-1,None
-swipe,12955,Up
-event,12955,Jump,1,-1,None
-section,27,1161.75,66,Log pile
-event,13006,Clear,1,59,None
-event,13041,Land,1,-1,None
-event,13216,Hit,1,60,Branch
-event,13216,Chased,1,-1,None
-swipe,13316,Left
-event,13316,Dodge,0,-1,None
+swipe,12954,Up
+event,12954,Jump,1,-1,None
+section,27,1161.7,66,Log pile
+event,13005,Clear,1,59,None
+event,13040,Land,1,-1,None
+event,13215,Hit,1,60,Branch
+event,13215,Chased,1,-1,None
+swipe,13315,Left
+event,13315,Dodge,0,-1,None
 swipe,13392,Up
 event,13392,Jump,0,-1,None
-section,28,1197.45,68,Low road
+section,28,1197.4,68,Low road
 event,13443,Clear,0,61,None
 event,13478,Land,0,-1,None
-swipe,13568,Down
-event,13568,Slide,0,-1,None
+swipe,13567,Down
+event,13567,Slide,0,-1,None
 event,13619,Clear,0,62,None
-event,13654,Land,0,-1,None
-swipe,13770,Up
-event,13770,Jump,0,-1,None
-section,29,1236.65,70,Rockslide mirrored
-event,13817,Clear,0,63,None
-event,13856,Land,0,-1,None
-swipe,13926,Down
-event,13926,Slide,0,-1,None
-event,13936,Safe,0,-1,None
-event,13977,Clear,0,64,None
-event,14012,Land,0,-1,None
-swipe,14063,Right
-event,14063,Dodge,1,-1,None
-swipe,14140,Down
-event,14140,Slide,1,-1,None
-event,14189,Clear,1,65,None
-event,14226,Land,1,-1,None
-swipe,14277,Left
-event,14277,Dodge,0,-1,None
-swipe,14295,Left
-event,14295,Dodge,-1,-1,None
+event,13653,Land,0,-1,None
+swipe,13769,Up
+event,13769,Jump,0,-1,None
+section,29,1236.6,70,Rockslide mirrored
+event,13816,Clear,0,63,None
+event,13855,Land,0,-1,None
+swipe,13925,Down
+event,13925,Slide,0,-1,None
+event,13935,Safe,0,-1,None
+event,13976,Clear,0,64,None
+event,14011,Land,0,-1,None
+swipe,14062,Right
+event,14062,Dodge,1,-1,None
+swipe,14139,Down
+event,14139,Slide,1,-1,None
+event,14188,Clear,1,65,None
+event,14225,Land,1,-1,None
+swipe,14276,Left
+event,14276,Dodge,0,-1,None
+swipe,14294,Left
+event,14294,Dodge,-1,-1,None
 swipe,14353,Up
 event,14353,Jump,-1,-1,None
 event,14402,Clear,-1,66,None
@@ -381,50 +368,50 @@ swipe,14666,Left
 event,14666,Dodge,0,-1,None
 swipe,14684,Left
 event,14684,Dodge,-1,-1,None
-swipe,14743,Up
-event,14743,Jump,-1,-1,None
-section,30,1329.35,75,Zigzag mirrored
-event,14792,Clear,-1,68,None
-event,14829,Land,-1,-1,None
-swipe,14880,Right
-event,14880,Dodge,0,-1,None
-swipe,14898,Right
-event,14898,Dodge,1,-1,None
-swipe,14957,Down
-event,14957,Slide,1,-1,None
-event,15006,Clear,1,69,None
-event,15043,Land,1,-1,None
-swipe,15094,Left
-event,15094,Dodge,0,-1,None
-swipe,15112,Left
-event,15112,Dodge,-1,-1,None
-event,15220,Clear,-1,70,None
-section,31,1370.35,77,Drum roll mirrored
-swipe,15274,Right
-event,15274,Dodge,0,-1,None
-swipe,15292,Right
-event,15292,Dodge,1,-1,None
-swipe,15351,Up
-event,15351,Jump,1,-1,None
-event,15400,Clear,1,71,None
-event,15437,Land,1,-1,None
-swipe,15488,Left
-event,15488,Dodge,0,-1,None
-swipe,15506,Left
-event,15506,Dodge,-1,-1,None
+swipe,14742,Up
+event,14742,Jump,-1,-1,None
+section,30,1329.3,75,Zigzag mirrored
+event,14791,Clear,-1,68,None
+event,14828,Land,-1,-1,None
+swipe,14879,Right
+event,14879,Dodge,0,-1,None
+swipe,14897,Right
+event,14897,Dodge,1,-1,None
+swipe,14956,Down
+event,14956,Slide,1,-1,None
+event,15005,Clear,1,69,None
+event,15042,Land,1,-1,None
+swipe,15093,Left
+event,15093,Dodge,0,-1,None
+swipe,15111,Left
+event,15111,Dodge,-1,-1,None
+event,15219,Clear,-1,70,None
+section,31,1370.3,77,Drum roll mirrored
+swipe,15273,Right
+event,15273,Dodge,0,-1,None
+swipe,15291,Right
+event,15291,Dodge,1,-1,None
+swipe,15350,Up
+event,15350,Jump,1,-1,None
+event,15399,Clear,1,71,None
+event,15436,Land,1,-1,None
+swipe,15487,Left
+event,15487,Dodge,0,-1,None
+swipe,15505,Left
+event,15505,Dodge,-1,-1,None
 swipe,15564,Up
 event,15564,Jump,-1,-1,None
 event,15615,Clear,-1,72,None
 event,15650,Land,-1,-1,None
-swipe,15668,Right
-event,15668,Dodge,0,-1,None
-swipe,15686,Right
-event,15686,Dodge,1,-1,None
+swipe,15667,Right
+event,15667,Dodge,0,-1,None
+swipe,15685,Right
+event,15685,Dodge,1,-1,None
 swipe,15744,Down
 event,15744,Slide,1,-1,None
 event,15795,Clear,1,73,None
 event,15830,Land,1,-1,None
-section,32,1418.55,80,Side doors mirrored
+section,32,1418.5,80,Side doors mirrored
 swipe,15869,Left
 event,15869,Dodge,0,-1,None
 swipe,15887,Left
@@ -433,22 +420,22 @@ swipe,15946,Down
 event,15946,Slide,-1,-1,None
 event,15997,Clear,-1,74,None
 event,16032,Land,-1,-1,None
-swipe,16105,Right
-event,16105,Dodge,0,-1,None
-swipe,16123,Right
-event,16123,Dodge,1,-1,None
-swipe,16182,Up
-event,16182,Jump,1,-1,None
-event,16233,Clear,1,75,None
-section,33,1458.65,82,Log pile mirrored
-event,16268,Land,1,-1,None
-swipe,16329,Left
-event,16329,Dodge,0,-1,None
-swipe,16347,Left
-event,16347,Dodge,-1,-1,None
+swipe,16104,Right
+event,16104,Dodge,0,-1,None
+swipe,16122,Right
+event,16122,Dodge,1,-1,None
+swipe,16181,Up
+event,16181,Jump,1,-1,None
+event,16232,Clear,1,75,None
+section,33,1458.6,82,Log pile mirrored
+event,16267,Land,1,-1,None
+swipe,16328,Left
+event,16328,Dodge,0,-1,None
+swipe,16346,Left
+event,16346,Dodge,-1,-1,None
 swipe,16405,Down
 event,16405,Slide,-1,-1,None
-event,16457,Clear,-1,76,None
+event,16456,Clear,-1,76,None
 event,16491,Land,-1,-1,None
 swipe,16552,Right
 event,16552,Dodge,0,-1,None
@@ -456,7 +443,7 @@ swipe,16570,Right
 event,16570,Dodge,1,-1,None
 swipe,16629,Up
 event,16629,Jump,1,-1,None
-section,34,1489.7,84,Cross roll
+section,34,1489.65,84,Cross roll
 event,16676,Clear,1,77,None
 swipe,16708,Left
 event,16708,Dodge,0,-1,None
@@ -465,34 +452,34 @@ swipe,16726,Left
 event,16726,Dodge,-1,-1,None
 swipe,16785,Down
 event,16785,Slide,-1,-1,None
-event,16834,Clear,-1,78,None
+event,16833,Clear,-1,78,None
 event,16871,Land,-1,-1,None
 swipe,16922,Right
 event,16922,Dodge,0,-1,None
-swipe,16999,Up
-event,16999,Jump,0,-1,None
-event,17046,Clear,0,79,None
+swipe,16998,Up
+event,16998,Jump,0,-1,None
+event,17045,Clear,0,79,None
 swipe,17078,Left
 event,17078,Dodge,-1,-1,None
-event,17085,Land,-1,-1,None
-swipe,17155,Up
-event,17155,Jump,-1,-1,None
-event,17206,Clear,-1,80,None
-event,17241,Land,-1,-1,None
-swipe,17314,Right
-event,17314,Dodge,0,-1,None
-section,35,1554.9,88,Duck then pick
-swipe,17391,Up
-event,17391,Jump,0,-1,None
-event,17442,Clear,0,81,None
-event,17477,Land,0,-1,None
-swipe,17516,Left
-event,17516,Dodge,-1,-1,None
+event,17084,Land,-1,-1,None
+swipe,17154,Up
+event,17154,Jump,-1,-1,None
+event,17205,Clear,-1,80,None
+event,17240,Land,-1,-1,None
+swipe,17313,Right
+event,17313,Dodge,0,-1,None
+section,35,1554.85,88,Duck then pick
+swipe,17390,Up
+event,17390,Jump,0,-1,None
+event,17441,Clear,0,81,None
+event,17476,Land,0,-1,None
+swipe,17515,Left
+event,17515,Dodge,-1,-1,None
 swipe,17592,Down
 event,17592,Slide,-1,-1,None
 event,17641,Clear,-1,82,None
 event,17678,Land,-1,-1,None
-section,36,1589.5,90,Side doors
+section,36,1589.45,90,Side doors
 swipe,17717,Right
 event,17717,Dodge,0,-1,None
 swipe,17794,Up
@@ -502,18 +489,18 @@ event,17880,Land,0,-1,None
 event,17982,Clear,0,84,None
 swipe,17991,Left
 event,17991,Dodge,-1,-1,None
-section,37,1629.6,92,Two doors
+section,37,1629.55,92,Two doors
 event,18119,Clear,-1,85,None
-event,18353,Clear,-1,86,None
-swipe,18429,Right
-event,18429,Dodge,0,-1,None
+event,18352,Clear,-1,86,None
+swipe,18428,Right
+event,18428,Dodge,0,-1,None
 swipe,18505,Up
 event,18505,Jump,0,-1,None
-event,18557,Clear,0,87,None
+event,18556,Clear,0,87,None
 event,18591,Land,0,-1,None
-event,18680,Hit,0,88,Branch
-event,18680,Chased,0,-1,None
-section,38,1685.1,95,Rockslide mirrored
+event,18679,Hit,0,88,Branch
+event,18679,Chased,0,-1,None
+section,38,1685.05,95,Rockslide mirrored
 swipe,18767,Right
 event,18767,Dodge,1,-1,None
 event,18879,Hit,1,89,Trunk

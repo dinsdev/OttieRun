@@ -380,7 +380,7 @@ namespace OttieRun
         }
 
         /// <summary>
-        /// What the stumble alone cannot say. He glances off a trunk toward the gap, ducks under
+        /// What the stumble alone cannot say. He glances off a trunk or a boulder toward the gap, ducks under
         /// a branch and jolts if he was in the air or sliding.
         /// </summary>
         void Flinch(double time, ActorPose pose)
@@ -394,6 +394,7 @@ namespace OttieRun
             switch (struck)
             {
                 case Hazard.Trunk:
+                case Hazard.Boulder:
                     pose.Bend(spine, -4 * force, -10 * gap * force, -12 * gap * force);
                     pose.Bend(chest, -4 * force, -10 * gap * force, -14 * gap * force);
                     pose.Bend(neck, 0, 8 * gap * force, -10 * gap * force);

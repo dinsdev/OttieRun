@@ -172,7 +172,7 @@ namespace OttieRun
         static GrovePiece Piece(string name)
         {
             var piece = AssetDatabase.LoadAssetAtPath<GrovePiece>($"{Grove}/{name}.grove");
-            return piece != null ? piece : throw new FileNotFoundException($"{Grove}/{name}.grove is missing. Run Art/Tools/pack_grove_game.py");
+            return piece != null ? piece : throw new FileNotFoundException($"{Grove}/{name}.grove is missing. Run Art/Tools/pack_grove_game.py, or export_boulder_game.py for the boulder");
         }
 
         static Texture2D Painting(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{Grove}/Paint/{name}.png");
@@ -282,6 +282,8 @@ namespace OttieRun
             shape.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.On;
             var dark = Surface($"Grove under {name.ToLowerInvariant()}", "Grove Under");
             dark.SetTexture("_Under", piece.under);
+            // A ball touches the ground at one point, so its patch is faint and it would seem to float.
+            dark.SetFloat("_Depth", name == "Boulder" ? 2.5f : 1);
             var under = Layer("Under", root.transform, dark);
             under.sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
             under.transform.SetLocalPositionAndRotation(new Vector3(0, 0.004f, 0), Quaternion.Euler(90, 0, 0));
