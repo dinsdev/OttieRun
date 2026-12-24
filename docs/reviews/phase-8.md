@@ -29,7 +29,8 @@ From left to right: before and now in the sun, then before and now in the shade.
 | Rolling boulders | Yes. They never touch another obstacle | Picture approved. Planned as [Phase 10](../PHASES.md#phase-10) |
 | Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. To build after the big logs, no phase yet |
-| Settings and sound | Not discussed yet | Open |
+| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Style chosen, prompts ready |
+| Settings | Not discussed yet | Open |
 
 ## Starting values
 
@@ -69,6 +70,6 @@ These are still pictures. Whether the moss is enough to show it rolling at speed
 2. [Phase 10](../PHASES.md#phase-10): boulders.
 3. [Phase 11](../PHASES.md#phase-11): big logs. They change movement, landing, the fairness check, the camera and Luna. The grove was [trimmed](../../Art/Tools/see_grove_game.swift) to what the camera sees from its present height, so that has to be redone for the view from on top.
 
-Settings and sound are still to discuss here in Phase 8.
+The [sound design](sound.md) is in progress in a conversation of its own. Settings are still to discuss here in Phase 8.
 
 The [boulder](../../Art/Concept/Boulder/prompts.md) and [log](../../Art/Concept/BigLog/prompts.md) prompts are saved.

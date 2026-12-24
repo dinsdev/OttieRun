@@ -1384,3 +1384,14 @@ In a separate conversation Din asked to "make the game more fun", with coins and
 Din said, "Approve both". That accepts the [redrawn mossy boulder](../Art/Concept/Boulder/05-fieldstone-v2.png) and the [big log](../Art/Concept/BigLog/01-big-log.png) as the pictures to model from in Phases 10 and 11.
 
 **Resume** with the talk about settings and sound, the last open part of [Phase 8](PHASES.md#phase-8). `Build Phase 9` can start at any time.
+
+## 2026-12-24 | Woodland caper for the music
+
+In a separate conversation Din asked for music that follows the chase, vibration for the tap and hits, and small sounds for jumps and slides, with Codex making the audio.
+
+- **Decision.** From three styles he picked Woodland caper: plucked strings, marimba and clarinet. The rest of the [design](reviews/sound.md) is proposed, not approved.
+- **Prompts.** The [tune, stings and sounds](../Art/Sound/prompts.md) are written. Codex CLI 0.177.1 reports that it can call its Sound tool.
+- **Blocker.** Nothing is generated. Codex stopped at Din's own rule that it needs his explicit approval first.
+- **Not done.** Nothing in the game changed and no Unity tests were run.
+
+**Resume** with Din's approval to generate the tune. The harder run still resumes from [its own entry](#2026-12-24--the-mossy-boulder-and-three-new-phases).
