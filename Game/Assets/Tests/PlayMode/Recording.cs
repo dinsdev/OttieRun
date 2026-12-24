@@ -137,6 +137,10 @@ namespace OttieRun.Tests
                 Save("loading");
                 yield return Wait(3);
                 Save("opening");
+                // The dimmest moment of the tap line.
+                while (UnityEngine.UIElements.UQueryExtensions.Q(game.Overlay.Document.rootVisualElement, "words")
+                    .resolvedStyle.opacity > 0.751f) yield return null;
+                Save("opening-dim");
                 game.Primary();
                 game.Autopilot(true, EscapeRow, TagRow, TagRow + 1);
                 while (!game.Session.Chase.Close)
@@ -164,6 +168,12 @@ namespace OttieRun.Tests
                 game.Overlay.ShowCaught(2888, 8888, false);
                 yield return Wait(1);
                 Save("caught-long");
+                game.Overlay.ShowCaught(157, 0, false);
+                yield return Wait(1);
+                Save("caught-no-best");
+                game.Overlay.ShowCaught(2888, 0, false);
+                yield return Wait(1);
+                Save("caught-no-best-long");
             }
             finally
             {

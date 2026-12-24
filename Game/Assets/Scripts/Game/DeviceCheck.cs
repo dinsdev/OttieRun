@@ -92,6 +92,9 @@ namespace OttieRun
             game.Overlay.ShowCaught(game.Session.Meters, Best.Meters, true);
             yield return new WaitForSeconds(1);
             yield return Save("best");
+            game.Overlay.ShowCaught(game.Session.Meters, 0, false);
+            yield return new WaitForSeconds(1);
+            yield return Save("no-best");
             PlayerPrefs.DeleteKey(Best.Key);
             yield return Finish("SCREENS DONE");
 

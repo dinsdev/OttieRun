@@ -15,7 +15,7 @@ namespace OttieRun
 
         // A finger that slides further than this was swiping, not tapping. In points.
         const float Slip = 24;
-        const float Bright = 0.9f, Dim = 0.54f, Breath = 3.5f;
+        const float Bright = 0.9f, Dim = 0.75f, Breath = 3.5f;
         const float Gone = 0.15f;
         const string Opening = "Tap to run";
         const float StampAfter = 0.3f, StampTime = 0.13f;
@@ -130,6 +130,9 @@ namespace OttieRun
             var (now, other) = isBest ? (resultHoney, resultMeters) : (resultMeters, resultHoney);
             (now.Words, other.Words) = ($"{distance} m", "");
             now.Size = Fit(distance, 92, 82);
+            // With no best to show below it, the number moves to the middle of the free wood. A real
+            // first run is always a new best, so only runs that do not count end here.
+            now.EnableInClassList("alone", !isBest && bestDistance == 0);
             (resultNote.Words, resultNote.Size) = isBest ? ("New best!", 40)
                 : (bestDistance > 0 ? $"Best {bestDistance} m" : "", 30);
             resultPlain.EnableInClassList("hidden", isBest);
@@ -153,7 +156,7 @@ namespace OttieRun
         {
             loading.Skip();
             best.Words = $"Best {bestDistance} m";
-            best.Size = Fit(bestDistance, 16, 16);
+            best.Size = Fit(bestDistance, 19, 19);
             bestTag.EnableInClassList("hidden", bestDistance == 0);
             Swap(run, after);
             button.Drop(after);

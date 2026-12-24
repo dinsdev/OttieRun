@@ -83,10 +83,10 @@
 
 .run-tag {
     position: absolute;
-    left: 15.66px;
+    left: 5.66px;
     top: 51.36px;
-    width: 131.82px;
-    height: 66.97px;
+    width: 151.82px;
+    height: 74.55px;
     background-image: url("project://database/Assets/UI/Art/tag-run.png");
 }
 
@@ -133,10 +133,10 @@
 
 .run-best {
     position: absolute;
-    left: 21.9px;
-    top: 28px;
-    width: 88px;
-    height: 22px;
+    left: 23.9px;
+    top: 31px;
+    width: 104px;
+    height: 26px;
 }
 
 /* The log is 44 points across and the touch around it is 68. */
@@ -283,6 +283,12 @@
     top: 81px;
     width: 296px;
     height: 80px;
+}
+
+/* In the middle of the wood under the title, when there is no best to show. Clear of the leaf. */
+.result-meters.alone {
+    left: 32px;
+    top: 90px;
 }
 
 .result-note {

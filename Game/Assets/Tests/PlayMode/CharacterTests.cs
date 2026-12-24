@@ -480,6 +480,41 @@ namespace OttieRun.Tests
             }
         }
 
+        /// <summary>
+        /// By the time the result drops in, all of him and all of her fit across the glass, on the
+        /// narrowest and the widest shape of iPhone. In a side lane his tail used to be cut off.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_tag_stays_on_the_glass([Values(-1, 0, 1)] int lane, [Values(0.46f, 0.562f)] float shape)
+        {
+            yield return Launch();
+            Time.captureDeltaTime = 1 / 60f;
+            game.Chase.Lens.aspect = shape;
+            const Hazard T = Hazard.Trunk, o = Hazard.None;
+            game.RunOn(new Course(Lap, new Row(24, T, T, T),
+                new Row(48, lane == -1 ? T : o, lane == 0 ? T : o, lane == 1 ? T : o)));
+            if (lane != 0) game.Session.Add(lane < 0 ? Swipe.Left : Swipe.Right, 0.2);
+            yield return Until(() => game.Stage == Stage.Caught);
+            // -1 is the left edge of the glass and 1 the right one.
+            float left = 9, right = -9, leftAt = 0, rightAt = 0;
+            for (var frame = 0; frame < 420; frame++)
+            {
+                yield return null;
+                if (frame < 54 || frame % 6 != 0) continue;
+                var lens = game.Chase.Lens;
+                var view = lens.projectionMatrix * lens.worldToCameraMatrix;
+                foreach (var point in Both.SelectMany(Points))
+                {
+                    var x = view.MultiplyPoint(point).x;
+                    if (x < left) (left, leftAt) = (x, frame / 60f);
+                    if (x > right) (right, rightAt) = (x, frame / 60f);
+                }
+            }
+            TestContext.WriteLine($"Lane {lane}, {shape}: from {left:F3} at {leftAt:F1} s to {right:F3} at {rightAt:F1} s");
+            Assert.That(left, Is.GreaterThan(-0.97f));
+            Assert.That(right, Is.LessThan(0.97f));
+        }
+
         /// <summary>Points of the coat and which way they face, near a place if one is given.</summary>
         static (Vector3 at, Vector3 out_)[] Coat(ActorBody body, int skip, Func<Vector3, bool> wanted)
         {

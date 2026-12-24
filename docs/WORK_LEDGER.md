@@ -1309,4 +1309,10 @@ The whole approved design is in the game and on the iPhone 17 Pro. Din has not r
 - **Decision for Din.** The [design table and the approved picture disagree](reviews/phase-7.md#where-it-differs) about the result sign by 13 points. The game follows the picture.
 - **Not checked.** The launch filmed on the iPhone, the icon styles on Din's iPhone, iOS before 27 and a new player with these screens.
 
+**Four fixes.** After the first handoff Din asked for all four suggested fixes: a brighter "Tap to run", Ottie's whole tail after a tag, a result with no best that fills its sign, and a larger "Best" during a run. The [review](reviews/phase-7.md#four-fixes-din-asked-for) shows them.
+
+- The third can only happen in the game's own test runs, which was missed when it was suggested. A real first run shows "New best!".
+- The camera turns toward a side lane instead of sliding, because [the grove was trimmed](../Art/Tools/see_grove_game.swift) to what the middle of the trail can see.
+- All 140 tests pass. The final build ran a minute on the iPhone without a late frame, and the replay still ends at 131 m.
+
 **Resume** with Din's review of [Phase 7](reviews/phase-7.md#try-it), above all the 3, 2, 1 count. Run `Build Phase 8` only when Din says so.

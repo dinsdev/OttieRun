@@ -82,7 +82,9 @@ Points on a 402 point wide iPhone.
 | Tap lines | 25 | |
 | Loading | 24 | |
 | Best on the opening arrow | 22 | 21 |
-| Best during a run | 16 | 16 |
+| Best during a run | 19 | 19 |
+
+The pictures show "Best" during a run at 16 and the tap lines fading to 54 percent. Din asked for a larger tag and a brighter line on 24 December 2026.
 
 Write the space and the "m" at the same size as the number. Change size only between runs of three and four digits, never while a digit rolls over within them.
 
@@ -95,7 +97,7 @@ Sizes and positions are points on a 402 by 874 point iPhone, including moss and 
 | Opening sign | 355 by 199 | Starts 92 from the top. The arrow is 148 by 54 |
 | Paused sign | 321 by 203 | Centered, starts 89 from the top |
 | Result sign | 334 by 241 | Centered. The moss starts 57 from the top, the wood below the Dynamic Island |
-| Distance sign | 155 by 76, with a 104 by 28 tag | 33 from the left, starts 103 from the top |
+| Distance sign | 155 by 76, with a 124 by 33 tag | 33 from the left, starts 103 from the top |
 | Pause button | 44 by 44 | 36 from the right, starts 121 from the top |
 | Honey bar | 310 wide | Centered, near the bottom. "Loading" sits just above |
 | Tap to run | One line | 115 from the bottom |
@@ -122,8 +124,9 @@ Sizes and positions are points on a 402 by 874 point iPhone, including moss and 
 | Launch | Splash, then the word and empty bar fade in over 0.2 s |
 | Loading | Honey fills in 2 s with a soft start and end, and a rounded front |
 | Loading to opening | The word and bar fade out in 0.15 s, the pictures cross in 0.35 s, then "Tap to run" fades in over 0.5 s |
-| Tap lines | White eases from 90 to 54 percent and back every 3.5 s |
+| Tap lines | White eases from 90 to 75 percent and back every 3.5 s |
 | Resuming | A tap anywhere starts a 3, 2, 1 count, 0.65 s each, then the run moves again |
+| Tag | On a tall iPhone the view turns up to 3 degrees toward a side lane, so Ottie's whole tail shows |
 | Luna close behind | Her ears and paws rise over the distance sign, then drop when she falls back |
 
 [Phase 7](reviews/phase-7.md) built all of it. Din has not reviewed the motion yet. Retry must stay as quick as it is now.

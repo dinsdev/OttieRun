@@ -298,7 +298,7 @@ def same_board(source, target):
 
 HANG = {
     "vines": [[45.3, 24], [99, 26]],
-    "tag": [29.6, 65.3],
+    "tag": [19.6, 65.3],
     "luna": {"head": [89, -5], "pawLeft": [69, 11], "pawRight": [128, 17], "turn": 6},
 }
 
@@ -321,7 +321,7 @@ def signs():
     parts["sign-best"]["fromResult"] = points(*corner)
 
     sign("sign-run", "run", 155, small, tall=76)
-    # Measured on HUD/04. `vines` are where the two vines go under the moss. The rest are the
+    # Measured on HUD/04, but the tag is wider than it was there. `vines` are where the two vines go under the moss. The rest are the
     # top left corners of the other sprites when this sprite's corner is at 0, 0.
     parts["sign-run"].update(HANG)
 
@@ -330,7 +330,7 @@ def tag():
     rgb, alpha = cut(read("tag"))
     rgb = calm(rgb, 0.1)
     x0, y0, x1, y1 = bounds(alpha)
-    zoom = 104 * SCALE / (x1 - x0)
+    zoom = 124 * SCALE / (x1 - x0)
     pad = round(PAD * SCALE)
     color, a, origin, _ = object_sprite(rgb, alpha, zoom, pad)
     wide = (a > 0.5).sum(1)

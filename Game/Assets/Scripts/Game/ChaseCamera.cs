@@ -8,7 +8,12 @@ namespace OttieRun
     {
         RunSettings settings;
         Camera lens;
-        float opening, tag;
+        float opening, tag, aside;
+
+        // After the tag his tail reaches this far past him, this far ahead of the camera, in meters.
+        const float TailReach = 0.87f, TailAhead = 5.2f;
+        // How much of the way to the edge of the glass it may take up.
+        const float Fill = 0.93f;
 
         public float X { get; private set; }
         public Camera Lens => lens != null ? lens : lens = GetComponent<Camera>();
@@ -22,15 +27,30 @@ namespace OttieRun
             this.settings = settings;
             X = 0;
             opening = closeUp ? 1 : 0;
-            tag = 0;
+            (tag, aside) = (0, 0);
             Place();
         }
 
-        /// <summary>Look down a little more after the tag, so the button leaves Luna's paws in view.</summary>
+        /// <summary>
+        /// Look down a little more after the tag, so Luna's paws stay in view, and toward his lane.
+        /// </summary>
         public void ShowTag(float ottieX, float seconds)
         {
             tag = Mathf.Min(1, tag + seconds / 0.7f);
+            aside = ottieX - X;
             Follow(ottieX, seconds);
+        }
+
+        /// <summary>
+        /// Degrees to turn so his whole tail is on the glass. He stands to one side of the view in
+        /// a side lane, and a tall iPhone would cut it off. It turns and does not slide over, because
+        /// the grove has only the leaves that can be seen from the middle of the trail.
+        /// </summary>
+        float Aside()
+        {
+            var glass = Fill * Mathf.Tan(Lens.fieldOfView * Mathf.Deg2Rad / 2) * Lens.aspect;
+            var over = Mathf.Atan((Mathf.Abs(aside) + TailReach) / TailAhead) - Mathf.Atan(glass);
+            return Mathf.Max(0, over) * Mathf.Rad2Deg * Mathf.Sign(aside);
         }
 
         public void Follow(float ottieX, float seconds)
@@ -55,6 +75,7 @@ namespace OttieRun
             // It cuts the corner on the way round, to stay clear of the mushrooms on the bank,
             // and looks down a little more while it is near.
             var side = Mathf.Sin(t * Mathf.PI);
+            var tagged = Mathf.SmoothStep(0, 1, tag);
             var away = Mathf.Lerp(settings.CloseUpDistance, settings.CameraBack, t)
                 * (1 - 0.25f * side);
             Lens.fieldOfView = Mathf.Lerp(settings.CloseUpFieldOfView, settings.CameraFieldOfView, t);
@@ -62,7 +83,7 @@ namespace OttieRun
                 new Vector3(X + Mathf.Sin(turn) * away,
                     Mathf.Lerp(settings.CloseUpHeight, settings.CameraHeight, t), Mathf.Cos(turn) * away),
                 Quaternion.Euler(Mathf.Lerp(settings.CloseUpPitch, settings.CameraPitch, t) + 13 * side
-                    + 4 * Mathf.SmoothStep(0, 1, tag), angle - 180, 0));
+                    + 4 * tagged, angle - 180 + (tagged > 0 ? Aside() * tagged : 0), 0));
         }
     }
 }

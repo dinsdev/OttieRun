@@ -10,6 +10,15 @@ The approved pictures are above. The iPhone's own screenshots are below. They us
 
 ![The opening, a run and a new best in Phase 6 above and Phase 7 below](../../Art/Review/Screens/Before-and-after.png)
 
+## Four fixes Din asked for
+
+![The Best tag and Ottie's tail before and now, on the iPhone](../../Art/Review/Screens/Polish.png)
+
+- **"Tap to run"** now dims to 75 percent instead of 54. Even at its dimmest it measures 3.4 to 1 on the opening's path.
+- **Ottie's tail** was cut off after a tag in either side lane on tall iPhones. The camera now turns up to 3 degrees toward him. On an iPhone SE he already fit, so nothing moves there.
+- **The "Best" tag** during a run is about a fifth larger.
+- **A result with no best** now has its number in the middle of the wood. No player will see it: a real first run always beats "no best", so it gets the honey "New best!" sign. Only the game's own test runs end there.
+
 ## Try it
 
 The final build is on the iPhone 17 Pro. In Unity, open `Assets/Scenes/Run.unity` and press Play.
@@ -21,6 +30,7 @@ The final build is on the iPhone 17 Pro. In Unity, open `Assets/Scenes/Run.unity
 | Pause, then tap anywhere | 3, 2, 1, then the run goes on. The count never had an approved picture | You need time to find Ottie again |
 | Pause, then swipe up slowly without leaving | It stays paused. Only a tap resumes | Leaving the app must not cost a run |
 | Keep swiping as Luna catches Ottie | The result still shows. Then a tap starts a new run | A late dodge used to be able to skip it |
+| Get caught in the left or right lane | Ottie's whole tail is on the screen, and the view turns gently toward him | It is the end of every run |
 | Beat 849 m | Honey numbers, more daisies and "New best!" | This moment was only posed on the iPhone |
 | Try the icon in light, dark, clear and tinted | It looks like the [picture below](#app-icon) | The styles were seen in the simulator, not on your iPhone |
 
@@ -39,7 +49,7 @@ The final build is on the iPhone 17 Pro. In Unity, open `Assets/Scenes/Run.unity
 | Same replay, same distance and tag | Yes. The Phase 5 and 6 chase still ends at 131 m, and the ten-minute run is again 4,800 m with 42 hits |
 | iPhone frame times | [Median, 95th percentile and memory match Phase 6](#speed). Four late frames in ten minutes, where Phase 6 had one |
 
-All 70 rule tests and 62 scene tests pass. That is 18 more scene tests than in Phase 6. The newest ones were checked by breaking the game on purpose, and each break was caught.
+All 70 rule tests and 70 scene tests pass. That is 26 more scene tests than in Phase 6. The tag is now measured in all three lanes on the narrowest and widest shape of iPhone.
 
 ## Engraved words
 
@@ -54,7 +64,7 @@ Each letter was carved once as a picture, with a shadow under its upper left edg
 | Measured on the iPhone 17 Pro | Time |
 | --- | --- |
 | App start to the loading screen, four launches in a row | 0.47 to 0.49 s |
-| The same, one launch of the final build | 0.55 s |
+| The same, one launch of the final build | 0.50 s |
 | The same, first launch after installing | 0.59 and 0.72 s |
 | Unity's start to the grove showing through | 2.5 s every time |
 
@@ -86,7 +96,7 @@ The app played itself for ten minutes on the iPhone 17 Pro with iOS 27.2.1, the 
 
 The four late frames came in minutes 6 and 7. The phone reported mild warming, after many builds and launches in a row. The cause was not found. One run is too few to say whether the signs add late frames or not.
 
-Five small fixes to taps, tests and checks came after this run and after both films. The final build then ran for one minute on the iPhone with no late frames, a median of 16.66 ms and a 95th percentile of 17.08 ms.
+Later small fixes came after this run. The final build then ran for one minute on the iPhone, with Luna close behind for part of it. It had no late frames, a median of 16.66 ms and a 95th percentile of 17.04 ms.
 
 ## Where it differs
 
@@ -94,17 +104,20 @@ Five small fixes to taps, tests and checks came after this run and after both fi
 - **Letters.** Lilita One's 1 has no foot and left a hole in "131", so it got one, as in the approved picture. Digits are up to 10% wider or narrower than the font's.
 - **Opening shade.** The leaf shade behind "Tap to run" is a little denser than in the picture, so white words stay readable in the sun.
 - **Posts.** The trail sign's posts are slightly more orange.
+- **The "Best" tag** during a run is 124 by 33 points where the approved picture has 104 by 28, as Din asked.
 - **The distance sign waits a quarter second** on the first run, until the trail sign has swung away.
 
 ## How it works
 
 - **The trail sign** is a real board standing in the grove. The approved picture is laid on it from where the opening camera waits, so it looks exactly as painted, then turns like a real sign as the camera swings.
-- **White words** have leaf shade behind them. At full brightness, the middle of the path gives at least 4.4 to 1 over 30 paused and game over moments, and 4 to 1 on the opening. At the dimmest point of the pulse the opening drops to about 2.4 to 1.
+- **White words** have leaf shade behind them. At full brightness, the middle of the path gives at least 4.4 to 1 over 30 paused and game over moments, and 4 to 1 on the opening. At the dimmest point of the pulse the opening still gives 3.4 to 1, and 3.0 to 1 against its brightest sand.
+- **The view after a tag** turns and never slides. The grove holds only the leaves that can be seen from the middle of the trail. A search of 256 turned views along 128 m of two trails found no holes in the ground or the banks.
 - **Reduce Motion** is read live. Signs appear without swinging and the tap line stops pulsing.
 - **Bricolage Grotesque is gone.** Lilita One and its [license](../../Game/Assets/UI/OFL.txt) replaced it.
 
 ## Not checked
 
+- The film from the app icon was made before the four fixes, so it still shows the smaller "Best" tag. The 32-second film is new.
 - The launch filmed on the iPhone itself. The Mac cannot film it over Wi-Fi. In the simulator the splash is slightly more orange for its first third of a second. Watch for that on the phone.
 - The icon styles on Din's iPhone, and any iOS version before 27.
 - A new player with the new screens.

@@ -13,7 +13,7 @@
       <ui:VisualElement name="lunaHead" class="luna-head" picking-mode="Ignore" />
       <ui:VisualElement class="run-board" picking-mode="Ignore" />
       <ui:VisualElement name="tag" class="run-tag" picking-mode="Ignore">
-        <run:Engraved name="best" class="run-best" cut="small" size="16" />
+        <run:Engraved name="best" class="run-best" cut="small" size="19" />
       </ui:VisualElement>
       <run:Engraved name="meters" class="run-meters" cut="run" size="43" even="true" />
       <ui:VisualElement name="lunaPaws" class="luna-paws" picking-mode="Ignore">

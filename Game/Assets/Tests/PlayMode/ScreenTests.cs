@@ -199,6 +199,48 @@ namespace OttieRun.Tests
             }
         }
 
+        /// <summary>White words need 3 to 1 on the sand, which takes three quarters of full white.</summary>
+        [UnityTest]
+        public IEnumerator The_tap_line_breathes_but_stays_bright()
+        {
+            yield return Launch();
+            Calm.Pretend = false;
+            yield return null;
+            while (game.Overlay.Loading || Root.Q("line").resolvedStyle.opacity < 1) yield return null;
+            float low = 1, high = 0;
+            for (var end = Time.time + 4; Time.time < end;)
+            {
+                yield return null;
+                var now = Root.Q("words").resolvedStyle.opacity;
+                (low, high) = (Mathf.Min(low, now), Mathf.Max(high, now));
+            }
+            Assert.That(low, Is.EqualTo(0.75f).Within(0.01f));
+            Assert.That(high, Is.EqualTo(0.9f).Within(0.01f));
+        }
+
+        [UnityTest]
+        public IEnumerator A_result_with_no_best_sits_in_the_middle_of_the_wood()
+        {
+            yield return Launch();
+            yield return null;
+            game.enabled = false;
+            var number = Root.Q<Engraved>("resultMeters");
+            game.Overlay.ShowCaught(157, 240, false);
+            yield return null;
+            yield return null;
+            var (size, middle) = (number.Size, number.layout.center.y);
+            game.Overlay.ShowCaught(157, 0, false);
+            yield return null;
+            yield return null;
+            Assert.That(number.Size, Is.EqualTo(size));
+            Assert.That(number.layout.center.y, Is.GreaterThan(middle + 8));
+            Assert.That(Root.Q<Engraved>("resultNote").Words, Is.Empty);
+            game.Overlay.ShowCaught(157, 240, false);
+            yield return null;
+            yield return null;
+            Assert.That((number.Size, number.layout.center.y), Is.EqualTo((size, middle)), "Back to its usual place");
+        }
+
         /// <summary>Pixels and the clear part of the screen, from Apple's published sizes.</summary>
         static readonly (string name, int wide, int tall, float top, float bottom)[] Phones =
         {
@@ -237,9 +279,9 @@ namespace OttieRun.Tests
             Check("count");
             // The count would go on under a result that only this check asked for.
             game.enabled = false;
-            foreach (var best in new[] { true, false })
+            foreach (var (other, best) in new[] { (12345, true), (12345, false), (0, false) })
             {
-                game.Overlay.ShowCaught(12345, 12345, best);
+                game.Overlay.ShowCaught(12345, other, best);
                 yield return null;
                 yield return null;
                 Check(best ? "resultHoney" : "resultMeters", "resultNote", "words");
