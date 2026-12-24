@@ -47,7 +47,7 @@ LAP = 0.03
 SPECK = 14
 # Light left at the stalk, both sides and the tip of a small blade, and on all of the border grass.
 DEEP, TURF = (0.45, 0.82, 0.90, 1.06), 0.55
-WOOLLY = 0.8, 0.55, 0.55
+WOOLLY = 1, 0.5, 0.5
 # The same for the broad leaves of `rounded` in export_grove_game.py, by how many points they have.
 CROWN = (0.55, 0.78, 0.78, 0.96, 0.90, 0.96, 1.04, 1.04, 1.07)
 CROWN = {13: (*CROWN, 0.88, 1.07, 1.07, 0.88), 11: (*CROWN, 1.07, 1.07)}
