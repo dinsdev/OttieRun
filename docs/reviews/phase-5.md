@@ -1,6 +1,6 @@
 # Phase 5 | Ottie and Luna in the game
 
-**Built and checked. Waiting for Din's approval.** The finished Ottie and Luna have replaced the stand-ins. The forest is still made of simple shapes until [Phase 6](../PHASES.md#phase-6).
+**Approved by Din on 23 December 2026.** The finished Ottie and Luna have replaced the stand-ins. The forest is still made of simple shapes until [Phase 6](../PHASES.md#phase-6).
 
 [**Watch the 30-second chase**](../../Art/Review/Characters/Game.mp4). It is the same run as the [Phase 4 film](../../Art/Review/Run/Chase.mp4), with the same moves, hits and distance.
 
@@ -58,7 +58,7 @@ A frame at 60 fps lasts 16.7 ms. The app used 140 MB of memory.
 
 **The characters do not use FBX or Unity's Generic rigs.** The [plan](../PLAN.md#toolchain-and-verification) asked for both. FBX cannot carry the way Ottie's skin bends, Luna's eight joints per point, the combed hair roots or the facial shapes. Using it would have changed the characters you approved.
 
-Instead, Blender writes its own compact files and a small renderer in the game draws them. The cost is that Unity's animation window cannot preview or retime these clips. Changes go through Blender and the export below. Approving Phase 5 accepts this change.
+Instead, Blender writes its own compact files and a small renderer in the game draws them. The cost is that Unity's animation window cannot preview or retime these clips. Changes go through Blender and the export below. Din accepted this change with Phase 5 on 23 December 2026.
 
 ## How it works
 

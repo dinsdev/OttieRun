@@ -1025,3 +1025,11 @@ Din said, "Start cooking and finish phase 5 completely." The stand-ins are repla
 **Carried forward.** An earlier build showed one unexplained 182 ms frame that did not return in three more runs. The graphics chip has under 7 ms to spare on average before the grove is added. No ten-minute phone run yet, so heat is unknown. See-through leaves tint the coats. Unity rewrote `GraphicsSettings.asset` and `MultiplayerManager.asset` with default values and added `ProjectSettings/Packages`. Those are left uncommitted.
 
 **Resume** with Din's notes on Phase 5. After approval, start `Build Phase 6` for the [grove](PHASES.md#phase-6). The [review](reviews/phase-5.md#rebuild-it) lists every command.
+
+## 2026-12-23 | Phase 5 approved
+
+Din said, "Approve Phase 5," when asked to approve it with the custom character files instead of FBX. That accepts [the review](reviews/phase-5.md) from `f5abd4c` and [the change from the plan](reviews/phase-5.md#decision-for-din). This change updates the docs only. The game is unchanged, and the checks were not repeated.
+
+**Carried forward.** The [limits](reviews/phase-5.md#limits) stay listed. For Phase 6, the graphics chip has under 7 ms to spare on average before the grove is added. Watch for the single 182 ms frame, run ten minutes on the phone to learn about heat, and look again at the green tint behind see-through leaves. The detailed character models hold about 39 MB that can be reclaimed.
+
+**Resume** with `Build Phase 6` for the [grove and the iPhone](PHASES.md#phase-6).

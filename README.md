@@ -12,7 +12,7 @@ The [endless chase](docs/reviews/phase-4.md) is approved. [Watch Luna chase, los
 
 ![Luna closes in, falls behind, tags Ottie and the run starts again](Art/Review/Run/Chase.png)
 
-The finished Ottie and Luna are now [in the game](docs/reviews/phase-5.md) and waiting for review. [Watch the same chase with both of them](Art/Review/Characters/Game.mp4).
+The finished Ottie and Luna are now [in the game](docs/reviews/phase-5.md) and approved. [Watch the same chase with both of them](Art/Review/Characters/Game.mp4).
 
 ![Ottie winks, Luna leaps after him, chases and tags him](Art/Review/Characters/Game.png)
 
