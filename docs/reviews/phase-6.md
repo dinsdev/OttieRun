@@ -118,7 +118,7 @@ for step in meshes bake hazards far; do
 done
 "$B" --factory-startup -b --python-exit-code 1 -P Art/Tools/pack_grove_game.py -- see
 swift Art/Tools/see_grove_game.swift .work/grove-game
-"$B" --factory-startup -b Art/World/Grove.blend --python-exit-code 1 -P Art/Tools/pack_grove_game.py -- pack paint
+"$B" --factory-startup -b Art/World/Grove.blend --python-exit-code 1 -P Art/Tools/pack_grove_game.py -- pack hazards paint
 "$editor" -batchmode -quit -projectPath "$PWD/Game" -executeMethod OttieRun.RunSceneBuilder.Build -logFile .work/scene.log
 # The film
 mkdir -p .work/final

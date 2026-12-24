@@ -61,7 +61,12 @@ namespace OttieRun
                 // Start early when Ottie is about to step behind something.
                 var hides = Hides(view, z, ottieX, cameraX)
                     || Hides(view, z, targetX, targetX * settings.SideFollow);
-                view.Fade(Mathf.MoveTowards(view.Alpha, hides ? settings.FadedAlpha : 1,
+                // Wholly behind him it can no longer stop him, and even faint leaves would lie over his coat.
+                // A log only hides him for a moment, so it stays faint.
+                var size = settings.Move.Size(view.Kind);
+                var past = view.Kind != Hazard.Log
+                    && z + (float)(size.Depth + settings.Move.BodyDepth) / 2 < 0;
+                view.Fade(Mathf.MoveTowards(view.Alpha, !hides ? 1 : past ? 0 : settings.FadedAlpha,
                     seconds / settings.FadeTime));
             }
         }

@@ -32,7 +32,13 @@ Shader "Ottie Run/Grove Trail"
             float4 _GroveFeet[8], _GroveBodies[2];
 
             struct Point { float4 place : POSITION; float4 dye : COLOR; };
-            struct Seen { float4 position : SV_POSITION; float3 dye : TEXCOORD0; float3 world : TEXCOORD1; };
+            struct Seen
+            {
+                float4 position : SV_POSITION;
+                float3 dye : TEXCOORD0;
+                float3 world : TEXCOORD1;
+                nointerpolation float2 sunny : TEXCOORD2;   // How much sun reaches each character
+            };
 
             Seen Floor(Point v)
             {
@@ -40,6 +46,8 @@ Shader "Ottie Run/Grove Trail"
                 f.world = TransformObjectToWorld(v.place.xyz);
                 f.position = TransformWorldToHClip(f.world);
                 f.dye = v.dye.rgb * v.dye.rgb;
+                f.sunny = float2(GroveLight(float3(_GroveBodies[0].x, 0, _GroveBodies[0].z)).w,
+                    GroveLight(float3(_GroveBodies[1].x, 0, _GroveBodies[1].z)).w);
                 return f;
             }
 
@@ -87,9 +95,9 @@ Shader "Ottie Run/Grove Trail"
                         // Under the roots a low lamp throws a longer shadow, from behind his tail to ahead on the right.
                         from = (from - float2(0.11, -0.07)) / _GroveBodies[k].w;
                         float across = dot(from, float2(0.77, -0.64)), along = dot(from, float2(0.64, 0.77)) / 2.9;
-                        // Dark most of the way out, then a soft edge.
+                        // Dark most of the way out, then a soft edge. It fades as a whole when he runs into the sun.
                         float far = across * across + along * along;
-                        float shade = lerp(0.68 * exp(-far * far), 0.55 * exp(-dot(near, near)), lit.a);
+                        float shade = lerp(0.68 * exp(-far * far), 0.55 * exp(-dot(near, near)), f.sunny[k]);
                         hips = max(hips, shade * exp(-max(0, _GroveBodies[k].y) * 1.5));
                     }
                     // In the sun his real shadow does most of this.
