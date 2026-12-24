@@ -69,7 +69,9 @@ ROUND = 300
 # The shaders know these too. How far a leaf reaches from its stalk, and the paint's chart.
 REACH, CHART_LOW, CHART_SIZE = 2.4, -8.0, 32.0
 # The leafy branch is lit alone on bare soil, which leaves it redder and darker than in the film.
+# Its top leaves look at the open sky there, which the film's roots keep off them.
 LEAFY = np.array([1.0, 1.24, 1.4])
+CROWNED = {"sun": np.array([0.9, 1.0, 0.9]), "sky": np.array([0.70, 0.74, 0.42])}
 # Brightness, as Blender takes it from a color.
 GRAY = np.array([0.2126, 0.7152, 0.0722])
 
@@ -356,6 +358,14 @@ def matte(d, glow, looks):
     glow *= np.where((moss > 0.5) & (peak > 0.9), (0.9 + 0.4 * (peak - 0.9)) / peak, 1)
     # Bright hairs would show as dots along a cap's edge.
     glow[look == looks.index("Forest | Wool")] *= WOOLLY
+    hair = np.flatnonzero((d["leaf"] >= 0) & (look == looks.index("Forest | Wool")))
+    if len(hair):
+        # Nor may one be much brighter than the cap at its foot. It stands clear of the shaded edge and catches more light.
+        cap = d["tris"][(d["slots"] == looks.index("Forest | Cap")) & (d["leaf"][d["tris"][:, 0]] < 0)]
+        tree = BVHTree.FromPolygons(d["xyz"].tolist(), cap.tolist())
+        _, first, mine = np.unique(d["leaf"][hair], return_index=True, return_inverse=True)
+        foot = np.array([tree.find_nearest(Vector(p))[2] for p in d["xyz"][hair[first]]])
+        glow[hair] = np.minimum(glow[hair], 1.2 * glow[cap[foot]].mean(axis=1)[mine])
     # Each blade was lit as one piece. In the film its stalk sinks into the shade between its neighbors.
     # The whole blade takes the hue of its tip, because a pale stalk looks dead.
     on = np.flatnonzero(blade)
@@ -630,16 +640,20 @@ def hazard(name):
     beside = beside[lit["sky"][beside, 1] >= np.median(lit["sky"][beside, 1])]
     near = beside[[np.argmin(((xyz[beside] - xyz[i]) ** 2).sum(axis=1)) for i in ends]]
     own = d["dye"][:, :3] * d["glow"][:, None]
-    for light in lit.values():
+    for lamp, light in lit.items():
         # The film's bark is dark where it shows around a saw cut, which keeps the pale face clear of the trail.
         light[ends] = 0.4 * light[near]
         if "Forest | Leaves" in looks:
-            light[np.unique(tris[d["slots"] == looks.index("Forest | Leaves")])] *= LEAFY
+            leaves = np.unique(tris[d["slots"] == looks.index("Forest | Leaves")])
+            top = np.interp(xyz[leaves, 2], (1.8, 2.0), (0, 1))[:, None]
+            light[leaves] *= LEAFY + (CROWNED[lamp] - LEAFY) * top
+            # The round cores show between the leaves. In the film light passes through to them.
+            light[leaves[d["leaf"][leaves] < 0]] *= 2.5
     if "Forest | Moss pile" in looks:
-        # The film's moss is much denser than this one, so it holds more shade in the sun.
+        # The film's moss is thicker than this one, so it holds more shade, most of all where it hangs.
         moss = np.unique(tris[d["slots"] == looks.index("Forest | Moss pile")])
-        lit["sun"][moss] *= 0.7
-        lit["sky"][moss] *= 1.12
+        lit["sun"][moss] *= 0.7 if name == "Log" else 0.55
+        lit["sky"][moss] *= 1.12 if name == "Log" else 0.95
     if name == "Log":
         # Its cut faces look away from the sun. Alone in the bake they catch light from sunny soil all around.
         cut = np.unique(tris[d["slots"] == looks.index(WOOD)])
@@ -648,6 +662,13 @@ def hazard(name):
     paint = np.column_stack((lit["sun"], lit["sky"], own, d["dye"][:, 3]))
     fewer, owner, canopy = simpler(tris, d["leaf"], group)
     leafy = np.isin(np.arange(pieces), canopy)
+    pile = np.zeros(pieces, bool)
+    if "Forest | Moss pile" in looks:
+        pile[group[(group >= 0) & (d["slots"] == looks.index("Forest | Moss pile"))]] = True
+    # Splinters, knots and flaps of bark are loose too. They all stay, at their own size, or the trunk would
+    # change its outline and show holes where it gets simpler.
+    hard = np.zeros(pieces, bool)
+    hard[group[(group >= 0) & (d["leaf"][tris[:, 0]] < 0)]] = True
     said = []
     # Near the camera the branch spends its triangles on the leaves.
     close = 2100 if len(canopy) else 6000
@@ -674,8 +695,12 @@ def hazard(name):
                 rest[i] = (w / w.sum()) @ paint[corner, 3:9]
             out.append((x, c[:, :3], rest, c[:, 3], uv, t, look == "Forest | Bark"))
         chosen = (px[:, level:].max(axis=1) > (SPECK / 2, 4, 1)[level]) & (rank < share)
+        # Sprigs are small, but together they make the moss. Most stay where the trunk gets simpler, so it keeps its shape.
+        if level < 2:
+            chosen |= pile & (px.max(axis=1) > 2) & (rank < (1, 0.75)[level])
         # The branch's leaves are few and cheap further off, and without them its dark core shows.
         chosen |= leafy & (px.max(axis=1) > 0) & (rank < (1, 1, 0.6)[level])
+        chosen |= hard & (px[:, level:].max(axis=1) > 0)
         chosen[crown] = True
         faced, part = (fewer, owner) if level else (tris, group)
         faces = np.flatnonzero((part >= 0) & chosen[np.maximum(part, 0)])
@@ -691,8 +716,8 @@ def hazard(name):
             arm, low, high = xyz[used] - root, xyz[used].min(axis=0), xyz[used].max(axis=0)
             room = np.where(arm > 1e-6, high - root, np.where(arm < -1e-6, low - root, np.inf))
             room = (room / np.where(np.abs(arm) > 1e-6, arm, 1)).min(axis=1)
-            # Most canopy leaves stay, so each grows less.
-            most = np.where(leafy, np.sqrt(grow), float(grow))
+            # Most canopy leaves and sprigs stay, so each grows less.
+            most = np.where(leafy | (pile & (level < 2)), np.sqrt(grow), np.where(hard, 1.0, grow))
             np.minimum.at(most, owns[used], room)
             x = root + arm * np.maximum(most, 1)[owns[used]][:, None]
             out.append((x, paint[used, :3], paint[used, 3:9], d["dye"][used, 3] * wood[used], d["uv"][used], flat.reshape(-1, 3), wood[used]))
@@ -702,12 +727,15 @@ def hazard(name):
         bark = np.concatenate([np.full(len(p[0]), p[6]) for p in out]) & uv.any(axis=1)
         t = np.concatenate([p[5] + a for p, a in zip(out, at)])
         u = unity(x, 0)
+        # The crown of a trunk, which gets more light under the roots than the trail does.
+        crowned = np.interp(x[:, 2], (1.2, 2.2), (0, 1)) * (name == "Trunk")
+        crowned = np.round(crowned**2 * (3 - 2 * crowned) * 255)
         vertex = [
             ("place", ("<f4", 3), u),
             ("sun", ("u1", 4), np.column_stack((code(sun), bark * 255))),
             ("sky", ("u1", 4), np.column_stack((code(rest[:, :3]), np.round(np.clip(cover, 0, 1) * 255)))),
             ("chart", ("<u2", 2), charted(uv)),
-            ("own", ("u1", 4), np.column_stack((code(rest[:, 3:]), np.zeros(len(u), np.uint8)))),
+            ("own", ("u1", 4), np.column_stack((code(rest[:, 3:]), crowned))),
         ]
         said.append(pack.add(f"Level {level}", vertex, u, [t]))
     pack.info["sheet"] = SHEET

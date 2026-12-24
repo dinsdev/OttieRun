@@ -11,7 +11,7 @@ import numpy as np
 SIZE = 1024
 # How many tufts and leaves, their length and half width as shares of the picture, and how
 # far a leaf stands out from the moss around it.
-TUFTS, LEAVES = (15000, 0.017, 0.30, 0.40), (1500, 0.050, 0.21, 0.62)
+TUFTS, LEAVES = (15000, 0.017, 0.30, 0.40), (1500, 0.050, 0.21, 0.40)
 # Average brightness. The shaders double the picture, so this leaves the light alone.
 MEAN = 0.48
 
