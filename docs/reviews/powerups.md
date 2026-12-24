@@ -32,12 +32,17 @@ These are proposals. Playtests settle them.
 
 One rule for every object: what hurts Ottie stands on the ground, and what helps him floats.
 
-## Still open
+## What strawberries are for
 
-- **What strawberries are for.** The suggestion is a count for the run first, then hats, scarves and glasses for Ottie.
-- **Yarn while Luna is already close.** Decide whether it also sends her away then.
-- **The end of the slide.** He needs a clear stretch to get back up.
+Din said, "Just a count for now. We'll add outfits later". The run's berries and the best count show, and nothing is unlocked. Hats, scarves and glasses for Ottie come later.
+
+## Proposed rules
+
+Two questions were left open. These answers are in the phases for Din to judge when he plays.
+
+- **Yarn while Luna is already close.** It still saves him, and she drops back.
+- **The end of the slide.** It ends only just after a row, so he has the whole gap to get up in.
 
 ## Before building
 
-Finish [Phases 9 to 11](phase-8.md#order) first. They change the same movement, trail and fairness code. The [prompts](../../Art/Concept/Powerups/prompts.md) are saved.
+This is planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13). Finish [Phases 9 to 11](phase-8.md#order) first. They change the same movement, trail and fairness code. The [prompts](../../Art/Concept/Powerups/prompts.md) are saved.

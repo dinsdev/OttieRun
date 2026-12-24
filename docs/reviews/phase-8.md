@@ -28,7 +28,7 @@ From left to right: before and now in the sun, then before and now in the shade.
 | Rising pace | Yes. This replaces the brief's steady speed and challenge | Planned as [Phase 9](../PHASES.md#phase-9) |
 | Rolling boulders | Yes. They never touch another obstacle | Picture approved. Planned as [Phase 10](../PHASES.md#phase-10) |
 | Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
-| [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. To build after the big logs, no phase yet |
+| [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. Planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13) |
 | Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Style chosen, prompts ready |
 | Settings | Not discussed yet | Open |
 

@@ -18,6 +18,8 @@
 | [Build Phase 9](#phase-9) | Rising pace and tougher rows | A run that gets harder, on the iPhone | [Phase 8](#phase-8) decisions, [Phase 7](#phase-7) build |
 | [Build Phase 10](#phase-10) | Rolling boulders | Boulders in the game, modeled from the chosen picture | [Phase 9](#phase-9) pace, [boulder](reviews/phase-8.md#the-chosen-boulder) |
 | [Build Phase 11](#phase-11) | Big logs to run on | Ramped and blunt logs in the game | [Phase 10](#phase-10), approved [log pictures](reviews/phase-8.md#the-big-log) |
+| [Build Phase 12](#phase-12) | Strawberries and fireflies | Berries to collect, their counts and the first powerup | [Phase 11](#phase-11), approved [powerup pictures](reviews/powerups.md) |
+| [Build Phase 13](#phase-13) | Yarn ball and belly slide | Two powerups with new animation for Luna and Ottie | [Phase 12](#phase-12) pickups |
 
 Run one requested phase or lettered milestone per chat. Stop after each for Din's review. Unity work begins in Phase 3.
 
@@ -235,6 +237,33 @@ Before finishing, ask Din whether his 849 m best stays, since it was set on the 
 **Review** in `docs/reviews/phase-11.md` with a film of every way on and off a log, in sun and shade, and the test results.
 
 **Finish when** every route on both heights is fair, feet stay on the ramp and the top, no holes show in the grove from up there, and Din can tell the two ends apart at speed. The [Unity checks](#unity-checks) pass and iPhone timings stay within Phase 10.
+
+## Phase 12
+
+**Build Phase 12** gives Ottie something to collect. Start from the [approved pictures](reviews/powerups.md) and their [starting values](reviews/powerups.md#starting-values).
+
+1. **Strawberries.** Use plain shapes first. Which ones he picks up must follow only from the game's own clock and his place, so replays stay exact. Berries never decide whether a trail is fair.
+2. **Lines.** Place berries by row pattern. They arc over a small log, run low under a branch and lie along the top of a big log. Some mark an easy way and some reward a harder one, but a line never leads into something he cannot answer.
+3. **Count.** Add the small sign under "Best". Show the run's berries and the best count on the result sign, and keep the best count on the phone. Nothing is unlocked or bought.
+4. **Fireflies.** Add the jar, the rule that spaces powerups and the swarm. It fetches berries from all three lanes for a set time, and he can see when it is about to end.
+5. **Models.** Build the berry and the jar from their pictures. Many berries show at once, so draw them together and make them cheap. Record the iPhone's shader list again.
+
+**Review** in `docs/reviews/phase-12.md` with a film in sun and shade, the pickups beside their pictures and the test results.
+
+**Finish when** every berry on 100 long seeded runs can be reached without a forced hit, replays give the same count each time, both counts are right after a restart, and Din finds the berries easy to see and fun to follow. The [Unity checks](#unity-checks) pass and iPhone timings stay within Phase 11.
+
+## Phase 13
+
+**Build Phase 13** adds the two powerups that need new acting: the [yarn ball](../Art/Concept/Powerups/06-game-yarn.png) and the [belly slide](../Art/Concept/Powerups/08-game-slide.png). Use the pickup rules from [Phase 12](#phase-12). Show Din each one with plain shapes before animating.
+
+1. **Yarn rules.** Ottie carries one ball, and it is clear on screen that he has it. The next hit uses it up. Luna drops back, even if she was already close, and the hit does not count toward the tag.
+2. **Slide rules.** For a set time he goes faster, nothing can hurt him and what he meets is knocked aside. He can still change lanes. It ends only just after a row, with the whole gap ahead to get up in. The checker must cover the row that follows.
+3. **Acting.** In Blender, animate Luna batting the yarn, and Ottie diving down, sliding and getting up. Join them to the run and the stumble without a jump in the pose.
+4. **Look.** Build the yarn and the dewdrop from their pictures. Add the water, a small splash and the logs, trunks and branches that fly aside. Record the shader list again.
+
+**Review** in `docs/reviews/phase-13.md` with a film of both powerups in sun and shade, including the yarn while Luna is close, and the test results.
+
+**Finish when** both rules hold on 100 long seeded runs with powerups, no slide ends in a hit he could not avoid, the poses join cleanly, and Din can say what each pickup does after seeing it once. The [Unity checks](#unity-checks) pass and iPhone timings stay within Phase 12.
 
 ## Checks
 

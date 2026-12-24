@@ -1395,3 +1395,12 @@ In a separate conversation Din asked for music that follows the chase, vibration
 - **Not done.** Nothing in the game changed and no Unity tests were run.
 
 **Resume** with Din's approval to generate the tune. The harder run still resumes from [its own entry](#2026-12-24--the-mossy-boulder-and-three-new-phases).
+
+## 2026-12-24 | Strawberries are a count, and two phases for the powerups
+
+- **Decision.** Din said of the strawberries, "Just a count for now. We'll add outfits later".
+- **Phases.** [Phase 12](PHASES.md#phase-12) has the strawberries and fireflies. [Phase 13](PHASES.md#phase-13) has the yarn ball and belly slide, which need new animation. Both follow the big logs.
+- **Proposed.** The yarn saves Ottie even when Luna is already close, and the slide ends only just after a row. Din has not judged these [rules](reviews/powerups.md#proposed-rules) yet.
+- **Not done.** Docs only. Nothing in the game changed and no tests were run.
+
+**Resume** stays with settings and sound in [Phase 8](PHASES.md#phase-8). `Build Phase 9` can start at any time.

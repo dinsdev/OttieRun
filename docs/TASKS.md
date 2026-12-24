@@ -37,6 +37,8 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [9. Rising pace and tougher rows](PHASES.md#phase-9) | Yes | No | No | No | Pending |
 | [10. Rolling boulders](PHASES.md#phase-10) | Yes | No | No | No | Pending |
 | [11. Big logs to run on](PHASES.md#phase-11) | Yes | No | No | No | Pending |
+| [12. Strawberries and fireflies](PHASES.md#phase-12) | Yes | No | No | No | Pending |
+| [13. Yarn ball and belly slide](PHASES.md#phase-13) | Yes | No | No | No | Pending |
 
 **Din approved Phase 1 on 21 December 2026.** The [Phase 1 reel](../Art/Review/Ottie/Phase-1.mp4) shows all eleven actions. The [review guide](reviews/phase-1.md#motion-previews) lists their playback ranges and verification steps.
 
@@ -66,7 +68,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [film look](reviews/film-look.md) for Ottie, Luna and the grove on 24 December 2026** and had it merged into `main`.
 
-**Din approved the [pictures of strawberries and three powerups](reviews/powerups.md) on 24 December 2026.** They are not built and have no phase yet.
+**Din approved the [pictures of strawberries and three powerups](reviews/powerups.md) on 24 December 2026.** They are planned as Phases 12 and 13.
 
 **Din approved the pictures of the [mossy boulder](reviews/phase-8.md#the-chosen-boulder) and the [big log](reviews/phase-8.md#the-big-log) on 24 December 2026.**
 

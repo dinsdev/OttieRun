@@ -11,6 +11,7 @@ The [product brief](PRD.md) records Din's choices. The numbers below are startin
 5. [Build the approved design](PHASES.md#phase-7): the screens, launch and app icon.
 6. [Review the whole game](PHASES.md#phase-8) with Din and rank the improvements.
 7. Make the run harder with a [rising pace](PHASES.md#phase-9), then [boulders](PHASES.md#phase-10), then [big logs to run on](PHASES.md#phase-11).
+8. Add [strawberries and fireflies](PHASES.md#phase-12), then the [yarn ball and belly slide](PHASES.md#phase-13).
 
 ## Opening sequence
 
