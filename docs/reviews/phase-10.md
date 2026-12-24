@@ -74,7 +74,7 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 | Each has a safe answer from every lane | Yes. All 3,097 joins were tried from every lane, at speeds from the slowest to the fastest, with every gap the trail may leave. 100 long runs also passed, and the pilot played them without a hit |
 | Rolls without sliding | Yes. The point on the ground moves less than 0.1 mm in a frame |
 | Stays on the ground | Yes, within 3 cm at every turn. Its sides are flat in places |
-| Stands out in every part of the forest | Yes. At worst 88% of it is clearly different from what is behind it. The limit is 75% |
+| Stands out in every part of the forest | The stone does. At worst 88% of it is clearly different from what is behind it, against a limit of 75%. [Counted with its dust](#changed-checks) it is 60% |
 | Older saved runs end the same | Yes, all of them. A reviewer also compared 7.5 million rows of older trails with the last build and found no difference |
 | Three new saved runs | Yes, seeds 2, 13 and 31, with hits on boulders |
 | [Unity checks](../PHASES.md#unity-checks) | All 103 rule tests and 96 scene tests pass, on the real project. The 11 skipped ones only save pictures, films and replays |
@@ -86,15 +86,25 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 
 ### Changed checks
 
-No limit was loosened. Three checks now measure something a little different:
+**The trail no longer meets a Phase 9 limit as Phase 9 counted it.** At full speed fewer than 30% of rows should have an empty lane. Now 34% do. The limit itself is still 30%, but the test counts in a new way that gives 26%. Two other checks changed as well.
 
-- **Rows with an empty lane.** The test from Phase 9 wants fewer of them as the run goes on, under 30% at the end. A lane that is empty only because a boulder is about to roll through it no longer counts as empty. Without that it is 34% at full speed, up from 25% in Phase 9. With it, 26%. The old measure still runs on the Phase 9 trail.
-- **Standing out.** The boulder is measured without its dust, which is thin on purpose.
+- **Rows with an empty lane.** The test no longer counts a lane that has to stay empty for a boulder. The boulder has already gone by when Ottie gets there, at least 4.28 seconds before, so the lane is free for him to use. The table has both ways of counting, over 300 runs. The middle of the run is about 15 points more open than in Phase 9.
+
+| Distance | Phase 9 | Phase 10, counted as in Phase 9 | Phase 10, counted the new way |
+| --- | --- | --- | --- |
+| 0 to 200 m | 66% | 71% | 71% |
+| 200 to 400 m | 58% | 69% | 62% |
+| 400 to 600 m | 48% | 63% | 48% |
+| 600 to 800 m | 35% | 50% | 36% |
+| 800 to 1,000 m | 27% | 37% | 28% |
+| 1,000 to 4,000 m | 25% | 34% | 26% |
+
+- **Standing out.** The boulder is now measured without its dust. With the dust counted as part of it, this check failed twice during the build, at 72% and 68% against a limit of 75%. The model and its light changed after that. The final one would still fail, at 60% at worst and below the limit in 201 of 1,080 views, because the dust is thin and close to the color of the trail. The stone alone reaches 88%. With the dust drawn in front of it, the stone still reaches 89%, so the dust does not hide it.
 - **Joins.** Rows in the test move back for a boulder the way they do on the trail.
 
 ## Good to know
 
-- **Runs are a little easier to read than in Phase 9.** Three clear seconds come before the first boulder, and boulder lanes are free. Rows with only one way through are as common as before, 31% at full speed.
+- **Runs are more open than in Phase 9.** Three clear seconds come before the first boulder, and [more rows have an empty lane](#changed-checks). Rows with only one way through are as common as before, 31% at full speed.
 - **Boulders have no sound yet.** The [sound plan](sound.md) covers wood and leaves for a hit, not stone.
 - **An independent review found a handful of faults.** The largest was that in a quarter of runs a second boulder was already in view while the first rolled in. All are fixed.
 
@@ -109,6 +119,7 @@ Each has a value in the game now.
 5. **Luna's sidestep.** She can move fast, up to 12 m/s for a moment after a very late dodge.
 6. **The roll to a stop** at the tag.
 7. **The dust.** It is faint. More would show the rolling better and hide more of the trail.
+8. **The more open trail.** [More rows have an empty lane](#changed-checks) than in Phase 9. Accept that, or have fewer boulders or fuller rows around them?
 
 ## Still open
 
