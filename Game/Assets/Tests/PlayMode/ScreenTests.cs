@@ -90,9 +90,14 @@ namespace OttieRun.Tests
             while (game.Overlay.Loading) yield return null;
             TestContext.WriteLine($"The grove shows after {Time.time - since:F2} s");
             Assert.That(Time.time - since, Is.InRange(2, 2.6f));
-            yield return Seconds(0.5f);
-            Assert.That(Up("loading"), Is.False);
-            Assert.That(Up("line"), Is.True);
+            while (Up("loading"))
+            {
+                Assert.That(Root.Q("line").resolvedStyle.opacity, Is.LessThan(0.05f), "The words wait for the grove");
+                yield return null;
+            }
+            Assert.That(Time.time - since, Is.LessThan(3));
+            yield return Seconds(0.6f);
+            Assert.That(Root.Q("line").resolvedStyle.opacity, Is.EqualTo(1));
         }
 
         [UnityTest]

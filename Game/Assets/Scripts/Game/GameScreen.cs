@@ -191,6 +191,7 @@ namespace OttieRun
             tap.EnableInClassList("hidden", text == null);
             line.EnableInClassList("hidden", text == null);
             if (text != null) words.text = text;
+            line.style.opacity = 0;
             area = default;
         }
 
