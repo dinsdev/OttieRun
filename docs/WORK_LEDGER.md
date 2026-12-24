@@ -1191,3 +1191,14 @@ The game is unchanged and no Unity tests were run.
 ## 2026-12-24 | Loading screen approved as a reference
 
 Din said, "looks amazing! approved. Keep this as reference". That accepts [the chase with the honey bar](../Art/Concept/Loading/08-chase-honey.mp4) from `92fbef7`, filling over 2 seconds, as a picture to build from. Nothing is built in Unity. He asked for the game over screen next, then pause.
+
+## 2026-12-24 | Three game over screens
+
+Din asked for game over first, then pause. Codex made [three pictures](../Art/Concept/GameOver/00-side-by-side.png) over the real tag moment: a hanging sign, a trail marker and Luna's paw print. The [prompts](../Art/Concept/GameOver/prompts.md) are saved. Wording and characters were checked by eye only.
+
+- **Same facts as today.** The tag line, the distance, the best and one retry. "Tap to run again" replaces the red button, to match the opening screen he approved.
+- **For the build.** A swipe or tap made just as Luna catches Ottie must not skip the result. The sign needs a version for a new best, which is not pictured yet, and room for four digits.
+
+The game is unchanged and no Unity tests were run.
+
+**Resume** with Din's pick, then the pause screen.
