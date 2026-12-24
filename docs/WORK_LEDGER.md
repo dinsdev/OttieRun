@@ -1346,3 +1346,14 @@ Din said, "The optimization was a success! Looks amazing. Now push and merge to 
 Din did not comment on Luna being lighter than the film in the shade, so she stays that way.
 
 **Resume** with `Build Phase 8`, the [review and improvement list](PHASES.md#phase-8), when Din asks for it.
+
+## 2026-12-24 | Phase 8 begins with a harder run
+
+Din said the game "is too easy currently". He suggested boulders that roll toward the player and big logs Ottie can jump on top of.
+
+- **Decision.** From three versions Din picked "Rising pace, boulders, and big logs with ramps. Pictures of both come first". The [brief](PRD.md#scope-from-din) now says so. Ramps replace jumping up, because Ottie's jump peaks at 0.69 m and a log that feels big is about 1 m high.
+- **Pictures.** Codex drew [four boulders](../Art/Concept/Boulder/00-side-by-side.png) and the [big log](../Art/Concept/BigLog/00-side-by-side.png) with both ends, each in real game frames in sun and shade. Blocks at the true sizes, rendered in Unity, fixed their scale. Checked by eye, and the boulders also by [color distance](reviews/phase-8.md#which-boulder).
+- **Approval.** Din said, "You have my permission for any art in this conversation". It covers pictures only.
+- **Not done.** Nothing in the game changed and no Unity tests were run. Settings and sound are not discussed yet.
+
+**Resume** with Din's pick of a boulder and his view of the log. Then plan the [suggested order](reviews/phase-8.md#suggested-order) as phases.

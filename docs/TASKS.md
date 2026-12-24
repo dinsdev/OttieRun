@@ -33,7 +33,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [6. Grove integration and iPhone verification](PHASES.md#phase-6) | Yes | No | [The finished forest in the game](../Game/Assets/Grove), [30-second chase](../Art/Review/Final/Game.mp4) and [iPhone views](../Art/Review/Final/Phone.png) | [Film match, joins, obstacles in every tile, screen shapes and ten minutes on the iPhone](reviews/phase-6.md#finish-checks). Din also reported a clean [new player test](reviews/phase-6.md#new-player-test) | Yes, 24 Dec 2026 |
 | [7. Screens, launch and app icon](PHASES.md#phase-7) | Yes | No | [The approved design in the game](reviews/phase-7.md), [32-second film](../Art/Review/Screens/Game.mp4) and [every screen beside its approved picture](../Art/Review/Screens/Approved-and-game.png). Din approved [DESIGN.md](DESIGN.md) and its pictures on 24 Dec 2026 | [Six phone sizes, all three lanes at the tag, launch frame by frame, icon styles, replays and ten minutes on the iPhone](reviews/phase-7.md#finish-checks). The launch was not filmed on the iPhone | 24 Dec 2026 |
 | [Film look for Ottie, Luna and the grove](reviews/film-look.md) | Yes | No | [New coats, moss, bark, caps, trail and light](reviews/film-look.md), [32-second film](../Art/Review/Film-Look/Game.mp4) and [five places beside the film](../Art/Review/Film-Look/Stops.png) | [Color distance from the film, all tests, the same replay and ten minutes on the iPhone](reviews/film-look.md#checks) | Yes, 24 Dec 2026 |
-| [8. Review and improvement list](PHASES.md#phase-8) | Yes | No | No | No | Pending |
+| [8. Review and improvement list](PHASES.md#phase-8) | Yes | Yes | [Decisions and pictures](reviews/phase-8.md). Nothing in the game yet | No | Pending |
 
 **Din approved Phase 1 on 21 December 2026.** The [Phase 1 reel](../Art/Review/Ottie/Phase-1.mp4) shows all eleven actions. The [review guide](reviews/phase-1.md#motion-previews) lists their playback ranges and verification steps.
 
@@ -63,4 +63,4 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [film look](reviews/film-look.md) for Ottie, Luna and the grove on 24 December 2026** and had it merged into `main`.
 
-**Next** is `Build Phase 8`, the [review and improvement list](PHASES.md#phase-8), when Din asks for it. The [latest handoff](WORK_LEDGER.md#2026-12-24--the-film-look-is-approved) has the details.
+**Next** is Din's pick of a boulder and his view of the big log in the [Phase 8 review](reviews/phase-8.md). The [latest handoff](WORK_LEDGER.md#2026-12-24--phase-8-begins-with-a-harder-run) has the details.

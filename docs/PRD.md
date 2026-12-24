@@ -8,7 +8,7 @@ MVP plan for review, 20 December 2026. Din owns acceptance.
 
 An original 3D endless runner for iOS, made in Unity with Blender characters. Simplify [Ottie's original design](RESEARCH.md#otties-likeness) for a small moving figure. Use [the reference study](RESEARCH.md) for movement and art principles. Luna is a black panther inspired by Din's cat.
 
-Keep speed and challenge steady. Save powerups, special actions, difficulty progression, special effects, TestFlight and distribution for later. The plan also leaves out pickups, currency, upgrades, missions, accounts, online services and additional biomes to isolate the running game.
+Keep speed and challenge steady in the first build. On 24 December 2026 Din chose a [rising pace, rolling boulders and big logs to run on](reviews/phase-8.md) for the next one. Save powerups, special actions, special effects, TestFlight and distribution for later. The plan also leaves out pickups, currency, upgrades, missions, accounts, online services and additional biomes to isolate the running game.
 
 ## Din's interview decisions
 
@@ -39,7 +39,7 @@ The following defaults flesh out the interview choices. Start on iPhone in portr
 | --- | --- |
 | A | On an iPhone, a new player starts, moves, pauses, resumes, loses and retries without a network connection. No forced menu or repeat intro between runs. |
 | B | Each legal swipe produces one action. Two quick lateral swipes can cross two lanes. A dodge during either a jump or a slide works. An outward swipe at the edge stays in bounds. |
-| C | Every allowed pair of sections has a reachable safe route with time to react. Test the joins and long generated sequences. Speed, spacing policy and pattern selection weights stay fixed. |
+| C | Every allowed pair of sections has a reachable safe route with time to react. Test the joins and long generated sequences. Speed, spacing policy and pattern selection weights stay fixed in the first build. The [rising pace](reviews/phase-8.md#starting-values) must pass the same check at every speed. |
 | D | Each obstacle row can count only once. A clean stretch restores safety. Two mistakes in separate rows within the chase window trigger exactly one catch. Ten retries reset distance and chase state. Best distance survives a relaunch. |
 | E | At gameplay size, a reviewer recognizes Ottie from behind and identifies the safe response to every obstacle before contact. Repeat with Luna close. Neither foliage nor characters hide a required choice. |
 | F | A local iOS build runs for ten minutes on a named iPhone without a broken join, crash or continually growing object count. Record frame timing, device and OS. Target 60 fps, subject to on-device evidence. |
