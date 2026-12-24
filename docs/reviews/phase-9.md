@@ -1,6 +1,6 @@
 # Phase 9 | Rising pace and tougher rows
 
-**Waiting for Din.** A run now starts at the old speed and gets faster and fuller for its first 1,000 meters. Then it stays there. It has been played in the simulator only. The iPhone build is [still to do](#still-open).
+**Waiting for Din.** A run now starts at the old speed and gets faster and fuller for its first 1,000 meters. Then it stays there. Din has played it on the iPhone, together with [Phase 10](phase-10.md#on-the-iphone). The ten-minute timing is [still to do](#still-open).
 
 [**Watch 12 seconds of the start beside 12 seconds after 1,000 m**](../../Art/Review/Pace/Early-and-late.mp4). Both come from the same run. The pilot gets one row wrong in each, so Luna shows up.
 
@@ -51,8 +51,8 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 | Feet hold the ground at the lowest and highest speed | Yes, [measured below](#feet-and-stride) |
 | [Unity checks](../PHASES.md#unity-checks) | All 85 rule tests and 86 scene tests pass |
 | Simulator | Opening, run, tag, retry, pause and resume work. A pilot run went 1,492 m with no errors |
-| Ten minutes on the iPhone | **Not done** |
-| Din plays it and settles the numbers | **Not done** |
+| Ten minutes on the iPhone | **Not done.** The first try got too hot and [did not finish](phase-10.md#the-ten-minutes) |
+| Din plays it and settles the numbers | Played on 24 December 2026, with the boulders in. The numbers are still open |
 
 The ten-minute run in Unity went 6,442 m without a hit and never made a new obstacle after the start. The old one went 4,800 m in the same time.
 
@@ -79,16 +79,15 @@ Two smaller changes. His legs take 0.10 seconds to sweep into a slide, where it 
 ## Limits
 
 - **At the tag at top speed**, Luna's paws slip about 40 cm in all over her last steps. At 8 m/s it is about 28.
-- **Your 849 m best was set on the easy trail.** Nothing touches it. The simulator kept its own best through the update.
+- **The best of 849 m came from the easy trail.** It survived the update on the iPhone. Din has since run 1,542 m on the harder one, so that question has answered itself.
 - **The numbers are the proposed ones.** Only a pilot has played them, and it never misjudges a row.
 - **The simulator says nothing about the iPhone's speed.** More obstacles are on screen than before, so the ten minutes matter.
 - An independent review found gaps in the tests, not in the trail. They are closed.
 
 ## Still open
 
-1. Build for the iPhone and time ten minutes against the [film look](film-look.md#ten-minutes).
-2. Din plays it and settles the numbers.
-3. Din decides whether the 849 m best stays.
+1. Time ten minutes on the iPhone from a cool start against the [film look](film-look.md#ten-minutes).
+2. Din settles the numbers.
 
 ## Reproduce
 

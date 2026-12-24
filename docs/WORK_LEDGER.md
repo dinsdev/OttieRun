@@ -1469,3 +1469,14 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Not done.** No iPhone build, timing or shader list. No person has played it. Boulders have no sound, and the [sound plan](reviews/sound.md) does not name one.
 
 **Resume** `Build Phase 10` with the iPhone, together with [Phase 9](reviews/phase-9.md#still-open): build, record the [shader list](reviews/phase-10.md#still-open) again and check that it names the boulder and its dust, then time ten minutes. Then Din plays it and answers the [questions](reviews/phase-10.md#for-din-to-judge). New numbers go in `RunSettings.asset` and in `Challenge.cs` or `MoveSettings.cs`. `Build Phase 11` can start before that, in its own conversation.
+
+## 2026-12-24 | Phases 9 and 10 on the iPhone
+
+- **Asked.** Din is back and the phone may be used. Din also said: "Make sure to optimize so a fresh install for a new player doesn't get the freeze" and "longer Loading screen is fine! Players expect a loading screen for games".
+- **Installed.** A normal build of `61be46e` over the old app, then the same one with a new shader list. Din's saved data was backed up first. The best was 849 m and survived. Din then ran 1,542 m.
+- **Din said** "I played it! Looks amazing. No freeze this time. I'm done playing". Acceptance is still open.
+- **The freeze.** The first boulder stopped the first run for 198.9 ms, because the shader list did not name the boulder, the faded boulder and the dust. With a new list the longest frame is 17.7 ms. Both were measured with nothing kept by iOS. The [review](reviews/phase-10.md#on-the-iphone) has the table and the method.
+- **Not in the game yet.** Phase 11 is changing `Game/` and adds shaders, so it records the list as its last step. The list, a test that names missing shaders, a check for a new player's first run and the steps are in the shared notes, in `phase-10-first-launch`.
+- **Ten minutes.** Not done. The phone was warm from play and seven runs. iOS reported "Serious" heat, Unity lowered the game to 30 frames a second, and the game was left at 4:40. No times were saved.
+
+**Resume** with a cool iPhone. Install `.work/phone-10/app-fresh-after`, a test app with its own ID, and run `.work/phone-10/ten.sh`. It plays the ten minutes and notes the time of every change in heat. Then run `.work/phone-10/first.sh fresh-before old` and `.work/phone-10/first.sh fresh-after new` for the first run after a fresh install. Take the boulder pictures, remove only the test app, and add the results to the [review](reviews/phase-10.md#still-open).
