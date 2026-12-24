@@ -1,5 +1,6 @@
 // Shared by every part of a character. The painted parts and eyes keep the approved iPhone
-// test's shading. The coat's light is fitted to the film. All of it works in Blender's space. Only the camera and the sun are brought into that space.
+// test's shading, and the coat's light is fitted to the film. All of it works in Blender's
+// space. Only the camera and the sun are brought into that space.
 #ifndef OTTIE_ACTOR
 #define OTTIE_ACTOR
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
