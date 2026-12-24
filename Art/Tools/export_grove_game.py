@@ -132,18 +132,25 @@ def plants(scene):
         yield ob, budget, far, spot
 
 
-def rounded(wide, row, tip):
-    """A leaf in eight triangles that keeps its fold and its widest row."""
-    keep = [1, wide, wide + 2, *(row * wide + c for c in range(3)), tip * wide - wide, tip * wide - wide + 2, tip * wide + 1]
-    return keep, [(0, 2, 1), (1, 4, 3), (1, 2, 4), (2, 5, 4), (3, 4, 6), (4, 8, 6), (4, 7, 8), (4, 5, 7)]
+def rounded(row, tip):
+    """A leaf three points wide, as a fan that keeps its fold and its whole outline.
+
+    The first nine points also make a plainer leaf, which `pack_grove_game.py` uses for small ones.
+    """
+    keep = [1, 3, 5, *(row * 3 + c for c in range(3)), tip * 3 - 3, tip * 3 - 1, tip * 3 + 1]
+    right = [r * 3 + 2 for r in range(1, tip + 1)]
+    around = [1, *right, tip * 3 + 1, *(p - 2 for p in right[::-1])]
+    keep += [p for p in around if p not in keep]
+    at = [keep.index(p) for p in around]
+    return keep, [(4, a, b) for a, b in zip(at, at[1:] + at[:1], strict=True)]
 
 
 GATHER, LIGHT = phone.gather, phone.light
 FEW = phone.LEAVES
 # Bushes and trees beside the trail come within a few meters of the opening camera.
 CLOSE = FEW | {
-    (18, 10): (rounded(3, 3, 5), *FEW[(18, 10)][1:]),
-    (15, 8): (rounded(3, 2, 4), *FEW[(15, 8)][1:]),
+    (18, 10): (rounded(3, 5), *FEW[(18, 10)][1:]),
+    (15, 8): (rounded(2, 4), *FEW[(15, 8)][1:]),
 }
 
 
@@ -160,7 +167,13 @@ RINGS = [r * 18 + i for r in (0, 2, 3) for i in range(18)] + [4 * 18]
 AROUND = [(r * 18 + i, r * 18 + (i + 1) % 18) for r in range(3) for i in range(18)]
 SPOT = RINGS, [t for a, b in AROUND[:36] for t in ((a, b, b + 18), (a, b + 18, a + 18))]
 SPOT[1].extend((a, b, 54) for a, b in AROUND[36:])
+# A clover leaf keeps its whole outline too, so its neighbors meet it without a gap.
+HALVES = (2, 4, 9), (2, 9, 12), (12, 9, 14), (12, 14, 17), (17, 14, 19), (17, 19, 24), (17, 24, 29), (17, 29, 28), (17, 28, 27)
+HALVES += tuple(tuple(p // 5 * 5 + 4 - p % 5 for p in t[::-1]) for t in HALVES)
+CLOVER = sorted({p for t in HALVES for p in t})
+CLOVER = CLOVER, [tuple(CLOVER.index(p) for p in t) for t in HALVES]
 SMALL = {(6, 2): (SPRIG,) * 3, (7, 3): (GRASS,) * 3, (90, 72): (SPOT,) * 3, (19, 18): (([], []),) * 3}
+SMALL[(30, 20)] = CLOVER, *FEW[(30, 20)][1:]
 # Share of the film's small blades to keep, beside the trail and behind.
 WOOL, VERGE = {"Forest | Wool": (0.9, 0)}, {phone.FRINGE: (0.95, 0.4)}
 DENSE = {"Root arch": (0.85, 0.5), "Moss": (0.62, 0.3)}

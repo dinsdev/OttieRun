@@ -47,10 +47,16 @@ LAP = 0.03
 SPECK = 14
 # Light left at the stalk, both sides and the tip of a small blade, and on all of the border grass.
 DEEP, TURF = (0.45, 0.82, 0.90, 1.06), 0.55
+WOOLLY = 0.8, 0.55, 0.55
+# The same for the broad leaves of `rounded` in export_grove_game.py, by how many points they have.
 CROWN = (0.55, 0.78, 0.78, 0.96, 0.90, 0.96, 1.04, 1.04, 1.07)
-# Four triangles inside the nine points that `rounded` in export_grove_game.py keeps.
+CROWN = {13: (*CROWN, 0.88, 1.07, 1.07, 0.88), 11: (*CROWN, 1.07, 1.07)}
+# Plainer versions of those leaves, in eight and four triangles.
+PLAIN = (0, 2, 1), (1, 4, 3), (1, 2, 4), (2, 5, 4), (3, 4, 6), (4, 8, 6), (4, 7, 8), (4, 5, 7)
 HALF = (0, 5, 3), (3, 5, 7), (3, 7, 6), (6, 7, 8)
 KIND = {"Forest | Bark": 1, "Forest | Cap": 2}
+# Pixels a broad leaf must cover near the camera to keep its round outline.
+ROUND = 300
 # The shaders know these too. How far a leaf reaches from its stalk, and the paint's chart.
 REACH, CHART_LOW, CHART_SIZE = 2.4, -8.0, 32.0
 
@@ -310,6 +316,8 @@ def matte(d, glow, looks):
     most = light[:, 1] * np.interp(light[:, 1], (0.3, 0.8), (1, 0.58))
     calm = np.column_stack((light[:, :2], np.minimum(light[:, 2], most)))
     glow = glow + (calm * dye - glow) * moss
+    # Bright hairs would show as dots along a cap's edge.
+    glow[look == looks.index("Forest | Wool")] *= WOOLLY
     # Each blade was lit as one piece. In the film its stalk sinks into the shade between its neighbors.
     on = np.flatnonzero(blade)
     _, first, many = np.unique(d["leaf"][on], return_index=True, return_counts=True)
@@ -317,11 +325,11 @@ def matte(d, glow, looks):
     grass = look[first] == looks.index("Verge grass")
     for i, deep in enumerate(DEEP):
         glow[first + i] *= np.where(grass, deep * TURF, deep)[:, None]
-    # The same for the broad leaves of trees and bushes, which `rounded` keeps as nine points.
     on = np.flatnonzero((d["leaf"] >= 0) & (look == looks.index("Forest | Leaves")))
     _, first, many = np.unique(d["leaf"][on], return_index=True, return_counts=True)
-    for i, deep in enumerate(CROWN):
-        glow[on[first[many == 9]] + i] *= deep
+    for points, tones in CROWN.items():
+        for i, deep in enumerate(tones):
+            glow[on[first[many == points]] + i] *= deep
     return glow
 
 
@@ -431,13 +439,16 @@ def tile(name, looks, rng):
     wool = look == looks.index("Forest | Wool")
     # Single hairs are thin. Together they make the soft edge of a cap.
     chosen = np.where(wool, px[:, 0] > 3, show * 6 / SPECK > np.maximum(1, faces / 6))
-    # A broad leaf that never comes near keeps its outline in half the triangles.
-    small = (faces == 8) & (look == looks.index("Forest | Leaves")) & (px[:, 0] < 60) & (px[:, 1] < 260)
+    # A broad leaf that never comes near keeps its outline in fewer triangles.
     spare = np.zeros(len(tris), bool)
-    thin = np.flatnonzero((group >= 0) & small[np.maximum(group, 0)])
-    thin = thin[np.argsort(group[thin], kind="stable")].reshape(-1, 8)
-    tris[thin[:, :4]] = tris[thin].min(axis=(1, 2))[:, None, None] + np.array(HALF)
-    spare[thin[:, 4:]] = True
+    broad = look == looks.index("Forest | Leaves")
+    large, small = px[:, 0] > ROUND, (px[:, 0] < 60) & (px[:, 1] < 260)
+    for many in (12, 10):
+        for pick, plain in ((~large & ~small, PLAIN), (small, HALF)):
+            thin = np.flatnonzero((group >= 0) & (broad & pick & (faces == many))[np.maximum(group, 0)])
+            thin = thin[np.argsort(group[thin], kind="stable")].reshape(-1, many)
+            tris[thin[:, : len(plain)]] = tris[thin].min(axis=(1, 2))[:, None, None] + np.array(plain)
+            spare[thin[:, len(plain) :]] = True
     # A big plain leaf is worth more than a small one with many faces.
     weight = np.maximum(px[:, 1] + 4 * px[:, 2], 0.02 * px[:, 0]) / np.sqrt(faces + 1)
     count["leaves"] = leaves("Leaves", chosen, weight)
