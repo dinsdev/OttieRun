@@ -3,9 +3,10 @@
     blender --factory-startup -b Art/Characters/Ottie-Film-Animation.blend \
         --python-exit-code 1 -P Art/Tools/export_ottie_game.py
 
-Run `export_ottie_phone.py` first. The meshes, hairs, poses, colors and iris are
-the ones Din approved on the phone. Only the hairs that were never drawn are left
-out. The open file is only read, for the rest pose of each joint.
+Run `export_ottie_phone.py` first. The meshes, hairs, poses and iris are the ones Din
+approved on the phone. The coat is painted here from every film hair, because the
+phone's color for each vertex was too coarse to show how it is combed. The open file is
+only read, for those hairs and for the rest pose of each joint.
 """
 
 import json
@@ -18,13 +19,26 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_ottie_tag import TAP
 from build_ottie_tag import ground as braking
-from export_ottie_phone import MORPH, SKIN, deform
+from coat_paint import lit, paint, pieces, smoothed, worth
+from export_ottie_phone import (
+    MORPH,
+    PAWS,
+    SKIN,
+    array,
+    deform,
+    flat_material,
+    paw_color,
+    strands,
+)
+from mathutils.kdtree import KDTree
+from mathutils.noise import noise
+from ottie_groom import normalize
+from ottie_poses import test_pose
 from ottie_rig import RIG
 
 ROOT = Path(__file__).resolve().parents[2]
 PHONE = ROOT / ".work/phone/assets"
 OUT = ROOT / "Game/Assets/Characters/Ottie"
-SHARED = OUT.parent / "Shared"
 MAGIC = 0x3152544F
 # First and last frame on the reel, and the frame that closes the clip.
 CLIPS = {
@@ -40,8 +54,22 @@ CLIPS = {
     "Tag": (946, 1107, 1107),
 }
 LOOPS = "Idle", "Run"
-# The share of the hairs that the approved "Comb M" coat draws.
-DRAWN = 0.5
+# The share of the phone's hairs to draw, and their width beside the phone's.
+DRAWN = {"hero": (0.5, 1.0), "game": (0.5, 1.0)}
+PAINT = {"hero": 2048, "game": 1024}  # Pixels across the painted coat
+# How his pigment looks as a deep coat, fitted to the film's stops and studio pictures.
+# The gain keeps cream inside the picture's range, and CoatLight.cs undoes it.
+LOOK = (
+    ((1.323, 0.034, -0.571), (0.545, 0.747, -0.488), (0.211, 0.576, -0.121)),
+    (1 / 3.52, 1 / 2.16, 1 / 1.53),
+)
+# The film's pale fur is less yellow at his nape and under the back of his head.
+PALE = {"Head | face and nape": (0.70, 0.66, 0.70), "": (0.76, 0.96, 1.25)}
+BODY = "Ottie | continuous coat"
+CREAM = 0.95, 1.0, 1.15  # The lowest edge under his head is cream again
+FACE = 1.35, 1.6, 1.8  # And his cheeks and belly are paler than the deep coat makes them
+# Bare skin has no deep coat, so it takes off the coat's light and keeps the painted parts' own.
+LEATHER = 0.68, 1.1, 2.0
 
 
 def phone_rows(names, shapes):
@@ -105,10 +133,157 @@ def read(level):
     return parts
 
 
-def write(level, name):
+def shown(name, root, tint):
+    """The color of a hair as the camera sees it in the deep coat.
+
+    Most of a hair's own color is lost among its neighbors.
+    """
+    color = lit(0.4 * tint + 0.6 * tint[nearest(root, root, 10)].mean(axis=1), *LOOK)
+    pale, behind = np.clip((tint[:, 1] - 0.12) / 0.1, 0, 1), np.clip(root[:, 1] / 0.04, 0, 1)
+    nape = np.array(PALE.get(name, PALE[""]))
+    if name in PALE:
+        edge = np.clip((tint[:, 1] - 0.20) / 0.10, 0, 1)[:, None]
+        nape = nape + (np.array(CREAM) - nape) * edge
+    look = np.array(FACE) + (nape - FACE) * behind[:, None]
+    color = color * (1 + pale[:, None] * (look - 1))
+    return color * relief(root, behind, pale) if name == BODY or name.startswith("Bib") else color
+
+
+def relief(root, behind, pale):
+    """The broad light and dark of the film's back, which its deep coat makes and the light
+    mesh cannot: hollows beside the spine, a redder ridge down to the tail, soft tufts,
+    and a bib that glows under his head and ends in brown strands."""
+    x, y, z = root.T
+    back = behind * np.clip((0.30 - y) / 0.08, 0, 1)
+    ridge = np.exp(-((x / 0.06) ** 2)) * np.clip((0.56 - z) / 0.12, 0, 1)
+    # The hollows start wide under the shoulders and close in on the tail.
+    apart = 0.05 + 0.25 * np.clip(z - 0.32, 0, 0.3)
+    hollow = np.exp(-(((np.abs(x) - apart) / 0.045) ** 2)) * np.clip((0.62 - z) / 0.06, 0, 1)
+    # Longer along the comb, which runs down his back.
+    tuft = np.array([noise((a * 26, b * 26, c * 11)) for a, b, c in root.tolist()])
+    light = np.exp(back * (0.32 * ridge - 0.28 * hollow + 0.20 * tuft))[:, None]
+    hue = np.array((1.0, 0.95, 0.88)) + ridge[:, None] * (0.05, -0.01, 0.06)
+    hue = 1 + (hue - 1) * (back * (1 - pale))[:, None]
+    strand = np.array([noise((a * 160, b * 160, c * 20)) for a, b, c in root.tolist()])
+    bib = np.clip((z - 0.585) / 0.05 + 1.6 * strand, 0, 1)[:, None]
+    brown = 1 + (np.array((0.60, 0.47, 0.36)) - 1) * (1 - bib) * (back * pale)[:, None]
+    under = np.clip((z - 0.65) / 0.03, 0, 1) * back * pale
+    glow = 1 + np.array((0.6, 0.32, 0.3)) * under[:, None]
+    return light * hue * brown * glow
+
+
+def film_hairs():
+    """Every hair of the film coat by the part it grows on: line, way out and color."""
+    found = {}
+    for obj in bpy.data.collections["Groom"].all_objects:
+        if obj.name == "Whiskers" or obj.data.materials[0].name == "Guard hair":
+            continue
+        host = obj.parent
+        points, up, tint = strands(obj)
+        if host.name in PAWS:
+            shade = host.data.color_attributes.get("Shade")
+            skin = array(shade.data, "color", 4)[:, :3] if shade else None
+            skin = flat_material(host)[0] if skin is None else skin.mean(axis=0)
+            tint = paw_color(host.name, points[:, 0], tint, skin)
+        found.setdefault(host.name, []).append((points, up, tint))
+    found = {k: [np.concatenate(x) for x in zip(*v)] for k, v in found.items()}
+    return {
+        k: (line, up, shown(k, line[:, 0], tint)) for k, (line, up, tint) in found.items()
+    }
+
+
+def nearest(points, spots, count):
+    tree = KDTree(len(points))
+    for i, p in enumerate(points.tolist()):
+        tree.insert(p, i)
+    tree.balance()
+    return np.array([[h[1] for h in tree.find_n(p, count)] for p in spots.tolist()])
+
+
+def under_leg(height, top):
+    """Shade for the top of a foot. It lies under the leg, but its bake saw the foot alone."""
+    return 1 - 0.8 * np.clip((height - top) / 0.05 + 1, 0, 1)
+
+
+def nape(at, shade):
+    """Shade where his head rests on his neck. The two were baked touching, but the film's
+    fur flows from one into the other with no dark line between."""
+    y, z = at[:, 1], at[:, 2]
+    meet = np.clip((z - 0.58) / 0.05, 0, 1) * np.clip((0.76 - z) / 0.05, 0, 1)
+    return np.maximum(shade, 0.65 * meet * np.clip(y / 0.04, 0, 1))
+
+
+def coat(part, full, hairs, size, path):
+    """Give the fur its painting, even shade and the fuller mesh's roundness."""
+    v, t, skin, morphs = part
+    v, t = v.copy(), t.reshape(-1, 3).astype(int)
+    # Light passes through fur, so no fold of it goes black.
+    v[:, 7] = nape(v, 0.12 + 0.88 * smoothed(v[:, 7], t, 6))
+    if len(full) > len(v):
+        # Thinned out triangles tilt their normals, which lit the back in patches.
+        near = nearest(full[:, :3], v[:, :3], 6)
+        same = np.einsum("ijk,ik->ij", full[near, 4:7], v[:, 4:7]) > 0.5
+        smooth = np.einsum("ij,ijk->ik", same, full[near, 4:7])
+        v[:, 4:7] = np.where(same.any(axis=1)[:, None], normalize(smooth), v[:, 4:7])
+    piece = pieces(len(v), t)
+    # Each part is one piece, in the order the phone's meshes were joined.
+    names = [o.name for o in bpy.data.collections["Ottie"].all_objects if o.name in hairs]
+    assert len(names) == piece.max() + 1, "A part of the coat has come apart"
+    room = worth(v[:, 7], v[:, 4:7], len(full) > len(v))
+    parts, order = [], []
+    for k, name in enumerate(names):
+        mine = np.flatnonzero(piece == k)
+        local = np.full(len(v), -1)
+        local[mine] = np.arange(len(mine))
+        faces = local[t[piece[t[:, 0]] == k]]
+        if name == BODY:
+            # The ends of his legs were baked inside his feet, and show when he runs.
+            ends = 0.55 * np.clip((0.17 - v[mine, 2]) / 0.04, 0, 1)
+            v[mine, 7] = np.maximum(v[mine, 7], ends)
+            # They reach down to the sole, and poked through it as the foot bent.
+            v[mine, 2] = np.maximum(v[mine, 2], 0.035)
+        bare = v[mine, 8:11] * LEATHER
+        parts.append((v[mine, :3], v[mine, 4:7], faces, room[mine], hairs[name], bare))
+        order.append(mine)
+        if name.startswith("Film foot"):
+            v[mine, 7] *= under_leg(v[mine, 2], v[mine, 2].max())
+            # The pads buried some points of the bare sole, and their shade bled around them.
+            sole = v[mine, 6] < -0.5
+            v[mine, 7] = np.where(sole, np.maximum(v[mine, 7], 0.7), v[mine, 7])
+    src, tris, uv = paint(parts, size, path)
+    src = np.concatenate(order)[src]
+    v = v[src]
+    v[:, 8:10] = uv
+    return v, tris.ravel(), skin[src], morphs
+
+
+def write(level, name, hairs):
     parts = read(level)
+    full = parts[0][0] if level == "hero" else read("hero")[0][0]
+    parts[0] = coat(parts[0], full, hairs, PAINT[level], OUT / f"Ottie-{name}-coat.png")
     v, _, skins, morphs = parts[3]
-    keep = int(len(v) * DRAWN)
+    share, wide = DRAWN[level]
+    keep = int(len(v) * share)
+    v = v.copy()
+    v[:, 3] *= wide
+    if level == "game":
+        v[:, 11] = 1 + (v[:, 11] - 1) * 0.4  # A pixel each, so strong tones would sparkle
+    # The color of the film hairs around each one, so none stands out as wire.
+    roots, tint = (np.concatenate([h[k] for h in hairs.values()]) for k in (0, 2))
+    near = nearest(roots[:, 0], v[:keep, :3], 8)
+    host = np.repeat(list(hairs), [len(h[0]) for h in hairs.values()])[near[:, 0]]
+    for foot in ("Film foot.L", "Film foot.R"):
+        mine = np.flatnonzero(host == foot)
+        v[mine, 7] *= under_leg(v[mine, 2], hairs[foot][0][:, 0, 2].max())
+    v[:, 7] = nape(v, 0.12 + 0.88 * v[:, 7])
+    # Pale ones stand out most, so from afar they are finer and closer to the coat.
+    pale = np.clip(tint[near].mean(axis=1)[:, 2] / 0.11, 0, 1) if level == "game" else 0
+    v[:keep, 3] *= 1 - 0.4 * pale
+    # Stubble from under his head would draw a dark line across the bib.
+    under = level == "game" and (v[:keep, 14] < -0.4) & (v[:keep, 1] > 0) & (v[:keep, 2] > 0.6)
+    v[:keep, 3] *= ~np.broadcast_to(under, keep)
+    own = (0.35 * (1 - 0.7 * pale) * np.ones(keep))[:, None]
+    v[:keep, 16:19] = own * tint[near[:, 0]] + (1 - own) * tint[near].mean(axis=1)
     used = skins[:keep]["morphs"]
     last = int((used // 32 + used % 32).max())
     # The offsets are stored in the order of the hairs, so the unused ones are at the end.
@@ -150,47 +325,9 @@ def partner(name):
     return f"{thing}/{key}" if key else thing
 
 
-def strands():
-    """A tiling block of strand cross sections with every smaller size after it.
-
-    Red is closeness to a hair and green a random tone, as `growStrands` makes on the phone.
-    """
-    cells, wide = 24, 128
-    grid = np.stack(np.meshgrid(*[np.arange(cells)] * 3, indexing="ij"), -1).astype(
-        np.uint32
-    )
-    h = grid[..., 0] * 73856093 ^ grid[..., 1] * 19349663 ^ grid[..., 2] * 83492791
-    jitter = np.empty((cells, cells, cells, 3))
-    for i in range(3):
-        h = (h ^ (h >> 15)) * np.uint32(2246822519)
-        h ^= h >> 13
-        jitter[..., i] = (h & 0xFFFF) / 65535
-    p = (np.arange(wide) + 0.5) / wide * cells
-    p = np.stack(np.meshgrid(p, p, p, indexing="ij"), -1)
-    base = np.floor(p).astype(int)
-    best, tone = np.full((wide,) * 3, 9.0), np.zeros((wide,) * 3)
-    for shift in np.ndindex(3, 3, 3):
-        cell = base + np.array(shift) - 1
-        r = jitter[tuple(np.moveaxis(cell % cells, -1, 0))]
-        d = np.linalg.norm(p - cell - r, axis=-1)
-        near = d < best
-        best[near] = d[near]
-        tone[near] = np.modf(r[..., 0] * 7 + r[..., 1] * 3)[0][near]
-    block = np.stack([np.clip(1.12 - best, 0, 1), tone], -1)
-    with open(SHARED / "Strands.bytes", "wb") as f:
-        while True:
-            # Red runs along x, so x is the fastest axis in the file.
-            np.round(block.transpose(2, 1, 0, 3) * 255).astype(np.uint8).tofile(f)
-            n = len(block) // 2
-            if not n:
-                break
-            block = block.reshape(n, 2, n, 2, n, 2, 2).mean(axis=(1, 3, 5))
-
-
 def main():
     assert bpy.app.background, "Export from a separate background session."
     OUT.mkdir(parents=True, exist_ok=True)
-    SHARED.mkdir(exist_ok=True)
     rig = bpy.data.objects[RIG]
     names = [b.name for b in rig.data.bones if b.name.startswith("DEF-")]
     shapes = [
@@ -204,8 +341,12 @@ def main():
     assert (phone["bones"], phone["targets"]) == (len(names), len(shapes))
     motion, clips = cut(phone_rows(names, shapes), len(names))
     motion.tofile(OUT / "Ottie-motion.bytes")
-    write("hero", "near")
-    low, high = reach(write("game", "far"), motion, len(names))
+    rig.animation_data.use_nla = False
+    bpy.context.scene.frame_set(1)
+    test_pose(rig, "Rest")
+    hairs = film_hairs()
+    write("hero", "near", hairs)
+    low, high = reach(write("game", "far", hairs), motion, len(names))
     rest = [rig.data.bones[n].matrix_local for n in names]
     data = {
         "name": "Ottie",
@@ -241,7 +382,6 @@ def main():
     (OUT / "Ottie.json").write_text(json.dumps(data, indent=1) + "\n")
     (OUT / "Ottie-tone.bytes").write_bytes((PHONE / "cube.bin").read_bytes())
     (OUT / "Ottie-iris.png").write_bytes((PHONE / "iris.png").read_bytes())
-    strands()
     for clip in clips:
         rows = slice(clip["start"], clip["start"] + clip["frames"] + 1)
         print(

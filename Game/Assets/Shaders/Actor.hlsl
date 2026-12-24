@@ -1,33 +1,36 @@
-// Shared by every part of a character. This is the approved iPhone test's shading, unchanged,
-// in Blender's space. Only the camera and the sun are brought into that space.
+// Shared by every part of a character. The painted parts and eyes keep the approved iPhone
+// test's shading, and the coat's light is fitted to the film. All of it works in Blender's
+// space. Only the camera and the sun are brought into that space.
 #ifndef OTTIE_ACTOR
 #define OTTIE_ACTOR
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 #include "Grove/GroveLight.hlsl"
+#include "ActorShadow.hlsl"
 
-struct Vertex { float4 at, normal, color, comb; };     // Lift, shade, gloss and kind sit in w
-struct Hair { float4 root, middle, tip, normal, color; };  // Width, shade and tone sit in w
+// Lift, shade, gloss and kind sit in w. The coat's color holds its place in the painted picture
+// and its share of the sun instead.
+struct Vertex { float4 at, normal, color, comb; };
+struct Hair { float4 root, middle, tip, normal, color; };  // Width, shade, tone and the sun's share in w
 
 StructuredBuffer<Vertex> _Mesh, _Still;
 StructuredBuffer<Hair> _Hairs;
 
-float4x4 _ActorToWorld, _WorldToActor, _SunView;
-float4 _Sun;        // Direction toward the light, shell count in w
+float4x4 _ActorToWorld, _WorldToActor;
 float4 _Key;        // Its color, shell height scale in w
 float4 _High, _Low; // Sky and ground light
-float4 _Back, _Glow;
-float4 _Motion;     // Lag of the fur tips, strand block size in w
+// The coat's own light, fitted to the film. Sky and ground, what the grove adds to each, the
+// sun, the film's soft lamp behind the camera and the rim.
+float4 _FurHigh, _FurSky, _FurLow, _FurGround, _FurKey, _FurLamp, _FurRim;
+float4 _Motion;     // Lag of the fur tips
 float4 _Flash;
 float4 _Head, _Ball, _Radii, _IrisAt, _Gaze;
 float _RootShade;
 float _Forest;      // 1 on the trail, where the grove lights him, and 0 in the opening close-up
-float4 _Velvet;     // Color balance of Luna's dark coat, which is lit the way her film material is, 1 in w
 
-TEXTURE2D_SHADOW(_SelfShadow);
 TEXTURE3D(_Tone);
-TEXTURE3D(_Strands);
-SAMPLER(sampler_Strands);
+TEXTURE2D(_Coat);
+SAMPLER(sampler_Coat);
 
 struct Fragment
 {
@@ -71,24 +74,6 @@ float Shade(float3 p, float4 grove)
     return open;
 }
 
-// Soft live shadow, wide like the film's large lamps.
-float Sunlight(float3 p, float3 n, float4 grove, int taps, float spread)
-{
-    float3 q = mul(_SunView, float4(p + n * 0.016 + _Sun.xyz * 0.010, 1)).xyz;
-    float2 at = float2(q.x, -q.y) * 0.5 + 0.5;
-#if UNITY_REVERSED_Z
-    q.z = 1 - q.z;
-#endif
-    float sum = 0;
-    for (int i = 0; i < taps; i++)
-    {
-        float r = sqrt((i + 0.5) / taps) * spread, a = i * 2.399963;
-        sum += SAMPLE_TEXTURE2D_SHADOW(_SelfShadow, sampler_LinearClampCompare,
-            float3(at + r * float2(cos(a), sin(a)), q.z));
-    }
-    return sum / taps * Shade(p, grove);
-}
-
 // The film scene's own color transform, sampled from a cube with a log2 scale.
 float4 Tone(float3 c, float cover)
 {
@@ -102,39 +87,30 @@ float4 Tone(float3 c, float cover)
     return float4(film, cover);
 }
 
+// How far the coat has turned to its outline, where layers and hair tips fade away softly.
+float Outline(float facing) { return smoothstep(0.8, 0.4, facing); }
+
+// Toward the film's soft lamp, which stands behind the camera.
+#define LAMP float3(-0.1907, 0.8583, 0.4768)
+
 float3 FurLight(Fragment f, float shade)
 {
-    float3 n = normalize(f.normal), v = normalize(Eye() - f.at);
-    float3 t = normalize(f.strand), sun = _Sun.xyz;
+    float3 n = normalize(f.normal), v = normalize(Eye() - f.at), sun = _Sun.xyz;
     float ao = f.light.x, height = f.light.z;
-    float wrap = saturate((dot(n, sun) + 0.30) / 1.30) * smoothstep(0.05, 0.6, ao) * f.light.w;
-    // Two highlights shifted along each hair. A pale one toward the tip, a tinted one toward the root.
-    float3 h = normalize(v + sun);
-    float a = dot(normalize(t + n * 0.10), h), b = dot(normalize(t - n * 0.16), h);
-    float pale = pow(saturate(1 - a * a), 40.0), warm = pow(saturate(1 - b * b), 10.0);
-    // Light from behind glows through the thin edge of the coat.
-    float edge = pow(1 - saturate(dot(n, v)), 1.6);
-    float behind = saturate(dot(n, _Back.xyz) * 0.7 + 0.3) * smoothstep(0.1, 0.7, ao);
-    float through = edge * behind * lerp(0.35, 1.0, height);
-    // Fur passes bounced light around, so its folds never go black.
-    float fill = lerp(0.30, 1.0, ao);
-    // Light bounces between strands, so dark coats absorb more than their pigment.
-    float grey = dot(f.color, float3(0.3, 0.6, 0.1));
-    float3 c = f.color * pow(max(grey, 0.01) / 0.50, 0.30) * shade, glint = c;
-    if (_Velvet.w > 0)
-    {
-        // Velvet is deepest where it faces the camera and opens toward the turn of the form.
-        // The very edge catches the blue of the sky, but not on the undersides.
-        float turn = 1 - saturate(dot(n, v)), tip = lerp(0.1, 1, smoothstep(0.15, 1.0, height));
-        c = f.color * _Velvet.rgb * lerp(0.8, 1.14, smoothstep(0.1, 0.9, turn)) * shade;
-        c = lerp(c, float3(0.223, 0.235, 0.716), tip * 0.34 * smoothstep(0.76, 1.0, turn) * smoothstep(0.03, 0.4, ao)
-            * saturate(n.z * 2 + 1));
-        glint = c * float3(1.7, 1.75, 2.2);
-    }
-    float3 light = _Key.rgb * wrap + Sky(n, f.grove) * fill;
-    return c * light + _Key.rgb * wrap * height * (pale * 0.030 * (1 - 0.7 * _Velvet.w) + warm * 0.30 * glint)
-         // Hardly any light gets through her coat, and it stays blue.
-         + (_Glow.rgb + (float3(9.0, 7.2, 4.4) * f.grove.w + f.grove.rgb * 1.5) * _Forest) * through * (_Velvet.w > 0 ? c * 0.12 : c + 0.05);
+    float3 high = _FurHigh.rgb + f.grove.rgb * _FurSky.rgb;
+    float3 low = _FurLow.rgb + (f.grove.rgb + GROVE_OPEN * f.grove.w) * _FurGround.rgb;
+    // Fur wraps the light around its edge, and passes it on inside folds, so neither goes black.
+    float wrap = saturate((dot(n, sun) + 0.3) / 1.3) * f.light.w;
+    float edge = 1 - saturate(dot(n, v));
+    // Light from behind comes through the thin fur at the outline, though not from below or
+    // inside a fold. Out of the sun it dims.
+    float rim = ao * edge * edge * edge * edge * saturate(n.z * 2 + 1.4) * lerp(1, f.grove.w, _FurRim.w);
+    float3 light = lerp(low, high, smoothstep(-0.8, 0.8, n.z)) + _FurKey.rgb * wrap
+        + _FurLamp.rgb * saturate((dot(n, LAMP) + 0.2) / 1.2) + _FurRim.rgb * rim;
+    // A soft shine runs across the hairs, a little off the true angle on each one.
+    float a = dot(normalize(f.strand + n * 0.1), normalize(v + sun));
+    float shine = pow(saturate(1 - a * a), 12) * wrap * height;
+    return f.color * shade * pow(max(ao, 0.02), _FurHigh.w) * (light + _FurKey.rgb * shine * 0.3);
 }
 
 // Painted parts and eyes have no layers and no hairs.
@@ -148,7 +124,7 @@ Fragment SolidVertex(uint id : SV_VertexID)
     f.normal = v.normal.xyz;
     f.color = v.color.rgb;
     f.grove = Grove(f.at);
-    f.light = float4(v.normal.w, v.color.w, 0, Sunlight(f.at, f.normal, f.grove, 28, 0.034));
+    f.light = float4(v.normal.w, v.color.w, 0, SelfShadow(f.at, f.normal, 28, 0.034) * Shade(f.at, f.grove));
     f.comb = _Still[id].comb.xyz;
     f.kind = v.comb.w;
     return f;

@@ -4,6 +4,11 @@
 #pragma kernel HairsDual
 #pragma kernel VerticesLinear LINEAR
 #pragma kernel HairsLinear LINEAR
+#pragma kernel VerticesShade
+#pragma kernel HairsShade
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+SAMPLER_CMP(sampler_LinearClampCompare);
+#include "ActorShadow.hlsl"
 
 struct Vertex { float4 at, normal, color, comb; };
 struct Hair { float4 root, middle, tip, normal, color; };
@@ -117,6 +122,22 @@ void PoseHair(uint id)
     v.tip.xyz = Carry(b, v.tip.xyz + move);
     v.normal.xyz = normalize(Turn(b, n));
     _PosedHairs[id] = v;
+}
+
+// Every shell and every corner of a hair shares one answer, so the coat's many shadow taps are
+// taken here, after its shadow map is drawn.
+[numthreads(64, 1, 1)] void VerticesShade(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _Rows) return;
+    Vertex v = _PosedVertices[id.x];
+    _PosedVertices[id.x].color.z = SelfShadow(v.at.xyz, v.normal.xyz, 28, 0.036);
+}
+
+[numthreads(64, 1, 1)] void HairsShade(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _Rows) return;
+    Hair v = _PosedHairs[id.x];
+    _PosedHairs[id.x].color.w = SelfShadow(v.root.xyz, v.normal.xyz, 10, 0.036);
 }
 
 #if LINEAR

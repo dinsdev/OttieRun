@@ -28,6 +28,7 @@ import luna_head as head
 import luna_run
 import luna_tag
 from build_ottie_film import closed, lattice
+from coat_paint import lit, paint, smoothed, worth
 from export_ottie_phone import MORPH, gather, join, multiply, occlusion, pack
 from luna import ACTOR, ROOT, UNIT
 from luna_coat import KEPT, Keepout, named
@@ -69,7 +70,14 @@ TRIANGLES = {
 # Hairs, their width and the height their tips float in meters, and how far their
 # color evens out. Distant ones are fewer and about a pixel wide, and single pale
 # or dark ones would read as wire.
+PAINT = {"near": 2048, "far": 1024}  # Pixels across the painted coat
 HAIRS = {"near": (76000, 0.0010, 0.0011, 0), "far": (12000, 0.0026, 0.0018, 0.75)}
+# How her pigment looks as a deep coat, fitted to film pictures of her in the grove.
+# CoatLight.cs undoes the gain.
+LOOK = (
+    ((0.829, 0.014, -0.005), (0.372, 0.869, -0.252), (0.075, 1.006, 0.129)),
+    (1 / 0.5, 1 / 0.35, 1 / 0.35),
+)
 SCLERA, IRIS, SPARK = 0, 1, 2
 
 
@@ -220,7 +228,7 @@ def deform(v, skin, morph, row, bones, normals=slice(4, 7), linear=True):
     co = v[:, :3].astype(float).copy()
     n = v[:, normals].astype(float).copy()
     shapes = row[bones * 8 : -4]
-    first, count = skin["morphs"] // 32, skin["morphs"] % 32
+    first, count = (part.astype(int) for part in np.divmod(skin["morphs"], 32))
     owner = np.repeat(np.arange(len(v)), count)
     if len(owner):
         index = np.arange(len(owner)) + np.repeat(
@@ -579,17 +587,6 @@ def combed(hairs, count, spread, clear_of, even, rng):
 # Shade
 
 
-def smoothed(values, tris, passes):
-    """Even out the grain of the rays over the mesh."""
-    a = np.r_[tris[:, 0], tris[:, 1], tris[:, 2]]
-    b = np.r_[tris[:, 1], tris[:, 2], tris[:, 0]]
-    count = np.maximum(np.bincount(np.r_[a, b], minlength=len(values)), 1)
-    for _ in range(passes):
-        total = np.bincount(np.r_[a, b], np.r_[values[b], values[a]], len(values))
-        values = (values + total / count) / 2
-    return values
-
-
 def ambient(sets, packed, fixed, motion, bones):
     """Soft shade over several poses, so none of it is stuck to one of them.
 
@@ -694,6 +691,7 @@ def eye(host, near):
 def export(level, hosts, hairs, motion, bones):
     near, budget = level == "near", TRIANGLES[level]
     made = {k: [] for k in PARTS}
+    coats = []
     skins = {k: [] for k in PARTS}
     fixed = {0: [], 1: [], 2: []}
     for name, host in hosts.items():
@@ -719,6 +717,8 @@ def export(level, hosts, hairs, motion, bones):
         if name in hairs:
             color, height, lean = hairs[name].around(co, normal)
             kind, values = "fur", (height, normal, 1, color, 0.12, lean, 0)
+            film = hairs[name]
+            coats.append((co, normal, tris, None, (film.line, film.up, lit(film.tint, *LOOK)), lit(color, *LOOK)))
             if "lid" in word:
                 # Hidden while the eye is open, and few rows, so no baked shade.
                 ao[:] = 0.86
@@ -743,6 +743,16 @@ def export(level, hosts, hairs, motion, bones):
     sets = [join(made[k]) for k in PARTS[:3]] + [(v, np.zeros(0, np.uint32))]
     packed = [gather_wide(skins[k]) for k in PARTS[:3]] + [gather_wide([skin])]
     ambient(sets, packed, [np.concatenate(fixed[i]) for i in (0, 1)], motion, bones)
+    # The coat's color comes from the painting, so its place there takes the color's room.
+    room = worth(sets[0][0][:, 7], sets[0][0][:, 4:7], not near)
+    room = np.split(room, np.cumsum([len(c[0]) for c in coats])[:-1])
+    coats = [(*c[:3], r, *c[4:]) for c, r in zip(coats, room)]
+    sets[3][0][:, 16:19] = lit(sets[3][0][:, 16:19], *LOOK)
+    src, tris, uv = paint(coats, PAINT[level], OUT / f"{NAME}-{level}-coat.png")
+    fur = sets[0][0][src]
+    fur[:, 8:10] = uv
+    sets[0] = fur, tris
+    packed[0] = packed[0][0][src], packed[0][1]
     counts = [n for (v, t), _ in zip(sets, PARTS) for n in (len(v), t.size)]
     head_row = [MAGIC, INFLUENCES, *counts, *(len(m) for _, m in packed), 0, 0]
     with open(OUT / f"{NAME}-{level}.bytes", "wb") as f:
