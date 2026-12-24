@@ -8,6 +8,7 @@ from grove_forest import CHART, WASH
 from grove_ground import TRAIL
 from grove_light import AIR
 from grove_obstacles import (
+    BOULDER,
     BRANCH,
     HAZARDS,
     JUMP,
@@ -27,7 +28,9 @@ from mathutils import Vector
 def shapes():
     """Measure every vertex of the three editable sources."""
     room = bpy.data.scenes[LIBRARY]
-    check({o.name for o in room.objects} == set(OBSTACLES), "Obstacle sources")
+    # check_grove_boulder.py looks after the boulder.
+    names = {o.name for o in room.objects} - {BOULDER}
+    check(names == set(OBSTACLES), "Obstacle sources")
     for name in OBSTACLES:
         ob = room.objects[name]
         mesh = ob.data

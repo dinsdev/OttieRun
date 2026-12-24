@@ -15,6 +15,9 @@ TRUNK, LOG, BRANCH = OBSTACLES = (
     "Obstacle | Log",
     "Obstacle | Branch",
 )
+# The boulder rolls, so it is a source in the library and never stands in a row.
+BOULDER = "Obstacle | Boulder"
+GRANITE = "Stone grain"
 # Limits from the jump and slide studies, in meters.
 JUMP, SLIDE = 0.42, 0.98
 # Width, depth and height above the ground. The branch opening is measured apart.

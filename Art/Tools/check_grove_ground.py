@@ -33,6 +33,7 @@ from grove_ground import (
     verge_name,
 )
 from grove_light import SCENE as LIT
+from grove_obstacles import GRANITE
 from grove_obstacles import SCENE as PLAYED
 from grove_run import SCENE as ASSEMBLED
 
@@ -402,7 +403,9 @@ def ground(scene):
         "Hidden or unexpected ground object",
     )
     check(
+        # The boulder brings one more picture, and check_grove_boulder.py looks after it.
         {im.name for im in bpy.data.images if im.source == "FILE" and not im.library}
+        - {GRANITE}
         == {EARTH, RELIEF, GRAIN, PILE} | ({BARK, FELT} if forest else set()),
         "Unexpected or missing local packed map",
     )
