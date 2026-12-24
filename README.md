@@ -12,7 +12,7 @@ The [endless chase](docs/reviews/phase-4.md) is approved. [Watch Luna chase, los
 
 ![Luna closes in, falls behind, tags Ottie and the run starts again](Art/Review/Run/Chase.png)
 
-Luna's finished look, idle and run are approved too. [Watch her film](Art/Review/Luna/Luna.mp4). She is not in the game yet.
+Luna's finished look and all five of her moves are approved too. Watch her [idle and run](Art/Review/Luna/Luna.mp4), then her [crouch, bound and tag](Art/Review/Luna/Moves.mp4). She is not in the game yet.
 
 The [movement prototype](docs/reviews/phase-3.md) is approved. It plays on an iPhone with swipes and in Unity with the arrow keys.
 

@@ -1,6 +1,6 @@
 # Luna's crouch, bound and tag
 
-**Waiting for Din's review.** Her look, coat, idle and run were [approved](phase-5.md) on 23 December 2026 and have not changed.
+**Approved by Din on 23 December 2026.** This covers her crouch, bound and tag. Her look, coat, idle and run were [approved](phase-5.md) earlier the same day and have not changed. The Unity work in Phase 5 is still open.
 
 [Watch the film](../../Art/Review/Luna/Moves.mp4). The three moves also have their own clips: [crouch](../../Art/Review/Luna/Crouch.mp4), [bound](../../Art/Review/Luna/Bound.mp4) and [tag](../../Art/Review/Luna/Tag.mp4). All five of her actions are in [Luna.blend](../../Art/Characters/Luna.blend). None of this is in the game yet.
 
@@ -51,7 +51,7 @@ Her rig gained one correction. When she lies on her forearms, the back of a fron
 
 ## Known flaws
 
-Nobody has watched the moves live yet. They were judged from still frames, measurements and a fresh review of each move.
+Din has watched the film. Before that, the moves were judged only from still frames, measurements and a fresh review of each move.
 
 - **One side only.** She tags Ottie's right shoulder. In the right lane the game puts her on his left, so both of them need a mirrored version.
 - **Start of the bound.** It joins the crouch only on frame 1. If the player taps in the middle of the wiggle, the game has to blend or wait.

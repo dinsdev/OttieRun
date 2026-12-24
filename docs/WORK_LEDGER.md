@@ -1002,3 +1002,11 @@ Din said, "Start them," when asked about these three moves. Watch [the film](../
 **Carried forward.** The game puts Luna on either side of Ottie, but she tags only his right shoulder. Both of them need a mirrored tag. Start Ottie's Tag 21 frames after hers. Her clips play in place, so the game needs their paths over the ground. Her eye, lid, fold and heel shapes must be baked, and her coat needs a game version.
 
 **Resume** with Din's notes on the film. Then bake her shapes and test one stride in Unity. The [review notes](reviews/luna-moves.md#reproduce) list every build command.
+
+## 2026-12-23 | Luna's crouch, bound and tag approved
+
+Din said, "Luna looks good. The film is perfect," and asked to mark it approved. That accepts [her crouch, bound and tag](reviews/luna-moves.md) from `3f936bd`. All five of her actions are now approved. Phase 5 itself is still open. This change updates the docs only. The model and film are unchanged, and the checks were not repeated.
+
+**Carried forward.** The [known flaws](reviews/luna-moves.md#known-flaws) stay listed. Luna and Ottie both need a mirrored tag for his left shoulder. Start Ottie's Tag 21 frames after hers. Her clips play in place, so the game needs their paths over the ground. Her eye, lid, fold and heel shapes must be baked, and her coat needs a game version. GPU time on the iPhone 17 Pro was already [close to the 60 fps limit](reviews/grove-phone.md#on-the-iphone) before she was added.
+
+**Resume** with `Build Phase 5` for the [Unity character integration](PHASES.md#phase-5). Bake her shapes from [Luna.blend](../Art/Characters/Luna.blend), then test one in-place stride on each rig in Unity before importing the remaining clips. The [review notes](reviews/luna-moves.md#reproduce) list every build command.
