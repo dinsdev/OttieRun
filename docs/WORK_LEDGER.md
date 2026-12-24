@@ -1281,3 +1281,15 @@ This change updates the docs only. The game is unchanged, and no tests were run.
 - **Then.** Work through [Check when building](DESIGN.md#check-when-building). The loading screen, splash and icon belong to [Phase 8](PHASES.md#phase-8).
 
 **Resume** with `Build Phase 7` for the [screens](PHASES.md#phase-7).
+
+## 2026-12-24 | All design work moves into Phase 7
+
+Din said, "phase 8 could be review and improvement list and all the design stuff go into phase 7".
+
+- **[Phase 7](PHASES.md#phase-7)** now builds the whole approved design: the screens, splash, loading screen and app icon.
+- **[Phase 8](PHASES.md#phase-8)** is the review of the whole game with Din and the ranked list of improvements.
+- **Settings and sound** are topics for that review. They have no design and Din has not said what he wants from them.
+
+This replaces the Phase 8 split in the [entry above](#2026-12-24--design-approved-build-phase-7-next). Its build notes still apply. Docs only, so no tests were run.
+
+**Resume** with `Build Phase 7` for the [approved design](PHASES.md#phase-7).

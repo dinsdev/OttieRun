@@ -1,6 +1,6 @@
 # Ottie Run design
 
-How the game looks outside the run itself. Build the [Phase 7](PHASES.md#phase-7) and [Phase 8](PHASES.md#phase-8) screens from this page and the pictures it links. If a picture and this page disagree, ask Din. He approved this design on 24 December 2026.
+How the game looks outside the run itself. Build [Phase 7](PHASES.md#phase-7) from this page and the pictures it links. If a picture and this page disagree, ask Din. He approved this design on 24 December 2026.
 
 ## The idea
 
@@ -163,4 +163,4 @@ Short, warm and plain. Sentence case. No full stops on signs. Say "Tag! Luna got
 ## Still open
 
 - The 3, 2, 1 count has no picture yet. Show Din how it looks and how long it lasts before finishing it.
-- The settings screen and sound are not designed. Agree the list with Din in [Phase 8](PHASES.md#phase-8).
+- Settings and sound are not designed. They are topics for the [Phase 8](PHASES.md#phase-8) review.
