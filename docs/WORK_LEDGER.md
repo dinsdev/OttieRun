@@ -1065,3 +1065,15 @@ Din did the [manual steps](reviews/phase-6.md#try-it) on the iPhone and had a ne
 This change updates the docs only. Din asked to push it with the rest of Phase 6. The [limits](reviews/phase-6.md#limits) stay listed.
 
 **Resume** with `Build Phase 7` for the [screens](PHASES.md#phase-7).
+
+## 2026-12-24 | Three HUD directions to choose from
+
+Din asked for Codex to make three distinct pictures of the HUD from the game's own frames. He then asked to settle the HUD during a run first and look at the opening screen afterwards. The paused and tagged screens also wait.
+
+- **Made.** [Carved from the grove](../Art/Concept/HUD/01-carved-grove.png), [big toy letters](../Art/Concept/HUD/02-toy-letters.png) and [the chase line](../Art/Concept/HUD/03-chase-line.png), with their [source frames and prompts](../Art/Concept/HUD/prompts.md). Each shows a calm moment in full sun and Luna close under the roots.
+- **New in all three.** The HUD shows the best distance during a run and reacts when Luna is close. Neither is in the game today.
+- **Checked by eye.** Words, numbers, the Dynamic Island, and that Ottie, Luna and the obstacles stay clear. Not checked on an iPhone, at the narrowest and widest sizes, or in motion. The game is unchanged and no tests were run.
+- **Known flaws.** The carved sign hangs too low and one vine runs behind the Dynamic Island. On the chase line, Luna's face needs room behind Ottie's even in the first few meters, so his place on it cannot be exact early in a run.
+- **Blocked.** Codex declined a second correction to the carved sign until Din approves it himself, under his Codex approval rule.
+
+**Resume** with Din's pick. Then finish the running HUD, look at the opening screen, and record the design in `DESIGN.md` as [Phase 7](PHASES.md#phase-7) asks.
