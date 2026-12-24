@@ -70,6 +70,8 @@ namespace OttieRun
         double hitAt = -9;
         float gap;                  // -1 or 1, the way he glances after a hit
         Hazard struck;
+        double bumpAt;              // When he last ran into the side of a big log
+        bool sideways;              // Whether that is what hit him
         double caughtAt = double.PositiveInfinity, tagAt = double.PositiveInfinity;
         TagSpot spot;
         Layer flying;               // The jump or fall that is still in the air
@@ -127,7 +129,8 @@ namespace OttieRun
             layers.Add(new Layer { Kind = Kind.Run, Clip = run });
             read = lane = 0;
             busy = false;
-            hitAt = -9;
+            hitAt = bumpAt = -9;
+            sideways = false;
             tagAt = double.PositiveInfinity;
             (flying, rise, left, spot) = (null, 0, 0, default);
         }
@@ -158,6 +161,10 @@ namespace OttieRun
                     lane = e.Lane;
                     if (busy) break;
                     Push(Kind.Dodge, clip, false, at, DodgeFrom, 0.14f, clip == dodgeLeft ? 18 : 6);
+                    break;
+                case EventKind.Bump:
+                    // The side of a log sends him back to the lane he came from.
+                    (lane, bumpAt) = (e.Lane, at);
                     break;
                 case EventKind.Jump:
                     busy = true;
@@ -190,6 +197,7 @@ namespace OttieRun
                 case EventKind.Hit:
                     hitAt = at;
                     struck = e.Hazard;
+                    sideways = bumpAt == at;
                     gap = Gap(sim, e);
                     if (!busy && !(Top.Kind == Kind.Trip && Top.Began == at)) Push(Kind.Trip, trip, Nearer(at, Snag), at, Snag, 0.1f, 0);
                     break;
@@ -420,6 +428,14 @@ namespace OttieRun
             var info = motion.Info;
             int spine = info.Bone("DEF-Spine"), chest = info.Bone("DEF-Chest"), neck = info.Bone("DEF-Neck");
             // In Blender he faces away from +Y and his right is -X, so the gap at +1 is a turn below zero.
+            if (sideways)
+            {
+                // The side of a log throws him back the way he came, whichever end it has.
+                pose.Bend(spine, 0, -14 * gap * force, -6 * gap * force);
+                pose.Bend(chest, 0, -10 * gap * force, -6 * gap * force);
+                pose.Bend(neck, 0, 12 * gap * force, 0);
+                return;
+            }
             switch (struck)
             {
                 case Hazard.Trunk:
@@ -432,12 +448,6 @@ namespace OttieRun
                     pose.Bend(spine, 14 * force, 0, 0);
                     pose.Bend(chest, 12 * force, 0, 0);
                     pose.Bend(neck, 10 * force, 0, 0);
-                    break;
-                case Hazard.Ramp:
-                    // The side of a log throws him back the way he came.
-                    pose.Bend(spine, 0, -14 * gap * force, -6 * gap * force);
-                    pose.Bend(chest, 0, -10 * gap * force, -6 * gap * force);
-                    pose.Bend(neck, 0, 12 * gap * force, 0);
                     break;
                 default:
                     pose.Bend(spine, 8 * force, 0, 0);

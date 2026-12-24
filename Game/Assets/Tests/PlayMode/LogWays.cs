@@ -46,6 +46,11 @@ namespace OttieRun.Tests
             ["tag-on-top"] = v => Tagged(v, new Row(Start, None, Ramp, None) { Length = 26 }, new Row(Start + 12, None, Trunk, None)),
             ["tag-at-blunt-end"] = v => Tagged(v, new Row(Start, None, Wall, None) { Length = 26 }),
             ["tag-beside"] = v => Tagged(v, new Row(Start, None, None, Wall) { Length = 26 }, new Row(Start + 8, None, Trunk, None)),
+            // Off the top and into the trunk beside it. Luna is still up on the log.
+            ["tag-after-top"] = v => Tagged(v, new[] { new Row(Start, None, Ramp, None) { Length = 26 }, new Row(Start + 1.5 * v, None, Hazard.Along, Trunk) }, (Start + 1.05 * v, Swipe.Right)),
+            // Into the side of a blunt log from the ramp next to it, and onto its end from between the two.
+            ["tag-from-ramp"] = v => Tagged(v, Seam, (Start + 0.6, Swipe.Left)),
+            ["tag-off-center"] = v => Tagged(v, Seam, (Start - 1.2, Swipe.Left)),
             ["tag-between"] = v => Tagged(v, new Row(Start, Wall, None, Wall) { Length = 26 }, new Row(Start + 8, None, Trunk, None)),
         };
 
@@ -60,11 +65,14 @@ namespace OttieRun.Tests
             Swipes = swipes,
         };
 
+        static readonly Row[] Seam = { new Row(Start, Wall, Ramp, Trunk) { Length = 26 } };
+
         /// <summary>A trunk makes Luna close in first, so the next hit ends the run.</summary>
-        static Way Tagged(double speed, params Row[] rows) => new Way
+        static Way Tagged(double speed, params Row[] rows) => Tagged(speed, rows, Array.Empty<(double, Swipe)>());
+        static Way Tagged(double speed, Row[] rows, params (double, Swipe)[] swipes) => new Way
         {
             Course = At(speed, rows.Prepend(new Row(Start - 20, None, Trunk, None)).ToArray()),
-            Swipes = Array.Empty<(double, Swipe)>(),
+            Swipes = swipes,
             Tags = true,
         };
     }

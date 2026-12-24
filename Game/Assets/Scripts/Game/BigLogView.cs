@@ -17,7 +17,7 @@ namespace OttieRun
         /// <summary>Meters along the trail that every piece covers, and how far its bark may stand out in front.</summary>
         public const float Piece = 4;
         // The camera is this far from a piece when it changes to a simpler one.
-        const float Middle = 24, Far = 56;
+        const float Middle = 14, Far = 45;
 
         static readonly int Length = Shader.PropertyToID("_Length");
         MaterialPropertyBlock block;

@@ -187,6 +187,25 @@ namespace OttieRun.Tests
             }
         }
 
+        /// <summary>A bump sends him back to his lane, so the next swipe the same way is a dodge that way again.</summary>
+        [UnityTest]
+        public IEnumerator A_swipe_after_a_bump_plays_the_right_dodge([Values(-1, 1)] int way, [Values(Hazard.Ramp, Hazard.Wall)] Hazard end)
+        {
+            yield return Open();
+            var course = new Course(100000, new Row(40, way < 0 ? end : Hazard.None, Hazard.None, way > 0 ? end : Hazard.None) { Length = 16 });
+            game.RunOn(course);
+            var swipe = way < 0 ? Swipe.Left : Swipe.Right;
+            var second = course.Pace.Seconds(60);
+            game.Session.Add(swipe, course.Pace.Seconds(46));
+            game.Session.Add(swipe, second);
+            while (game.Session.Time < second - 0.1) yield return null;
+            Assert.That(game.Session.Sim.Events.Count(e => e.Kind == EventKind.Bump), Is.EqualTo(1));
+            Assert.That(game.Session.Sim.TargetLane, Is.EqualTo(0));
+            while (game.Session.Time < second + 0.1) yield return null;
+            Assert.That(game.Session.Sim.TargetLane, Is.EqualTo(way));
+            Assert.That(game.Ottie.Moves.Now.ToLowerInvariant(), Does.Contain(way < 0 ? "left" : "right"));
+        }
+
         /// <summary>One line a frame, to look closely at a way on or off. OTTIE_WAY picks it.</summary>
         [UnityTest, Explicit]
         public IEnumerator Write_down_every_frame()
@@ -251,6 +270,9 @@ namespace OttieRun.Tests
                 Assert.That(end, Is.EqualTo((float)length).Within(0.02f));
                 Assert.That(wide, Is.EqualTo((float)size.Width / 2).Within(0.06f));
                 Assert.That(over.Max(), Is.LessThan(0.06f));
+                // And nowhere is it lower. The highest point of every meter says so.
+                var under = top.Where(t => t.z > 0.05f).GroupBy(t => (int)t.z).Select(g => g.Max(t => t.y - (float)(kind == Hazard.Ramp ? size.Rise(t.z) : size.Height))).ToArray();
+                Assert.That(under.Min(), Is.GreaterThan(-0.03f), "Ottie would run above the wood");
             }
         }
 
@@ -276,12 +298,13 @@ namespace OttieRun.Tests
 
         /// <summary>At the tag they stand on the same ground, side by side, and never in the wood of a log.</summary>
         [UnityTest, Timeout(300000)]
-        public IEnumerator They_end_up_side_by_side_on_the_same_ground([Values("tag-on-top", "tag-at-blunt-end", "tag-beside", "tag-between")] string name)
+        public IEnumerator They_end_up_side_by_side_on_the_same_ground([Values("tag-on-top", "tag-at-blunt-end", "tag-beside", "tag-between", "tag-after-top", "tag-from-ramp", "tag-off-center")] string name)
         {
             yield return Open();
             yield return Watch(name, 8, () => { });
             var (his, hers) = (game.Ottie.transform.position, game.Luna.Body.Place.GetColumn(3));
-            var high = name == "tag-on-top" || name == "tag-at-blunt-end" ? 1f : 0;
+            var high = name is "tag-beside" or "tag-between" or "tag-after-top" ? 0 : 1f;
+            var middle = name == "tag-off-center" ? -2 : 0;
             TestContext.WriteLine($"{name}: Ottie at {his:F2} on ground {game.Ottie.Floor:F2}, Luna at {hers:F2}");
             Assert.That(game.Ottie.Floor, Is.EqualTo(high).Within(0.01f));
             foreach (var (who, body) in new[] { ("Ottie", game.Ottie.Body), ("Luna", game.Luna.Body) })
@@ -294,7 +317,7 @@ namespace OttieRun.Tests
                 {
                     var feet = Drawn.Points(body).Where(p => p.y < high + 0.08f).ToArray();
                     TestContext.WriteLine($"Feet from {feet.Min(p => p.x):F2} to {feet.Max(p => p.x):F2} m");
-                    Assert.That(feet.Max(p => Mathf.Abs(p.x)), Is.LessThan(0.80f), "Their feet are on the top");
+                    Assert.That(feet.Max(p => Mathf.Abs(p.x - middle)), Is.LessThan(0.80f), "Their feet are on the top");
                 }
         }
     }

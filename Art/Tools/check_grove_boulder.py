@@ -202,7 +202,7 @@ def snapshot():
     for scene in bpy.data.scenes:
         if scene.library:
             continue
-        held = sorted(o.name for o in scene.collection.objects if o.name != BOULDER)
+        held = sorted(o.name for o in scene.collection.objects if o.name not in NEW["objects"])
         rows = [
             settings(v)
             for v in (scene, scene.render, scene.view_settings, scene.cycles)

@@ -26,7 +26,7 @@ namespace OttieRun
         {
             for (var i = 0; i < rows.Length; i++)
                 for (var lane = 0; lane < 3; lane++)
-                    if (i > 0 && rows[i - 1][lane] is 'R' or 'W' != (rows[i][lane] == '=') || i == rows.Length - 1 && rows[i][lane] is 'R' or 'W')
+                    if ((i > 0 && rows[i - 1][lane] is 'R' or 'W') != (rows[i][lane] == '=') || i == rows.Length - 1 && rows[i][lane] is 'R' or 'W')
                         throw new ArgumentException($"{name} has a big log that does not go on for one row");
         }
 

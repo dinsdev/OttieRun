@@ -18,6 +18,10 @@ TRUNK, LOG, BRANCH = OBSTACLES = (
 # The boulder rolls, so it is a source in the library and never stands in a row.
 BOULDER = "Obstacle | Boulder"
 GRANITE = "Stone grain"
+# A big log is as long as the trail needs, so the library holds the pieces it is made of.
+BIG_LOG = {
+    kind: f"Obstacle | Big log {kind}" for kind in ("ramp", "blunt", "middle")
+}
 # Limits from the jump and slide studies, in meters.
 JUMP, SLIDE = 0.42, 0.98
 # Width, depth and height above the ground. The branch opening is measured apart.

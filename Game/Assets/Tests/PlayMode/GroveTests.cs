@@ -78,8 +78,10 @@ namespace OttieRun.Tests
                     game.Scenery.Begin(new SceneryPlan(seed));
                     // A step that meets each join at many distances from the camera.
                     for (var distance = 0.0; distance < 220; distance += 1.37)
+                    // From the trail, and from the top of a big log.
+                    foreach (var floor in new[] { 0, (float)game.Settings.Move.BigLog.Height })
                     {
-                        game.Chase.Follow((pictures % 3 - 1) * 2, 0, 10);
+                        game.Chase.Follow((pictures / 2 % 3 - 1) * 2, floor, 10);
                         game.Scenery.Show(distance, lens.transform.position.z, false);
                         var seen = eye.Look();
                         pictures++;
@@ -87,7 +89,7 @@ namespace OttieRun.Tests
                         // Everything under the horizon, which sits above the middle of the picture.
                         for (var i = 0; i < seen.Length / 2; i++)
                             if (seen[i].r > 240 && seen[i].g < 16 && seen[i].b > 240) holes++;
-                        if (holes > before) TestContext.WriteLine($"{holes - before} at {distance:F2} m on seed {seed}, {wide}x{tall}");
+                        if (holes > before) TestContext.WriteLine($"{holes - before} at {distance:F2} m on seed {seed}, {wide}x{tall}, floor {floor}");
                         if (holes > before && before == 0 && Environment.GetEnvironmentVariable("OTTIE_OUT") is string folder) eye.Save(Path.Combine(folder, "hole.png"));
                     }
                 }
@@ -195,7 +197,7 @@ namespace OttieRun.Tests
                 {
                     if (before[from] == Hazard.Trunk && !all) continue;
                     var front_ = new Course(100000, logs.Append(before).ToArray()) { Pace = pace };
-                    game.Chase.Follow(from * 2, (float)front_.Ground(game.Settings.Move, from, here), 10);
+                    game.Chase.Follow(from * 2, (float)front_.LaneGround(game.Settings.Move, from, here), 10);
                     var front = See(front_);
                     for (var lane = -1; lane <= 1; lane++)
                     {
@@ -242,6 +244,8 @@ namespace OttieRun.Tests
             var worst = new Dictionary<Hazard, (float share, float contrast, string where)>();
             var edges = new Dictionary<Hazard, (float step, string where)>();
             var pictures = 0;
+            // The two ends of a big log are not obstacles of the same kind, so each counts by itself.
+            var kinds = Kinds.Append(Hazard.Ramp).Append(Hazard.Wall).ToArray();
             foreach (var (screen, wide, tall) in Screens)
             {
                 using var eye = new Eye(lens, wide, tall);
@@ -260,7 +264,7 @@ namespace OttieRun.Tests
                         game.Hazards.gameObject.SetActive(false);
                         game.Scenery.gameObject.SetActive(true);
                         var empty = eye.Look();
-                        foreach (var kind in Kinds)
+                        foreach (var kind in kinds)
                         for (var lane = -1; lane <= 1; lane++)
                         {
                             game.Hazards.gameObject.SetActive(true);
@@ -299,15 +303,110 @@ namespace OttieRun.Tests
                     yield return null;
                 }
             }
-            foreach (var kind in Kinds)
+            foreach (var kind in kinds)
                 TestContext.WriteLine($"{kind}: at worst {worst[kind].share:P0} of it stands out, by {worst[kind].contrast:F0} of 255 on average. {worst[kind].where}");
-            foreach (var kind in Kinds)
+            foreach (var kind in kinds)
                 TestContext.WriteLine($"{kind}: the faintest outline steps by {edges[kind].step:F0} of 255. {edges[kind].where}");
             TestContext.WriteLine($"{pictures} pictures");
-            foreach (var kind in Kinds)
+            foreach (var kind in kinds)
             {
                 Assert.That(worst[kind].share, Is.GreaterThan(0.75f), $"{kind}, {worst[kind].where}");
                 Assert.That(edges[kind].step, Is.GreaterThan(20), $"{kind}, {edges[kind].where}");
+            }
+        }
+
+        /// <summary>
+        /// One end is a way up and the other a wall, so a glance has to be enough. Both are drawn at the same place
+        /// in every tile, and the pixels of the near end are compared. Whether he can tell them apart at speed is
+        /// for a person to say.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator The_two_ends_of_a_big_log_look_different_in_every_tile()
+        {
+            yield return Open();
+            game.Retry();
+            game.enabled = false;
+            game.Ottie.gameObject.SetActive(false);
+            var lens = game.Chase.Lens;
+            var least = new Dictionary<int, (float share, string where)>();
+            var (_, wide, tall) = Screens[1];
+            using var eye = new Eye(lens, wide * 2, tall * 2);
+            foreach (var tile in Enum.GetValues(typeof(Scenery)).Cast<Scenery>())
+            {
+                var (plan, index) = Find(tile);
+                game.Scenery.Begin(plan);
+                // At top speed these are 1, 1.5, 2.5 and 4 seconds.
+                foreach (var ahead in new[] { 11, 16, 27, 44 })
+                foreach (var into in new[] { 3, 11 })
+                for (var lane = -1; lane <= 1; lane++)
+                {
+                    var at = index * 16.0 + into;
+                    game.Chase.Follow(0, 0, 10);
+                    game.Scenery.Show(at - ahead, lens.transform.position.z, false);
+                    game.Scenery.gameObject.SetActive(true);
+                    game.Hazards.gameObject.SetActive(false);
+                    var empty = eye.Look();
+                    game.Hazards.gameObject.SetActive(true);
+                    var (ramp, wall) = (See(Hazard.Ramp), See(Hazard.Wall));
+                    int body = 0, off = 0;
+                    for (var i = 0; i < ramp.Length; i++)
+                    {
+                        if (Off(ramp[i], empty[i]) <= 16 && Off(wall[i], empty[i]) <= 16) continue;
+                        body++;
+                        if (Off(ramp[i], wall[i]) > 32) off++;
+                    }
+                    var share = off / (float)Mathf.Max(1, body);
+                    if (body > 40 && (!least.TryGetValue(ahead, out var had) || share < had.share)) least[ahead] = (share, $"{tile} {into} m in, lane {lane}");
+
+                    // Only the first 4 m, because the rest is the same log.
+                    Color32[] See(Hazard end)
+                    {
+                        game.Hazards.Begin(game.Settings, One(at, end, lane, null, 4));
+                        game.Hazards.Show((at - ahead) / 8, at - ahead, 0, 0, game.Chase.X, 1);
+                        return eye.Look();
+                    }
+                }
+                yield return null;
+            }
+            foreach (var (ahead, (share, where)) in least) TestContext.WriteLine($"{ahead} m ahead at least {share:P0} of the near end differs, {where}");
+            foreach (var (ahead, (share, where)) in least) Assert.That(share, Is.GreaterThan(0.4f), $"{ahead} m ahead, {where}");
+
+            static int Off(Color32 a, Color32 b) => Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b));
+        }
+
+        /// <summary>The pieces come from Blender and the numbers from the rules. This holds one against the other, at every level of detail.</summary>
+        [UnityTest]
+        public IEnumerator A_big_log_looks_as_big_as_the_rules_say()
+        {
+            yield return Open();
+            var size = game.Settings.Move.BigLog;
+            foreach (var end in new[] { Hazard.Ramp, Hazard.Wall })
+            {
+                game.Hazards.Begin(game.Settings, One(100, end, 0));
+                foreach (var ahead in new[] { 5.0, 25, 60 })
+                {
+                    game.Hazards.Show(1, 100 - ahead, 0, 0, 0, 1);
+                    var view = game.Hazards.Logs.Single();
+                    var top = Enumerable.Repeat(-9f, 8).ToArray();
+                    float wide = 0, low = 9;
+                    foreach (var piece in view.Shapes.Take(view.Pieces))
+                        foreach (var p in piece.sharedMesh.vertices)
+                        {
+                            wide = Mathf.Max(wide, Mathf.Abs(p.x));
+                            low = Mathf.Min(low, p.y);
+                            var along = p.z + piece.transform.localPosition.z;
+                            if (Mathf.Abs(p.x) > 0.4f || along < 0) continue;
+                            // How far the wood or moss stands above the rule for the ground there.
+                            var rule = end == Hazard.Wall ? size.Height : size.Rise(along);
+                            var part = Mathf.Min(7, (int)(along / 0.5f));
+                            top[part] = Mathf.Max(top[part], p.y - (float)rule);
+                        }
+                    TestContext.WriteLine($"{end} {ahead} m ahead: {wide * 2:F2} m wide, from {low:F3} m, above the rule by {string.Join(" ", top.Select(t => $"{t * 100:F1}"))} cm");
+                    Assert.That(wide * 2, Is.EqualTo((float)size.Width).Within(0.10f));
+                    Assert.That(low, Is.EqualTo(0).Within(0.01f));
+                    // A plain piece far away has no point in some of these stretches.
+                    Assert.That(top.Where(t => t > -9), Is.All.InRange(-0.05f, 0.06f));
+                }
             }
         }
 

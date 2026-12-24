@@ -36,6 +36,7 @@ namespace OttieRun
         bool tagging;
         Vector3 start;
         float startYaw;
+        float level;                // The ground under her during the tag
 
         /// <summary>How far behind Ottie she is drawn, in meters.</summary>
         public float Behind => -z;
@@ -140,8 +141,9 @@ namespace OttieRun
             Place(Mathf.Lerp(Aside, -1.7f, straight), 0, z, WaitingTurn * (1 - straight), 0, seconds, Stride);
         }
 
-        // Meters from her middle to her nose, and the seconds she takes up one meter.
-        const float Nose = 0.8f, StepUp = 0.13f;
+        // Meters from her middle to her nose, the seconds she takes up one meter, and how far from the middle of
+        // a log she can come down.
+        const float Nose = 0.8f, StepUp = 0.13f, Beside = 1.0f;
 
         /// <summary>
         /// The ground she runs on. She springs up a step so that she is on it when her nose gets there, and
@@ -216,7 +218,7 @@ namespace OttieRun
         /// Her last bounds, the pat on his shoulder and all innocence afterwards. The clip says
         /// where she is beside him, so the paw lands where it did in Blender.
         /// </summary>
-        public void ShowTag(RunSim sim, TagSpot spot, float sinceHit, float seconds)
+        public void ShowTag(RunSim sim, TagSpot spot, double distance, float sinceHit, float seconds)
         {
             var ottie = spot.X;
             var mirror = spot.Side < 0;
@@ -231,6 +233,7 @@ namespace OttieRun
                 // In Unity her place beside him is the clip's root with both signs turned.
                 start = new Vector3(x - ottie + pose.Root.x, lift - floor, z + pose.Root.y);
                 startYaw = yaw;
+                level = floor;
             }
             body.Motion.Sample(tag, frame, mirror, pose);
             var (root, turn) = (pose.Root, pose.Yaw);
@@ -249,13 +252,32 @@ namespace OttieRun
             var rest = 1 - Mathf.SmoothStep(0, 1, sinceHit / 0.3f);
             // She is drawn from where she stands. Turning about Ottie would swing her sideways.
             // She is up on a log before her nose gets to its blunt end, and on the trail by the pat.
-            var level = Mathf.SmoothStep(floor, spot.Floor, (sinceHit - 0.02f) / 0.16f);
-            var at = new Vector3(ottie - pose.Root.x, level, -pose.Root.y) + start * rest;
+            var at = new Vector3(ottie - pose.Root.x, 0, -pose.Root.y) + start * rest;
+            if (spot.Floor >= floor) level = Mathf.SmoothStep(floor, spot.Floor, (sinceHit - 0.02f) / 0.16f);
+            else
+            {
+                // She stays up on a log until she is past its side or its end, and then hops down.
+                var under = OverLog(sim.Course, at.x, distance + at.z);
+                level = under > 0 ? Mathf.Max(under, level) : Mathf.Max(spot.Floor, level - seconds / StepUp);
+            }
+            at.y += level;
             body.Slope *= Mathf.Exp(-seconds / 0.08f);
             pose.Root = Vector3.zero;
             body.Draw(pose, at, startYaw * rest, roll * rest, seconds, 0);
             transform.localPosition = Vector3.zero;
             z = body.Place.GetColumn(3).z;
+        }
+
+        /// <summary>The top of a big log that some of her is still over, or 0.</summary>
+        float OverLog(Course course, float at, double distance)
+        {
+            var top = 0f;
+            for (var i = course.LogNear(distance); i < course.LogCount && course.Log(i).Start < distance; i++)
+            {
+                var log = course.Log(i);
+                if (Mathf.Abs(at - log.Lane * (float)Settings.LaneWidth) < Beside) top = Mathf.Max(top, (float)log.Top(Settings.BigLog, distance));
+            }
+            return top;
         }
 
         void Place(float x, float lift, float z, float turn, float roll, float seconds, float speed)

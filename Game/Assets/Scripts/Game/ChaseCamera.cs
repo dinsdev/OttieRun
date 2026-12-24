@@ -59,7 +59,8 @@ namespace OttieRun
         /// </summary>
         public void Follow(float ottieX, float floor, float seconds)
         {
-            up = Mathf.Lerp(floor * settings.RiseFollow, up, Mathf.Exp(-seconds / settings.RiseDelay));
+            var rise = floor * settings.RiseFollow;
+            up = settings.RiseDelay > 0 ? Mathf.Lerp(rise, up, Mathf.Exp(-seconds / settings.RiseDelay)) : rise;
             var target = ottieX * settings.SideFollow;
             X = settings.FollowDelay > 0
                 ? Mathf.Lerp(target, X, Mathf.Exp(-seconds / settings.FollowDelay))

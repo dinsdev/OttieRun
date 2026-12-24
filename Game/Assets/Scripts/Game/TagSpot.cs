@@ -42,13 +42,22 @@ namespace OttieRun
             }
             // Beside one. Each keeps his distance from the bark.
             double low = double.NegativeInfinity, high = double.PositiveInfinity;
+            BigLog nearest = default;
             for (var i = course.LogNear(distance - 1); i < course.LogCount && course.Log(i).Start < distance + braking + 0.6; i++)
             {
                 var log = course.Log(i);
                 if (log.End < distance - 1) continue;
                 var middle = log.Lane * set.LaneWidth;
+                if (nearest.End <= 0 || Math.Abs(x - middle) < Math.Abs(x - nearest.Lane * set.LaneWidth)) nearest = log;
                 if (x > middle) low = Math.Max(low, middle + set.BigLog.Width / 2);
                 else high = Math.Min(high, middle - set.BigLog.Width / 2);
+            }
+            if (high - low < 2 * His)
+            {
+                // Two logs side by side leave no room between them. He was on his way up the nearer one.
+                var middle = nearest.Lane * set.LaneWidth;
+                side = x < middle ? 1 : -1;
+                return new TagSpot(side, middle - side * OnTop, nearest.Top(set.BigLog, distance + braking), climbs);
             }
             var rest = Math.Min(Math.Max(x, low + His), high - His);
             bool Fits(int way) => way > 0 ? rest + Hers <= high : rest - Hers >= low;

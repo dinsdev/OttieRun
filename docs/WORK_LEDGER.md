@@ -1493,3 +1493,13 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Checked.** 153 rule tests and 146 scene tests on the real project. 15 more only save films and replays.
 
 **Resume** `Build Phase 11` with the model. `Art/Tools/big_log_assets.py` has the recipe. Then pack the grove again for the higher camera, have the work reviewed, make the last film and write `docs/reviews/phase-11.md`.
+
+## 2026-12-24 | Phase 11, both ends modeled
+
+- **The model.** `Art/World/Grove.blend` has the ramp, the blunt end and the middle piece, each with three levels of detail. Nothing else in the file changed, and both the [big log check](../Art/Tools/check_grove_big_log.py) and the [grove check](../Art/Tools/check_grove.py) pass on it.
+- **The grove** is packed again for the camera that now rises to 3.10 m. No hole shows from the trail or from a log in 1,932 pictures.
+- **Checked** in copies of the project: 7 grove, 4 scene and 61 big log checks pass. Every log stands out in every tile, and at least 55% of the near end looks different between a ramp and a blunt end, up to 44 m away.
+- **Four reviewers read the work.** This commit fixes what they found in the pictures: a tag between two logs left both of them standing in the wood, Luna sank through a log on her way down to him, the wrong dodge played after a bump, and a few smaller ones. Three new ways to be tagged now run in the checks.
+- **Still to fix, in the rules.** A jump swiped while he falls off the end of a log can use up the time for the next row. The checker missed it because it tries only every sixth moment. One row can also count twice, by its trunk and by the log beside it.
+
+**Resume** `Build Phase 11` with those two rules, then the last film, `docs/reviews/phase-11.md`, the tracker and the whole test suite.

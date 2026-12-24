@@ -72,10 +72,13 @@ func views(start: Float, hazard: Bool, back: Bool) -> [View] {
     while away > -17 {
         for x: Float in [-1.25, 0, 1.25] {
             for lane: Float in hazard ? [-2, 0, 2] : [0] {
-                let eye = SIMD3<Float>(x - lane, start + away, 2.89)
-                all.append(View(matrix: look(from: eye, yaw: 0, pitch: -5.5 * .pi / 180, degrees: 61.93), band: away < 14 ? 0 : away < 40 ? 1 : 2))
-                // The tag looks down a little more.
-                if away < 30, x == 0 { all.append(View(matrix: look(from: eye, yaw: 0, pitch: -9.5 * .pi / 180, degrees: 61.93), band: away < 14 ? 0 : 1)) }
+                // From the trail, and as high as the camera gets while he runs on a big log.
+                for up: Float in [2.89, 3.10] {
+                    let eye = SIMD3<Float>(x - lane, start + away, up)
+                    all.append(View(matrix: look(from: eye, yaw: 0, pitch: -5.5 * .pi / 180, degrees: 61.93), band: away < 14 ? 0 : away < 40 ? 1 : 2))
+                    // The tag looks down a little more.
+                    if away < 30, x == 0 { all.append(View(matrix: look(from: eye, yaw: 0, pitch: -9.5 * .pi / 180, degrees: 61.93), band: away < 14 ? 0 : 1)) }
+                }
             }
         }
         away -= away > 40 ? 6 : away > 14 ? 2 : 0.7

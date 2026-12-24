@@ -530,7 +530,7 @@ namespace OttieRun.Tests
                 foreach (var ahead in new[] { -6, 1, 5, 12, 25, 45 })
                 {
                     // At -6 he stands on the left one.
-                    var x = ahead < 0 ? -2 : 0;
+                    var x = ahead < 0 ? -2f : 0;
                     game.Hazards.Begin(game.Settings, course);
                     game.Chase.Follow(x, (float)course.Ground(game.Settings.Move, x, at - ahead), 10);
                     game.Hazards.Show(course.Pace.Seconds(at - ahead), at - ahead, x, x, game.Chase.X, 1);

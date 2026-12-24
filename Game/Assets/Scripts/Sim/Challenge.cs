@@ -28,7 +28,10 @@ namespace OttieRun
         /// The same for the first big log. It meets him after this many meters, with this many clear seconds before it.
         /// </summary>
         public double FirstLog = 300, FirstLogTime = 3;
-        /// <summary>Seconds he needs from the near end of a big log to the far end, at any speed.</summary>
+        /// <summary>
+        /// The least seconds from the near end of a big log to the far end, at any speed. A first row that hides
+        /// the next one makes it a little longer.
+        /// </summary>
         public double LogTime = 1.8;
         /// <summary>
         /// The phase whose patterns and spacing it uses. Raise it with any change that would give a

@@ -65,7 +65,7 @@ namespace OttieRun.Tests
             Assert.That(Ground(2, Long + 0.01), Is.Zero);
             Assert.That(Ground(0, 10), Is.Zero);
             Assert.That((Ground(-1.26, 10), Ground(-1.24, 10)), Is.EqualTo((1.0, 0.0)));
-            Assert.That(course.Ground(Set, -1, Start + 10), Is.EqualTo(1), "By lane");
+            Assert.That(course.LaneGround(Set, -1, Start + 10), Is.EqualTo(1), "By lane");
             // It never drops on the way up and never gets steeper than a runner can take.
             for (var s = 0.0; s < 3; s += 0.01)
                 Assert.That(Set.BigLog.Rise(s + 0.01) - Set.BigLog.Rise(s), Is.InRange(0, 0.0042));

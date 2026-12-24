@@ -299,10 +299,10 @@ namespace OttieRun
         {
             Light();
             ottie.ShowTag(Session.Sim, clock, seconds);
-            luna.ShowTag(Session.Sim, ottie.Moves.Spot, clock, seconds);
-            chase.ShowTag(ottie.transform.localPosition.x, ottie.Floor, seconds);
             // The score has stopped. He still needs room to brake, so the trail slides on under him.
             var distance = Session.Sim.Distance() + ottie.Moves.Braking(clock);
+            luna.ShowTag(Session.Sim, ottie.Moves.Spot, distance, clock, seconds);
+            chase.ShowTag(ottie.transform.localPosition.x, ottie.Floor, seconds);
             trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
             hazards.ShowTag(Session.Sim.Clock(), distance, clock, seconds);
             if (resultShown || clock < ResultAfter) return;

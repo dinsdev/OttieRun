@@ -111,7 +111,7 @@ namespace OttieRun
             var (x, floor, distance) = (sim.DrawnX(ahead), sim.Floor(ahead), sim.Distance(ahead));
             Hold(sim, distance, sim.Lift(ahead), (float)time);
             // His feet take the slope of a ramp while they are on it.
-            var slope = sim.Course.LogCount == 0 ? 0 : (float)(sim.Course.Slope(set, x, distance, 0.3) * System.Math.Max(0, 1 - (sim.Lift(ahead) - sim.Course.Ground(set, x, distance)) / 0.3));
+            var slope = sim.Course.LogCount == 0 ? 0 : (float)(sim.Course.Slope(set, x, distance, 0.3) * Mathf.Clamp01((float)(1 - (sim.Lift(ahead) - sim.Course.Ground(set, x, distance)) / 0.3)));
             if (sim.Course.LogCount > 0) x = Bark.Clear(sim.Course, set, x, sim.Lift(ahead), distance, Berth);
             Place((float)x, (float)floor, slope, roll, seconds, (float)sim.Speed(ahead));
         }
@@ -155,7 +155,7 @@ namespace OttieRun
             if (spot.Climbs)
             {
                 // The run stopped at the first touch. The scramble goes on to the top.
-                floor = Mathf.Max((float)sim.Lift(sinceHit), spot.Floor * Mathf.SmoothStep(0, 1, sinceHit / (float)set.BigLog.ClimbTime));
+                floor = Mathf.SmoothStep((float)sim.Lift(), spot.Floor, sinceHit / (float)set.BigLog.ClimbTime);
                 if (floor < 0.9f * spot.Floor)
                 {
                     held = heldAt = Mathf.Max(0, (float)(distance - (sim.Scrambles ?? distance)) + Toes);

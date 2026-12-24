@@ -113,7 +113,10 @@ namespace OttieRun
         /// <summary>How long the longest big log is.</summary>
         protected double longest;
 
-        /// <summary>Big logs from the start of the run on, counting on through every lap.</summary>
+        /// <summary>
+        /// Big logs from the start of the run on, counting on through every lap. A trail counts the ones it has
+        /// made so far, so ask LogNear first.
+        /// </summary>
         public virtual int LogCount => logs.Length == 0 ? 0 : int.MaxValue;
         public virtual BigLog Log(int index)
         {
@@ -127,6 +130,7 @@ namespace OttieRun
         /// <summary>The first big log that may reach this far.</summary>
         public int LogNear(double distance)
         {
+            Reveal(distance);
             int low = 0, high = LogCount;
             while (low < high)
             {
@@ -141,11 +145,7 @@ namespace OttieRun
         /// Height of the ground he could stand on, by where it is across and along the trail. It is 0 on the
         /// trail itself. It follows from the trail alone, so anything may ask at any time.
         /// </summary>
-        public double Ground(MoveSettings set, double x, double distance)
-        {
-            Reveal(distance);
-            return Ground(set, x, distance, LogNear(distance));
-        }
+        public double Ground(MoveSettings set, double x, double distance) => Ground(set, x, distance, LogNear(distance));
 
         /// <summary>The same for a caller that knows which log to start with.</summary>
         internal double Ground(MoveSettings set, double x, double distance, int from)
@@ -168,11 +168,12 @@ namespace OttieRun
         }
 
         /// <summary>The height of a whole lane, measured along its middle.</summary>
-        public double Ground(MoveSettings set, int lane, double distance) => Ground(set, lane * set.LaneWidth, distance);
+        public double LaneGround(MoveSettings set, int lane, double distance) => Ground(set, lane * set.LaneWidth, distance);
 
         /// <summary>How steep the ground is there, in meters up for each meter along, averaged over this far both ways.</summary>
         public double Slope(MoveSettings set, double x, double distance, double around)
         {
+            Reveal(distance + around);
             for (var i = LogNear(distance - around); i < LogCount && Log(i).Start < distance + around; i++)
             {
                 var log = Log(i);
