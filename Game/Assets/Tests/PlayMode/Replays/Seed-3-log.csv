@@ -1,0 +1,28 @@
+# touch,seconds,kind,finger,x,y (screen widths)
+# swipe,tick,direction
+# event,tick,kind,lane,row,hazard (120 ticks per second)
+# section,number,start in meters,first row,pattern
+seed,3
+section,0,24,0,Stairs
+section,1,74,3,Weave mirrored
+section,2,110,5,Hop then pick
+section,3,144,7,Grove end mirrored
+event,371,Clear,0,0,None
+swipe,510,Right
+event,510,Dodge,1,-1,None
+event,641,Clear,1,1,None
+section,4,178,9,Duck then hop
+swipe,780,Left
+event,780,Dodge,0,-1,None
+event,911,Clear,0,2,None
+swipe,990,Left
+event,990,Dodge,-1,-1,None
+event,1121,Clear,-1,3,None
+swipe,1260,Right
+event,1260,Dodge,0,-1,None
+section,5,210,11,Grove start
+event,1391,Clear,0,4,None
+event,1645,Hit,0,5,Log
+event,1645,Chased,0,-1,None
+event,1880,Hit,0,6,Trunk
+event,1880,Tagged,0,-1,None

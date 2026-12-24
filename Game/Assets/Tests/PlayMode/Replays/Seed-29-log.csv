@@ -1,0 +1,87 @@
+# touch,seconds,kind,finger,x,y (screen widths)
+# swipe,tick,direction
+# event,tick,kind,lane,row,hazard (120 ticks per second)
+# section,number,start in meters,first row,pattern
+seed,29
+section,0,24,0,Hollow branch mirrored
+section,1,56,2,Grove end mirrored
+section,2,88,4,Hop then duck
+section,3,116,6,Low road
+swipe,317,Down
+event,317,Slide,0,-1,None
+section,4,152,8,Hollow log mirrored
+event,371,Clear,0,0,None
+event,403,Land,0,-1,None
+swipe,510,Right
+event,510,Dodge,1,-1,None
+swipe,587,Down
+event,587,Slide,1,-1,None
+event,638,Clear,1,1,None
+event,673,Land,1,-1,None
+swipe,797,Down
+event,797,Slide,1,-1,None
+event,851,Clear,1,2,None
+section,5,182,10,Stairs
+event,883,Land,1,-1,None
+swipe,930,Left
+event,930,Dodge,0,-1,None
+swipe,1007,Down
+event,1007,Slide,0,-1,None
+event,1061,Clear,0,3,None
+event,1093,Land,0,-1,None
+swipe,1200,Left
+event,1200,Dodge,-1,-1,None
+event,1315,Hit,-1,4,Log
+event,1315,Chased,-1,-1,None
+swipe,1410,Right
+event,1410,Dodge,0,-1,None
+swipe,1487,Down
+event,1487,Slide,0,-1,None
+event,1538,Clear,0,5,None
+event,1573,Land,0,-1,None
+section,6,232,13,Duck then pick mirrored
+swipe,1620,Right
+event,1620,Dodge,1,-1,None
+event,1748,Clear,1,6,None
+swipe,1890,Left
+event,1890,Dodge,0,-1,None
+swipe,1908,Left
+event,1908,Dodge,-1,-1,None
+event,2018,Clear,-1,7,None
+event,2035,Safe,-1,-1,None
+section,7,264,15,Weave mirrored
+swipe,2160,Right
+event,2160,Dodge,0,-1,None
+swipe,2237,Up
+event,2237,Jump,0,-1,None
+event,2291,Clear,0,8,None
+event,2323,Land,0,-1,None
+swipe,2400,Left
+event,2400,Dodge,-1,-1,None
+event,2515,Hit,-1,9,Log
+event,2515,Chased,-1,-1,None
+section,8,296,17,Grove start
+swipe,2610,Right
+event,2610,Dodge,0,-1,None
+swipe,2628,Right
+event,2628,Dodge,1,-1,None
+event,2741,Clear,1,10,None
+event,2981,Clear,1,11,None
+swipe,3120,Left
+event,3120,Dodge,0,-1,None
+event,3235,Safe,0,-1,None
+event,3251,Clear,0,12,None
+section,9,346,20,Hollow log
+swipe,3437,Down
+event,3437,Slide,0,-1,None
+event,3488,Clear,0,13,None
+event,3523,Land,0,-1,None
+swipe,3630,Left
+event,3630,Dodge,-1,-1,None
+event,3740,Hit,-1,14,Trunk
+event,3740,Chased,-1,-1,None
+section,10,374,22,Hollow branch
+swipe,3840,Right
+event,3840,Dodge,0,-1,None
+event,3950,Hit,0,15,Trunk
+event,3950,Tagged,0,-1,None

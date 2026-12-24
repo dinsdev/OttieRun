@@ -1,0 +1,42 @@
+# touch,seconds,kind,finger,x,y (screen widths)
+# swipe,tick,direction
+# event,tick,kind,lane,row,hazard (120 ticks per second)
+# section,number,start in meters,first row,pattern
+seed,7
+section,0,24,0,Duck then pick mirrored
+section,1,54,2,Grove end mirrored
+section,2,86,4,Cross over
+section,3,118,6,Stairs
+swipe,317,Down
+event,317,Slide,0,-1,None
+event,368,Clear,0,0,None
+event,403,Land,0,-1,None
+swipe,450,Left
+event,450,Dodge,-1,-1,None
+event,560,Hit,-1,1,Trunk
+event,560,Chased,-1,-1,None
+section,4,168,9,Low road
+swipe,690,Right
+event,690,Dodge,0,-1,None
+swipe,708,Right
+event,708,Dodge,1,-1,None
+swipe,767,Down
+event,767,Slide,1,-1,None
+event,821,Clear,1,2,None
+event,853,Land,1,-1,None
+event,1061,Clear,1,3,None
+section,5,204,11,Duck then hop mirrored
+event,1280,Safe,1,-1,None
+event,1301,Clear,1,4,None
+swipe,1410,Left
+event,1410,Dodge,0,-1,None
+swipe,1428,Left
+event,1428,Dodge,-1,-1,None
+event,1541,Clear,-1,5,None
+section,6,236,13,Hollow branch
+event,1760,Hit,-1,6,Trunk
+event,1760,Chased,-1,-1,None
+swipe,1860,Right
+event,1860,Dodge,0,-1,None
+event,1970,Hit,0,7,Trunk
+event,1970,Tagged,0,-1,None
