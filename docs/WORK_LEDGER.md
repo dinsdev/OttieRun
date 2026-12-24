@@ -1202,3 +1202,15 @@ Din asked for game over first, then pause. Codex made [three pictures](../Art/Co
 The game is unchanged and no Unity tests were run.
 
 **Resume** with Din's pick, then the pause screen.
+
+## 2026-12-24 | Paw print refined, and three pause screens
+
+Din picked the paw print for game over. The [refined sign and its new best version](../Art/Concept/GameOver/06-both.png) await his review. A new best fills the distance with honey and lets more daisies bloom.
+
+Codex also made [three pause screens](../Art/Concept/Pause/00-side-by-side.png) over a real mid-run frame. Ottie, Luna and the next stump stay uncovered in all of them. Wording and characters were checked by eye only.
+
+- **For the build.** Today only the large button resumes a run. "Tap to keep running" would let a tap anywhere resume it, so agree that with Din. Consider a short count before the run moves again, so the player can find Ottie first. An obstacle can sit behind the words on the path at other moments.
+
+The game is unchanged and no Unity tests were run.
+
+**Resume** with Din's review of the paw print and his pause pick.
