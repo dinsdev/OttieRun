@@ -1324,3 +1324,17 @@ Din said, "Accept Phase 7". That accepts the [finished screens, launch and app i
 These were [not checked](reviews/phase-7.md#not-checked) and stay open for Phase 8: the launch filmed on the iPhone, the icon styles on Din's iPhone, iOS before 27 and a new player with these screens. The cause of the [four late frames](reviews/phase-7.md#speed) in ten minutes is also unknown.
 
 **Resume** with `Build Phase 8`, the [review and improvement list](PHASES.md#phase-8), when Din asks for it.
+
+## 2026-12-24 | The film look is ready for review
+
+Before going to bed Din asked to "optimize the game as much as you can so we can get Ottie, Luna and the Grove as close to the film as possible". The work is on the branch `film-look`, from `9739166`. It is not merged or pushed, and Din has not reviewed it. The [review](reviews/film-look.md) has the pictures, checks and limits.
+
+- **Method.** Three builders worked apart on the coats, the surfaces and the plants, each checked against the film by a fresh reviewer and then improved. After the merge, four new reviewers and four doubters looked at the whole. Two more rounds fixed what they confirmed.
+- **Coats.** [coat_paint.py](../Art/Tools/coat_paint.py) paints the film's hairs into a picture for each fur mesh. This replaced the strand noise block. The light on the coats is fitted to film pictures in [CoatLight.cs](../Game/Assets/Scripts/Game/Actors/CoatLight.cs).
+- **Luna is lighter than the film in the shade, on purpose.** The match was right but unreadable on the result screen. Din may prefer the darker one. The values are in the same file.
+- **Branches vanish behind Ottie.** This closes the green tint left open since Phase 5. A trunk or branch now fades to nothing once it is wholly behind him. Before that it stays faintly visible, since he could still run into it.
+- **Bloom was tried and dropped.** On saved pictures it moved the colors away from the film and was barely visible.
+- **Speed.** At full clock the opening went from 15.5 to 12.3 ms and the chase from 6.0 to 5.75 ms. The first merged build had one late frame of 40 ms, because the iPhone's shader list no longer matched. It was recorded again as the last step, and must be after any change to a shader, a mesh layout or a material.
+- **Tests.** 70 rule tests and 69 scene tests pass, with the usual one skipped. The final build ran ten minutes on the iPhone with a median of 16.66 ms, two late frames and 139 MB. That build is on the phone, and the best of 849 m is kept.
+
+**Resume** with Din's review of the [film look](reviews/film-look.md#try-it), above all Luna in the shade. If Din approves, merge `film-look` into `main`. Run `Build Phase 8` only when Din says so.
