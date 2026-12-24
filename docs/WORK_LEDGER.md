@@ -1101,3 +1101,12 @@ Din said, "looks good! Mark this concept as approved. We'll use this as referenc
 [How *Subway Surfers* opens](RESEARCH.md#how-subway-surfers-opens) records what was seen and its limits. Three layouts in the approved carved style were put to Din: a title sign that hangs from the top and becomes the distance sign, a sign standing beside the trail, and large carved letters without a board. No pictures have been made.
 
 **Resume** with Din's answer on the layouts, then generate the three pictures with Codex. Quote his words in the prompt, since Codex asks for his approval.
+
+## 2026-12-24 | Three opening screens to choose from
+
+Din said, "Let's do all 3 and then we'll go deeper into the selected one." Codex made the [hanging sign](../Art/Concept/Opening/01-hanging-sign.png), the [trail sign](../Art/Concept/Opening/02-trail-sign.png) and the [big carved letters](../Art/Concept/Opening/03-carved-letters.png) over the real opening frame, with [these prompts](../Art/Concept/Opening/prompts.md).
+
+- **Checked by eye.** Words, Ottie, Luna and the Dynamic Island. Not checked on an iPhone, at other screen sizes or in motion. The game is unchanged and no tests were run.
+- **To fix on the one he picks.** In all three the button fills close to 90 percent of the screen width instead of 70, and sits close to Ottie's feet.
+
+**Resume** with Din's pick, then refine that one. The paused and tagged screens still wait.
