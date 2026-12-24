@@ -1421,3 +1421,12 @@ Din said, "Approve it". That accepts the [settings button and sign](../Art/Conce
 Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation. Nothing in the game changed here and no Unity tests were run.
 
 **Resume** with the sound design. `Build Phase 9` runs in a conversation of its own.
+
+## 2026-12-24 | Two takes of the tune
+
+- **Approval.** Din said, "I approve two takes of the tune, calm and chase. Sounds wait for my pick".
+- **Made.** Both [takes](../Art/Sound/prompts.md#takes) hold 150 beats per minute, and the calm and chase versions line up. Take A's chase seems to be in another key.
+- **Working files.** The clips, 51.2 second loops and pretend runs are in `.work/sound`, which Git ignores. Codex's sandbox has no network, so `fetch.py` there saves each clip from the job's results.
+- **Not done.** No sound effects were made, nothing in the game changed and no Unity tests were run.
+
+**Resume** with Din's pick of a take. The three short pieces and the sounds follow.

@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | Music style | **Woodland caper**: plucked strings, marimba and clarinet | Chosen |
 | Made with | Codex's Sound tool, from [these prompts](../../Art/Sound/prompts.md) | Chosen |
+| Tune | [Two takes](../../Art/Sound/prompts.md#takes), each with a calm and a chase version | Waiting for his pick |
 | Everything below | Proposed in the chat. He has not objected or approved | Open |
 
 ## Music

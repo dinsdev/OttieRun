@@ -24,6 +24,17 @@ Continue the calm clip.
 Continue the same woodland caper without a break: exactly 150 BPM, steady 4/4, the same key and the same four-bar melody, played by the same pizzicato strings, marimba and clarinet. A big playful black panther is now right behind the otter, so the same band plays with much more urgency from the very first beat. Pizzicato strings race in eighth notes, low cellos and a bass clarinet growl a creeping three-note motif underneath, and driving low hand drums and taiko push every beat. The marimba melody turns nervous and quick, with the harmony leaning minor. Mischievous and breathless, never horror. Full strength from the first beat, an even level throughout, no introduction, no ending, no fade and no slowing, so it can loop. No vocals, no drum kit, no synthesizers, no risers, no cymbal crashes, no sound effects.
 ```
 
+### Takes
+
+Codex CLI 0.177.1 made two takes on 24 December 2026, with Din's approval. Take A uses seed 1501 and take B seed 2702. Every clip came out at 150 beats per minute.
+
+| Take | Calm key | Chase key | Calm and chase beats |
+| --- | --- | --- | --- |
+| A | D major | Unclear, closest to F minor | Line up |
+| B | D major | D major at first, then less clear | Line up most closely |
+
+The keys and beats are measured, not heard. The sound files stay out of Git until Din picks a take.
+
 ## Short pieces of music
 
 Made after Din picks a take of the tune, because they have to match it.
