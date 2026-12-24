@@ -69,7 +69,7 @@ float4 Finish(float3 color, float3 way, float2 pixel)
     float gone = Beyond(way);
     if (gone > 0) color = lerp(color, Horizon(way), gone);
 #endif
-    return float4(color * Vignette(pixel), 1);
+    return float4(color, 1);
 }
 
 /// A light breeze. Tall crowns move slowly and grass flutters.
