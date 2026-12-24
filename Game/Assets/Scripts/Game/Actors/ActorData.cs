@@ -11,8 +11,8 @@ namespace OttieRun
     [CreateAssetMenu(menuName = "Ottie Run/Actor")]
     public sealed class ActorData : ScriptableObject
     {
-        public TextAsset about, motion, near, far, tone, strands;
-        public Texture2D iris;
+        public TextAsset about, motion, near, far, tone;
+        public Texture2D iris, nearCoat, farCoat;
 
         ActorInfo info;
         public ActorInfo Info => info ??= ActorInfo.Read(about.text);

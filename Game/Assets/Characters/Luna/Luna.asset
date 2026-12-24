@@ -17,5 +17,6 @@ MonoBehaviour:
   near: {fileID: 4900000, guid: 8b078b9afd5f34b5693e75b195bd1a4d, type: 3}
   far: {fileID: 4900000, guid: 07bd1d154778640e49963fb3d20ab391, type: 3}
   tone: {fileID: 4900000, guid: 09106442330c047289c1dcd60f90f697, type: 3}
-  strands: {fileID: 4900000, guid: 1a9a137b5cd54451cb52ab674b93fac3, type: 3}
   iris: {fileID: 2800000, guid: 3c21710182f894dbbb98955130cd0fb0, type: 3}
+  nearCoat: {fileID: 2800000, guid: 6a1a0fd0e96d4482da74559d898f6349, type: 3}
+  farCoat: {fileID: 2800000, guid: bd2e51a278543481eb3734a79b0b59f5, type: 3}

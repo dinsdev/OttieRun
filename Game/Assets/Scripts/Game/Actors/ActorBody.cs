@@ -31,10 +31,12 @@ namespace OttieRun
         Vector4[] boneRows;
         Quaternion[] turns;
         Vector3[] shifts;
-        Texture3D tone, strands;
+        Texture3D tone;
         RenderTexture shadow;
         CommandBuffer commands;
         MaterialPropertyBlock block;
+        Matrix4x4 sunView;
+        Vector4 towardSun;
         Vector3 hipsBefore, lag;
         bool still = true;
 
@@ -76,28 +78,10 @@ namespace OttieRun
             { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = $"{name} tone" };
             tone.SetPixelData(data.tone.GetData<byte>(), 0);
             tone.Apply(false, true);
-            strands = Strands(data.strands);
             shadow = new RenderTexture(ShadowSize, ShadowSize, 32, RenderTextureFormat.Shadowmap)
             { name = $"{name} shadow", filterMode = FilterMode.Bilinear };
             commands = new CommandBuffer { name = $"Pose {name}" };
             block = new MaterialPropertyBlock();
-        }
-
-        static Texture3D Strands(TextAsset file)
-        {
-            const int wide = 128;
-            var made = new Texture3D(wide, wide, wide, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8_UNorm,
-                UnityEngine.Experimental.Rendering.TextureCreationFlags.MipChain)
-            { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, name = "Strands" };
-            var bytes = file.GetData<byte>();
-            var at = 0;
-            for (var (size, level) = (wide, 0); size > 0; size /= 2, level++)
-            {
-                made.SetPixelData(bytes, level, at);
-                at += size * size * size * 2;
-            }
-            made.Apply(false, true);
-            return made;
         }
 
         void OnDestroy()
@@ -108,7 +92,7 @@ namespace OttieRun
             shapes?.Dispose();
             commands?.Dispose();
             if (shadow != null) shadow.Release();
-            foreach (var made in new UnityEngine.Object[] { shadow, tone, strands })
+            foreach (var made in new UnityEngine.Object[] { shadow, tone })
                 if (made != null) Destroy(made);
         }
 
@@ -215,26 +199,20 @@ namespace OttieRun
             var beside = new Vector3(0.42f, 0.64f, 0.64f).normalized;
             var close = Mathf.SmoothStep(0, 1, CloseUp);
             var sun = toActor.MultiplyVector(Vector3.Slerp(outside, beside, close)).normalized;
-            // On the trail the sun itself stands beyond him and lights the edge of his coat.
-            var back = toActor.MultiplyVector(outside).normalized;
             Vector4 Between(Vector3 chase, Vector3 studio) => Vector3.Lerp(chase, studio, close);
             block.SetMatrix("_ActorToWorld", Place);
             block.SetMatrix("_WorldToActor", toActor);
             // Four low shells lie under the combed hairs.
-            block.SetVector("_Sun", With(sun, fur.Length));
+            block.SetVector("_Sun", towardSun = With(sun, fur.Length));
             block.SetVector("_Key", With(Between(new Vector3(1.91f, 1.62f, 1.07f), new Vector3(2.45f, 2.12f, 1.80f)), 0.6f));
             block.SetVector("_High", Between(new Vector3(0.62f, 0.52f, 0.46f), new Vector3(0.80f, 0.75f, 0.75f)));
             block.SetVector("_Low", Between(new Vector3(0.42f, 0.34f, 0.28f), new Vector3(0.86f, 0.75f, 0.68f)));
-            block.SetVector("_Glow", Between(new Vector3(2.4f, 1.8f, 1.0f), new Vector3(20, 16.6f, 13.6f)));
-            block.SetVector("_Back", back);
+            CoatLight.For(Info).Set(block, close);
             // The shaders add what the grove lets through at each point of the coat.
             block.SetFloat("_Forest", 1 - close);
-            block.SetVector("_Motion", With(lag, 0.032f));
+            block.SetVector("_Motion", lag);
             // Distant hairs are a pixel wide, so strong contrast would look wiry.
-            block.SetFloat("_RootShade", Mathf.Lerp(0.92f, 0.74f, close));
-            // The game's light is warmer than her film studio, so her coat leans back to blue.
-            block.SetVector("_Velvet", Info.velvet == 0 ? Vector4.zero
-                : Vector4.Lerp(new Vector4(1.02f, 0.96f, 1.10f, 1), new Vector4(1.02f, 1.0f, 1.12f, 1), close));
+            block.SetFloat("_RootShade", Mathf.Lerp(0.97f, 0.80f, close));
             block.SetVector("_Flash", new Vector4(1, 0.72f, 0.30f, Flash));
 
             var head = Quaternion.Inverse(turns[Info.head]);
@@ -258,10 +236,10 @@ namespace OttieRun
             view.SetRow(1, With(up / half, -Vector3.Dot(up, middle) / half));
             // Depth runs from 0 at the sun to 1 beyond the body.
             view.SetRow(2, With(-sun / (shadowBox * 2), 0.5f + Vector3.Dot(sun, middle) / (shadowBox * 2)));
-            block.SetMatrix("_SunView", view);
+            block.SetMatrix("_SunView", sunView = view);
             block.SetTexture("_SelfShadow", shadow);
             block.SetTexture("_Tone", tone);
-            block.SetTexture("_Strands", strands);
+            block.SetTexture("_Coat", Shown == far ? data.farCoat : data.nearCoat);
             block.SetTexture("_Iris", data.iris);
         }
 
@@ -332,6 +310,8 @@ namespace OttieRun
                 commands.ClearRenderTarget(true, false, Color.clear);
                 Fur.Shade(commands, body.block);
                 Bare.Shade(commands, body.block);
+                Fur.Light(commands, body);
+                Hairs.Light(commands, body);
                 Graphics.ExecuteCommandBuffer(commands);
                 foreach (var part in parts) part.Show(body.block, body.Coat);
             }
@@ -452,6 +432,19 @@ namespace OttieRun
                 commands.SetComputeBufferParam(poser, kernel, "_Shapes", shapes);
                 commands.SetComputeBufferParam(poser, kernel, hair ? "_PosedHairs" : "_PosedVertices", posed);
                 commands.DispatchCompute(poser, kernel, (Rows + 63) / 64, 1, 1);
+            }
+
+            /// <summary>Store each point's share of the sun beside it, once for all shells.</summary>
+            public void Light(CommandBuffer commands, ActorBody body)
+            {
+                if (Rows == 0) return;
+                var (poser, lit) = (body.poser, body.poser.FindKernel(hair ? "HairsShade" : "VerticesShade"));
+                commands.SetComputeIntParam(poser, "_Rows", Rows);
+                commands.SetComputeMatrixParam(poser, "_SunView", body.sunView);
+                commands.SetComputeVectorParam(poser, "_Sun", body.towardSun);
+                commands.SetComputeTextureParam(poser, lit, "_SelfShadow", body.shadow);
+                commands.SetComputeBufferParam(poser, lit, hair ? "_PosedHairs" : "_PosedVertices", posed);
+                commands.DispatchCompute(poser, lit, (Rows + 63) / 64, 1, 1);
             }
 
             void Point(MaterialPropertyBlock block)

@@ -328,7 +328,7 @@ def deform(v, skin, morph, row, bones, normals=slice(4, 7)):
     """The phone shader's skinning. Returns positions and normals."""
     co = v[:, :3].astype(float).copy()
     shapes = row[bones * 8 : -1]
-    first, count = skin["morphs"] // 32, skin["morphs"] % 32
+    first, count = (part.astype(int) for part in np.divmod(skin["morphs"], 32))
     owner = np.repeat(np.arange(len(v)), count)
     index = np.concatenate([np.arange(f, f + c) for f, c in zip(first, count)])
     if len(owner):

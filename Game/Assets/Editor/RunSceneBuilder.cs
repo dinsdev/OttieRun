@@ -304,14 +304,22 @@ namespace OttieRun
             data.near = File($"{name}/{name}-near.bytes");
             data.far = File($"{name}/{name}-far.bytes");
             data.tone = File($"{name}/{name}-tone.bytes");
-            data.strands = File("Shared/Strands.bytes");
-            var eyes = (TextureImporter)AssetImporter.GetAtPath($"{characters}/{name}/{name}-iris.png");
-            if (eyes.wrapMode != TextureWrapMode.Clamp)
+            Texture2D Picture(string part, int size, int stretch)
             {
-                (eyes.wrapMode, eyes.anisoLevel, eyes.maxTextureSize) = (TextureWrapMode.Clamp, 4, 1024);
-                eyes.SaveAndReimport();
+                var picture = $"{characters}/{name}/{name}-{part}.png";
+                var import = (TextureImporter)AssetImporter.GetAtPath(picture);
+                if (import.wrapMode != TextureWrapMode.Clamp || import.anisoLevel != stretch)
+                {
+                    (import.wrapMode, import.anisoLevel, import.maxTextureSize) = (TextureWrapMode.Clamp, stretch, size);
+                    // The coat blends between its smaller sizes, so no line shows where one takes over.
+                    if (part != "iris") import.filterMode = FilterMode.Trilinear;
+                    import.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(picture);
             }
-            data.iris = AssetDatabase.LoadAssetAtPath<Texture2D>($"{characters}/{name}/{name}-iris.png");
+            data.iris = Picture("iris", 1024, 4);
+            data.nearCoat = Picture("near-coat", 2048, 2);
+            data.farCoat = Picture("far-coat", 2048, 2);
             EditorUtility.SetDirty(data);
 
             Material Look(string part, string shader)
