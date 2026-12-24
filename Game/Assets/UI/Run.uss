@@ -1,9 +1,8 @@
-/* Sizes are points on a 390 point wide iPhone. Colors come from the grove's bark, honey soil,
-   red caps and mushroom stalks. */
+/* Sizes are points on a 402 point wide iPhone. A sign's box is the sign itself, and its
+   picture has 14 points of room around it for the shadow. GameScreen sets how far down each one hangs. */
 .screen {
     flex-grow: 1;
-    -unity-font-definition: url("project://database/Assets/UI/BricolageGrotesque-ExtraBold.ttf");
-    color: #3A2114;
+    -unity-font-definition: url("project://database/Assets/UI/LilitaOne-Regular.ttf");
 }
 
 .layer {
@@ -18,103 +17,343 @@
     display: none;
 }
 
-/* Filled in by GameScreen with the space the notch and home bar need. */
-.safe {
-    flex-grow: 1;
-    padding: 8px 20px 12px 20px;
-}
-
-/* While running */
-.bar {
-    flex-direction: row;
-    justify-content: space-between;
+/* The white line that says what a tap does. Its bottom is the middle of the words. Leaf shade
+   lies on the sand behind them, twice where the letters are, or they would fade out in full sun. */
+.line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
     align-items: center;
+    justify-content: center;
 }
 
-.distance {
-    height: 48px;
-    padding: 0 18px;
-    border-radius: 24px;
-    background-color: #FFF4DA;
-    font-size: 26px;
-    -unity-text-align: middle-center;
+.line-shade {
+    position: absolute;
+    width: 380px;
+    height: 130px;
+    background-image: url("project://database/Assets/UI/Art/shade.png");
 }
 
-.pause {
-    width: 48px;
-    height: 48px;
+.line-core {
+    width: 430px;
+    height: 80px;
+}
+
+.words {
     margin: 0;
     padding: 0;
+    color: white;
+    font-size: 25px;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+    text-shadow: 0 1px 6px rgba(36, 14, 0, 1);
+}
+
+/* During a run. The vines reach past the top of the glass, so the sign swings from there. */
+.run-sign {
+    position: absolute;
+    left: 33px;
+    width: 155px;
+    height: 81px;
+    transform-origin: 50% -100px;
+}
+
+.vines {
+    position: absolute;
+    left: 13.48px;
+    top: -206px;
+    width: 89.39px;
+    height: 216.06px;
+    background-image: url("project://database/Assets/UI/Art/vines.png");
+}
+
+.luna-head {
+    position: absolute;
+    left: 75.06px;
+    top: -18.94px;
+    width: 60.61px;
+    height: 36.97px;
+    background-image: url("project://database/Assets/UI/Art/luna-head.png");
+}
+
+.run-tag {
+    position: absolute;
+    left: 15.66px;
+    top: 51.36px;
+    width: 131.82px;
+    height: 66.97px;
+    background-image: url("project://database/Assets/UI/Art/tag-run.png");
+}
+
+.run-board {
+    position: absolute;
+    left: -13.94px;
+    top: -13.94px;
+    width: 183.03px;
+    height: 103.94px;
+    background-image: url("project://database/Assets/UI/Art/sign-run.png");
+}
+
+.luna-paws {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.luna-paw-left {
+    position: absolute;
+    left: 55.06px;
+    top: -2.94px;
+    width: 28.18px;
+    height: 21.52px;
+    background-image: url("project://database/Assets/UI/Art/luna-paw-left.png");
+}
+
+.luna-paw-right {
+    position: absolute;
+    left: 114.06px;
+    top: 3.06px;
+    width: 27.58px;
+    height: 20.91px;
+    background-image: url("project://database/Assets/UI/Art/luna-paw-right.png");
+}
+
+.run-meters {
+    position: absolute;
+    left: 19px;
+    top: 23px;
+    width: 122px;
+    height: 40px;
+}
+
+.run-best {
+    position: absolute;
+    left: 21.9px;
+    top: 28px;
+    width: 88px;
+    height: 22px;
+}
+
+/* The log is 44 points across and the touch around it is 68. */
+.pause {
+    position: absolute;
+    right: 24px;
+    width: 68px;
+    height: 68px;
+    margin: -12px 0 0 0;
+    padding: 0;
     border-width: 0;
-    border-radius: 24px;
-    background-color: #FFF4DA;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
+    background-color: rgba(0, 0, 0, 0);
+    transform-origin: 50% -150px;
 }
 
-.pause-bar {
-    width: 6px;
-    height: 18px;
-    margin: 0 3px;
-    border-radius: 2px;
-    background-color: #3A2114;
+.pause-log {
+    position: absolute;
+    left: -1.94px;
+    top: -1.94px;
+    width: 70.91px;
+    height: 71.82px;
+    background-image: url("project://database/Assets/UI/Art/log-pause.png");
 }
 
-/* Ready, paused and caught share one sheet that hangs from the top, clear of Ottie and Luna,
-   and one button in the same place under the thumb. */
-.space {
-    flex-grow: 1;
+.pause:active .pause-log {
+    scale: 0.92;
 }
 
-.sheet {
+.paused-sign {
+    position: absolute;
+    left: 40.5px;
+    width: 321px;
+    height: 204px;
+    transform-origin: 50% -120px;
+}
+
+.paused-board {
+    position: absolute;
+    left: -13.94px;
+    top: -13.94px;
+    width: 348.79px;
+    height: 231.52px;
+    background-image: url("project://database/Assets/UI/Art/sign-paused.png");
+}
+
+.paused-title {
+    position: absolute;
+    left: 26.5px;
+    top: 71px;
+    width: 270px;
+    height: 70px;
+}
+
+.paused-meters {
+    position: absolute;
+    left: 51.5px;
+    top: 142px;
+    width: 220px;
+    height: 36px;
+}
+
+.count-sign {
+    position: absolute;
+    left: 136.5px;
+    width: 129px;
+    height: 132px;
+    transform-origin: 50% -160px;
+}
+
+.count-log {
+    position: absolute;
+    left: -13.94px;
+    top: -13.94px;
+    width: 156.97px;
+    height: 160px;
+    background-image: url("project://database/Assets/UI/Art/log-large.png");
+}
+
+.count {
+    position: absolute;
+    left: 13px;
+    top: 20px;
+    width: 100px;
+    height: 90px;
+}
+
+/* The new best board is the same board with more flowers, so it starts a little further out. */
+.result-sign {
+    position: absolute;
+    left: 34px;
+    width: 334px;
+    height: 230px;
+    transform-origin: 50% -120px;
+}
+
+.result-board {
+    position: absolute;
+    left: -13.94px;
+    top: -13.94px;
+    width: 361.82px;
+    height: 258.18px;
+    background-image: url("project://database/Assets/UI/Art/sign-result.png");
+}
+
+.best-board {
+    position: absolute;
+    left: -17.65px;
+    top: -23.94px;
+    width: 366.06px;
+    height: 266.06px;
+    background-image: url("project://database/Assets/UI/Art/sign-best.png");
+}
+
+.paw {
+    position: absolute;
+    left: 268.79px;
+    top: 29.09px;
+    width: 72.73px;
+    height: 76.67px;
+    background-image: url("project://database/Assets/UI/Art/paw-result.png");
+}
+
+.best-paw {
+    position: absolute;
+    left: 272.42px;
+    top: 41.21px;
+    width: 72.73px;
+    height: 75.45px;
+    background-image: url("project://database/Assets/UI/Art/paw-best.png");
+}
+
+.result-title {
+    position: absolute;
+    left: 40px;
+    top: 58px;
+    width: 222px;
+    height: 28px;
+    rotate: -4deg;
+}
+
+.result-meters {
+    position: absolute;
+    left: 23px;
+    top: 93.5px;
+    width: 296px;
+    height: 80px;
+}
+
+.result-note {
+    position: absolute;
+    left: 61px;
+    top: 169.5px;
+    width: 240px;
+    height: 36px;
+}
+
+/* The first picture. The splash fills the glass the same way, so nothing jumps. */
+.loading {
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
-    padding: 8px 24px 28px 24px;
-    border-bottom-left-radius: 32px;
-    border-bottom-right-radius: 32px;
-    background-color: #FFF4DA;
+    bottom: 0;
+    background-color: #2A1609;
+    background-image: url("project://database/Assets/UI/Art/chase.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
-.small {
-    font-size: 26px;
-    -unity-text-align: upper-center;
+/* Its bottom is the middle of the honey bar. */
+.loading-words {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
 }
 
-.large {
-    font-size: 88px;
-    margin: 0;
-    padding: 0;
-    -unity-text-align: upper-center;
-}
-
-.name {
-    font-size: 66px;
-}
-
-.note {
-    font-size: 22px;
-    -unity-text-align: upper-center;
-}
-
-.primary {
-    height: 60px;
-    margin: 0;
-    padding: 0;
-    border-width: 0;
-    border-radius: 30px;
-    background-color: #B82A25;
-    color: #FFF4DA;
+.loading-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -58px;
+    height: 32px;
     font-size: 24px;
-    -unity-text-align: middle-center;
 }
 
-.primary:active {
-    background-color: #931F1B;
+.bar {
+    position: absolute;
+    left: 36.91px;
+    top: -28.94px;
+    width: 328.18px;
+    height: 57.88px;
+    background-image: url("project://database/Assets/UI/Art/bar-empty.png");
 }
 
-.pause:active {
-    background-color: #EBD9AF;
+/* As wide as the honey is at the end. It starts tucked under the bark. */
+.groove {
+    position: absolute;
+    left: 17.3px;
+    top: 20.89px;
+    width: 293.33px;
+    height: 21.21px;
+}
+
+.honey {
+    width: 0;
+    height: 21.21px;
+    background-image: url("project://database/Assets/UI/Art/bar-honey.png");
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-bottom: 0;
+    -unity-slice-right: 41;
+    -unity-slice-scale: 0.30303px;
+}
+
+.bar-rim {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 328.18px;
+    height: 57.88px;
+    background-image: url("project://database/Assets/UI/Art/bar-rim.png");
 }

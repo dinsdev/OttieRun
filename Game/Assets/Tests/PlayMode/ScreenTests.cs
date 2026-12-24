@@ -1,0 +1,212 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace OttieRun.Tests
+{
+    /// <summary>The signs, the loading picture and the words, on every size of iPhone.</summary>
+    public class ScreenTests
+    {
+        RunGame game;
+        string realBest;
+        RenderTexture glass;
+        VisualElement Root => game.Overlay.Document.rootVisualElement;
+
+        [SetUp]
+        public void Begin()
+        {
+            realBest = Best.Key;
+            Best.Key = "test-best";
+            PlayerPrefs.DeleteKey(Best.Key);
+        }
+
+        [TearDown]
+        public void End()
+        {
+            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Key = realBest;
+            Calm.Pretend = null;
+            Time.captureDeltaTime = 0;
+            if (game != null) game.Overlay.Document.panelSettings.targetTexture = null;
+            if (glass != null) glass.Release();
+        }
+
+        IEnumerator Launch()
+        {
+            Time.captureDeltaTime = 1 / 60f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            game = Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+        }
+
+        IEnumerator Seconds(float seconds)
+        {
+            var end = Time.time + seconds;
+            while (Time.time < end) yield return null;
+        }
+
+        bool Up(string name)
+        {
+            for (var each = Root.Q(name); each != null; each = each.parent)
+                if (each.resolvedStyle.display == DisplayStyle.None) return false;
+            return true;
+        }
+
+        [UnityTest]
+        public IEnumerator Honey_fills_once_and_waits_for_the_iPhone()
+        {
+            yield return Launch();
+            var ready = false;
+            game.Overlay.Ready = () => ready;
+            var honey = Root.Q("honey");
+            var last = 0f;
+            for (var end = Time.time + 4; Time.time < end;)
+            {
+                yield return null;
+                var now = honey.resolvedStyle.width;
+                Assert.That(now, Is.GreaterThanOrEqualTo(last), "It never goes back");
+                last = now;
+            }
+            var full = honey.parent.resolvedStyle.width;
+            Assert.That(last / full, Is.InRange(0.8f, 0.97f), "It waits near the end");
+            Assert.That(game.Overlay.Loading, Is.True);
+            ready = true;
+            var since = Time.time;
+            while (game.Overlay.Loading) yield return null;
+            Assert.That(Time.time - since, Is.LessThan(0.6f));
+            Assert.That(game.Stage, Is.EqualTo(Stage.Ready));
+        }
+
+        [UnityTest]
+        public IEnumerator Loading_takes_two_seconds_and_a_bit()
+        {
+            yield return Launch();
+            var since = Time.time;
+            while (game.Overlay.Loading) yield return null;
+            TestContext.WriteLine($"The grove shows after {Time.time - since:F2} s");
+            Assert.That(Time.time - since, Is.InRange(2, 2.6f));
+            yield return Seconds(0.5f);
+            Assert.That(Up("loading"), Is.False);
+            Assert.That(Up("line"), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator Best_stays_hidden_until_there_is_one()
+        {
+            yield return Launch();
+            game.Retry();
+            yield return null;
+            yield return null;
+            Assert.That(Up("tag"), Is.False);
+            Best.Offer(240);
+            game.Retry();
+            yield return null;
+            Assert.That(Up("tag"), Is.True);
+            Assert.That(Root.Q<Engraved>("best").Words, Is.EqualTo("Best 240 m"));
+        }
+
+        [UnityTest]
+        public IEnumerator The_distance_keeps_its_size_and_place_while_digits_roll()
+        {
+            yield return Launch();
+            var meters = Root.Q<Engraved>("meters");
+            foreach (var group in new[] { Enumerable.Range(100, 900), Enumerable.Range(1000, 3000) })
+            {
+                var seen = new HashSet<(float, float)>();
+                foreach (var each in group)
+                {
+                    game.Overlay.ShowMeters(each);
+                    seen.Add((meters.Size, Mathf.Round(meters.Wide * 100)));
+                }
+                Assert.That(seen.Count, Is.EqualTo(1), $"{group.First()} on");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Reduce_Motion_swaps_signs_at_once_and_keeps_words_solid()
+        {
+            yield return Launch();
+            Calm.Pretend = true;
+            game.Retry();
+            yield return null;
+            Assert.That(Root.Q("runSign").resolvedStyle.translate.y, Is.Zero);
+            game.Pause();
+            yield return null;
+            yield return null;
+            Assert.That(Up("runSign"), Is.False);
+            Assert.That(Root.Q("pausedSign").resolvedStyle.translate.y, Is.Zero);
+            for (var end = Time.time + 4; Time.time < end;)
+            {
+                yield return null;
+                Assert.That(Root.Q("words").resolvedStyle.opacity, Is.EqualTo(0.9f).Within(0.001f));
+            }
+        }
+
+        /// <summary>Pixels and the clear part of the screen, from Apple's published sizes.</summary>
+        static readonly (string name, int wide, int tall, float top, float bottom)[] Phones =
+        {
+            ("SE", 750, 1334, 40, 0), ("13 mini", 1080, 2340, 150, 102), ("16e", 1170, 2532, 141, 102),
+            ("17 Pro", 1206, 2622, 186, 102), ("Air", 1260, 2736, 204, 102), ("17 Pro Max", 1320, 2868, 186, 102),
+        };
+
+        [UnityTest]
+        public IEnumerator Everything_fits_on([ValueSource(nameof(Phones))] (string name, int wide, int tall, float top, float bottom) phone)
+        {
+            yield return Launch();
+            glass = new RenderTexture(phone.wide, phone.tall, 24);
+            game.Overlay.Document.panelSettings.targetTexture = glass;
+            game.Overlay.Clear = () => new Rect(0, phone.bottom / phone.tall, 1, 1 - (phone.top + phone.bottom) / phone.tall);
+            Calm.Pretend = true;
+            Best.Offer(12345);
+            var tall = 402f * phone.tall / phone.wide;
+            // The island and the notch both stay inside these.
+            float top = 402 * phone.top / phone.wide, bottom = tall - 402 * phone.bottom / phone.wide;
+
+            game.Retry();
+            game.Overlay.ShowMeters(12345);
+            yield return null;
+            yield return null;
+            Check("meters", "best");
+            var pause = Root.Q("pause").worldBound;
+            Assert.That(Mathf.Min(pause.width, pause.height), Is.GreaterThanOrEqualTo(44));
+            Assert.That(pause.xMax, Is.LessThanOrEqualTo(402));
+            game.Pause();
+            yield return null;
+            yield return null;
+            Check("pausedMeters", "words");
+            game.Primary();
+            yield return null;
+            yield return null;
+            Check("count");
+            // The count would go on under a result that only this check asked for.
+            game.enabled = false;
+            foreach (var best in new[] { true, false })
+            {
+                game.Overlay.ShowCaught(12345, 12345, best);
+                yield return null;
+                yield return null;
+                Check(best ? "resultHoney" : "resultMeters", "resultNote", "words");
+            }
+
+            void Check(params string[] names)
+            {
+                foreach (var name in names)
+                {
+                    var each = Root.Q(name);
+                    var box = each.worldBound;
+                    var wide = each is Engraved cut ? cut.Wide : box.width;
+                    Assert.That(wide, Is.LessThanOrEqualTo(box.width + 0.5f), $"{name} is wider than its wood");
+                    Assert.That(box.yMin, Is.GreaterThanOrEqualTo(top - 0.5f), $"{name} is under the camera");
+                    Assert.That(box.yMax, Is.LessThanOrEqualTo(bottom + 0.5f), $"{name} is under the home bar");
+                    Assert.That(box.xMin, Is.GreaterThanOrEqualTo(0), name);
+                    Assert.That(box.xMax, Is.LessThanOrEqualTo(402.5f), name);
+                }
+            }
+        }
+    }
+}

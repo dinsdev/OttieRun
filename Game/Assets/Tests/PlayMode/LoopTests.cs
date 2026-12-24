@@ -78,7 +78,7 @@ namespace OttieRun.Tests
         }
 
         [UnityTest]
-        public IEnumerator Leaving_the_app_freezes_the_run_until_the_button()
+        public IEnumerator Leaving_the_app_freezes_the_run_until_a_tap()
         {
             yield return Launch();
             game.FixedSeed = 5;
@@ -100,7 +100,15 @@ namespace OttieRun.Tests
             Assert.That(game.Session.Sim.Tick, Is.EqualTo(tick));
             Assert.That(game.Session.Chase.Close, Is.True);
             game.Primary();
-            Assert.That(game.Stage, Is.EqualTo(Stage.Running));
+            Assert.That(game.Stage, Is.EqualTo(Stage.Counting));
+            yield return Seconds(1);
+            game.SendMessage("OnApplicationFocus", false);
+            Assert.That(game.Stage, Is.EqualTo(Stage.Paused), "Leaving during the count pauses again");
+            var tapped = Time.time;
+            game.Primary();
+            yield return Until(() => game.Stage == Stage.Running);
+            Assert.That(Time.time - tapped, Is.EqualTo(1.95f).Within(0.05f), "Three beats");
+            Assert.That(game.Session.Sim.Tick, Is.LessThan(tick + 4), "Nothing moves during the count");
             yield return Until(() => !game.Session.Chase.Close);
             var safe = game.Session.Sim.Events.Single(e => e.Kind == EventKind.Safe).Tick;
             Assert.That(safe - since, Is.EqualTo(720), "Six seconds of running");

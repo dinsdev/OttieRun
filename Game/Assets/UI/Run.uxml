@@ -1,26 +1,63 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:run="OttieRun">
   <ui:Style src="Run.uss" />
   <ui:VisualElement name="screen" class="screen" picking-mode="Ignore">
-    <ui:VisualElement name="hud" class="layer hidden" picking-mode="Ignore">
-      <ui:VisualElement name="hudSafe" class="safe" picking-mode="Ignore">
-        <ui:VisualElement class="bar" picking-mode="Ignore">
-          <ui:Label name="distance" class="distance" text="0 m" picking-mode="Ignore" />
-          <ui:Button name="pause" class="pause" focusable="false">
-            <ui:VisualElement class="pause-bar" picking-mode="Ignore" />
-            <ui:VisualElement class="pause-bar" picking-mode="Ignore" />
-          </ui:Button>
-        </ui:VisualElement>
+    <ui:VisualElement name="tap" class="layer hidden" />
+    <ui:VisualElement name="line" class="line hidden" picking-mode="Ignore">
+      <ui:VisualElement class="line-shade" picking-mode="Ignore" />
+      <ui:VisualElement class="line-shade line-core" picking-mode="Ignore" />
+      <ui:Label name="words" class="words" picking-mode="Ignore" />
+    </ui:VisualElement>
+
+    <ui:VisualElement name="runSign" class="run-sign" picking-mode="Ignore">
+      <ui:VisualElement class="vines" picking-mode="Ignore" />
+      <ui:VisualElement name="lunaHead" class="luna-head" picking-mode="Ignore" />
+      <ui:VisualElement class="run-board" picking-mode="Ignore" />
+      <ui:VisualElement name="tag" class="run-tag" picking-mode="Ignore">
+        <run:Engraved name="best" class="run-best" cut="small" size="16" />
+      </ui:VisualElement>
+      <run:Engraved name="meters" class="run-meters" cut="run" size="43" even="true" />
+      <ui:VisualElement name="lunaPaws" class="luna-paws" picking-mode="Ignore">
+        <ui:VisualElement class="luna-paw-left" picking-mode="Ignore" />
+        <ui:VisualElement class="luna-paw-right" picking-mode="Ignore" />
       </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="card" class="layer hidden">
-      <ui:VisualElement name="cardSafe" class="safe" picking-mode="Ignore">
-        <ui:VisualElement class="space" picking-mode="Ignore" />
-        <ui:Button name="primary" class="primary" focusable="false" />
+    <ui:Button name="pause" class="pause" focusable="false">
+      <ui:VisualElement class="pause-log" picking-mode="Ignore" />
+    </ui:Button>
+
+    <ui:VisualElement name="pausedSign" class="paused-sign" picking-mode="Ignore">
+      <ui:VisualElement class="paused-board" picking-mode="Ignore" />
+      <run:Engraved class="paused-title" cut="title" size="75" words="Paused" />
+      <run:Engraved name="pausedMeters" class="paused-meters" cut="line" size="39" />
+    </ui:VisualElement>
+
+    <ui:VisualElement name="countSign" class="count-sign" picking-mode="Ignore">
+      <ui:VisualElement class="count-log" picking-mode="Ignore" />
+      <run:Engraved name="count" class="count" cut="result" size="92" />
+    </ui:VisualElement>
+
+    <ui:VisualElement name="resultSign" class="result-sign" picking-mode="Ignore">
+      <ui:VisualElement name="resultPlain" class="result-board" picking-mode="Ignore">
+        <ui:VisualElement name="paw" class="paw" picking-mode="Ignore" />
       </ui:VisualElement>
-      <ui:VisualElement name="sheet" class="sheet" picking-mode="Ignore">
-        <ui:Label name="small" class="small" picking-mode="Ignore" />
-        <ui:Label name="large" class="large" picking-mode="Ignore" />
-        <ui:Label name="note" class="note" picking-mode="Ignore" />
+      <ui:VisualElement name="resultBest" class="best-board" picking-mode="Ignore">
+        <ui:VisualElement name="bestPaw" class="best-paw" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <run:Engraved class="result-title" cut="line" size="27" words="Tag! Luna got you" />
+      <run:Engraved name="resultMeters" class="result-meters" cut="result" size="92" />
+      <run:Engraved name="resultHoney" class="result-meters" cut="honey" size="92" />
+      <run:Engraved name="resultNote" class="result-note" cut="line" size="30" />
+    </ui:VisualElement>
+
+    <ui:VisualElement name="loading" class="loading">
+      <ui:VisualElement name="loadingWords" class="loading-words" picking-mode="Ignore">
+        <ui:Label class="words loading-title" text="Loading" picking-mode="Ignore" />
+        <ui:VisualElement class="bar" picking-mode="Ignore">
+          <ui:VisualElement class="groove" picking-mode="Ignore">
+            <ui:VisualElement name="honey" class="honey" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="bar-rim" picking-mode="Ignore" />
+        </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>

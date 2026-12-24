@@ -77,6 +77,16 @@ namespace OttieRun
             Clear();
         }
 
+        /// <summary>
+        /// Start afresh from wherever a finger rests now, so a swipe that began just before the
+        /// run moved again is not lost.
+        /// </summary>
+        public void Rest()
+        {
+            foreach (var finger in UnityEngine.InputSystem.EnhancedTouch.Touch.activeFingers)
+                Note(finger, TouchKind.Down);
+        }
+
         void Bind(Swipe swipe, string path)
         {
             var action = keys.AddAction(swipe.ToString(), InputActionType.Button, path);

@@ -68,25 +68,15 @@ namespace OttieRun.Tests
             yield return SceneManager.LoadSceneAsync("Run");
             var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
             Application.targetFrameRate = -1;
-            var view = new RenderTexture(720, 1564, 24) { antiAliasing = 4 };
-            var words = new RenderTexture(720, 1564, 24);
-            game.Chase.Lens.targetTexture = view;
-            game.Chase.Lens.enabled = false;
-            var panel = game.Overlay.Document.panelSettings;
-            panel.targetTexture = words;
-            panel.clearColor = true;
-            panel.colorClearValue = Color.clear;
-            var picture = new Texture2D(720, 1564, TextureFormat.RGBA32, false);
-            var over = new Texture2D(720, 1564, TextureFormat.RGBA32, false);
+            using var phone = new Phone(game, 720, 1564);
             var frame = 0;
             game.FixedSeed = ChaseSeed;
             game.Open();
-            // The first picture after loading has no materials yet.
-            game.Chase.Lens.Render();
             yield return null;
             try
             {
-                yield return Film(() => frame >= 312);
+                // Loading, then the opening for as long as it takes to read.
+                yield return Film(() => frame >= 420);
                 game.Primary();
                 game.Autopilot(true, EscapeRow, TagRow, TagRow + 1);
                 yield return Film(() => game.Stage == Stage.Caught);
@@ -103,8 +93,6 @@ namespace OttieRun.Tests
             }
             finally
             {
-                panel.targetTexture = null;
-                panel.clearColor = false;
                 Time.captureDeltaTime = 0;
                 PlayerPrefs.DeleteKey(Best.Key);
                 Best.Key = best;
@@ -116,25 +104,189 @@ namespace OttieRun.Tests
                 {
                     yield return null;
                     if (frame++ % step != 0) continue;
-                    game.Chase.Lens.Render();
-                    Read(view, picture);
-                    Read(words, over);
-                    var below = picture.GetPixels32();
-                    var above = over.GetPixels32();
-                    // The panel saves its color already multiplied by its opacity.
-                    for (var i = 0; i < below.Length; i++)
-                    {
-                        var a = above[i];
-                        if (a.a == 0) continue;
-                        var clear = 255 - a.a;
-                        below[i] = new Color32((byte)Mathf.Min(255, a.r + below[i].r * clear / 255),
-                            (byte)Mathf.Min(255, a.g + below[i].g * clear / 255),
-                            (byte)Mathf.Min(255, a.b + below[i].b * clear / 255), 255);
-                    }
-                    picture.SetPixels32(below);
-                    File.WriteAllBytes(Path.Combine(folder, $"{frame / step:D4}.jpg"), picture.EncodeToJPG(95));
+                    phone.Save(Path.Combine(folder, $"{frame / step:D4}.jpg"));
                 }
             }
+        }
+
+        /// <summary>
+        /// Every screen on one iPhone, to lay beside its approved picture. OTTIE_WIDE and OTTIE_TALL
+        /// set the pixels, OTTIE_TOP and OTTIE_BOTTOM what the camera and the home bar take.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Save_the_screens()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            int Number(string name, int other) => int.Parse(Environment.GetEnvironmentVariable(name) ?? $"{other}");
+            var best = Best.Key;
+            Best.Key = "recording-best";
+            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Offer(240);
+            Time.captureDeltaTime = 1 / 60f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            using var phone = new Phone(game, Number("OTTIE_WIDE", 1206), Number("OTTIE_TALL", 2622),
+                Number("OTTIE_TOP", 186), Number("OTTIE_BOTTOM", 102));
+            game.FixedSeed = Number("OTTIE_SEED", ChaseSeed);
+            game.Open();
+            try
+            {
+                yield return Wait(1.2f);
+                Save("loading");
+                yield return Wait(3);
+                Save("opening");
+                game.Primary();
+                game.Autopilot(true, EscapeRow, TagRow, TagRow + 1);
+                while (!game.Session.Chase.Close)
+                {
+                    if (game.Session.Meters == 14) Save("run");
+                    yield return null;
+                }
+                yield return Wait(0.8f);
+                Save("luna");
+                game.Pause();
+                yield return Wait(1);
+                Save("paused");
+                game.Primary();
+                yield return Wait(0.5f);
+                Save("count");
+                while (!game.ResultShown) yield return null;
+                yield return Wait(1);
+                Save("caught");
+                game.Overlay.ShowCaught(252, 252, true);
+                yield return Wait(1);
+                Save("best");
+            }
+            finally
+            {
+                Time.captureDeltaTime = 0;
+                PlayerPrefs.DeleteKey(Best.Key);
+                Best.Key = best;
+            }
+
+            void Save(string name) => phone.Save(Path.Combine(folder, $"{name}.png"));
+
+            IEnumerator Wait(float seconds)
+            {
+                for (var end = Time.time + seconds; Time.time < end;) yield return null;
+            }
+        }
+
+        /// <summary>
+        /// The paused and tagged screens at many places on many trails, to measure the white words.
+        /// Each comes with and without them.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Save_the_words()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            Time.captureDeltaTime = 1 / 60f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            Calm.Pretend = true;
+            using var phone = new Phone(game, 603, 1311);
+            var words = UnityEngine.UIElements.UQueryExtensions.Q(game.Overlay.Document.rootVisualElement, "words");
+            try
+            {
+                for (var seed = 1; seed <= 6; seed++)
+                {
+                    game.FixedSeed = seed;
+                    game.Retry();
+                    game.Autopilot(false, 5, 6);
+                    foreach (var time in new[] { 2, 4, 6, 8 })
+                    {
+                        while (game.Session.Time < time && game.Stage == Stage.Running) yield return null;
+                        if (game.Stage != Stage.Running) break;
+                        game.Pause();
+                        yield return Both($"paused-{seed}-{time}");
+                        game.Primary();
+                        while (game.Stage == Stage.Counting) yield return null;
+                    }
+                    while (!game.ResultShown) yield return null;
+                    yield return Both($"caught-{seed}");
+                }
+            }
+            finally
+            {
+                Calm.Pretend = null;
+                Time.captureDeltaTime = 0;
+            }
+
+            IEnumerator Both(string name)
+            {
+                for (var i = 0; i < 20; i++) yield return null;
+                phone.Save(Path.Combine(folder, $"{name}.png"));
+                words.visible = false;
+                yield return null;
+                yield return null;
+                phone.Save(Path.Combine(folder, $"{name}-bare.png"));
+                words.visible = true;
+            }
+        }
+
+        /// <summary>Draws the grove and the signs as an iPhone would, whatever size the Editor's window has.</summary>
+        sealed class Phone : IDisposable
+        {
+            readonly RunGame game;
+            readonly RenderTexture view, signs;
+            readonly Texture2D below, above;
+
+            public Phone(RunGame game, int wide, int tall, float top = 0.071f, float bottom = 0.039f)
+            {
+                this.game = game;
+                if (top > 1) (top, bottom) = (top / tall, bottom / tall);
+                view = new RenderTexture(wide, tall, 24) { antiAliasing = 4 };
+                signs = new RenderTexture(wide, tall, 24);
+                below = new Texture2D(wide, tall, TextureFormat.RGBA32, false);
+                above = new Texture2D(wide, tall, TextureFormat.RGBA32, false);
+                game.Chase.Lens.targetTexture = view;
+                game.Chase.Lens.enabled = false;
+                var panel = game.Overlay.Document.panelSettings;
+                panel.targetTexture = signs;
+                panel.clearColor = true;
+                panel.colorClearValue = Color.clear;
+                game.Overlay.Clear = () => new Rect(0, bottom, 1, 1 - top - bottom);
+                // The first picture after loading has no materials yet.
+                game.Chase.Lens.Render();
+            }
+
+            public void Dispose()
+            {
+                var panel = game.Overlay.Document.panelSettings;
+                panel.targetTexture = null;
+                panel.clearColor = false;
+                view.Release();
+                signs.Release();
+            }
+
+            public void Save(string path)
+            {
+                game.Chase.Lens.Render();
+                Read(view, below);
+                Read(signs, above);
+                var under = below.GetPixels32();
+                var over = above.GetPixels32();
+                // The panel saves its color already multiplied by its opacity, and the iPhone mixes light.
+                for (var i = 0; i < under.Length; i++)
+                {
+                    var (a, b) = (over[i], under[i]);
+                    if (a.a == 0) continue;
+                    var clear = 1 - a.a / 255f;
+                    under[i] = new Color32(Mix(a.r, b.r), Mix(a.g, b.g), Mix(a.b, b.b), 255);
+                    byte Mix(byte top, byte bottom) =>
+                        Shown[Mathf.Min(4095, (int)((Light[top] + Light[bottom] * clear) * 4095))];
+                }
+                below.SetPixels32(under);
+                File.WriteAllBytes(path, path.EndsWith("png") ? below.EncodeToPNG() : below.EncodeToJPG(95));
+            }
+
+            static readonly float[] Light = Enumerable.Range(0, 256).Select(i => Mathf.GammaToLinearSpace(i / 255f)).ToArray();
+            static readonly byte[] Shown = Enumerable.Range(0, 4096)
+                .Select(i => (byte)Mathf.RoundToInt(Mathf.LinearToGammaSpace(i / 4095f) * 255)).ToArray();
         }
 
         // The trail in the review movie, the row he gets wrong first, and the pair that ends the run.

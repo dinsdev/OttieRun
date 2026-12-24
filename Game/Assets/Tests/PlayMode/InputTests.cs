@@ -144,7 +144,7 @@ namespace OttieRun.Tests
         }
 
         /// <summary>
-        /// On a phone this left "Keep running" dead. Unity's buttons only learn where a finger
+        /// On a phone this left the tap to keep running dead. Unity's buttons only learn where a finger
         /// is when that position changes, and they forget it when the app goes away.
         /// </summary>
         [UnityTest]
@@ -174,20 +174,75 @@ namespace OttieRun.Tests
             }
         }
 
-        /// <summary>
-        /// Press the screen at the middle of an element. The input fixture cuts UI Toolkit off
-        /// from its devices, so this goes in at the panel, which still picks what is on top.
-        /// </summary>
-        IEnumerator Tap(string name)
+        IEnumerator Tap(float across, float down) =>
+            Tap(Vector2.Scale(game.Overlay.Document.rootVisualElement.worldBound.size, new Vector2(across, down)));
+
+        IEnumerator Tap(Vector2 at)
         {
-            var root = game.Overlay.Document.rootVisualElement;
-            var at = root.Q(name).worldBound.center;
-            using (var down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = at }))
-                root.panel.visualTree.SendEvent(down);
+            Press(at);
             yield return null;
-            using (var up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = at }))
-                root.panel.visualTree.SendEvent(up);
+            Lift(at);
             yield return null;
+        }
+
+        /// <summary>
+        /// The input fixture cuts UI Toolkit off from its devices, so this goes in at the panel,
+        /// which still picks what is on top.
+        /// </summary>
+        void Press(Vector2 at)
+        {
+            using var down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = at });
+            game.Overlay.Document.rootVisualElement.panel.visualTree.SendEvent(down);
+        }
+
+        void Lift(Vector2 at)
+        {
+            using var up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = at });
+            game.Overlay.Document.rootVisualElement.panel.visualTree.SendEvent(up);
+        }
+
+        /// <summary>A last dodge as Luna catches Ottie is not a tap on the result.</summary>
+        [UnityTest]
+        public IEnumerator A_late_swipe_does_not_skip_the_result()
+        {
+            var key = Best.Key;
+            Best.Key = "test-best";
+            yield return Open();
+            game.Retry();
+            game.Autopilot(false, 0, 1);
+            for (var i = 0; i < 1200 && game.Stage != Stage.Caught; i++) yield return null;
+            var glass = game.Overlay.Document.rootVisualElement.worldBound.size;
+            Vector2 low = glass * 0.7f, high = low + Vector2.down * 60;
+            Press(low);
+            while (!game.ResultShown) yield return null;
+            Lift(low);
+            yield return null;
+            Assert.That(game.Stage, Is.EqualTo(Stage.Caught), "The finger was down before the result");
+            Press(low);
+            yield return null;
+            Lift(high);
+            yield return null;
+            Assert.That(game.Stage, Is.EqualTo(Stage.Caught), "A swipe is not a tap");
+            yield return Tap(low);
+            Assert.That(game.Stage, Is.EqualTo(Stage.Running));
+            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Key = key;
+        }
+
+        [UnityTest]
+        public IEnumerator A_swipe_that_starts_in_the_count_still_dodges()
+        {
+            yield return Open();
+            game.Pause();
+            game.Primary();
+            var from = new Vector2(Screen.width * 0.5f, Screen.height * 0.3f);
+            BeginTouch(1, from, queueEventOnly: true);
+            for (var i = 0; i < 180 && game.Stage == Stage.Counting; i++) yield return null;
+            Assert.That(game.Stage, Is.EqualTo(Stage.Running));
+            MoveTouch(1, from + Vector2.right * (Screen.width * 0.25f), queueEventOnly: true);
+            yield return null;
+            yield return null;
+            Assert.That(game.Session.Sim.TargetLane, Is.EqualTo(1));
         }
 
         [UnityTest]
@@ -199,18 +254,23 @@ namespace OttieRun.Tests
             game.Open();
             yield return null;
             yield return null;
-            yield return Tap("sheet");
+            yield return Tap(0.5f, 0.3f);
             Assert.That(game.Stage, Is.EqualTo(Stage.Running), "A tap anywhere starts the first run");
             yield return Swipe(Vector2.left);
             yield return null;
             Assert.That(game.Session.Sim.TargetLane, Is.EqualTo(-1));
-            yield return Tap("pause");
+            // The button drops in with the sign.
+            for (var i = 0; i < 40; i++) yield return null;
+            yield return Tap(game.Overlay.Document.rootVisualElement.Q("pause").worldBound.center);
             Assert.That(game.Stage, Is.EqualTo(Stage.Paused));
             var tick = game.Session.Sim.Tick;
             yield return Swipe(Vector2.right);
-            yield return Tap("sheet");
-            Assert.That(game.Stage, Is.EqualTo(Stage.Paused), "Only the button resumes");
-            yield return Tap("primary");
+            yield return Tap(0.2f, 0.8f);
+            Assert.That(game.Stage, Is.EqualTo(Stage.Counting), "A tap anywhere resumes");
+            yield return Tap(0.5f, 0.5f);
+            Assert.That(game.Stage, Is.EqualTo(Stage.Counting), "The count can not be hurried");
+            Assert.That(game.Session.Sim.Tick, Is.EqualTo(tick), "Nothing moves during the count");
+            for (var i = 0; i < 180 && game.Stage == Stage.Counting; i++) yield return null;
             Assert.That(game.Stage, Is.EqualTo(Stage.Running));
             Assert.That(game.Session.Sim.Tick, Is.LessThan(tick + 12));
             Assert.That(game.Session.Sim.TargetLane, Is.EqualTo(-1), "A swipe during the pause is dropped");
@@ -218,7 +278,7 @@ namespace OttieRun.Tests
             for (var i = 0; i < 1200 && !game.ResultShown; i++) yield return null;
             Assert.That(game.ResultShown, Is.True);
             yield return null;
-            yield return Tap("primary");
+            yield return Tap(0.5f, 0.6f);
             Assert.That(game.Stage, Is.EqualTo(Stage.Running));
             Assert.That(game.Session.Meters, Is.LessThan(2));
             PlayerPrefs.DeleteKey(Best.Key);
@@ -231,7 +291,7 @@ namespace OttieRun.Tests
             yield return Open();
             game.Open();
             yield return null;
-            foreach (var (key, stage) in new[] { (keyboard.spaceKey, Stage.Running), (keyboard.escapeKey, Stage.Paused), (keyboard.enterKey, Stage.Running) })
+            foreach (var (key, stage) in new[] { (keyboard.spaceKey, Stage.Running), (keyboard.escapeKey, Stage.Paused), (keyboard.enterKey, Stage.Counting) })
             {
                 Press(key, queueEventOnly: true);
                 yield return null;

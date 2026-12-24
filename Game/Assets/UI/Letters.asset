@@ -1,0 +1,737 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78dc128c5a9d144fc8a3676fc681c977, type: 3}
+  m_Name: Letters
+  m_EditorClassIdentifier: OttieRun::OttieRun.Letters
+  picture: {fileID: 2800000, guid: 61ed9d442a0564b3b8fdd22253bb8a29, type: 3}
+  pixels: 3.3
+  width: 2048
+  height: 884
+  styles:
+  - name: result
+    size: 92
+    cap: 64.492
+    space: 8.28
+    digit: 50.6
+    glyphs:
+    - letter: 0
+      x: 1823
+      y: 6
+      w: 172
+      h: 235
+      left: -1.139
+      top: 68.333
+      advance: 50.6
+    - letter: 1
+      x: 1222
+      y: 256
+      w: 161
+      h: 229
+      left: 0.452
+      top: 67.424
+      advance: 50.6
+    - letter: 2
+      x: 708
+      y: 256
+      w: 167
+      h: 232
+      left: -0.382
+      top: 68.333
+      advance: 50.6
+    - letter: 3
+      x: 6
+      y: 256
+      w: 169
+      h: 235
+      left: -0.685
+      top: 68.333
+      advance: 50.6
+    - letter: 4
+      x: 1047
+      y: 256
+      w: 169
+      h: 230
+      left: -0.798
+      top: 67.727
+      advance: 50.6
+    - letter: 5
+      x: 881
+      y: 256
+      w: 160
+      h: 232
+      left: 0.679
+      top: 67.424
+      advance: 50.6
+    - letter: 6
+      x: 181
+      y: 256
+      w: 170
+      h: 235
+      left: -0.912
+      top: 68.333
+      advance: 50.6
+    - letter: 7
+      x: 1389
+      y: 256
+      w: 169
+      h: 228
+      left: -0.761
+      top: 66.818
+      advance: 50.6
+    - letter: 8
+      x: 357
+      y: 256
+      w: 170
+      h: 235
+      left: -0.95
+      top: 68.333
+      advance: 50.6
+    - letter: 9
+      x: 533
+      y: 256
+      w: 169
+      h: 235
+      left: -0.723
+      top: 68.333
+      advance: 50.6
+    - letter: m
+      x: 258
+      y: 497
+      w: 237
+      h: 172
+      left: -0.909
+      top: 49.848
+      advance: 72.496
+    kerns: []
+  - name: honey
+    size: 92
+    cap: 64.492
+    space: 8.28
+    digit: 50.6
+    glyphs:
+    - letter: 0
+      x: 190
+      y: 6
+      w: 180
+      h: 243
+      left: -2.352
+      top: 69.545
+      advance: 50.6
+    - letter: 1
+      x: 1469
+      y: 6
+      w: 165
+      h: 238
+      left: -0.761
+      top: 68.636
+      advance: 50.6
+    - letter: 2
+      x: 928
+      y: 6
+      w: 176
+      h: 240
+      left: -1.859
+      top: 69.545
+      advance: 50.6
+    - letter: 3
+      x: 376
+      y: 6
+      w: 178
+      h: 243
+      left: -2.2
+      top: 69.545
+      advance: 50.6
+    - letter: 4
+      x: 1284
+      y: 6
+      w: 179
+      h: 239
+      left: -2.276
+      top: 69.242
+      advance: 50.6
+    - letter: 5
+      x: 1110
+      y: 6
+      w: 168
+      h: 240
+      left: -0.533
+      top: 68.636
+      advance: 50.6
+    - letter: 6
+      x: 560
+      y: 6
+      w: 178
+      h: 243
+      left: -2.124
+      top: 69.545
+      advance: 50.6
+    - letter: 7
+      x: 1640
+      y: 6
+      w: 177
+      h: 237
+      left: -1.973
+      top: 68.333
+      advance: 50.6
+    - letter: 8
+      x: 6
+      y: 6
+      w: 178
+      h: 244
+      left: -2.162
+      top: 69.545
+      advance: 50.6
+    - letter: 9
+      x: 744
+      y: 6
+      w: 178
+      h: 243
+      left: -2.238
+      top: 69.545
+      advance: 50.6
+    - letter: m
+      x: 6
+      y: 497
+      w: 246
+      h: 181
+      left: -2.424
+      top: 51.061
+      advance: 72.496
+    kerns: []
+  - name: title
+    size: 75
+    cap: 52.575
+    space: 14.1
+    digit: 41.25
+    glyphs:
+    - letter: P
+      x: 1713
+      y: 256
+      w: 135
+      h: 188
+      left: 0.909
+      top: 55.152
+      advance: 42.75
+    - letter: a
+      x: 501
+      y: 497
+      w: 136
+      h: 143
+      left: -1.515
+      top: 40.909
+      advance: 38.775
+    - letter: u
+      x: 892
+      y: 497
+      w: 136
+      h: 142
+      left: 0.303
+      top: 40.606
+      advance: 40.8
+    - letter: s
+      x: 643
+      y: 497
+      w: 114
+      h: 143
+      left: -0.909
+      top: 40.909
+      advance: 33.75
+    - letter: e
+      x: 763
+      y: 497
+      w: 123
+      h: 143
+      left: -0.606
+      top: 40.909
+      advance: 36.45
+    - letter: d
+      x: 1564
+      y: 256
+      w: 143
+      h: 192
+      left: -0.606
+      top: 55.758
+      advance: 42.375
+    kerns:
+    - pair: Pa
+      by: -1.875
+    - pair: Pe
+      by: -1.5
+    - pair: Ps
+      by: -1.875
+  - name: run
+    size: 43
+    cap: 30.143
+    space: 3.87
+    digit: 23.65
+    glyphs:
+    - letter: 0
+      x: 1034
+      y: 497
+      w: 84
+      h: 114
+      left: -1.18
+      top: 32.677
+      advance: 23.65
+    - letter: 1
+      x: 1654
+      y: 497
+      w: 79
+      h: 112
+      left: -0.549
+      top: 32.374
+      advance: 23.65
+    - letter: 2
+      x: 1482
+      y: 497
+      w: 82
+      h: 113
+      left: -0.827
+      top: 32.677
+      advance: 23.65
+    - letter: 3
+      x: 1124
+      y: 497
+      w: 83
+      h: 114
+      left: -1.029
+      top: 32.677
+      advance: 23.65
+    - letter: 4
+      x: 1739
+      y: 497
+      w: 83
+      h: 111
+      left: -1.13
+      top: 32.374
+      advance: 23.65
+    - letter: 5
+      x: 1570
+      y: 497
+      w: 78
+      h: 113
+      left: -0.372
+      top: 32.374
+      advance: 23.65
+    - letter: 6
+      x: 1213
+      y: 497
+      w: 84
+      h: 114
+      left: -1.231
+      top: 32.677
+      advance: 23.65
+    - letter: 7
+      x: 1828
+      y: 497
+      w: 83
+      h: 111
+      left: -1.231
+      top: 32.071
+      advance: 23.65
+    - letter: 8
+      x: 1303
+      y: 497
+      w: 83
+      h: 114
+      left: -1.054
+      top: 32.677
+      advance: 23.65
+    - letter: 9
+      x: 1392
+      y: 497
+      w: 84
+      h: 114
+      left: -1.306
+      top: 32.677
+      advance: 23.65
+    - letter: m
+      x: 1411
+      y: 684
+      w: 115
+      h: 85
+      left: -1.212
+      top: 24.192
+      advance: 33.884
+    kerns: []
+  - name: line
+    size: 40
+    cap: 28.04
+    space: 7.52
+    digit: 22
+    glyphs:
+    - letter: '!'
+      x: 417
+      y: 684
+      w: 36
+      h: 105
+      left: -0.303
+      top: 30.39
+      advance: 11.48
+    - letter: 0
+      x: 1917
+      y: 497
+      w: 79
+      h: 106
+      left: -1.424
+      top: 30.39
+      advance: 22
+    - letter: 1
+      x: 705
+      y: 684
+      w: 74
+      h: 104
+      left: -0.645
+      top: 30.087
+      advance: 22
+    - letter: 2
+      x: 459
+      y: 684
+      w: 77
+      h: 105
+      left: -1.1
+      top: 30.39
+      advance: 22
+    - letter: 3
+      x: 6
+      y: 684
+      w: 77
+      h: 106
+      left: -1.013
+      top: 30.39
+      advance: 22
+    - letter: 4
+      x: 542
+      y: 684
+      w: 78
+      h: 105
+      left: -1.143
+      top: 30.39
+      advance: 22
+    - letter: 5
+      x: 626
+      y: 684
+      w: 73
+      h: 105
+      left: -0.385
+      top: 30.087
+      advance: 22
+    - letter: 6
+      x: 89
+      y: 684
+      w: 78
+      h: 106
+      left: -1.165
+      top: 30.39
+      advance: 22
+    - letter: 7
+      x: 1185
+      y: 684
+      w: 77
+      h: 103
+      left: -0.948
+      top: 29.784
+      advance: 22
+    - letter: 8
+      x: 173
+      y: 684
+      w: 78
+      h: 106
+      left: -1.013
+      top: 30.39
+      advance: 22
+    - letter: 9
+      x: 257
+      y: 684
+      w: 78
+      h: 106
+      left: -1.229
+      top: 30.39
+      advance: 22
+    - letter: B
+      x: 785
+      y: 684
+      w: 78
+      h: 104
+      left: 0.303
+      top: 30.087
+      advance: 23.76
+    - letter: L
+      x: 869
+      y: 684
+      w: 63
+      h: 104
+      left: -0.606
+      top: 30.087
+      advance: 17.4
+    - letter: N
+      x: 938
+      y: 684
+      w: 83
+      h: 104
+      left: 0
+      top: 30.087
+      advance: 25.92
+    - letter: T
+      x: 1027
+      y: 684
+      w: 76
+      h: 104
+      left: -1.818
+      top: 30.087
+      advance: 20.08
+    - letter: a
+      x: 1532
+      y: 684
+      w: 76
+      h: 80
+      left: -1.515
+      top: 22.511
+      advance: 20.68
+    - letter: b
+      x: 341
+      y: 684
+      w: 70
+      h: 106
+      left: 0
+      top: 30.39
+      advance: 20.8
+    - letter: e
+      x: 1614
+      y: 684
+      w: 69
+      h: 80
+      left: -0.909
+      top: 22.511
+      advance: 19.44
+    - letter: g
+      x: 1109
+      y: 684
+      w: 70
+      h: 104
+      left: -0.909
+      top: 22.511
+      advance: 20.64
+    - letter: m
+      x: 1837
+      y: 684
+      w: 107
+      h: 79
+      left: -1.212
+      top: 22.511
+      advance: 31.52
+    - letter: n
+      x: 1950
+      y: 684
+      w: 76
+      h: 79
+      left: -1.212
+      top: 22.511
+      advance: 22.04
+    - letter: o
+      x: 1689
+      y: 684
+      w: 72
+      h: 80
+      left: -0.909
+      top: 22.511
+      advance: 20.52
+    - letter: s
+      x: 1767
+      y: 684
+      w: 64
+      h: 80
+      left: -0.909
+      top: 22.511
+      advance: 18
+    - letter: t
+      x: 1349
+      y: 684
+      w: 56
+      h: 93
+      left: -1.212
+      top: 26.45
+      advance: 14.72
+    - letter: u
+      x: 6
+      y: 796
+      w: 76
+      h: 79
+      left: -0.606
+      top: 22.208
+      advance: 21.76
+    - letter: w
+      x: 88
+      y: 796
+      w: 105
+      h: 79
+      left: -1.212
+      top: 22.208
+      advance: 30.08
+    - letter: y
+      x: 1268
+      y: 684
+      w: 75
+      h: 102
+      left: -0.909
+      top: 22.208
+      advance: 21.48
+    kerns:
+    - pair: LT
+      by: -1.4
+    - pair: Ta
+      by: -1
+    - pair: Te
+      by: -1.4
+    - pair: Tg
+      by: -1
+    - pair: Tm
+      by: -0.8
+    - pair: Tn
+      by: -0.8
+    - pair: To
+      by: -1.4
+    - pair: Ts
+      by: -1
+    - pair: Tu
+      by: -1.4
+    - pair: Tw
+      by: -1.2
+    - pair: Ty
+      by: -0.8
+  - name: small
+    size: 22
+    cap: 15.422
+    space: 4.136
+    digit: 12.1
+    glyphs:
+    - letter: B
+      x: 565
+      y: 796
+      w: 47
+      h: 61
+      left: -0.606
+      top: 17.323
+      advance: 13.068
+    - letter: e
+      x: 815
+      y: 796
+      w: 42
+      h: 48
+      left: -1.212
+      top: 13.081
+      advance: 10.692
+    - letter: s
+      x: 863
+      y: 796
+      w: 39
+      h: 48
+      left: -1.212
+      top: 13.081
+      advance: 9.9
+    - letter: t
+      x: 774
+      y: 796
+      w: 35
+      h: 55
+      left: -1.515
+      top: 15.202
+      advance: 8.096
+    - letter: 0
+      x: 199
+      y: 796
+      w: 48
+      h: 62
+      left: -1.513
+      top: 17.323
+      advance: 12.1
+    - letter: 1
+      x: 618
+      y: 796
+      w: 45
+      h: 61
+      left: -1.021
+      top: 17.323
+      advance: 12.1
+    - letter: 2
+      x: 253
+      y: 796
+      w: 46
+      h: 62
+      left: -1.324
+      top: 17.626
+      advance: 12.1
+    - letter: 3
+      x: 305
+      y: 796
+      w: 47
+      h: 62
+      left: -1.349
+      top: 17.323
+      advance: 12.1
+    - letter: 4
+      x: 669
+      y: 796
+      w: 47
+      h: 61
+      left: -1.399
+      top: 17.323
+      advance: 12.1
+    - letter: 5
+      x: 358
+      y: 796
+      w: 45
+      h: 62
+      left: -1.096
+      top: 17.323
+      advance: 12.1
+    - letter: 6
+      x: 409
+      y: 796
+      w: 46
+      h: 62
+      left: -1.235
+      top: 17.323
+      advance: 12.1
+    - letter: 7
+      x: 722
+      y: 796
+      w: 46
+      h: 60
+      left: -1.197
+      top: 17.02
+      advance: 12.1
+    - letter: 8
+      x: 461
+      y: 796
+      w: 46
+      h: 62
+      left: -1.248
+      top: 17.323
+      advance: 12.1
+    - letter: 9
+      x: 513
+      y: 796
+      w: 46
+      h: 62
+      left: -1.197
+      top: 17.323
+      advance: 12.1
+    - letter: m
+      x: 908
+      y: 796
+      w: 62
+      h: 47
+      left: -1.212
+      top: 13.081
+      advance: 17.336
+    kerns: []

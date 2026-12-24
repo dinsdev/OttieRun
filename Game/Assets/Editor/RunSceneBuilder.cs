@@ -82,7 +82,7 @@ namespace OttieRun
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>The words and buttons, sized for a 390 point wide iPhone.</summary>
+        /// <summary>The words and buttons, sized for a 402 point wide iPhone.</summary>
         static GameScreen Words()
         {
             const string path = Interface + "/RunPanel.asset";
@@ -95,13 +95,55 @@ namespace OttieRun
             panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(Interface + "/Run.tss");
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            panel.referenceResolution = new Vector2Int(390, 844);
+            panel.referenceResolution = new Vector2Int(402, 874);
             panel.match = 0;
             EditorUtility.SetDirty(panel);
             var document = new GameObject("Screen").AddComponent<UIDocument>();
             document.panelSettings = panel;
             document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Interface + "/Run.uxml");
-            return document.gameObject.AddComponent<GameScreen>();
+            var words = document.gameObject.AddComponent<GameScreen>();
+            Set(words, ("letters", Engraving()));
+            return words;
+        }
+
+        /// <summary>The letters that build_ui_letters.py cut, with where each one sits in the picture.</summary>
+        public static Letters Engraving()
+        {
+            const string path = Interface + "/Letters.asset";
+            Drawings();
+            var letters = AssetDatabase.LoadAssetAtPath<Letters>(path);
+            if (letters == null)
+            {
+                letters = ScriptableObject.CreateInstance<Letters>();
+                AssetDatabase.CreateAsset(letters, path);
+            }
+            JsonUtility.FromJsonOverwrite(File.ReadAllText(Interface + "/Art/letters.json"), letters);
+            letters.picture = AssetDatabase.LoadAssetAtPath<Texture2D>(Interface + "/Art/letters.png");
+            EditorUtility.SetDirty(letters);
+            return letters;
+        }
+
+        /// <summary>Import settings for the signs. They are drawn close to their own size, so no smaller copies.</summary>
+        static void Drawings()
+        {
+            foreach (var path in Directory.GetFiles(Interface + "/Art"))
+            {
+                if (AssetImporter.GetAtPath(path) is not TextureImporter importer) continue;
+                importer.sRGBTexture = true;
+                importer.alphaIsTransparency = false;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.maxTextureSize = 4096;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+                {
+                    name = "iPhone", overridden = true, maxTextureSize = 4096,
+                    format = TextureImporterFormat.ASTC_4x4, compressionQuality = 100,
+                });
+                importer.SaveAndReimport();
+            }
         }
 
         static void Light()

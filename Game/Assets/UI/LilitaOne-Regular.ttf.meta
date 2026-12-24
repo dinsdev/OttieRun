@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a855b48a0de074b909bc18cd2f0a189e
+guid: d388f34bb57534c528fea0751e96cf2b
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Bricolage Grotesque ExtraBold
+  - Lilita One
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

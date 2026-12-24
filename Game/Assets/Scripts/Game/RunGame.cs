@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace OttieRun
 {
-    public enum Stage { Ready, Running, Paused, Caught }
+    public enum Stage { Ready, Running, Paused, Counting, Caught }
 
     /// <summary>
     /// The whole loop. Ready, run, pause, tag and retry, with input first, then the simulation,
@@ -30,6 +30,8 @@ namespace OttieRun
         const float LongestFrame = 0.1f;
         // The tag plays before the result covers the sky.
         const float ResultAfter = 0.9f;
+        // How long 3, 2 and 1 each stay before a paused run moves again.
+        const float Beat = 0.65f;
 
         PlayerInput input;
         RunRecorder recorder;
@@ -59,13 +61,17 @@ namespace OttieRun
             Application.targetFrameRate = 60;
             // Compile the shaders in the background while the title is up. Otherwise the first run
             // after an install stops for a third of a second.
-            if (states != null && states.runtimePlatform == Application.platform) states.WarmUp();
+            var compiling = states != null && states.runtimePlatform == Application.platform;
+            if (compiling) states.WarmUp();
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             input = new PlayerInput();
-            input.Primary += Primary;
+            input.Primary += () => { if (!screen.Loading) Primary(); };
             input.Pause += Pause;
             screen.Primary += Primary;
             screen.Pause += Pause;
+            screen.Ready = () => !compiling || states.isWarmedUp;
+            // Ottie's hello starts when he can be seen.
+            screen.Revealed += () => clock = 0;
         }
 
         void Start()
@@ -87,7 +93,7 @@ namespace OttieRun
             chase.Begin(settings, true);
             luna.Begin(true);
             Stage = Stage.Ready;
-            screen.ShowReady(Best.Meters);
+            screen.ShowReady();
             // The close-up looks the other way, at tiles the run would hide.
             trail.Show(0, chase.transform.position.z, true);
             DrawReady(0, 0);
@@ -148,20 +154,20 @@ namespace OttieRun
 
         public void Pause()
         {
-            if (Stage != Stage.Running) return;
+            if (Stage != Stage.Running && Stage != Stage.Counting) return;
             Stage = Stage.Paused;
             DropTouches();
             SaveBest();
             screen.ShowPaused(Session.Meters);
         }
 
-        /// <summary>Whatever the large button says right now.</summary>
+        /// <summary>Whatever the tap line says right now. A count can not be hurried.</summary>
         public void Primary()
         {
             switch (Stage)
             {
                 case Stage.Ready: Run(); break;
-                case Stage.Paused: Run(); break;
+                case Stage.Paused: Count(); break;
                 case Stage.Caught when resultShown: Retry(); break;
             }
         }
@@ -185,15 +191,35 @@ namespace OttieRun
             ottie.Begin(settings.Move);
             luna.Begin(false);
             screen.ShowMeters(0);
+            screen.ShowLuna(false);
             Draw(0);
         }
 
-        /// <summary>Start or carry on. A finger already on the glass belongs to the button.</summary>
+        /// <summary>Start or carry on. A finger already on the glass belongs to the tap.</summary>
         void Run()
         {
             DropTouches();
             Stage = Stage.Running;
-            screen.ShowRun();
+            screen.ShowRun(bestBefore);
+        }
+
+        void Count()
+        {
+            Stage = Stage.Counting;
+            clock = 0;
+            screen.ShowCount(3);
+        }
+
+        void CountDown()
+        {
+            input.Clear();
+            if (clock < 3 * Beat)
+            {
+                screen.ShowCount(3 - (int)(clock / Beat));
+                return;
+            }
+            Run();
+            input.Rest();
         }
 
         void Update()
@@ -208,6 +234,9 @@ namespace OttieRun
                     break;
                 case Stage.Paused:
                     input.Clear();
+                    break;
+                case Stage.Counting:
+                    CountDown();
                     break;
                 case Stage.Running:
                     Advance(seconds);
@@ -227,6 +256,7 @@ namespace OttieRun
             Session.Advance(seconds);
             recorder.Write();
             screen.ShowMeters(Session.Meters);
+            screen.ShowLuna(Session.Chase is { Close: true });
             Draw(seconds);
             if (!Session.Over) return;
             Stage = Stage.Caught;
@@ -280,7 +310,7 @@ namespace OttieRun
             hazards.Show(distance, x, (float)sim.TargetX, chase.X, seconds);
         }
 
-        // A call, a notification or the app switcher. Only the button starts the run again.
+        // A call, a notification or the app switcher. Only a tap starts the run again.
         void OnApplicationPause(bool paused) => Interrupt(paused);
         void OnApplicationFocus(bool focused) => Interrupt(!focused);
 

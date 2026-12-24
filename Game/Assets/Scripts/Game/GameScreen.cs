@@ -4,99 +4,281 @@ using UnityEngine.UIElements;
 
 namespace OttieRun
 {
-    /// <summary>The few words and buttons over the run. It shows the game's state and never decides it.</summary>
+    /// <summary>
+    /// The carved signs over the run and the one white line that says what a tap does. It shows
+    /// the game's state and never decides it.
+    /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class GameScreen : MonoBehaviour
     {
-        VisualElement hud, card, sheet;
-        VisualElement[] safe;
-        Label distance, small, large, note;
-        Button primary;
+        [SerializeField] Letters letters;
+
+        // A finger that slides further than this was swiping, not tapping. In points.
+        const float Slip = 24;
+        const float Bright = 0.9f, Dim = 0.54f, Breath = 3.5f;
+        const float StampAfter = 0.3f, StampTime = 0.13f;
+
+        VisualElement root, tap, line, lunaHead, lunaPaws, bestTag, paw, bestPaw;
+        VisualElement resultPlain, resultBest;
+        Label words;
+        Engraved meters, best, pausedMeters, resultMeters, resultHoney, resultNote, count;
+        Hung run, button, paused, result, log;
+        Loading loading;
         Rect area;
-        int shown = -1;
-        bool anywhere;
+        float tall;
+        Vector2 pressed;
+        int shown, finger = -1, counted;
+        float breath, appear, appearTime, peek, peekSpeed, stamp;
+        bool lunaClose, strict;
 
         /// <summary>The one large action on whichever screen is up.</summary>
         public event Action Primary;
         public event Action Pause;
+        /// <summary>The loading picture is about to let the grove show through.</summary>
+        public event Action Revealed;
 
         public UIDocument Document { get; private set; }
+        /// <summary>The loading picture still covers the grove, so nothing can be tapped.</summary>
+        public bool Loading => loading.Covers;
+        /// <summary>Whether everything the first run needs is ready to draw.</summary>
+        public Func<bool> Ready { get; set; } = () => true;
+        /// <summary>The part of the screen clear of the camera and the home bar, from 0 to 1.</summary>
+        public Func<Rect> Clear { get; set; } = () => new Rect(
+            Screen.safeArea.x / Screen.width, Screen.safeArea.y / Screen.height,
+            Screen.safeArea.width / Screen.width, Screen.safeArea.height / Screen.height);
 
         void OnEnable()
         {
             Document = GetComponent<UIDocument>();
-            var root = Document.rootVisualElement;
+            root = Document.rootVisualElement;
             root.pickingMode = PickingMode.Ignore;
-            hud = root.Q("hud");
-            card = root.Q("card");
-            sheet = root.Q("sheet");
-            safe = new[] { root.Q("hudSafe"), root.Q("cardSafe") };
-            distance = root.Q<Label>("distance");
-            small = root.Q<Label>("small");
-            large = root.Q<Label>("large");
-            note = root.Q<Label>("note");
-            primary = root.Q<Button>("primary");
-            primary.clicked += () => Primary?.Invoke();
-            // Before the first run a tap anywhere will do.
-            card.RegisterCallback<PointerUpEvent>(_ => { if (anywhere) Primary?.Invoke(); });
+            root.Query<Engraved>().ForEach(each => each.Letters = letters);
+            tap = root.Q("tap");
+            line = root.Q("line");
+            words = root.Q<Label>("words");
+            line.usageHints = UsageHints.DynamicTransform;
+            meters = root.Q<Engraved>("meters");
+            best = root.Q<Engraved>("best");
+            bestTag = root.Q("tag");
+            pausedMeters = root.Q<Engraved>("pausedMeters");
+            resultMeters = root.Q<Engraved>("resultMeters");
+            resultHoney = root.Q<Engraved>("resultHoney");
+            resultNote = root.Q<Engraved>("resultNote");
+            resultPlain = root.Q("resultPlain");
+            resultBest = root.Q("resultBest");
+            paw = root.Q("paw");
+            bestPaw = root.Q("bestPaw");
+            count = root.Q<Engraved>("count");
+            lunaHead = root.Q("lunaHead");
+            lunaPaws = root.Q("lunaPaws");
+            foreach (var moving in new[] { lunaHead, lunaPaws, paw, bestPaw })
+                moving.usageHints = UsageHints.DynamicTransform;
+            run = new Hung(root.Q("runSign"), 260);
+            button = new Hung(root.Q("pause"), 220);
+            paused = new Hung(root.Q("pausedSign"), 340);
+            result = new Hung(root.Q("resultSign"), 340);
+            log = new Hung(root.Q("countSign"), 280);
+            loading = new Loading(root.Q("loading"));
+
+            tap.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (finger < 0) (finger, pressed) = (e.pointerId, e.position);
+            });
+            tap.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (e.pointerId != finger) return;
+                finger = -1;
+                if (!strict || Vector2.Distance(pressed, e.position) < Slip) Primary?.Invoke();
+            });
+            tap.RegisterCallback<PointerCancelEvent>(_ => finger = -1);
             root.Q<Button>("pause").clicked += () => Pause?.Invoke();
+            root.RegisterCallback<GeometryChangedEvent>(_ => Place());
             area = default;
+            shown = -1;
+            Say(null);
         }
 
-        public void ShowReady(int best)
+        /// <summary>The name and the best stand in the grove itself, so only the tap line is here.</summary>
+        public void ShowReady()
         {
-            Card("", "Ottie Run", best > 0 ? $"Best {best} m" : "", "Tap to run");
-            large.AddToClassList("name");
-            anywhere = true;
+            Swap(null);
+            Say("Tap to run", 0.5f);
         }
 
-        public void ShowPaused(int meters) => Card("Paused", $"{meters} m", "Ottie will wait.", "Keep running");
-
-        public void ShowCaught(int meters, int best, bool isBest) =>
-            Card("Tag! Luna got you.", $"{meters} m", isBest ? "Your best yet" : $"Best {best} m", "Run again");
-
-        public void ShowRun() => Only(hud);
-
-        public void ShowNothing() => Only(null);
-
-        public void ShowMeters(int meters)
+        public void ShowPaused(int distance)
         {
-            if (meters == shown) return;
-            shown = meters;
-            distance.text = $"{meters} m";
+            pausedMeters.Words = $"{distance} m";
+            Swap(paused);
+            Say("Tap to keep running");
         }
 
-        void Card(string above, string main, string below, string action)
+        /// <summary>3, 2 or 1, on a slice of log where the paused sign was.</summary>
+        public void ShowCount(int number)
         {
-            Only(card);
-            small.text = above;
-            large.text = main;
-            note.text = below;
-            primary.text = action;
-            small.EnableInClassList("hidden", above == "");
-            note.EnableInClassList("hidden", below == "");
-            large.RemoveFromClassList("name");
+            if (counted == number) return;
+            if (counted == 0) { Swap(log); Say(null); }
+            else log.Knock(number % 2 == 0 ? 55 : -55);
+            counted = number;
+            count.Words = number.ToString();
         }
 
-        void Only(VisualElement layer)
+        public void ShowCaught(int distance, int bestDistance, bool isBest)
         {
-            anywhere = false;
-            hud.EnableInClassList("hidden", layer != hud);
-            card.EnableInClassList("hidden", layer != card);
+            var (now, other) = isBest ? (resultHoney, resultMeters) : (resultMeters, resultHoney);
+            (now.Words, other.Words) = ($"{distance} m", "");
+            now.Size = Fit(distance, 92, 82);
+            (resultNote.Words, resultNote.Size) = isBest ? ("New best!", 40)
+                : (bestDistance > 0 ? $"Best {bestDistance} m" : "", 30);
+            resultPlain.EnableInClassList("hidden", isBest);
+            resultBest.EnableInClassList("hidden", !isBest);
+            stamp = Calm.Motion ? StampAfter + StampTime : 0;
+            Stamp();
+            Swap(result);
+            // A finger that was still dodging when Luna caught him must not skip the result.
+            Say("Tap to run again", 0.2f, true);
+        }
+
+        /// <param name="bestDistance">Hidden until there is one.</param>
+        public void ShowRun(int bestDistance)
+        {
+            loading.Skip();
+            best.Words = $"Best {bestDistance} m";
+            best.Size = Fit(bestDistance, 16, 16);
+            bestTag.EnableInClassList("hidden", bestDistance == 0);
+            Swap(run);
+            button.Drop();
+            Say(null);
+        }
+
+        public void ShowNothing()
+        {
+            Swap(null);
+            Say(null);
+        }
+
+        public void ShowMeters(int distance)
+        {
+            if (distance == shown) return;
+            shown = distance;
+            meters.Size = Fit(distance, 43, 36);
+            meters.Words = $"{distance} m";
+        }
+
+        /// <summary>Luna peeks over the distance sign for as long as she is close behind.</summary>
+        public void ShowLuna(bool close)
+        {
+            if (close == lunaClose) return;
+            lunaClose = close;
+            run.Rest = close ? 4 : 0;
+        }
+
+        // Smaller only when a digit is added, so the size never changes while one rolls over.
+        static float Fit(int distance, float three, float four) =>
+            distance < 1000 ? three : distance < 10000 ? four : four * 0.84f;
+
+        void Swap(Hung up)
+        {
+            counted = 0;
+            foreach (var sign in new[] { run, button, paused, result, log })
+                if (sign != up) sign.Lift();
+            up?.Drop();
+        }
+
+        void Say(string text, float fade = 0.2f, bool strict = false)
+        {
+            this.strict = strict;
+            (finger, breath, appear, appearTime) = (-1, 0, 0, fade);
+            tap.EnableInClassList("hidden", text == null);
+            line.EnableInClassList("hidden", text == null);
+            if (text != null) words.text = text;
+            area = default;
         }
 
         void Update()
         {
-            if (Screen.safeArea == area || card.panel == null) return;
-            area = Screen.safeArea;
-            var top = RuntimePanelUtils.ScreenToPanel(card.panel, new Vector2(0, Screen.height - area.yMax)).y;
-            var bottom = RuntimePanelUtils.ScreenToPanel(card.panel, new Vector2(0, area.yMin)).y;
-            foreach (var each in safe)
+            Place();
+            var seconds = Mathf.Min(Time.deltaTime, 0.05f);
+            if (loading.Up)
             {
-                each.style.marginTop = top;
-                each.style.marginBottom = bottom;
+                var covered = loading.Covers;
+                loading.Move(seconds, Ready());
+                if (covered && !loading.Covers) Revealed?.Invoke();
             }
-            sheet.style.paddingTop = top + 8;
+            run.Move(seconds);
+            button.Move(seconds);
+            paused.Move(seconds);
+            result.Move(seconds);
+            log.Move(seconds);
+            Breathe(seconds);
+            Peek(seconds);
+            if (stamp >= StampAfter + StampTime) return;
+            stamp += seconds;
+            Stamp();
+            if (stamp >= StampAfter + StampTime) result.Knock(14);
         }
+
+        void Breathe(float seconds)
+        {
+            if (loading.Up) return;
+            appear = Mathf.Min(1, appear + seconds / appearTime);
+            if (appear >= 1) breath += seconds;
+            var dim = Calm.Motion ? 0 : (1 - Mathf.Cos(breath / Breath * 2 * Mathf.PI)) / 2;
+            line.style.opacity = appear;
+            words.style.opacity = Mathf.Lerp(Bright, Dim, dim);
+        }
+
+        /// <summary>Her head comes up first and her paws hook over the board just after it.</summary>
+        void Peek(float seconds)
+        {
+            var target = lunaClose ? 1 : 0;
+            if (Calm.Motion) (peek, peekSpeed) = (target, 0);
+            for (var steps = Mathf.CeilToInt(seconds * 240); steps > 0; steps--)
+            {
+                peekSpeed += (150 * (target - peek) - 17 * peekSpeed) / 240;
+                peek += peekSpeed / 240;
+            }
+            lunaHead.visible = lunaPaws.visible = peek > 0.01f;
+            lunaHead.style.translate = new Translate(0, 46 * Mathf.Max(0, 1 - peek));
+            var hook = Mathf.Clamp01((peek - 0.45f) / 0.5f);
+            lunaPaws.style.translate = new Translate(0, 16 * (1 - hook));
+            lunaPaws.style.opacity = hook;
+        }
+
+        void Stamp()
+        {
+            var part = Mathf.Clamp01((stamp - StampAfter) / StampTime);
+            foreach (var each in new[] { paw, bestPaw })
+            {
+                each.style.opacity = part;
+                each.style.scale = new Scale(Vector2.one * Mathf.Lerp(1.7f, 1, part * part));
+            }
+        }
+
+        /// <summary>
+        /// Everything is measured from the safe area, so it lands where it was drawn on an iPhone
+        /// 17 Pro and stays clear of the camera and the home bar on the others.
+        /// </summary>
+        void Place()
+        {
+            var (now, height) = (Clear(), root.layout.height);
+            if (!(height > 0) || (now == area && height == tall)) return;
+            (area, tall) = (now, height);
+            float top = (1 - area.yMax) * tall, bottom = area.yMin * tall;
+            Top("runSign", top + 41);
+            Top("pause", top + 59);
+            Top("pausedSign", Mathf.Max(12, top + 27));
+            Top("countSign", Mathf.Max(12, top + 27));
+            Top("resultSign", Mathf.Max(12, top - 5));
+            // To the middle of the line. The paused one keeps its place on the path ahead of Ottie.
+            line.style.bottom = words.text switch
+            {
+                "Tap to run" => bottom + 81,
+                "Tap to keep running" => tall * 0.363f,
+                _ => Mathf.Max(28, bottom + 10),
+            };
+            root.Q("loadingWords").style.bottom = Mathf.Max(64, bottom + 67);
+        }
+
+        void Top(string name, float points) => root.Q(name).style.top = points;
     }
 }
