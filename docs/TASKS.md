@@ -30,7 +30,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 | [5. Luna's look, rig, coat, idle and run](PHASES.md#phase-5) | Yes | No | [Animated model](../Art/Characters/Luna.blend), [film](../Art/Review/Luna/Luna.mp4), [idle](../Art/Review/Luna/Idle.mp4), [run](../Art/Review/Luna/Run.mp4) and [review notes](reviews/phase-5.md#lunas-idle-and-run) | [Loops, paw contacts, clearance and coat](reviews/phase-5.md#checks) | Yes, 23 Dec 2026 |
 | [5. Luna's crouch, bound and tag](PHASES.md#phase-5) | Yes | No | [Animated model](../Art/Characters/Luna.blend), [film](../Art/Review/Luna/Moves.mp4) and [review notes](reviews/luna-moves.md) | [Joins, contacts, clearance, the pat and coat](reviews/luna-moves.md#checks) | Yes, 23 Dec 2026 |
 | [5. Unity character integration](PHASES.md#phase-5) | Yes | No | [Finished characters in the game](../Game/Assets/Characters), [30-second chase](../Art/Review/Characters/Game.mp4) and [iPhone views](../Art/Review/Characters/Phone.png) | [Clean reimport, foot contacts, slide, eight replays, Luna's framing and one minute on the iPhone](reviews/phase-5.md#finish-checks) | Yes, 23 Dec 2026 |
-| [6. Grove integration and iPhone verification](PHASES.md#phase-6) | Yes | [New player test](reviews/phase-6.md#new-player-test) | [The finished forest in the game](../Game/Assets/Grove), [30-second chase](../Art/Review/Final/Game.mp4) and [iPhone views](../Art/Review/Final/Phone.png) | [Film match, joins, obstacles in every tile, screen shapes and ten minutes on the iPhone](reviews/phase-6.md#finish-checks) | Yes, 24 Dec 2026 |
+| [6. Grove integration and iPhone verification](PHASES.md#phase-6) | Yes | No | [The finished forest in the game](../Game/Assets/Grove), [30-second chase](../Art/Review/Final/Game.mp4) and [iPhone views](../Art/Review/Final/Phone.png) | [Film match, joins, obstacles in every tile, screen shapes and ten minutes on the iPhone](reviews/phase-6.md#finish-checks). Din also reported a clean [new player test](reviews/phase-6.md#new-player-test) | Yes, 24 Dec 2026 |
 | [7. HUD and screen design](PHASES.md#phase-7) | Yes | No | No | No | Pending |
 | [8. Icon, launch, settings and design session](PHASES.md#phase-8) | Yes | No | No | No | Pending |
 
@@ -56,6 +56,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the [finished Ottie and Luna in the game](reviews/phase-5.md), and with them all of Phase 5, on 23 December 2026.** That includes [the custom character files](reviews/phase-5.md#decision-for-din) in place of FBX and Generic rigs.
 
-**Din approved the [finished forest in the game](reviews/phase-6.md), and with it Phase 6, on 24 December 2026.** The [new player test](reviews/phase-6.md#new-player-test) stays open.
+**Din approved the [finished forest in the game](reviews/phase-6.md), and with it Phase 6, on 24 December 2026.** He reported a clean [new player test](reviews/phase-6.md#new-player-test) the same day.
 
-**Next** is `Build Phase 7` for the [screens](PHASES.md#phase-7). Follow the [handoff](WORK_LEDGER.md#2026-12-24--phase-6-approved).
+**Next** is `Build Phase 7` for the [screens](PHASES.md#phase-7). Follow the [handoff](WORK_LEDGER.md#2026-12-24--phase-6-played-by-hand).

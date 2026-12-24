@@ -1,6 +1,6 @@
 # Phase 6 | The grove in the game
 
-**Approved by Din on 24 December 2026.** The run now goes through the finished Blender forest, with the finished Ottie and Luna. It holds 60 fps on the iPhone 17 Pro for ten minutes. One check is still open: a [new player's first run](#new-player-test).
+**Approved by Din on 24 December 2026.** The run now goes through the finished Blender forest, with the finished Ottie and Luna. It holds 60 fps on the iPhone 17 Pro for ten minutes. Din then played it by hand, and so did a [new player](#new-player-test). He reported no issues.
 
 [**Watch the 30-second chase**](../../Art/Review/Final/Game.mp4). It has the same moves, hits and distance as the [Phase 5 film](../../Art/Review/Characters/Game.mp4).
 
@@ -22,7 +22,7 @@ The final build is on the iPhone 17 Pro. In Unity, open `Assets/Scenes/Run.unity
 | Leave the app in the middle of a run and come back | He waits until you tap Keep running | A phone call never costs a run |
 | Beat your best, close the app and open it again | The new best is on the title | It has to survive a relaunch |
 
-Record one of these runs from Control Center. The Mac cannot film the phone's screen over Wi-Fi, so the film above comes from Unity and the phone has pictures only.
+Din did these steps on 24 December 2026 and reported no issues. The Mac cannot film the phone's screen over Wi-Fi, so the film above comes from Unity and the phone has pictures only.
 
 ![Five moments photographed on the iPhone 17 Pro](../../Art/Review/Final/Phone.png)
 
@@ -32,10 +32,10 @@ These are the checks in the [brief](../PRD.md#what-the-build-needs-to-prove).
 
 | Check | Result |
 | --- | --- |
-| A, a new player's whole loop offline | **Open.** Start, pause, resume, tag and relaunch work in the simulator. It has not been tried by a new player or in Airplane Mode. |
-| B, one action for each swipe | Passed in Unity with simulated touches. Not swiped by hand in this build. |
+| A, a new player's whole loop offline | Passed, as reported by Din. He played it on the iPhone in Airplane Mode, and a new player played it with no issues. The same steps also work in the simulator. |
+| B, one action for each swipe | Passed in Unity with simulated touches. Din also played by hand and found no issues. |
 | C, every join can be survived | Passed. The rules are unchanged since [Phase 4](phase-4.md#finish-checks) and its checks pass again. |
-| D, counting, ten retries and the best | Passed in Unity. The best also survived closing and reopening the app in the simulator. |
+| D, counting, ten retries and the best | Passed in Unity. The best also survived closing and reopening the app, in the simulator and in Din's check on the iPhone. |
 | E, everything reads in time | Passed by measurement, in all ten kinds of scenery, from all three lanes, 12 m and 20 m ahead. At least 80% of every obstacle stands out from what is behind it. Din approved the phase. |
 | F, ten minutes on an iPhone | Passed, as [below](#on-the-iphone) |
 
@@ -93,6 +93,8 @@ Two older tests changed. One allowed at most 24 obstacles in the practice run. I
 - **Old stand-ins.** The simple shapes from Phases 3 and 4 are still in `Game/Assets/Prefabs` and `Game/Assets/Materials`. The game no longer uses them.
 
 ## New player test
+
+**Done on 24 December 2026.** Din had a new player try the game and reported, "All looks good. No issues at all." He gave no notes for the separate steps. They stay here for the next new player.
 
 Hand the phone to someone who has not seen the game. Say only, "This is a running game." Then watch and note where they stop to think.
 

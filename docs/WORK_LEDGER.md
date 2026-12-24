@@ -1057,3 +1057,11 @@ Din approved Phase 6 with the new player test still listed as open. That accepts
 **Carried forward.** The [new player test](reviews/phase-6.md#new-player-test) has not been done, so [check A](PRD.md#what-the-build-needs-to-prove) is not complete. No results have been recorded yet for Airplane Mode, swipes by hand, a relaunch or a screen recording on the iPhone. The [limits](reviews/phase-6.md#limits) stay listed, including the unused stand-ins. Phase 7 changes the screens, so repeat the timed iPhone run there.
 
 **Resume** with `Build Phase 7` for the [screens](PHASES.md#phase-7).
+
+## 2026-12-24 | Phase 6 played by hand
+
+Din did the [manual steps](reviews/phase-6.md#try-it) on the iPhone and had a new player try the game. He reported, "All looks good. No issues at all." That closes the open part of [check A](PRD.md#what-the-build-needs-to-prove), so checks A to F have all passed. These results are Din's report. He gave no notes for the separate steps, and no phone recording was added to the project.
+
+This change updates the docs only. Din asked to push it with the rest of Phase 6. The [limits](reviews/phase-6.md#limits) stay listed.
+
+**Resume** with `Build Phase 7` for the [screens](PHASES.md#phase-7).
