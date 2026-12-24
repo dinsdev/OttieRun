@@ -1231,3 +1231,15 @@ Din picked the resting sign and said, "Approve it and both paw print signs as bu
 **Still open.** Whether a tap anywhere resumes a paused run, and whether a 3, 2, 1 count comes first. Both were suggested to Din and he has not decided.
 
 **Resume** by recording the type, colors, spacing and shapes in `DESIGN.md`, then building Phase 7 when Din says so.
+
+## 2026-12-24 | Three app icon ideas
+
+Din said, "Let's finish the whole design first. We'll do the app icon, splash screen and then write the design.md". Unity waits until that is done.
+
+Codex made [three icon ideas](../Art/Concept/Icon/00-at-real-size.png): the grin, right behind you and in the glasses. They were compared by eye on a made-up home screen and down to 20 points.
+
+- **Splash.** Apple's [launch guidance](https://developer.apple.com/design/human-interface-guidelines/launching) asks for a launch screen that looks like the first screen, with no text or logo. The likely answer is the approved chase picture without the word or the bar, so nothing jumps when they appear. Din has not decided.
+
+The game is unchanged and no Unity tests were run.
+
+**Resume** with Din's icon pick, then the splash, then `DESIGN.md`.
