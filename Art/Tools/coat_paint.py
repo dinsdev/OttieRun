@@ -13,9 +13,12 @@ import zlib
 import bpy
 import numpy as np
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 ANGLE = 75  # Degrees a piece of the flattened coat may turn before it is cut
 STEPS = 8  # Points along a hair that look for the skin below them.
+SIZE = 2048  # Pixels across the painting. A distant model keeps a smaller copy.
+BARE = 0.003, 0.007  # Skin this far from any root starts to show, and is all there is, in meters
 
 
 def corners(mesh):
@@ -99,7 +102,7 @@ def comb(parts, src, tris, uv, size, rng):
     total = np.zeros((size * size, 5))  # Color, height and weight
     first = np.cumsum([0] + [len(p[0]) for p in parts])
     owner = np.searchsorted(first, src[tris[:, 0]], "right") - 1
-    for part, (co, normal, _, _, strands) in enumerate(parts):
+    for part, (co, normal, _, _, strands, skin) in enumerate(parts):
         lines, up, tint = strands
         mine = tris[owner == part].astype(int)
         used, mine = np.unique(mine, return_inverse=True)
@@ -145,7 +148,39 @@ def comb(parts, src, tris, uv, size, rng):
                 index = y * size + x
                 for c in range(5):
                     total[:, c] += np.bincount(index, row[:, c] * weight, size * size)
+        show_skin(total, co[local], mine, uv[used] * size, skin[local], lines[:, 0], size, rng)
     return total.reshape(size, size, 5)
+
+
+def show_skin(total, co, tris, at, skin, roots, size, rng):
+    """Paint the skin where no hair grows, such as the soles of his feet."""
+    tree = KDTree(len(roots))
+    for i, p in enumerate(roots.tolist()):
+        tree.insert(p, i)
+    tree.balance()
+
+    def bald(points):
+        far = np.array([tree.find(p)[2] for p in points.tolist()])
+        t = np.clip((far - BARE[0]) / (BARE[1] - BARE[0]), 0, 1)
+        return t * t * (3 - 2 * t)
+
+    some = tris[(bald(co) > 0)[tris].any(axis=1)]
+    if not len(some):
+        return
+    a, b, c = at[some].transpose(1, 0, 2)
+    area = np.abs(np.cross(b - a, c - a)) / 2
+    pick = np.repeat(np.arange(len(some)), np.ceil(area * 3).astype(int) + 1)
+    u, v = rng.random((2, len(pick)))
+    u, v = np.where(u + v > 1, 1 - u, u), np.where(u + v > 1, 1 - v, v)
+    share = np.column_stack([1 - u - v, u, v])
+    spot, place, color = (
+        np.einsum("ij,ijk->ik", share, field[some[pick]]) for field in (co, at, skin)
+    )
+    weight = bald(spot)
+    x, y = np.floor(place).astype(int).clip(0, size - 1).T
+    row = np.column_stack([color, np.zeros(len(color)), np.ones(len(color))])
+    for k in range(5):
+        total[:, k] += np.bincount(y * size + x, row[:, k] * weight, size * size)
 
 
 def spread(total):
@@ -251,18 +286,19 @@ def lit(color, power, gain):
     return np.exp(np.log(np.maximum(color, 0.004)) @ np.transpose(power)) * gain
 
 
-def paint(parts, size, path):
-    """Unwrap and paint a coat.
+def paint(parts, kept, path):
+    """Unwrap and paint a coat, and save it `kept` pixels across.
 
-    `parts` lists points, normals, triangles, how much of the picture each point is worth and
-    the hairs. Hairs are lines of a few points, the way out of the skin and a color. Returns the source of each new
-    vertex, the new triangles and the place of each vertex in the picture.
+    `parts` lists points, normals, triangles, how much of the picture each point is worth, the
+    hairs and the color of the skin at each point. Hairs are lines of a few points, the way out
+    of the skin and a color. Returns the source of each new vertex, the new triangles and the
+    place of each vertex in the picture.
     """
     base = np.cumsum([0] + [len(p[0]) for p in parts])
     co = np.concatenate([p[0] for p in parts])
     tris = np.concatenate([p[2] + b for p, b in zip(parts, base)]).astype(int)
     src, tris, uv = unwrap(co, tris, np.concatenate([p[3] for p in parts]))
-    total = comb(parts, src, tris, uv, size, np.random.default_rng(7))
+    total = comb(parts, src, tris, uv, SIZE, np.random.default_rng(7))
     done = spread(total)
     high = done[..., 3]
     # How far each strand stands above its neighbors, not above the skin.
@@ -271,11 +307,15 @@ def paint(parts, size, path):
     def around(field, reach):
         return blur(field * here, reach) / np.maximum(blur(here, reach), 1e-3)
 
-    level = (high - around(high, max(2, size // 200))) * here
-    level = 0.5 + level / (2.6 * np.sqrt(around(level**2, size // 60)) + 1e-6)
+    level = (high - around(high, max(2, SIZE // 200))) * here
+    level = 0.5 + level / (2.6 * np.sqrt(around(level**2, SIZE // 60)) + 1e-6)
     level = np.clip(level, 0, 1)
     color = np.clip(done[..., :3] * (0.88 + 0.24 * level[..., None]), 0, 1)
+    step = SIZE // kept
+    color, level = (
+        field.reshape(kept, step, kept, step, -1).mean(axis=(1, 3)) for field in (color, level)
+    )
     shown = np.where(color < 0.0031308, color * 12.92, 1.055 * color ** (1 / 2.4) - 0.055)
-    # Finer steps would drown in the strands and double the file.
-    save(path, np.dstack([np.round(shown * 85) / 85, np.round(level * 15) / 15]))
+    # The height needs few steps. Finer ones would drown in the strands and swell the file.
+    save(path, np.dstack([shown, np.round(level * 15) / 15]))
     return src, tris, uv

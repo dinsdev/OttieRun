@@ -70,7 +70,7 @@ TRIANGLES = {
 # Hairs, their width and the height their tips float in meters, and how far their
 # color evens out. Distant ones are fewer and about a pixel wide, and single pale
 # or dark ones would read as wire.
-PAINT = {"near": 2048, "far": 2048}  # Pixels across the painted coat
+PAINT = {"near": 2048, "far": 1024}  # Pixels across the painted coat
 HAIRS = {"near": (76000, 0.0010, 0.0011, 0), "far": (12000, 0.0026, 0.0018, 0.75)}
 # How her pigment looks as a deep coat, fitted to film pictures of her in the grove.
 # CoatLight.cs undoes the gain.
@@ -718,7 +718,7 @@ def export(level, hosts, hairs, motion, bones):
             color, height, lean = hairs[name].around(co, normal)
             kind, values = "fur", (height, normal, 1, color, 0.12, lean, 0)
             film = hairs[name]
-            coats.append((co, normal, tris, None, (film.line, film.up, lit(film.tint, *LOOK))))
+            coats.append((co, normal, tris, None, (film.line, film.up, lit(film.tint, *LOOK)), lit(color, *LOOK)))
             if "lid" in word:
                 # Hidden while the eye is open, and few rows, so no baked shade.
                 ao[:] = 0.86
@@ -746,7 +746,7 @@ def export(level, hosts, hairs, motion, bones):
     # The coat's color comes from the painting, so its place there takes the color's room.
     room = worth(sets[0][0][:, 7], sets[0][0][:, 4:7], not near)
     room = np.split(room, np.cumsum([len(c[0]) for c in coats])[:-1])
-    coats = [(*c[:3], r, c[4]) for c, r in zip(coats, room)]
+    coats = [(*c[:3], r, *c[4:]) for c, r in zip(coats, room)]
     sets[3][0][:, 16:19] = lit(sets[3][0][:, 16:19], *LOOK)
     src, tris, uv = paint(coats, PAINT[level], OUT / f"{NAME}-{level}-coat.png")
     fur = sets[0][0][src]

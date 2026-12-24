@@ -102,8 +102,11 @@ float3 FurLight(Fragment f, float shade)
     // Fur wraps the light around its edge, and passes it on inside folds, so neither goes black.
     float wrap = saturate((dot(n, sun) + 0.3) / 1.3) * f.light.w;
     float edge = 1 - saturate(dot(n, v));
+    // Light from behind comes through the thin fur at the outline, though not from below or
+    // inside a fold. Out of the sun it dims.
+    float rim = ao * edge * edge * edge * edge * saturate(n.z * 2 + 1.4) * lerp(1, f.grove.w, _FurRim.w);
     float3 light = lerp(low, high, smoothstep(-0.8, 0.8, n.z)) + _FurKey.rgb * wrap
-        + _FurLamp.rgb * saturate((dot(n, LAMP) + 0.2) / 1.2) + _FurRim.rgb * edge * edge * edge;
+        + _FurLamp.rgb * saturate((dot(n, LAMP) + 0.2) / 1.2) + _FurRim.rgb * rim;
     // A soft shine runs across the hairs, a little off the true angle on each one.
     float a = dot(normalize(f.strand + n * 0.1), normalize(v + sun));
     float shine = pow(saturate(1 - a * a), 12) * wrap * height;

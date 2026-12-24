@@ -308,8 +308,18 @@ namespace OttieRun
             {
                 var picture = $"{characters}/{name}/{name}-{part}.png";
                 var import = (TextureImporter)AssetImporter.GetAtPath(picture);
-                if (import.wrapMode != TextureWrapMode.Clamp || import.anisoLevel != stretch)
+                // Small blocks keep the dark coats free of colored squares.
+                var sharp = import.GetPlatformTextureSettings("iPhone");
+                var blocky = part != "iris" && (sharp.format, sharp.maxTextureSize) != (TextureImporterFormat.ASTC_4x4, size);
+                if (import.wrapMode != TextureWrapMode.Clamp || import.anisoLevel != stretch || blocky)
                 {
+                    if (blocky)
+                        foreach (var (device, format) in new[]
+                        {
+                            ("iPhone", TextureImporterFormat.ASTC_4x4), ("Standalone", TextureImporterFormat.BC7),
+                        })
+                            import.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+                                { name = device, overridden = true, maxTextureSize = size, format = format });
                     (import.wrapMode, import.anisoLevel, import.maxTextureSize) = (TextureWrapMode.Clamp, stretch, size);
                     // The coat blends between its smaller sizes, so no line shows where one takes over.
                     if (part != "iris") import.filterMode = FilterMode.Trilinear;
@@ -319,7 +329,7 @@ namespace OttieRun
             }
             data.iris = Picture("iris", 1024, 4);
             data.nearCoat = Picture("near-coat", 2048, 2);
-            data.farCoat = Picture("far-coat", 2048, 2);
+            data.farCoat = Picture("far-coat", 1024, 2);
             EditorUtility.SetDirty(data);
 
             Material Look(string part, string shader)

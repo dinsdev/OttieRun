@@ -31,6 +31,7 @@ from export_ottie_phone import (
     strands,
 )
 from mathutils.kdtree import KDTree
+from mathutils.noise import noise
 from ottie_groom import normalize
 from ottie_poses import test_pose
 from ottie_rig import RIG
@@ -55,15 +56,20 @@ CLIPS = {
 LOOPS = "Idle", "Run"
 # The share of the phone's hairs to draw, and their width beside the phone's.
 DRAWN = {"hero": (0.5, 1.0), "game": (0.5, 1.0)}
-PAINT = {"hero": 2048, "game": 2048}  # Pixels across the painted coat
+PAINT = {"hero": 2048, "game": 1024}  # Pixels across the painted coat
 # How his pigment looks as a deep coat, fitted to the film's stops and studio pictures.
 # The gain keeps cream inside the picture's range, and CoatLight.cs undoes it.
 LOOK = (
     ((1.323, 0.034, -0.571), (0.545, 0.747, -0.488), (0.211, 0.576, -0.121)),
-    (1 / 2.2, 1 / 1.2, 1 / 0.85),
+    (1 / 3.52, 1 / 2.16, 1 / 1.53),
 )
 # The film's pale fur is less yellow at his nape and under the back of his head.
-PALE = {"Head | face and nape": (0.80, 0.78, 0.85), "": (0.72, 0.92, 1.15)}
+PALE = {"Head | face and nape": (0.70, 0.66, 0.70), "": (0.76, 0.96, 1.25)}
+BODY = "Ottie | continuous coat"
+CREAM = 0.95, 1.0, 1.15  # The lowest edge under his head is cream again
+FACE = 1.35, 1.6, 1.8  # And his cheeks and belly are paler than the deep coat makes them
+# Bare skin has no deep coat, so it takes off the coat's light and keeps the painted parts' own.
+LEATHER = 0.68, 1.1, 2.0
 
 
 def phone_rows(names, shapes):
@@ -133,8 +139,37 @@ def shown(name, root, tint):
     Most of a hair's own color is lost among its neighbors.
     """
     color = lit(0.4 * tint + 0.6 * tint[nearest(root, root, 10)].mean(axis=1), *LOOK)
-    pale = np.clip((tint[:, 1] - 0.12) / 0.1, 0, 1) * np.clip(root[:, 1] / 0.04, 0, 1)
-    return color * (1 + pale[:, None] * (np.array(PALE.get(name, PALE[""])) - 1))
+    pale, behind = np.clip((tint[:, 1] - 0.12) / 0.1, 0, 1), np.clip(root[:, 1] / 0.04, 0, 1)
+    nape = np.array(PALE.get(name, PALE[""]))
+    if name in PALE:
+        edge = np.clip((tint[:, 1] - 0.20) / 0.10, 0, 1)[:, None]
+        nape = nape + (np.array(CREAM) - nape) * edge
+    look = np.array(FACE) + (nape - FACE) * behind[:, None]
+    color = color * (1 + pale[:, None] * (look - 1))
+    return color * relief(root, behind, pale) if name == BODY or name.startswith("Bib") else color
+
+
+def relief(root, behind, pale):
+    """The broad light and dark of the film's back, which its deep coat makes and the light
+    mesh cannot: hollows beside the spine, a redder ridge down to the tail, soft tufts,
+    and a bib that glows under his head and ends in brown strands."""
+    x, y, z = root.T
+    back = behind * np.clip((0.30 - y) / 0.08, 0, 1)
+    ridge = np.exp(-((x / 0.06) ** 2)) * np.clip((0.56 - z) / 0.12, 0, 1)
+    # The hollows start wide under the shoulders and close in on the tail.
+    apart = 0.05 + 0.25 * np.clip(z - 0.32, 0, 0.3)
+    hollow = np.exp(-(((np.abs(x) - apart) / 0.045) ** 2)) * np.clip((0.62 - z) / 0.06, 0, 1)
+    # Longer along the comb, which runs down his back.
+    tuft = np.array([noise((a * 26, b * 26, c * 11)) for a, b, c in root.tolist()])
+    light = np.exp(back * (0.32 * ridge - 0.28 * hollow + 0.20 * tuft))[:, None]
+    hue = np.array((1.0, 0.95, 0.88)) + ridge[:, None] * (0.05, -0.01, 0.06)
+    hue = 1 + (hue - 1) * (back * (1 - pale))[:, None]
+    strand = np.array([noise((a * 160, b * 160, c * 20)) for a, b, c in root.tolist()])
+    bib = np.clip((z - 0.585) / 0.05 + 1.6 * strand, 0, 1)[:, None]
+    brown = 1 + (np.array((0.60, 0.47, 0.36)) - 1) * (1 - bib) * (back * pale)[:, None]
+    under = np.clip((z - 0.65) / 0.03, 0, 1) * back * pale
+    glow = 1 + np.array((0.6, 0.32, 0.3)) * under[:, None]
+    return light * hue * brown * glow
 
 
 def film_hairs():
@@ -170,11 +205,20 @@ def under_leg(height, top):
     return 1 - 0.8 * np.clip((height - top) / 0.05 + 1, 0, 1)
 
 
+def nape(at, shade):
+    """Shade where his head rests on his neck. The two were baked touching, but the film's
+    fur flows from one into the other with no dark line between."""
+    y, z = at[:, 1], at[:, 2]
+    meet = np.clip((z - 0.58) / 0.05, 0, 1) * np.clip((0.76 - z) / 0.05, 0, 1)
+    return np.maximum(shade, 0.65 * meet * np.clip(y / 0.04, 0, 1))
+
+
 def coat(part, full, hairs, size, path):
     """Give the fur its painting, even shade and the fuller mesh's roundness."""
     v, t, skin, morphs = part
     v, t = v.copy(), t.reshape(-1, 3).astype(int)
-    v[:, 7] = smoothed(v[:, 7], t, 6)
+    # Light passes through fur, so no fold of it goes black.
+    v[:, 7] = nape(v, 0.12 + 0.88 * smoothed(v[:, 7], t, 6))
     if len(full) > len(v):
         # Thinned out triangles tilt their normals, which lit the back in patches.
         near = nearest(full[:, :3], v[:, :3], 6)
@@ -192,10 +236,20 @@ def coat(part, full, hairs, size, path):
         local = np.full(len(v), -1)
         local[mine] = np.arange(len(mine))
         faces = local[t[piece[t[:, 0]] == k]]
-        parts.append((v[mine, :3], v[mine, 4:7], faces, room[mine], hairs[name]))
+        if name == BODY:
+            # The ends of his legs were baked inside his feet, and show when he runs.
+            ends = 0.55 * np.clip((0.17 - v[mine, 2]) / 0.04, 0, 1)
+            v[mine, 7] = np.maximum(v[mine, 7], ends)
+            # They reach down to the sole, and poked through it as the foot bent.
+            v[mine, 2] = np.maximum(v[mine, 2], 0.035)
+        bare = v[mine, 8:11] * LEATHER
+        parts.append((v[mine, :3], v[mine, 4:7], faces, room[mine], hairs[name], bare))
         order.append(mine)
         if name.startswith("Film foot"):
             v[mine, 7] *= under_leg(v[mine, 2], v[mine, 2].max())
+            # The pads buried some points of the bare sole, and their shade bled around them.
+            sole = v[mine, 6] < -0.5
+            v[mine, 7] = np.where(sole, np.maximum(v[mine, 7], 0.7), v[mine, 7])
     src, tris, uv = paint(parts, size, path)
     src = np.concatenate(order)[src]
     v = v[src]
@@ -221,7 +275,15 @@ def write(level, name, hairs):
     for foot in ("Film foot.L", "Film foot.R"):
         mine = np.flatnonzero(host == foot)
         v[mine, 7] *= under_leg(v[mine, 2], hairs[foot][0][:, 0, 2].max())
-    v[:keep, 16:19] = 0.35 * tint[near[:, 0]] + 0.65 * tint[near].mean(axis=1)
+    v[:, 7] = nape(v, 0.12 + 0.88 * v[:, 7])
+    # Pale ones stand out most, so from afar they are finer and closer to the coat.
+    pale = np.clip(tint[near].mean(axis=1)[:, 2] / 0.11, 0, 1) if level == "game" else 0
+    v[:keep, 3] *= 1 - 0.4 * pale
+    # Stubble from under his head would draw a dark line across the bib.
+    under = level == "game" and (v[:keep, 14] < -0.4) & (v[:keep, 1] > 0) & (v[:keep, 2] > 0.6)
+    v[:keep, 3] *= ~np.broadcast_to(under, keep)
+    own = (0.35 * (1 - 0.7 * pale) * np.ones(keep))[:, None]
+    v[:keep, 16:19] = own * tint[near[:, 0]] + (1 - own) * tint[near].mean(axis=1)
     used = skins[:keep]["morphs"]
     last = int((used // 32 + used % 32).max())
     # The offsets are stored in the order of the hairs, so the unused ones are at the end.
