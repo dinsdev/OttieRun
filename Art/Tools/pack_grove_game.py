@@ -46,7 +46,7 @@ LAP = 0.03
 # Smallest visible size of a leaf near the camera, in pixels on an iPhone 17 Pro.
 SPECK = 14
 # Light left at the stalk, both sides and the tip of a small blade, and on all of the border grass.
-DEEP, TURF = (0.45, 0.82, 0.90, 1.06), 0.72
+DEEP, TURF = (0.45, 0.82, 0.90, 1.06), 0.55
 CROWN = (0.55, 0.78, 0.78, 0.96, 0.90, 0.96, 1.04, 1.04, 1.07)
 # Four triangles inside the nine points that `rounded` in export_grove_game.py keeps.
 HALF = (0, 5, 3), (3, 5, 7), (3, 7, 6), (6, 7, 8)
