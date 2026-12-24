@@ -8,7 +8,8 @@
 | --- | --- | --- |
 | Music style | **Woodland caper**: plucked strings, marimba and clarinet | Chosen |
 | Made with | Codex's Sound tool, from [these prompts](../../Art/Sound/prompts.md) | Chosen |
-| Tune | [Two takes](../../Art/Sound/prompts.md#takes), each with a calm and a chase version | Waiting for his pick |
+| Tune | **Take B**, with take A's drums in the [chase](../../Art/Sound/prompts.md#the-finished-loops) | Take B is Din's pick. The drums are Claude's change |
+| Short pieces and sounds | [Three pieces and ten sounds](../../Art/Sound/prompts.md#picks) | Picked by Claude at his request. He has not heard them |
 | Everything below | Proposed in the chat. He has not objected or approved | Open |
 
 ## Music
@@ -37,7 +38,7 @@ The tempo is 150 beats per minute, because Ottie's stride at 8 m/s takes 0.4 sec
 | Slide | `Slide` | Leafy swish | None |
 | Lane change | `Dodge` | Very faint swish | None |
 | Hit | `Hit` | Wood or leaves, by the obstacle | Strong thud |
-| Luna closes in | `Chased` | Growl into a purr | A purr that fades in about 1.5 seconds |
+| Luna closes in | `Chased` | Growl | A purr that fades in about 1.5 seconds |
 | Tag | `Tagged` | Paw pat | Two soft pats |
 
 Jumps and slides have no vibration. They happen all the time, and hits feel stronger when vibration is rare.
@@ -53,4 +54,5 @@ Jumps and slides have no vibration. They happen all the time, and hits feel stro
 - Read the simulation's events the way [OttieMoves](../../Game/Assets/Scripts/Game/Actors/OttieMoves.cs) does, so sound cannot change a run or a replay.
 - Vibration needs a small iOS plugin, like the ones in [Plugins/iOS](../../Game/Assets/Plugins/iOS).
 - Check on the iPhone: the delay between a swipe and its sound, the silent switch, the player's own music, a call in the middle of a run, and the frame times.
+- The [demo script](../../Art/Tools/sound_demo.py) shows the timing and the levels of music against sounds.
 - Before release, check the terms for using audio made by Codex.

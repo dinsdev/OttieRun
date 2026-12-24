@@ -1430,3 +1430,14 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Not done.** No sound effects were made, nothing in the game changed and no Unity tests were run.
 
 **Resume** with Din's pick of a take. The three short pieces and the sounds follow.
+
+## 2026-12-24 | The music and sounds are made
+
+- **Approval.** Din said, "Use take B. Codex may make the three short pieces and ten sounds to go with it". He then stepped away and said, "finish up with the task and pick your favourite ones! I trust your taste".
+- **Made.** [The tune's two loops, three short pieces and ten sounds](../Art/Sound/prompts.md), 28 files in Git LFS, with six runners-up in [Spare](../Art/Sound/Spare).
+- **Made twice.** The three short pieces were single notes at first and the forest hissed.
+- **Changed.** Take B's chase was hardly more tense than its calm version. It now uses only its tense half, with the drums from take A.
+- **Checked.** Tempo, loop joins, notes and loudness on a small speaker were measured. Codex also listened to numbered clips without their names. No person has listened, and nothing was played on an iPhone.
+- **Not done.** Nothing in the game changed and no Unity tests were run. Vibration is designed but not built.
+
+**Resume** with Din listening to the sounds and approving the [plan](reviews/sound.md) for putting them in the game with the settings sign. That work still needs a phase.

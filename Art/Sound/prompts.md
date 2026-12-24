@@ -33,33 +33,72 @@ Codex CLI 0.177.1 made two takes on 24 December 2026, with Din's approval. Take 
 | A | D major | Unclear, closest to F minor | Line up |
 | B | D major | D major at first, then less clear | Line up most closely |
 
-The keys and beats are measured, not heard. The sound files stay out of Git until Din picks a take.
+The keys and beats are measured, not heard. **Din picked take B** on 24 December 2026.
+
+### The finished loops
+
+[Calm](Tune/calm.wav) and [chase](Tune/chase.wav) are both 51.2 seconds and play together. Calm is take B with less bass.
+
+Take B's chase alone was too gentle. In a blind check its opening scored 2 out of 10 for tension, against 1 for the calm version. So the finished chase is the tense second half of take B's chase, played twice, with only the drums lifted out of take A's. Drums have no key, so take A's other key does not matter. In the last blind check, filtered to sound like a phone, calm scored 2 and the chase 6 to 9. The drums, growl and hits were turned down a little after that check.
 
 ## Short pieces of music
 
-Made after Din picks a take of the tune, because they have to match it.
+Made as phrases of their own, twice each. Continuing take B only let its last chord ring out.
 
-| Piece | Seconds | Prompt |
-| --- | --- | --- |
-| Luna gives up | 3 | `A short relieved flourish at 150 BPM in D major. Marimba and pizzicato strings tumble down and land softly on the home note, with a small happy clarinet turn. Dry, close, acoustic. No vocals, no drums.` |
-| Tag | 3 | `A short comic "caught you" sting in D. A sly clarinet slides down, then two soft pizzicato plucks and one low marimba note. Funny and affectionate, not sad. Starts at once. Dry, close, acoustic. No vocals.` |
-| New best | 4 | `A short warm celebration at 150 BPM in D major. Marimba runs upward, pizzicato strings and clarinet join for a bright final chord with a little glockenspiel sparkle. Starts at once. No vocals, no drum kit.` |
+| Piece | File | Seconds | Variations | Prompt |
+| --- | --- | --- | --- | --- |
+| Luna gives up | `gives-up` | 4 | 2 | `A short instrumental musical phrase in D major at 150 BPM, played by marimba, pizzicato strings and clarinet. From the very first moment a quick run of eight light marimba and pizzicato notes tumbles downward, then a small happy clarinet turn lands softly on the home note D. A relieved little "phew". The phrase lasts two and a half seconds, then rings out into silence. Dry, close, small acoustic ensemble. No vocals, no drums.` |
+| Tag | `tag` | 4 | 2 | `A short instrumental comic sting in D, played by clarinet, pizzicato strings and marimba. From the very first moment a sly clarinet slides down in a "wah-wah" way, then two separate soft pizzicato plucks, then one low marimba note. Funny and affectionate, a playful "caught you", not sad. The phrase lasts two and a half seconds, then silence. Dry, close, small acoustic ensemble. No vocals, no drums.` |
+| New best | `new-best` | 5 | 2 | `A short instrumental celebration in D major at 150 BPM, played by marimba, pizzicato strings, clarinet and glockenspiel. From the very first moment a quick marimba run climbs upward for one second, then strings and clarinet join in a bright bouncing three-note answer and a final cheerful D major chord with a little glockenspiel sparkle. The phrase lasts three seconds, then rings out into silence. Dry, close, small acoustic ensemble. No vocals, no drum kit.` |
 
 ## Sounds
 
-Every sound starts at once, is dry and close, and has no music. Make the ones marked with a number in that many variations, so repeats do not grate.
+Each clip is made longer than the sound and trimmed afterwards. Several variations keep repeats from grating. Every prompt except the forest's ends with this:
 
-| Sound | Seconds | Variations | Prompt |
-| --- | --- | --- | --- |
-| Tap to run | 0.5 | 1 | `One soft, rounded knock on a small hollow wooden sign. Warm and friendly.` |
-| Jump | 0.5 | 3 | `One small quick upward whoosh of a light furry animal leaping, with a hint of cloth and air. Soft and playful.` |
-| Landing | 0.5 | 4 | `One soft thump of two small padded feet landing on packed forest dirt, with a few grains of grit.` |
-| Slide | 0.8 | 3 | `One short smooth swish of a small animal sliding feet first over dirt and dry leaves, 0.7 seconds long, then silence.` |
-| Lane change | 0.4 | 4 | `One very faint, quick sideways swish of fur and air.` |
-| Hit on wood | 0.9 | 3 | `One comic solid bonk of a small body bumping into a thick mossy log, a dull wooden thud with a tiny creak. Not painful.` |
-| Hit on leaves | 0.9 | 3 | `One small body bumping into a dense leafy branch, a springy thwack with a burst of rustling leaves.` |
-| Luna closes in | 2.5 | 2 | `A large playful panther close behind the listener. A short low growl that melts into a deep, rolling, rumbling purr. Mischievous, not frightening.` |
-| Paw pat | 0.5 | 1 | `Two soft pats of a big padded paw on a furry shoulder.` |
-| Forest | 30 | 1 | `A sunlit storybook forest on a calm morning. Gentle breeze in the leaves, a few soft distant birds, a faint far-off stream. Even level throughout, no ending, so it can loop. No footsteps, no insects buzzing close by, no voices.` |
+```text
+One single sound that starts at once, then silence. Recorded dry and close. No music, no voices, no background noise.
+```
+
+| Sound | File | Seconds | Variations | Prompt |
+| --- | --- | --- | --- | --- |
+| Tap to run | `tap` | 2 | 1 | `One soft, rounded knock on a small hollow wooden sign. Warm and friendly.` |
+| Jump | `jump` | 2 | 3 | `One small quick upward whoosh of a light furry animal leaping, a third of a second long, with a hint of cloth and air. Soft and playful.` |
+| Landing | `land` | 2 | 4 | `One soft thump of two small padded feet landing together on packed forest dirt, with a few grains of grit.` |
+| Slide | `slide` | 2 | 3 | `One short smooth swish of a small animal sliding feet first over dirt and dry leaves, 0.7 seconds long.` |
+| Lane change | `dodge` | 2 | 4 | `One very light, quick sideways swish of fur and air, a quarter of a second long.` |
+| Hit on wood | `hit-wood` | 2 | 3 | `One comic solid bonk of a small body bumping into a thick mossy log, a dull wooden thud with a tiny creak. Not painful.` |
+| Hit on leaves | `hit-leaves` | 2 | 3 | `One small body bumping into a dense leafy branch, a springy thwack with a burst of rustling leaves.` |
+| Luna closes in | `luna` | 4 | 2 | `A large playful panther close behind the listener. A short low growl that melts into a deep, rolling, rumbling purr, about two and a half seconds in all. Mischievous, not frightening.` |
+| Paw pat | `pat` | 2 | 1 | `Two soft quick pats of a big padded paw on a furry shoulder.` |
+| Forest | `forest` | 32 | 2 | `Birdsong in a quiet sunlit storybook forest on a calm, windless morning. Several different small songbirds call softly and sweetly to each other, some near and some far, with a gentle rustle of leaves now and then. Clear and clean with silence between the calls. No wind noise, no steady hiss, no stream, no rain, no insects, no footsteps, no voices, no music.` |
+
+## Picks
+
+Din stepped away and said, "pick your favourite ones! I trust your taste". Claude chose from the waveforms, the notes and two blind listening checks, in which Codex heard numbered clips without their names. The runners-up are in [Spare](Spare).
+
+| Sound | Kept | Why |
+| --- | --- | --- |
+| Tag | 1 of 2 | Heard as funny. The other was also a little sad |
+| New best | 1 of 2 | Heard as proud, with a triumphant finish |
+| Luna gives up | 2 of 2 | Fits take B's notes best and has the clarinet turn |
+| Luna closes in | 2 of 2 | A clear growl. The purr in the other was heard as a stomach gurgle, so the purr is left to the vibration |
+| Forest | 1 of 2 | Calmer birds. A first version had a loud hiss and was made again |
+| Lane change | 3 of 4 | The fourth was a sharp snip |
+
+Every sound is levelled for a small speaker, since a phone hardly plays anything deep. The growl, landings, hits on wood and the pat got some added grit so that they can be heard at all.
+
+The paw pat first sounded like two knocks, so its high notes are filtered out.
+
+## Make them again
+
+Run these from the repository root. The first one uses Codex, and new clips will differ. The raw clips stay in `.work/sound/raw`, which Git ignores.
+
+```sh
+python3 Art/Tools/make_sound.py jump
+uv run Art/Tools/finish_sound.py
+uv run Art/Tools/sound_demo.py
+```
+
+`uv run Art/Tools/mix_tune.py` makes the two loops from the raw takes in `.work/sound/a` and `.work/sound/b`.
 
 Boulders, big logs, strawberries, the yarn ball, fireflies and the belly slide get prompts when they exist in the game.
