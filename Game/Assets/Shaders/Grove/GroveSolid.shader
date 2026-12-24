@@ -19,7 +19,7 @@ Shader "Ottie Run/Grove Solid"
             #pragma vertex Solid
             #pragma fragment Fill
             #pragma multi_compile_local_fragment _ _GROVE_FAR
-            #pragma multi_compile_local_fragment _ _BARK _FELT
+            #pragma multi_compile_local _ _BARK _FELT
             #include "Grove.hlsl"
             TEXTURE2D(_Paint); SAMPLER(sampler_Paint);
             TEXTURE2D(_Moss); SAMPLER(sampler_Moss);
@@ -40,6 +40,10 @@ Shader "Ottie Run/Grove Solid"
                 f.way = world - _WorldSpaceCameraPos;
                 f.position = TransformWorldToHClip(world);
                 f.color = float4(Light8(v.light.rgb), v.place.w);
+            #if defined(_BARK)
+                // The film's folds between roots go nearly black, with a little gray air in them.
+                f.color.rgb = f.color.rgb * lerp(0.62, 1, smoothstep(0, 0.12, dot(f.color.rgb, 0.333))) + float3(0.005, 0.005, 0.010);
+            #endif
                 f.chart = CHART_LOW + CHART_SIZE * v.chart;
                 return f;
             }
@@ -50,13 +54,21 @@ Shader "Ottie Run/Grove Solid"
             #if defined(_BARK)
                 // Fine and faint, since a strong pattern here looks like scales.
                 float pile = lerp(0.47, SAMPLE_TEXTURE2D(_Moss, sampler_Moss, f.chart * 6.3).r, 0.22);
-                float3 bark = SAMPLE_TEXTURE2D_BIAS(_Paint, sampler_Paint, f.chart, -0.4).rgb;
-                bark.r *= Ridges(bark.gb, f.chart, f.way, 1);
+                float3 bark = SAMPLE_TEXTURE2D_BIAS(_Paint, sampler_Paint, f.chart, -0.2).rgb;
+                bark.r *= Ridges(bark.gb, f.chart, f.way, 0.65);
                 color *= 2 * lerp(bark.r, pile, f.color.w);
             #elif defined(_FELT)
-                // Its light, and the paler strands that lie on it.
-                float2 wool = SAMPLE_TEXTURE2D(_Paint, sampler_Paint, f.chart / 4).rg;
+                // The chart is the cap from above. Each slice turns the picture, so the wool lies down the cap.
+                float slice = TWO_PI / 14, turn = slice * round(atan2(f.chart.y, f.chart.x) / slice);
+                float2x2 comb = float2x2(cos(turn), sin(turn), -sin(turn), cos(turn)) / 4;
+                float2 at = mul(comb, f.chart) + turn;
+                // Its light, and the paler tips that lie on it. Full sun fills the gaps between them.
+                float2 wool = SAMPLE_TEXTURE2D_GRAD(_Paint, sampler_Paint, at, mul(comb, ddx(f.chart)), mul(comb, ddy(f.chart))).rg;
+                wool.r = lerp(wool.r, 0.33, 0.5 * saturate(color.r - 0.3));
                 color = 1.9 * wool.r * (color + color.r * lerp(float3(0, 0.03, 0.012), float3(0, 0.09, 0.055), wool.g));
+                // Seen from the side, wool shows the shade between its strands.
+                float side = dot(normalize(cross(ddx(f.way), ddy(f.way))), normalize(f.way));
+                color *= lerp(0.72, 1, smoothstep(0, 0.45, abs(side)));
             #endif
                 return Finish(Hazed(color, f.way), f.way, f.position.xy);
             }

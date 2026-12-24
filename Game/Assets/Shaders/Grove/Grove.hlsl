@@ -80,7 +80,7 @@ float Ridges(float2 lean, float2 chart, float3 way, float depth)
 {
     float3 step = ddy(way);
     float rise = dot(lean * 2 - 1, ddy(chart)) * BARK_SIZE;
-    return clamp(1 - depth * rise * dot(step, GROVE_SUN) / max(dot(step, step), 1e-9), 0.3, 1.8);
+    return clamp(1 - depth * rise * dot(step, GROVE_SUN) / max(dot(step, step), 1e-9), 0.6, 1.45);
 }
 
 /// A light breeze. Tall crowns move slowly and grass flutters.

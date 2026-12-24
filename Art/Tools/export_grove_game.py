@@ -258,8 +258,15 @@ def view(scene):
     eye.location = (0, 12, 2.89)
 
 
-# A leaf in seven triangles that narrows as softly as the film's.
-SOFT = [1, 6, 8, 9, 11, 12, 14, 15, 17], [(0, 2, 1), *((a, a + i, a + j) for a in (1, 3, 5) for i, j in ((1, 3), (3, 2)))]
+# The branch passes right in front of the camera, so its leaves keep the film's whole outline.
+# Each canopy leaf also keeps its fold. The hem's round leaves are flat enough to do without.
+FULL = (
+    [1, *range(3, 12), 12, 14],
+    [(0, 2, 1), (0, 3, 2)]
+    + [t for a in (1, 2, 4, 5) for t in ((a, a + 1, a + 4), (a, a + 4, a + 3))]
+    + [(7, 8, 10), (8, 11, 10), (8, 9, 11)],
+)
+HEM = [1, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17], [(0, 2, 1), *((a, a + i, a + j) for a in (1, 3, 5, 7) for i, j in ((1, 3), (3, 2)))]
 # Sawn faces by their points, as rings out from the middle and points around each.
 SAWN = {960: (15, 64), 480: (12, 40), 420: (15, 28), 360: (15, 24)}
 
@@ -318,7 +325,7 @@ def hazards(scene):
     library = bpy.data.scenes[LIBRARY]
     sources = {n: next(o for o in library.objects if o.data and o.data.name == n) for n in OBSTACLES}
     copies = {}
-    phone.LEAVES = FEW | {(18, 10): (SOFT, *FEW[(18, 10)][1:])}
+    phone.LEAVES = FEW | {(15, 8): (FULL, *FEW[(15, 8)][1:]), (18, 10): (HEM, *FEW[(18, 10)][1:])}
     for n, ob in sources.items():
         ob.data.calc_loop_triangles()
         phone.lean = reducer([m.name for m in ob.data.materials])

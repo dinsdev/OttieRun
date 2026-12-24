@@ -81,13 +81,19 @@ Shader "Ottie Run/Grove Trail"
                     }
                     for (int k = 0; k < 2; k++)
                     {
-                        // A little back and to the right, away from the light.
-                        float2 d = (f.world.xz - _GroveBodies[k].xz - float2(0.09, -0.07))
-                            / float2(0.36, _GroveBodies[k].w > 0.4 ? 0.62 : 0.30);
-                        hips = max(hips, exp(-dot(d, d)) * exp(-max(0, _GroveBodies[k].y) * 1.5));
+                        float2 from = f.world.xz - _GroveBodies[k].xz;
+                        // A little back and to the right, away from the sun.
+                        float2 near = (from - float2(0.09, -0.07)) / float2(0.36, _GroveBodies[k].w > 0.4 ? 0.62 : 0.30);
+                        // Under the roots a low lamp throws a longer shadow, from behind his tail to ahead on the right.
+                        from = (from - float2(0.11, -0.07)) / _GroveBodies[k].w;
+                        float across = dot(from, float2(0.77, -0.64)), along = dot(from, float2(0.64, 0.77)) / 2.9;
+                        // Dark most of the way out, then a soft edge.
+                        float far = across * across + along * along;
+                        float shade = lerp(0.68 * exp(-far * far), 0.55 * exp(-dot(near, near)), lit.a);
+                        hips = max(hips, shade * exp(-max(0, _GroveBodies[k].y) * 1.5));
                     }
                     // In the sun his real shadow does most of this.
-                    light *= (1 - 0.60 * feet) * (1 - lerp(0.55, 0.25, open) * hips);
+                    light *= (1 - 0.60 * feet) * (1 - lerp(1, 0.45, open) * hips);
                 }
                 return Finish(Hazed(base * (light + 0.10), way), way, f.position.xy);
             }

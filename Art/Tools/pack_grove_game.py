@@ -413,6 +413,18 @@ def tile(name, looks, rng):
     return pack
 
 
+def simpler(tris, leaf, group):
+    """The branch's canopy leaves in four triangles for a distance. The rest stays as it is."""
+    owner = leaf[tris[:, 0]]
+    sizes = np.bincount(leaf[leaf >= 0], minlength=1)
+    canopy = (owner >= 0) & (sizes[np.maximum(owner, 0)] == 12)
+    ids = np.unique(owner[canopy])
+    foot = np.array([np.argmax(leaf == i) for i in ids], int).reshape(-1, 1, 1)
+    # Its foot, its lower and upper shoulders and its tip.
+    fresh = foot + np.array([(0, 3, 1), (1, 3, 9), (1, 9, 7), (7, 9, 10)])
+    return np.concatenate((tris[~canopy], fresh.reshape(-1, 3))), np.concatenate((group[~canopy], np.repeat(ids, 4))), ids
+
+
 def hazard(name):
     rng = np.random.default_rng(6)
     d = dict(np.load(WORK / f"hazard-{name}.npz"))
@@ -423,6 +435,9 @@ def hazard(name):
         lit[lamp] = np.clip(glow / d[f"{lamp}-open"].mean(axis=0), 0, BRIGHT)
     group, _ = sprigs(d, looks)
     tris, xyz = d["tris"], d["xyz"]
+    if "Forest | Leaves" in looks:
+        # The round cores under the leaves are small, but they never thin out or grow like a sprig.
+        group[(d["slots"] == looks.index("Forest | Leaves")) & (d["leaf"][tris[:, 0]] < 0)] = -1
     here = unity(xyz, 0)
     seen = np.fromfile(WORK / f"{name}.seen", "<u4").reshape(-1, 4).astype(float)
     pack = Pack(name, here.min(axis=0) - 0.2, here.max(axis=0) + 0.2)
@@ -441,12 +456,27 @@ def hazard(name):
     near = beside[[np.argmin(((xyz[beside] - xyz[i]) ** 2).sum(axis=1)) for i in ends]]
     own = d["dye"][:, :3] * d["glow"][:, None]
     for light in lit.values():
-        light[ends] = light[near]
+        # The film's bark is dark where it shows around a saw cut, which keeps the pale face clear of the trail.
+        light[ends] = 0.4 * light[near]
         if "Forest | Leaves" in looks:
             light[np.unique(tris[d["slots"] == looks.index("Forest | Leaves")])] *= LEAFY
+    if "Forest | Moss pile" in looks:
+        # The film's moss is much denser than this one, so it holds more shade in the sun.
+        moss = np.unique(tris[d["slots"] == looks.index("Forest | Moss pile")])
+        lit["sun"][moss] *= 0.7
+        lit["sky"][moss] *= 1.12
+    if name == "Log":
+        # Its cut faces look away from the sun. Alone in the bake they catch light from sunny soil all around.
+        cut = np.unique(tris[d["slots"] == looks.index(WOOD)])
+        lit["sun"][cut] *= 0.4
+        lit["sky"][cut] *= 0.9
     paint = np.column_stack((lit["sun"], lit["sky"], own, d["dye"][:, 3]))
+    fewer, owner, canopy = simpler(tris, d["leaf"], group)
+    leafy = np.isin(np.arange(pieces), canopy)
     said = []
-    for level, (budget, share, grow) in enumerate(((6000, 1, 1), (1700, 0.45, 1.35), (420, 0.14, 2.0))):
+    # Near the camera the branch spends its triangles on the leaves.
+    close = 2100 if len(canopy) else 6000
+    for level, (budget, share, grow) in enumerate(((close, 1, 1), (1700, 0.45, 1.35), (420, 0.14, 2.0))):
         band = seen[:, level:3].max(axis=1)
         big = grown(tris, (group < 0) & (band > 0), 1, xyz) & (group < 0)
         out = []
@@ -469,23 +499,27 @@ def hazard(name):
                 rest[i] = (w / w.sum()) @ paint[corner, 3:9]
             out.append((x, c[:, :3], rest, c[:, 3], uv, t, look == "Forest | Bark"))
         chosen = (px[:, level:].max(axis=1) > (SPECK / 2, 4, 1)[level]) & (rank < share)
+        # The branch's leaves are few and cheap further off, and without them its dark core shows.
+        chosen |= leafy & (px.max(axis=1) > 0) & (rank < (1, 1, 0.6)[level])
         chosen[crown] = True
-        faces = np.flatnonzero((group >= 0) & chosen[np.maximum(group, 0)])
+        faced, part = (fewer, owner) if level else (tris, group)
+        faces = np.flatnonzero((part >= 0) & chosen[np.maximum(part, 0)])
         if len(faces):
-            used, flat = np.unique(tris[faces], return_inverse=True)
-            owner = np.empty(len(xyz), int)
-            owner[tris[faces]] = group[faces][:, None]
+            used, flat = np.unique(faced[faces], return_inverse=True)
+            owns = np.empty(len(xyz), int)
+            owns[faced[faces]] = part[faces][:, None]
             first = np.full(pieces, len(xyz))
-            np.minimum.at(first, owner[used], used)
-            root = xyz[first[owner[used]]]
+            np.minimum.at(first, owns[used], used)
+            root = xyz[first[owns[used]]]
             # A sprig stops growing where it would pass the outline. An obstacle never looks bigger
             # than it is, and the gap under the branch stays open.
             arm, low, high = xyz[used] - root, xyz[used].min(axis=0), xyz[used].max(axis=0)
             room = np.where(arm > 1e-6, high - root, np.where(arm < -1e-6, low - root, np.inf))
             room = (room / np.where(np.abs(arm) > 1e-6, arm, 1)).min(axis=1)
-            most = np.full(pieces, float(grow))
-            np.minimum.at(most, owner[used], room)
-            x = root + arm * np.maximum(most, 1)[owner[used]][:, None]
+            # Most canopy leaves stay, so each grows less.
+            most = np.where(leafy, np.sqrt(grow), float(grow))
+            np.minimum.at(most, owns[used], room)
+            x = root + arm * np.maximum(most, 1)[owns[used]][:, None]
             out.append((x, paint[used, :3], paint[used, 3:9], d["dye"][used, 3] * wood[used], d["uv"][used], flat.reshape(-1, 3), wood[used]))
         at = np.cumsum([0] + [len(p[0]) for p in out])
         x, sun, rest, cover, uv = (np.concatenate([p[i] for p in out]) for i in range(5))
@@ -630,28 +664,31 @@ def sunk(height, cell):
 
 
 def strands(n, count, rng):
-    """Short wool combed in soft swirls, repeating. Its light, and where a strand lies."""
-    # Five slow waves turn the comb. Whole numbers of them fit, so the edges meet.
-    waves = [(rng.integers(-3, 4, 2), rng.uniform(0, tau)) for _ in range(5)]
-    light, cover = np.full((n, n), 0.31), np.zeros((n, n))
+    """Short tufts of wool, repeating, that all point about to the right. Their light, and where one lies."""
+    # Slow waves turn the comb a little. Whole numbers of them fit, so the edges meet.
+    waves = [(rng.integers(-6, 7, 2), rng.uniform(0, tau)) for _ in range(6)]
+    # The felt under the wool is dark, with a fine speckle.
+    light, cover = 0.31 * rng.uniform(0.86, 1.14, (n, n)), np.zeros((n, n))
     for _ in range(count):
         x, y = rng.uniform(0, n, 2)
-        turn = 0.9 * sum(np.sin(tau * (k @ (x, y)) / n + at) for k, at in waves) + rng.normal(0, 0.28)
-        long, wide = 0.042 * n * rng.uniform(0.6, 1.35), 0.0019 * n * rng.uniform(0.8, 1.2)
-        bend = rng.uniform(-0.5, 0.5)
+        turn = 0.26 * sum(np.sin(tau * (k @ (x, y)) / n + at) for k, at in waves) + rng.normal(0, 0.45)
+        long, wide = 0.029 * n * rng.uniform(0.6, 1.35), 0.0025 * n * rng.uniform(0.8, 1.2)
+        bend = rng.uniform(-0.6, 0.6)
         half = int(long / 2) + 5
         iy, ix = np.mgrid[-half : half + 1, -half : half + 1]
         a = (ix * np.cos(turn) + iy * np.sin(turn)) / long + 0.5
         b = iy * np.cos(turn) - ix * np.sin(turn) - bend * long * (a - 0.5) ** 2
-        body = np.clip(wide * np.sqrt(np.clip(1 - np.clip(a, 0, 1) ** 3, 0, 1)) - abs(b) + 0.5, 0, 1)
+        body = np.clip(wide * np.clip(1.1 * (1 - np.clip(a, 0, 1)), 0, 1) ** 0.7 - abs(b) + 0.5, 0, 1)
         body *= (a > 0) & (a < 1)
-        # Each strand throws a little shade on the ones below it.
+        # Each tuft throws a little shade on the ones below it.
         under = np.clip(1.6 * wide - abs(b - 1.5 * wide) + 0.5, 0, 1) * (a > 0.1) * (a < 1)
         at = np.ix_((iy[:, 0] + int(y)) % n, (ix[0] + int(x)) % n)
-        light[at] *= 1 - 0.16 * under
-        tone = (0.33 + 0.26 * np.clip(a, 0, 1)) * rng.uniform(0.75, 1.25)
+        light[at] *= 1 - 0.18 * under
+        # Dark at the root, with most of the light near the tip.
+        up = np.clip(a, 0, 1) ** 1.3
+        tone = (0.27 + 0.62 * up) * rng.uniform(0.82, 1.18)
         light[at] += body * (tone - light[at])
-        cover[at] = np.maximum(cover[at] * (1 - 0.5 * under), body * np.clip(a * 1.6, 0, 1))
+        cover[at] = np.maximum(cover[at] * (1 - 0.5 * under), body * up)
     return light, cover
 
 
@@ -679,7 +716,7 @@ def paint():
     keep, across, along = sunk(bark * 0.05, 2 / len(bark))
     png(folder / "Bark.png", np.round(np.clip(np.dstack((bark * keep, 0.5 + across / 2, 0.5 + along / 2)), 0, 1) * 255))
     # The felt itself is finer than a pixel, so its picture shows the wool that lies on it.
-    light, cover = strands(1024, 4200, np.random.default_rng(9))
+    light, cover = strands(1024, 7000, np.random.default_rng(9))
     png(folder / "Felt.png", np.round(np.clip(np.dstack((light, cover, np.zeros_like(light))), 0, 1) * 255))
     for name in ("front", "wide"):
         image = bpy.data.images.load(str(WORK / f"far-{name}.exr"))
