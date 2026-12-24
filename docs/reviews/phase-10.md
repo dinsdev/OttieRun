@@ -1,6 +1,6 @@
 # Phase 10 | Rolling boulders
 
-**Waiting for Din.** Mossy boulders now roll toward Ottie. He can only dodge them. They are [on the iPhone](#on-the-iphone) and Din has played them. It [keeps 60 frames a second](#the-ten-minutes) there for ten minutes.
+**Approved by Din on 24 December 2026:** "perfect! Phase 10 is approved." Mossy boulders now roll toward Ottie. He can only dodge them. They are [on the iPhone](#on-the-iphone) and Din has played them. It [keeps 60 frames a second](#the-ten-minutes) there for ten minutes.
 
 [**Watch the boulders in sun, in shade and at top speed**](../../Art/Review/Boulder/Boulders.mp4), 22 seconds from three runs. The first two show the first boulder of a run. [The plain ball](../../Art/Review/Boulder/Plain-ball.mp4) that the rules were built with is there too.
 
@@ -106,7 +106,7 @@ To change how it feels, select `Assets/Settings/RunSettings` and open **Challeng
 
 Din played it on 24 December 2026, on the iPhone 17 Pro with iOS 27.2.1: **"I played it! Looks amazing. No freeze this time. I'm done playing"**. That is first feedback, not acceptance. Their best went from 849 to 1,542 m.
 
-Then Din played a fresh install as a new player, with no best: **"Game looks good! I do have one little request. The game feels too easy once you've played it a couple times like I did. I feel like we could make the game progressively harder every 500m. Maybe more obstacles or just faster. Around 5000m it should be playable but hard to keep up."** They mentioned no freeze. This is not acceptance either. The harder pace becomes its own step after Phase 11.
+Then Din played a fresh install as a new player, with no best: **"Game looks good! I do have one little request. The game feels too easy once you've played it a couple times like I did. I feel like we could make the game progressively harder every 500m. Maybe more obstacles or just faster. Around 5000m it should be playable but hard to keep up."** They mentioned no freeze. The approval came later that day. The harder pace becomes its own step after Phase 11.
 
 **The first boulder froze the very first run for a fifth of a second.** The iPhone prepares the shaders in a list while the loading screen is up. The old list did not name the boulder, its faded version or the dust, so iOS compiled them when the first boulder came into view. The new list names them. The same 30 seconds of seed 3, played by the pilot:
 
@@ -191,7 +191,7 @@ These are from the iPhone, at 179, 314 and 413 m.
 
 ## For Din to judge
 
-Each has a value in the game now.
+Din approved the phase without naming the first seven, so their values stay as they are.
 
 1. **First boulder** at about 195 m. Sooner or later?
 2. **How often.** One every 11 seconds after 1,000 m.
@@ -204,8 +204,7 @@ Each has a value in the game now.
 
 ## Still open
 
-1. Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
-2. Din answers the first seven questions above.
+Put the shader list in the game. Phase 11 records it as its last step, so the boulder, the big logs and the dust are all in it. Until then a build from this repository still has the freeze.
 
 ## Reproduce
 

@@ -1505,3 +1505,12 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Still to fix, in the rules.** A jump swiped while he falls off the end of a log can use up the time for the next row. The checker missed it because it tries only every sixth moment. One row can also count twice, by its trunk and by the log beside it.
 
 **Resume** `Build Phase 11` with those two rules, then the last film, `docs/reviews/phase-11.md`, the tracker and the whole test suite.
+
+## 2026-12-24 | Phase 10 approved
+
+- **Din said** "perfect! Phase 10 is approved." The words came through the session that coordinates Phases 9 to 13.
+- **Values.** Din did not comment on the first seven [questions](reviews/phase-10.md#for-din-to-judge), so those values stay. The harder pace after Phase 11 answers the eighth.
+- **Phase 9 is not approved.** Its pace will change.
+- **Still open.** A build from this repository freezes at the first boulder until Phase 11 records the shader list.
+
+**Resume** `Build Phase 11` as its [entry above](#2026-12-24--phase-11-both-ends-modeled) says.
