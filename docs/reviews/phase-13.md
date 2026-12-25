@@ -1,6 +1,6 @@
 # Phase 13 | Yarn ball and belly slide
 
-**Ready for Din to look at. Phase 13 is not accepted yet.** Two more things lie on the trail now. A ball of yarn takes the next hit for Ottie and gives Luna something to play with. A dewdrop sends him sliding on his belly, faster than he runs, and nothing can hurt him until he is up again. Nothing has run on the iPhone.
+**Ready for Din to look at. Phase 13 is not accepted yet.** Two more things lie on the trail now. A ball of yarn takes the next hit for Ottie and gives Luna something to play with. A dewdrop sends him sliding on his belly, faster than he runs, and nothing can hurt him until he is up again. It was measured on the iPhone by itself, but Din has not played it there yet.
 
 [**Watch the film, with sound**](../../Art/Review/Powerups/Yarn-and-slide.mp4). It takes 45 seconds and has seven parts:
 
@@ -81,9 +81,9 @@ How long and how fast he slides is in `Assets/Settings/RunSettings` as **Belly T
 | Berries and powerups do not hide an obstacle | Better than in Phase 12. In the better of two views every obstacle shows at least 73%, up from 56%. See [below](#what-pickups-cover) |
 | Cost of a frame | Up to three more draws in a slide: the water, the drops and the ball. The water covers at most 2.2% of the screen and the drops 0.9%. Nothing covers the whole screen |
 | Garbage | 2,743 bytes a frame with pickups and 2,653 without, measured in Unity on this Mac |
-| [Unity checks](../PHASES.md#unity-checks) | The coordinating session ran both full sets. PlayMode on `37236e6`, the last change to the game: 354 of 354 pass, and the 8 that only run when asked for pass too. The 14 recordings were left out, because they save pictures and test nothing. Before that all 346 passed on `ce28f52` and all 351 on `ef36e69`. EditMode on `ce28f52`: 326 of 327 pass, and the one that fails is `ShaderListTests`. The rules, their tests and the settings have not changed since |
-| Shaders | **One is new, `Ottie Run/Grove Water`, and `Ottie Run/Grove Pickup` has changed.** Neither is in the list from the iPhone. `ShaderListTests` fails and names Grove Glint, Grove Pickup and Grove Water. That is left red on purpose until the list is recorded |
-| iPhone timings within Phase 12 | **Not done.** See [below](#on-the-iphone) |
+| [Unity checks](../PHASES.md#unity-checks) | The coordinating session ran both full sets. PlayMode on `37236e6`, the last change to the game: 354 of 354 pass, and the 8 that only run when asked for pass too. The 14 recordings were left out, because they save pictures and test nothing. Before that all 346 passed on `ce28f52` and all 351 on `ef36e69`. EditMode on `ce28f52`: 326 of 327 pass, and the one that failed was `ShaderListTests`. With the new shader list, on `78585b8`, all 327 pass |
+| Shaders | `Ottie Run/Grove Water` is new and `Ottie Run/Grove Pickup` has changed. Both are in the [list from the iPhone](#the-shader-list), recorded again after this phase (78585b8), and so is `Ottie Run/Grove Glint` from Phase 12. `ShaderListTests` passes with it |
+| iPhone timings within Phase 12 | **Not quite.** Phase 12 was not measured on its own, so this is against Phase 11. In ten minutes 7 of 35,987 frames were late, and the longest took 33 ms. Phase 11 had none. Nothing froze, and the graphics chip is about as busy as then. See [below](#ten-minutes-with-slides) |
 | Din can say what each pickup does after seeing it once | **Only Din can say** |
 
 ### What pickups cover
@@ -140,17 +140,17 @@ Each has a value in the game now, which is what I recommend.
 
 ## On the iPhone
 
-Nothing here ran on the phone. One round covers Phases 12 and 13. The first three steps replace the first three in [Phase 12](phase-12.md#on-the-iphone). They use the test app beside the game, with Low Power Mode off.
+**The first three steps are done.** The coordinating session did them on Din's iPhone 17 Pro with iOS 27.2.1 on 25 December 2026. They cover Phases 12 and 13 and replace the first three in [Phase 12](phase-12.md#on-the-iphone). They used a test app beside the game, with Low Power Mode off.
 
-| Step | Minutes with the phone |
+| Step | Result |
 | --- | --- |
-| **Shader list.** Record it once on [seed 1297](#the-shader-list) for both phases. Building takes about 10 more on the Mac. `ShaderListTests` should pass with the new list | 5 |
-| **Three fresh installs** with the new list and the whole first run on [seed 1347](#three-fresh-installs). Look for a late frame at the first jar, the first yarn, Luna with the ball and the first slide | 12 |
-| **Ten minutes** on [seed 3](#ten-minutes-with-slides), which has seven slides. Compare with the [table of Phase 11](phase-11.md#on-the-iphone) | 11 |
-| Install the game over the last build. The best distance and the best berry count are still there | 3 |
-| Din plays until each powerup came at least twice, with sound and vibration on | 10 to 15 |
+| [Shader list](#the-shader-list), one recording for both phases | Done. Every shader of the game is in it |
+| [Fresh installs](#fresh-installs) with the whole first run | Done. No freeze at a first jar, yarn or slide, and one slow frame that is not explained |
+| [Ten minutes](#ten-minutes-with-slides) with seven slides | Done. No freeze, but 7 late frames where Phase 11 had none |
+| Install the game over the last build | Installed over the Phase 12 build at 14:23, and its saved file is still there. Whether the best distance and the best berry count still show is for Din to see |
+| Din plays until each powerup came at least twice, with sound and vibration on. 10 to 15 minutes | Open. The finished game is on the phone |
 
-That is about 45 minutes. The runs below were worked out with the game's own rules on the Mac. Both short runs come out the same at 30, 60 and 120 frames a second and with uneven frames. None of the three has run on the phone.
+The runs below were worked out with the game's own rules on the Mac, and on the phone they came out the same.
 
 ### The shader list
 
@@ -173,9 +173,11 @@ The run ends by itself with a tag. With loading, the opening and the result sign
 
 He also runs into a trunk, a log, a branch, a boulder, a ramp and the blunt end of a big log. `PILOT DONE` should say 976 m and 8 hits. If it says anything else, the run was a different one and the list may lack something.
 
+**Done on 25 December 2026** by the coordinating session, with Low Power Mode off. The run was the one above: 976 m, 8 hits and a tag after 101.4 seconds. The list has 46 entries instead of 43. Grove Glint, Grove Pickup and Grove Water are new and nothing is gone.
+
 Copy `iPhone.graphicsstate` from the phone into `Game/Assets/Settings`, [as in Phase 6](phase-6.md#rebuild-it).
 
-### Three fresh installs
+### Fresh installs
 
 They play another seed than the list was recorded on. So a shader that the list lacks can show up as a late frame. This run has all the same things in it and ends in a tag after 103 seconds, at 994 m. Each install takes about two and a half minutes to play.
 
@@ -184,6 +186,29 @@ They play another seed than the list was recorded on. So a shader that the list 
 ```
 
 The jar comes at 27 seconds, the yarn at 54, the hit it takes at 56 and the slide at 89 to 93.
+
+**Done on 25 December 2026** by the coordinating session, with Low Power Mode off:
+
+| Install | Loaded after | Longest frame in the run | Late frames in the run | Where |
+| --- | --- | --- | --- | --- |
+| 1 | 5.91 s | 29.1 ms | 1 | 28.9 s, 243 m, two seconds after the jar |
+| 2 | 5.53 s | 24.0 ms | 0 | 98.7 s, 944 m |
+| 3 | 5.57 s | 28.5 ms | 2 | 72.9 s, 659 m, and 89.0 s, 828 m, just into the slide |
+| 5 | 5.51 s | 29.1 ms | 2 | 29.7 s, 250 m, and 62.0 s, 550 m |
+| 6 | 5.55 s | 18.1 ms | 0 | |
+
+Installs 5 and 6 were added at Din's wish. Install 4 lost its connection to the Mac before it had a result, so it does not count. In all runs whose connection is known the phone was on Wi-Fi and not on the cable, and its log went to the Mac that way while it played.
+
+Nothing froze at a first jar, yarn or slide. No late frame came at the same place twice, so nothing points to a shader that the list lacks. In each install 95% of the frames took 17.05 ms or less. The heat went from Nominal to Fair. Loading took 5.5 to 5.9 seconds, against 5.3 to 5.5 in Phase 11.
+
+**One frame of 65 ms is not explained.** It came in install 2, 4.5 seconds into the short second run after the result, at 36 m. The four other installs, the three of Phase 11 and the ten minutes had no frame like it. Install 5 had one late frame of 29.6 ms in its second run, at 10 m. The five installs here play exactly the same first meters, and so does the first run of each, so it is not something that the game always does at that place. Din may have touched the phone around then and is not sure. Nothing in the game's own code is due at that moment either:
+
+- No row, berry, swipe or vibration comes within 0.4 seconds of it, only his footsteps. The last stretch of trail was laid out 1.7 seconds before.
+- The best is not saved in this check. The run log is written about once a second, but not in that frame.
+- All sounds are loaded before the first run.
+- Clearing up memory is spread over many frames, and the scripts held under 10 MB in the ten minutes.
+
+So the phone doing something else for a moment is more likely, as in Phase 10, but that is not proven. If it comes again, a recording with Instruments would show who held up the frame.
 
 ### Ten minutes with slides
 
@@ -196,9 +221,30 @@ trips=$(seq -s ' ' 4 8 399 | sed 's/ $//')
 
 It should last the whole time, with 7,249 m and 47 hits. The slides begin after 89, 147, 205, 295, 452, 506 and 592 seconds.
 
-The check gives one line a minute and does not time the slides on their own. But minutes 1, 6 and 7 have no slide, and each of the others has 4 to 5.5 seconds of one. That is more than 5% of the minute. So if slides cost more, it shows in the time that 95% of frames stay under, and in the longest frame. Compare minutes 8 to 10 with 6 and 7, not with minute 1, because the pace also rises.
+**Done on 25 December 2026** by the coordinating session, on the code of `37236e6` with the new shader list. It went as worked out: 7,249 m and 47 hits, 600.0 seconds played in 600.0.
 
-The graphics chip took up to 16.32 of 16.67 ms in Phase 11, and Phase 12 has not been measured yet. If it gets too tight, the drops go first (`Wing` in [SlideWater.cs](../../Game/Assets/Scripts/Game/SlideWater.cs)) and then the length of the water (`Behind`).
+| Minute | Slide | 95% of frames within | Longest frame | Late frames | Graphics chip, average | Graphics chip, 95% within |
+| --- | --- | --- | --- | --- | --- | --- |
+| Opening | | 17.14 ms | 17.78 ms | 0 | 9.58 ms | 9.77 ms |
+| 1 | No | 17.20 ms | 29.40 ms | 1 | 13.34 ms | 16.28 ms |
+| 2 | Yes | 17.15 ms | 33.15 ms | 3 | 14.98 ms | 16.60 ms |
+| 3 | Yes | 17.14 ms | 18.40 ms | 0 | 14.62 ms | 16.31 ms |
+| 4 | Yes | 17.07 ms | 28.69 ms | 1 | 14.98 ms | 16.16 ms |
+| 5 | Yes | 17.08 ms | 28.50 ms | 1 | 14.76 ms | 16.23 ms |
+| 6 | No | 17.12 ms | 18.06 ms | 0 | 14.71 ms | 16.17 ms |
+| 7 | No | 17.05 ms | 18.41 ms | 0 | 14.93 ms | 16.08 ms |
+| 8 | Yes | 17.15 ms | 18.48 ms | 0 | 14.51 ms | 16.14 ms |
+| 9 | Yes | 17.05 ms | 18.25 ms | 0 | 15.02 ms | 16.16 ms |
+| 10 | Yes | 17.12 ms | 28.79 ms | 1 | 14.74 ms | 16.14 ms |
+
+**A little less even than Phase 11, and no freeze.** 7 of 35,987 frames were late, and the longest took 33.15 ms. Phase 11 had no late frame, and its longest took 21.3 ms.
+
+- **Slides.** The minutes with a slide are no less even than those without, apart from minute 2. The chip times say little about what a slide costs, because at 60 frames a second the phone [slows its graphics chip](film-look.md#ten-minutes) until the work just fits. Two minutes at 120 frames a second in a build from `OttieRun.IosBuild.Timing` would show it. That is not done.
+- **When the late frames come.** The check gives the place of the longest frame in each minute only. Together with the installs, 11 late frames have a known place. Five of them come 0.3 to 0.7 seconds after a hit or the start of a slide, although only about 3% of a run falls that soon after one. That fits what [Phase 6](phase-6.md) found: after a sudden jump in work the chip needs about a third of a second to speed up. It is not proven, and it does not explain the others.
+- **Memory** is flat at 194 MB, against 141 MB in Phase 11. Most of the 53 MB more is probably the sound, which came after Phase 11. Its 63 files are unpacked when the game loads and take 42 MB as plain sound. The rest was not split up.
+- **Heat** was Fair at the start and went no further. Low Power Mode was off, and the battery stood at 50% at both ends.
+
+If it gets too tight one day, the drops go first (`Wing` in [SlideWater.cs](../../Game/Assets/Scripts/Game/SlideWater.cs)) and then the length of the water (`Behind`).
 
 ## Reproduce
 

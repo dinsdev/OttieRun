@@ -1656,3 +1656,15 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Not done.** Nothing ran on the iPhone: no shader list, no timings, no feel. Nobody has listened to the new sounds. Din has the film and has not said anything about Phase 13 yet, so it stays pending.
 
 **Resume** on the iPhone, when the coordinating session gives the word. The [steps](reviews/phase-13.md#on-the-iphone) take about 45 minutes and cover Phase 12 too. They have the seed and settings for each run. Then Din plays and answers the [questions](reviews/phase-13.md#for-din-to-judge). Phase 13 is the last phase of the build guide.
+
+## 2026-12-25 | Phases 12 and 13 measured on the iPhone
+
+- The coordinating session ran the [steps](reviews/phase-13.md#on-the-iphone) on Din's iPhone 17 Pro in the test app, on the code of `37236e6`. One round covers both phases.
+- **Shader list.** Recorded on seed 1297 and in the game since `78585b8`. Grove Glint, Grove Pickup and Grove Water are new and nothing is gone. All 327 EditMode tests pass with it, so nothing is left red on purpose any more.
+- **Fresh installs.** Five on seed 1347, and none froze at a first jar, yarn or slide. A sixth lost its connection and does not count. One frame of 65 ms in the second run of install 2 is [not explained](reviews/phase-13.md#fresh-installs) and did not come back.
+- **Ten minutes** on seed 3, with seven slides: 7 late frames of 35,987, the longest 33 ms. Phase 11 had none. Seed 4 of the earlier phases has no slide in its last three minutes any more.
+- **Memory** is 194 MB, against 141 MB in Phase 11. Most of the difference is probably the sound.
+- **On the phone.** The finished game, `37236e6` with the list of `78585b8`, was installed over the Phase 12 build. Its saved file is still there. Din has yet to see whether the best distance and berry count show. The test app is removed.
+- **Not done.** What a slide costs the graphics chip at full speed was not measured. Din has not played this phase on the iPhone. A real call and headphones are still to check.
+
+**Resume** with Din: play the build on the iPhone and answer the [questions](reviews/phase-13.md#for-din-to-judge). Phase 13 is pending until Din accepts it.

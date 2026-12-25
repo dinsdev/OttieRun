@@ -58,10 +58,10 @@ The numbers are in `Assets/Settings/RunSettings`, under **Move**, **Pickup** for
 | Everything fits in its room | At most 101 berries in view on 150 trails, with room for 160 |
 | Cost for each frame | At most five draws for berries and jars and one for the fireflies. Finding the next berries takes under 0.04 ms in 99 of 100 frames on this Mac |
 | Garbage | About 90 bytes a frame more than a run without berries, measured in Unity on this Mac. The rest is 2,650 bytes a frame, and that was there before. The hidden runs make about 2 KB a second in .NET, down from 24 |
-| [Unity checks](../PHASES.md#unity-checks) | The coordinating session ran both full sets on `4fbb97b`. All 319 PlayMode tests pass, with 21 recordings skipped as always. In EditMode 300 of 301 pass, and the one that fails is `ShaderListTests`. After that only the test for hidden obstacles changed, and all 15 tests of `PickupViewTests` pass with it |
-| Shaders | **Two are new: `Ottie Run/Grove Pickup` and `Ottie Run/Grove Glint`.** They are not in the list from the iPhone yet, so `ShaderListTests` fails and names these two. That is left red on purpose until the list is recorded |
+| [Unity checks](../PHASES.md#unity-checks) | The coordinating session ran both full sets on `4fbb97b`. All 319 PlayMode tests pass, with 21 recordings skipped as always. In EditMode 300 of 301 pass, and the one that fails is `ShaderListTests`. It passes since the list was recorded again. After that only the test for hidden obstacles changed, and all 15 tests of `PickupViewTests` pass with it |
+| Shaders | **Two are new: `Ottie Run/Grove Pickup` and `Ottie Run/Grove Glint`.** Both are in the list from the iPhone since it was [recorded again after Phase 13](phase-13.md#the-shader-list), and `ShaderListTests` passes with it |
 | Simulator | iPhone 17 Pro with iOS 27, on `c706bdc`. Seed 209 went to its tag at 416 m with a jar on the way, and its counts at the same places are those from Unity. By hand: 21 and 26 berries in two runs, then the game closed and opened again, then a run with 17 that still showed 26 as the best. The best distance stayed at 71 m throughout |
-| iPhone timings within Phase 11 | **Not done.** See [below](#on-the-iphone) |
+| iPhone timings within Phase 11 | **Not quite.** Measured together with Phase 13: 7 late frames in ten minutes, where Phase 11 had none, and no freeze. See the [Phase 13 review](phase-13.md#ten-minutes-with-slides) |
 | Easy to see and fun to follow | **Only Din can say** |
 
 ### How much a player gets
@@ -131,7 +131,7 @@ Each has a value in the game now, which is what I recommend.
 
 ## On the iPhone
 
-Nothing here ran on the phone. Together with the [harder runs](harder-runs.md#on-the-iphone) and the [sound](sound.md#only-the-iphone-can-show) it needs:
+**The first three steps are done together with Phase 13,** with other seeds that have everything in them. The [Phase 13 review](phase-13.md#on-the-iphone) has the results. This was the plan. Together with the [harder runs](harder-runs.md#on-the-iphone) and the [sound](sound.md#only-the-iphone-can-show) it needs:
 
 | Step | Minutes with the phone |
 | --- | --- |
