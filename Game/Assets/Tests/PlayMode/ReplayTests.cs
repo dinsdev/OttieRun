@@ -24,6 +24,7 @@ namespace OttieRun.Tests
         // hardest. Then come three with boulders, and three with big logs too. He runs into some of them.
         // The one on seed 110 hits everything there is, both ends and the side of a big log too. The last three
         // go up the steps, to 1,100, 3,500 and 5,500 m, and the last of them meets everything that is new there.
+        // From rules 13 on there are strawberries and fireflies, and the files also hold everything he picked up.
         static readonly (int rules, int seed, int[] wrong)[] Chases =
         {
             (8, 7, new[] { 1, 6, 7 }), (8, 1, new[] { 2, 3 }), (8, 3, new[] { 5, 6 }), (8, 12, new[] { 0, 5, 9, 10 }), (8, 29, new[] { 4, 9, 14, 15 }),
@@ -31,6 +32,7 @@ namespace OttieRun.Tests
             (10, 2, new[] { 10, 37, 38 }), (10, 13, new[] { 9, 60, 88, 89 }), (10, 31, new[] { 21, 112, 113 }),
             (11, 4, new[] { 37, 60, 61 }), (11, 17, new[] { 20, 50, 96, 97 }), (11, 110, new[] { 4, 12, 22, 31, 39, 47, 59, 60 }),
             (12, 53, new[] { 34, 61, 62 }), (12, 2603, new[] { 25, 90, 150, 196, 197 }), (12, 105, new[] { 48, 130, 210, 260, 300, 301 }),
+            (13, 61, new[] { 27, 28 }), (13, 77, new[] { 33, 80, 133, 134 }), (13, 209, new[] { 40, 95, 160, 230, 268, 269 }),
         };
         RunGame game;
         string realBest;
@@ -46,7 +48,7 @@ namespace OttieRun.Tests
         [TearDown]
         public void End()
         {
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Best.Key = realBest;
             Time.captureDeltaTime = 0;
         }
@@ -59,8 +61,14 @@ namespace OttieRun.Tests
             yield return null;
         }
 
-        string Outcome() => string.Join("\n",
-            game.Session.Sim.Events.Select(e => e.ToString()).Append($"meters,{game.Session.Meters}"));
+        string Outcome()
+        {
+            var lines = game.Session.Sim.Events.Select(e => e.ToString()).Append($"meters,{game.Session.Meters}");
+            // The older rules have nothing to pick up, so their files say nothing about it.
+            if (game.Session.Basket is { } basket)
+                lines = lines.Append($"berries,{basket.Berries}").Concat(basket.Events.Select(e => $"pick,{e}"));
+            return string.Join("\n", lines);
+        }
 
         static string Read(string name) => File.ReadAllText(Path.Combine(Folder, name)).Trim();
 
@@ -96,7 +104,7 @@ namespace OttieRun.Tests
         /// must go on giving the same result, whatever later phases add, so it is never written again.
         /// </summary>
         [UnityTest, Explicit]
-        public IEnumerator Save_the_replays([Values(8, 9, 10, 11, 12)] int rules)
+        public IEnumerator Save_the_replays([Values(8, 9, 10, 11, 12, 13)] int rules)
         {
             Directory.CreateDirectory(Folder);
             bool Missing(string name) => !File.Exists(Path.Combine(Folder, name + "-result.csv"));
