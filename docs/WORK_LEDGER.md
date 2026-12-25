@@ -1729,3 +1729,11 @@ xcodebuild -exportArchive -archivePath .work/testflight/OttieRun-0.1.0-1.xcarchi
 ```
 
 **Resume** with Din: when processing is done, install 0.1.0 (1) from TestFlight and play a run.
+
+## 2026-12-25 | 0.1.0 (1) is in TestFlight
+
+- App Store Connect finished processing the build. It can be tested for 90 days and is in the internal group "Family and me".
+- At Din's request two testers were added to the group, Din first and then Carolina. Both show as invited. Their addresses stay out of this public repository.
+- **Not done.** Nobody has installed the build from TestFlight yet. Nothing was submitted for review.
+
+**Resume** with Din: install 0.1.0 (1) from TestFlight and play a run.
