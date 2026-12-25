@@ -91,7 +91,7 @@ The paw pat first sounded like two knocks, so its high notes are filtered out.
 
 ## Boulders and big logs
 
-Codex made none of these. [build_trail_sounds.py](../Tools/build_trail_sounds.py) cuts and layers the finished clips above, so they cost nothing and sound like one family. Din has not judged these yet.
+Codex made none of these. [build_trail_sounds.py](../Tools/build_trail_sounds.py) cuts and layers the finished clips above, so they cost nothing and sound like one family. Din heard them in the film on 24 December 2026: "I watched the sound film and everything seems good".
 
 | Sound | Made from |
 | --- | --- |

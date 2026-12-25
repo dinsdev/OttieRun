@@ -72,7 +72,7 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the pictures of the [mossy boulder](reviews/phase-8.md#the-chosen-boulder) and the [big log](reviews/phase-8.md#the-big-log) on 24 December 2026.**
 
-**Din approved the [music and sounds](reviews/sound.md) of the preview on 24 December 2026.** The vibration, the boulder and big log sounds and the sound in the finished game are still open.
+**Din approved the [music and sounds](reviews/sound.md) of the preview on 24 December 2026.** They watched the [film with sound](../Art/Review/Sound/Sound-and-settings.mp4) the same day: "I watched the sound film and everything seems good". The vibration, the sound on the iPhone, a real call and the light drums on faster runs are still open.
 
 **Din approved the [settings button and sign](reviews/phase-8.md#settings) on 24 December 2026.** They are [built](reviews/sound.md) with the music, sounds and vibration on the branch `sound-and-settings`. That branch waits for its merge, the iPhone and Din.
 

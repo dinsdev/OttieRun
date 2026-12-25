@@ -376,7 +376,8 @@ namespace OttieRun.Tests
                 yield return Film(() => game.Stage == Stage.Caught);
                 yield return Wait(5);
                 game.Primary();
-                yield return Wait(3);
+                // Not into the first row, or its hit is cut off.
+                yield return Wait(2.4f);
                 notes.AppendLine($"{frame / 60f:F2},end");
                 yield return Alone();
                 notes.AppendLine($"{frame / 60f:F2},end");

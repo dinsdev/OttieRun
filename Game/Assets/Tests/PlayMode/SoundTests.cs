@@ -160,7 +160,7 @@ namespace OttieRun.Tests
                 if (sim.Floor() > 0.2) time += 1 / 60.0;
             }
             Assert.That(off, Is.Empty);
-            Assert.That(on.All(cue => cue.Noise == Noise.MossStep));
+            Assert.That(on.All(cue => cue.Noise == Noise.MossStep && cue.Volume == 1));
             Assert.That(on.Count, Is.EqualTo(time * 3).Within(1.01), "Two feet in every stride of 24 frames");
         }
 
@@ -450,13 +450,42 @@ namespace OttieRun.Tests
             Assert.That(heard.Count(noise => noise == Noise.HitWood), Is.EqualTo(13), "A hit is always heard");
         }
 
-        // The balance of the preview that Din approved on 24 December 2026, in dB against each clip's own file.
+        // The balance that Din approved on 24 December 2026, in dB against each clip's own file: first the preview,
+        // and in the last line the boulder and big log sounds as they are in the film.
         static readonly (Noise noise, float level)[] Approved =
         {
             (Noise.Tap, 0), (Noise.Jump, 0), (Noise.Land, 0), (Noise.Slide, 0), (Noise.Dodge, 0), (Noise.HitWood, 0),
             (Noise.HitLeaves, 0), (Noise.Luna, 0), (Noise.Pat, 0), (Noise.GivesUp, -4), (Noise.Tag, 0), (Noise.NewBest, 0),
+            (Noise.Switch, 0), (Noise.HitBoulder, 0), (Noise.HitLog, 0), (Noise.Scramble, 0), (Noise.Drop, 0), (Noise.MossLand, 0), (Noise.MossStep, 0),
         };
-        const float ApprovedTune = -4.4f, ApprovedOpening = -12.2f;
+        const float ApprovedForest = 0, ApprovedTune = -4.4f, ApprovedOpening = -12.2f;
+
+        /// <summary>RunCues may ask for a softer sound, which the check of the levels below does not see.</summary>
+        [Test]
+        public void Only_a_knock_that_does_not_count_is_softer()
+        {
+            var all = new List<Cue>();
+            foreach (var kind in new[] { Trunk, Log, Branch, Boulder })
+            {
+                all.AddRange(Listen(One(kind), 12).Select(e => e.cue));
+                all.AddRange(Listen(new Course(100000, new Row(24, None, kind, None), new Row(48, None, kind, None)), 12).Select(e => e.cue));
+            }
+            all.AddRange(Listen(One(None), 4, (0.5, Swipe.Left), (1, Swipe.Up), (2.5, Swipe.Down)).Select(e => e.cue));
+            foreach (var name in LogWays.Names)
+            {
+                var way = LogWays.Get(name, 8);
+                all.AddRange(Listen(way.Course, 20, way.Swipes.Select(e => (e.at / 8, e.swipe)).ToArray()).Select(e => e.cue));
+            }
+            // The side of the same big log twice. Only the first time counts.
+            all.AddRange(Listen(LogWays.Get("into-side", 8).Course, 20, ((LogWays.Start - 6) / 8, Swipe.Left),
+                (LogWays.Start / 8 + 0.4, Swipe.Right), (LogWays.Start / 8 + 1.1, Swipe.Right)).Select(e => e.cue));
+            foreach (var cue in all.Where(cue => cue.Noise != null))
+                Assert.That(cue.Volume, cue.Noise == Noise.HitLog ? Is.EqualTo(1).Or.EqualTo(0.5f) : Is.EqualTo(1), $"{cue}");
+            // Two are not from a run, and the steps need his stride, which another check has.
+            var others = new[] { Noise.Tap, Noise.Switch, Noise.NewBest, Noise.MossStep };
+            Assert.That(all.Select(cue => cue.Noise).OfType<Noise>().Distinct(), Is.EquivalentTo(Enum.GetValues(typeof(Noise)).Cast<Noise>().Except(others)));
+            Assert.That(all.Any(cue => cue.Noise == Noise.HitLog && cue.Volume == 0.5f));
+        }
 
         /// <summary>
         /// Listens to what Unity really puts out and compares it with the files. Everything may be softer or
@@ -473,9 +502,13 @@ namespace OttieRun.Tests
             AudioRenderer.Start();
             try
             {
+                yield return Take(1, Mood.Silent);
+                var from = Voice("Forest").timeSamples;
+                yield return Take(2, Mood.Silent);
+                levels.Add(("Forest", Power(took) - Power(Samples(Book().forest, from, took.Count / 2)), ApprovedForest));
                 Voice("Forest").mute = true;
                 yield return Take(1, Mood.Opening);
-                var from = Voice("Calm").timeSamples;
+                from = Voice("Calm").timeSamples;
                 yield return Take(1.5f, Mood.Opening);
                 levels.Add(("the opening", Power(took) - Power(Samples(Book().calm, from, took.Count / 2)), ApprovedOpening));
                 foreach (var (near, clip, name) in new[] { (0f, Book().calm, "Calm"), (1, Book().chase, "Chase") })
@@ -498,7 +531,7 @@ namespace OttieRun.Tests
             {
                 AudioRenderer.Stop();
             }
-            foreach (var (name, level, wanted) in levels) TestContext.WriteLine($"{name}: {level - whole:F1} dB, in the preview {wanted:F1}");
+            foreach (var (name, level, wanted) in levels) TestContext.WriteLine($"{name}: {level - whole:F1} dB, approved {wanted:F1}");
             foreach (var (name, level, wanted) in levels) Assert.That(level - whole, Is.EqualTo(wanted).Within(0.7f), name);
 
             IEnumerator Take(float seconds, Mood mood, float near = 0)

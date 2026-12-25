@@ -16,13 +16,14 @@ for name,w in words.items():
     im=Image.new('RGBA',(420,56)); g=ImageDraw.Draw(im); t=f'Vibration: {w}'; n=g.textlength(t,font=f)
     g.rounded_rectangle((210-n/2-20,4,210+n/2+20,52),24,fill=(25,18,12,175)); g.text((210-n/2,12),t,font=f,fill=(255,250,235,255)); im.save(f'{d}/{name}.png')
     args+=['-loop','1','-i',f'{d}/{name}.png']
-rows=[l.split(',') for l in open(f'{d}/heard.csv').read().splitlines()]; feels=[(float(a),b[1:-1]) for a,b in rows if b[0]=='[']
+rows=[l.split(',') for l in open(f'{d}/heard.csv').read().splitlines()]; stops=[float(a) for a,b in rows if b[0]=='#' or b=='end']; feels=[(float(a),b[1:-1]) for a,b in rows if b[0]=='[']
 for i,name in enumerate(words):
     spans=[]
     for k,(t,b) in enumerate(feels):
         if b!=name: continue
         end=t+long[b]
         if k+1<len(feels): end=min(end,feels[k+1][0])
+        end=min([end]+[s-.02 for s in stops if s>t])
         spans.append(f'between(t,{t:.2f},{end:.2f})')
     if not spans: spans=['0']
     chain+=f"[{last}][{i+2}:v]overlay=(W-w)/2:H-h-70:enable='{'+'.join(spans)}'[v{i}];"; last=f'v{i}'

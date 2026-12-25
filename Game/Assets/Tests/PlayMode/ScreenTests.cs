@@ -319,6 +319,9 @@ namespace OttieRun.Tests
                     var word = row.Q<Engraved>();
                     Assert.That(word.worldBound.xMin + word.Wide, Is.LessThan(row.Q(className: "switch").worldBound.xMin), name);
                 }
+                // The bark is about 16 of these. The rest is clear wood under the last switch.
+                var switched = Root.Q("vibration").Q(className: "switch").worldBound.yMax;
+                Assert.That(Root.Q("settingsSign").worldBound.yMax - switched, Is.GreaterThanOrEqualTo(30));
                 Assert.That(Root.Q("words").worldBound.yMin, Is.GreaterThan(Root.Q("settingsSign").worldBound.yMax), "The line is under the sign");
             }
 

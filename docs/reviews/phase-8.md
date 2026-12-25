@@ -29,7 +29,7 @@ From left to right: before and now in the sun, then before and now in the shade.
 | Rolling boulders | Yes. They never touch another obstacle | Picture approved. [In the game](phase-10.md), waiting for Din |
 | Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. Planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13) |
-| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Music and sounds approved in the preview. [Built](sound.md), waiting for the iPhone |
+| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Music and sounds approved in the preview and the film. [Built](sound.md), waiting for the iPhone |
 | [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Built with the [music and sounds](sound.md) |
 
 ## Starting values
@@ -65,7 +65,7 @@ A tap on a switch changes it at once, and the phone remembers it. Turning Vibrat
 
 **Left out.** Volume, because the iPhone has buttons for it. Reduce Motion, because the game already follows the iPhone. Resetting the best, because Din chose no reset.
 
-**Built** with the [music and sounds](sound.md). Two things differ from the pictures, as planned: the rows are 46 points apart and answer along their whole width, and the gear is 44 points across like the pause button. While the settings are open, the trail sign sinks into the leaves.
+**Built** with the [music and sounds](sound.md). Two things differ from the pictures, as planned: the rows are 48 points apart and answer along their whole width, and the gear is 44 points across like the pause button. While the settings are open, the trail sign sinks into the leaves.
 
 ## The four boulders
 
@@ -89,6 +89,6 @@ These are still pictures. Whether the moss is enough to show it rolling at speed
 2. [Phase 10](../PHASES.md#phase-10): boulders.
 3. [Phase 11](../PHASES.md#phase-11): big logs. They change movement, landing, the fairness check, the camera and Luna. The grove was [trimmed](../../Art/Tools/see_grove_game.swift) to what the camera sees from its present height, so that has to be redone for the view from on top.
 
-The [sound design](sound.md) is in progress in a conversation of its own.
+The [music, sounds, vibration and settings](sound.md) are built on the branch `sound-and-settings`.
 
 The [boulder](../../Art/Concept/Boulder/prompts.md) and [log](../../Art/Concept/BigLog/prompts.md) prompts are saved.

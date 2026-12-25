@@ -625,7 +625,7 @@ def settings():
 
     A switch is the dark groove, the same groove full of moss, and the peg that slides between its ends.
     """
-    sign("sign-settings", "settings", 339, ((3, 4.5), 3.2, 0.5))
+    sign("sign-settings", "settings", 339, ((3, 4.5), 3.2, 0.5), tall=275)
 
     rgb, alpha = cut(read("log"))
     rgb = calm(rgb, 0.12)

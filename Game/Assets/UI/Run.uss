@@ -245,7 +245,7 @@
     position: absolute;
     left: 31px;
     width: 339px;
-    height: 258px;
+    height: 275px;
     transform-origin: 50% -120px;
 }
 
@@ -254,14 +254,14 @@
     left: -13.94px;
     top: -13.94px;
     width: 366.97px;
-    height: 285.76px;
+    height: 303.03px;
     background-image: url("project://database/Assets/UI/Art/sign-settings.png");
 }
 
 .settings-title {
     position: absolute;
     left: 40px;
-    top: 55px;
+    top: 56px;
     width: 260px;
     height: 50px;
 }
@@ -270,7 +270,7 @@
 .row {
     position: absolute;
     left: 20px;
-    top: 103px;
+    top: 107px;
     width: 299px;
     height: 48px;
     margin: 0;
@@ -280,11 +280,11 @@
 }
 
 .row-2 {
-    top: 151px;
+    top: 155px;
 }
 
 .row-3 {
-    top: 199px;
+    top: 203px;
 }
 
 .row-words {
