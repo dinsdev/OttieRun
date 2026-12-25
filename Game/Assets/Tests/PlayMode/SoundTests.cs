@@ -158,10 +158,10 @@ namespace OttieRun.Tests
         [Test]
         public void A_boulder_swells_until_it_reaches_him()
         {
-            Assert.That(RunSound.Loud(3), Is.Zero);
-            Assert.That(RunSound.Loud(0), Is.EqualTo(1));
-            Assert.That(RunSound.Loud(-0.6), Is.Zero.Within(1e-6f));
-            for (var left = 2.9; left > 0; left -= 0.1) Assert.That(RunSound.Loud(left - 0.1), Is.GreaterThan(RunSound.Loud(left)));
+            Assert.That(RunCues.Loud(3), Is.Zero);
+            Assert.That(RunCues.Loud(0), Is.EqualTo(1));
+            Assert.That(RunCues.Loud(-0.6), Is.Zero.Within(1e-6f));
+            for (var left = 2.9; left > 0; left -= 0.1) Assert.That(RunCues.Loud(left - 0.1), Is.GreaterThan(RunCues.Loud(left)));
 
             var course = new Course(100000, new Row(24, Trunk, None, None), new Row(56, None, None, Boulder), new Row(100, None, Trunk, None));
             var sim = new RunSim(new MoveSettings(), course);
@@ -177,6 +177,29 @@ namespace OttieRun.Tests
                 Assert.That(row, Is.EqualTo(near ? 1 : -1), $"{left:F2} s before");
                 if (near) Assert.That((lane, seconds), Is.EqualTo((1, left)));
             }
+        }
+
+        /// <summary>Two in a row late in a run. The second is heard while the first still rolls away.</summary>
+        [Test]
+        public void The_second_of_two_boulders_is_heard_in_time()
+        {
+            var course = new Course(100000, new Row(110, Boulder, None, None), new Row(122, None, None, Boulder)) { Pace = new Pace(11, 11, 0) };
+            var sim = new RunSim(new MoveSettings(), course);
+            var cues = new RunCues();
+            cues.Begin();
+            var all = new List<Cue>();
+            var last = 0f;
+            while (sim.Clock() < course.Pace.Seconds(122))
+            {
+                sim.Step();
+                cues.Follow(sim, 0, -1, all);
+                var (row, _, seconds) = cues.Boulder(sim, 0);
+                var loud = row < 0 ? 0 : RunCues.Loud(seconds);
+                Assert.That(loud, Is.EqualTo(last).Within(0.04f), "It never jumps");
+                last = loud;
+                if (course.Pace.Seconds(122) - sim.Clock() < 0.85) Assert.That(row, Is.EqualTo(1));
+            }
+            Assert.That(all.Count(cue => cue.Shake == Shake.Pass), Is.EqualTo(2));
         }
 
         // The player
@@ -233,7 +256,7 @@ namespace OttieRun.Tests
         public IEnumerator The_tune_follows_the_chase()
         {
             yield return Launch(true);
-            Assert.That(Sound.Tune, Is.EqualTo(0.25f).Within(0.01f), "Soft under the opening");
+            Assert.That(Sound.Tune, Is.EqualTo(0.4f).Within(0.01f), "Soft under the opening");
             Assert.That(Sound.Open, Is.Zero, "And muffled");
             game.FixedSeed = 5;
             game.Retry();
@@ -283,11 +306,14 @@ namespace OttieRun.Tests
             // What iOS does for a call or the app switcher.
             game.SendMessage("OnApplicationFocus", false);
             game.SendMessage("OnApplicationPause", true);
+            // iOS draws no more frames now, so it has to be still already.
+            Assert.That(Sound.Open, Is.Zero);
+            Assert.That(Sound.GetComponentsInChildren<AudioSource>().Where(source => source.isPlaying && !source.loop), Is.Empty);
             yield return Seconds(2);
             Assert.That(heard, Is.Empty, "The growl waits, and leaving makes no sound of its own");
             Assert.That(felt, Is.Empty);
             Assert.That(Sound.Open, Is.Zero, "The tune goes on, muffled");
-            Assert.That(Sound.Tune, Is.EqualTo(0.3f).Within(0.01f));
+            Assert.That(Sound.Tune, Is.EqualTo(0.4f).Within(0.01f));
             game.SendMessage("OnApplicationPause", false);
             game.SendMessage("OnApplicationFocus", true);
             yield return Seconds(1);
@@ -299,6 +325,25 @@ namespace OttieRun.Tests
             Assert.That(heard, Has.Member(Noise.Luna));
             Assert.That(felt, Has.Member(Shake.Purr));
             Assert.That(Sound.Near, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Half_a_growl_stays_away_once_sounds_are_off()
+        {
+            yield return Launch();
+            game.FixedSeed = 5;
+            game.Retry();
+            game.Autopilot(false, 1);
+            yield return Until(() => heard.Contains(Noise.Luna));
+            yield return Seconds(0.2f);
+            game.Pause();
+            yield return Seconds(0.2f);
+            Switches.Set(Switch.Sounds, false);
+            game.Primary();
+            yield return Until(() => game.Stage == Stage.Running);
+            yield return null;
+            var playing = Sound.GetComponentsInChildren<AudioSource>().Where(source => source.isPlaying).Select(source => source.name);
+            Assert.That(playing, Is.EquivalentTo(new[] { "Calm", "Chase", "Pace" }));
         }
 
         /// <summary>A call or new headphones can end everything that plays. The game has to start it again itself.</summary>
@@ -442,6 +487,45 @@ namespace OttieRun.Tests
             yield return Tap(new Vector2(200, board.yMax + 120));
             Assert.That(game.Stage, Is.EqualTo(Stage.Running));
             Assert.That(felt, Is.Empty, "Vibration stayed off");
+        }
+
+        [UnityTest]
+        public IEnumerator The_trail_sign_makes_room_and_comes_back()
+        {
+            yield return Launch(true);
+            var part = game.Sign.transform.GetComponentsInChildren<MeshRenderer>().First(each => each.name.ToLowerInvariant().Contains("sign"));
+            var up = part.transform.position.y;
+            game.Choose();
+            yield return Seconds(0.5f);
+            Assert.That(part.enabled, Is.False);
+            game.Primary();
+            yield return null;
+            // Straight into a run, while the sign is still on its way up.
+            game.Primary();
+            Assert.That(game.Stage, Is.EqualTo(Stage.Running));
+            yield return Seconds(0.4f);
+            Assert.That(part.transform.position.y, Is.EqualTo(up).Within(0.001f));
+        }
+
+        [UnityTest]
+        public IEnumerator A_touch_that_iOS_takes_back_flips_no_switch()
+        {
+            yield return Launch(true);
+            yield return OnPhone();
+            game.Choose();
+            yield return Seconds(0.8f);
+            var at = Root.Q("music").worldBound.center;
+            var tree = Root.panel.visualTree;
+            using (var down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = at })) tree.SendEvent(down);
+            yield return null;
+            game.Overlay.DropTouch();
+            yield return null;
+            yield return null;
+            using (var lift = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = at })) tree.SendEvent(lift);
+            yield return null;
+            Assert.That(Switches.On(Switch.Music), Is.True);
+            yield return Tap("music");
+            Assert.That(Switches.On(Switch.Music), Is.False, "A real tap still works");
         }
 
         [UnityTest]

@@ -9,12 +9,19 @@ namespace OttieRun
     public static class Switches
     {
         /// <summary>Tests use their own names so they never touch the player's choices.</summary>
-        public static string Key = "";
+        public static string Key { get => key; set => (key, known) = (value, null); }
 
-        public static bool On(Switch which) => PlayerPrefs.GetInt(Name(which), 1) != 0;
+        static string key = "";
+        // They are asked for many times a frame, and the phone's own list is slow to read.
+        static bool[] known;
+
+        public static bool On(Switch which) => (known ??= Array.ConvertAll(All, each => PlayerPrefs.GetInt(Name(each), 1) != 0))[(int)which];
+
+        static readonly Switch[] All = (Switch[])Enum.GetValues(typeof(Switch));
 
         public static void Set(Switch which, bool on)
         {
+            known = null;
             PlayerPrefs.SetInt(Name(which), on ? 1 : 0);
             // Written at once, because iOS can end a suspended app without telling it.
             PlayerPrefs.Save();
@@ -22,9 +29,10 @@ namespace OttieRun
 
         public static void Forget()
         {
-            foreach (Switch which in Enum.GetValues(typeof(Switch))) PlayerPrefs.DeleteKey(Name(which));
+            known = null;
+            foreach (var which in All) PlayerPrefs.DeleteKey(Name(which));
         }
 
-        static string Name(Switch which) => Key + which.ToString().ToLowerInvariant();
+        static string Name(Switch which) => key + which.ToString().ToLowerInvariant();
     }
 }

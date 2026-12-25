@@ -21,9 +21,8 @@ namespace OttieRun
         const int Parts = 4;
         const double Lead = 0.05;               // Seconds for all three to start on the same sample
         // How loud, from 0 to 1. The clips are already level with each other on a phone.
-        const float Playing = 0.6f, Hinted = 0.25f, Held = 0.3f, UnderFlourish = 0.3f;
-        const float Master = 0.8f;              // Room for a hit, her growl and the chase at the same moment
-        const float Muffled = 700, Clear = 22000;   // Highest pitch that gets through, in hertz
+        const float Playing = 0.6f, Hinted = 0.4f, Held = 0.4f, UnderFlourish = 0.3f;
+        const float Muffled = 1200, Clear = 22000;   // Highest pitch that gets through, in hertz
         // Seconds. The chase hides under the thud, the calm comes back softly.
         const float ToChase = 0.08f, ToCalm = 0.25f, Stop = 0.05f, FadeIn = 1, ToRun = 0.3f;
         const float Flourish = 1.2f, AfterFlourish = 0.6f;
@@ -31,7 +30,8 @@ namespace OttieRun
         const float DrumsFrom = 8.5f, DrumsAt = 14;
         const float DrumsInChase = 0.35f;       // The chase has drums of its own
         const float RollOut = 1.2f;             // A boulder rolls on this long after the tag
-        const float TagFade = 0.3f;             // The short tune of the tag makes room for a new best
+        const float PieceFade = 0.3f;           // A short tune makes room for the next thing
+        const float Across = 4, Slower = 1.5f;  // How fast the rumble may change sides and pitch, a second
         const int Voices = 10;
 
         AudioSource calm, chase, pace, forest, boulder, piece, click;
@@ -41,9 +41,10 @@ namespace OttieRun
         readonly List<Cue> fresh = new List<Cue>();
         readonly List<(float left, Cue cue)> waiting = new List<(float left, Cue cue)>();
         readonly int[] turn = new int[Enum.GetValues(typeof(Noise)).Length];
-        float near, drums, tune, air, open, ease, duck, rumble, back = -1, pieceFade = 1;
+        float near, drums, tune, air, open, ease, duck, rumble, side, pitch = 1, back = -1, pieceFade = 1;
         int part, voice;
-        bool frozen, fresher;
+        bool frozen, fresher, sounded;
+        Noise playing;
 
         /// <summary>Raised for each sound that is really played, for the checks.</summary>
         public event Action<Noise> Heard;
@@ -111,7 +112,7 @@ namespace OttieRun
             var clips = book.Clips(noise);
             if (!Sounds || clips.Length == 0) return;
             click.clip = clips[0];
-            click.volume = Master;
+            click.volume = 1;
             click.Play();
             Heard?.Invoke(noise);
         }
@@ -135,24 +136,22 @@ namespace OttieRun
             }
             if (cues.Chased) (back, ease) = (-1, 0);
             var (row, lane, seconds) = cues.Boulder(sim, ahead);
-            rumble = row < 0 ? 0 : Loud(seconds);
-            if (row >= 0) boulder.panStereo = Mathf.Clamp((float)(lane * sim.LaneWidth - sim.DrawnX(ahead)) / 8, -0.5f, 0.5f);
-            // Lower once it rolls away from him.
-            boulder.pitch = Mathf.Lerp(1.06f, 0.9f, Mathf.InverseLerp(0.15f, -0.3f, (float)seconds));
+            rumble = row < 0 ? 0 : RunCues.Loud(seconds);
             drums = Mathf.InverseLerp(DrumsFrom, DrumsAt, (float)sim.Speed(ahead));
-        }
-
-        /// <summary>It swells while a boulder comes closer, and is gone soon after it.</summary>
-        public static float Loud(double seconds)
-        {
-            var left = seconds >= 0 ? 1 - seconds / RunCues.Coming : 1 + seconds / RunCues.Gone;
-            return (float)(Math.Max(0, left) * Math.Max(0, left));
+            if (row < 0) return;
+            side = Mathf.Clamp((float)(lane * sim.LaneWidth - sim.DrawnX(ahead)) / 8, -0.5f, 0.5f);
+            // Lower once it rolls away from him.
+            pitch = Mathf.Lerp(1.06f, 0.9f, Mathf.InverseLerp(0.15f, -0.3f, (float)seconds));
         }
 
         /// <summary>Mix everything for one drawn frame.</summary>
         public void Show(Mood mood, float seconds)
         {
             var goes = mood is Mood.Running or Mood.Silent;
+            // Before anything goes on, so that half a growl does not come back after its switch is off.
+            if (sounded && !Sounds)
+                foreach (var each in voices) each.Stop();
+            sounded = Sounds;
             Freeze(mood == Mood.Waiting);
             if (goes) Wait(seconds);
             if (mood != Mood.Running) rumble = mood == Mood.Waiting ? 0 : Mathf.MoveTowards(rumble, 0, seconds / RollOut);
@@ -167,13 +166,18 @@ namespace OttieRun
             tune = Mathf.MoveTowards(tune, target, seconds * Playing / (target == 0 ? Stop : mood == Mood.Opening ? FadeIn : ToRun));
             open = Mathf.MoveTowards(open, mood == Mood.Running ? 1 : 0, seconds / ToRun);
             Loops(target > 0);
+            Mix();
             air = Mathf.MoveTowards(air, 1, seconds / FadeIn);
             Level(forest, Sounds ? air : 0);
+            var quiet = boulder.volume <= 0;
+            boulder.panStereo = quiet ? side : Mathf.MoveTowards(boulder.panStereo, side, seconds * Across);
+            boulder.pitch = quiet ? pitch : Mathf.MoveTowards(boulder.pitch, pitch, seconds * Slower);
             Level(boulder, Sounds ? rumble : 0);
-            var over = false;
-            foreach (var (left, cue) in waiting) over |= cue.Noise == Noise.NewBest && left < TagFade;
-            if (over) pieceFade = Mathf.MoveTowards(pieceFade, 0, seconds / TagFade);
-            if (piece.isPlaying) piece.volume = Music ? pieceFade * Master : 0;
+            // Her relief is over when he runs into the next thing, and the tag makes room for a new best.
+            var over = cues.Chased && playing == Noise.GivesUp;
+            foreach (var (left, cue) in waiting) over |= cue.Noise == Noise.NewBest && left < PieceFade;
+            if (over) pieceFade = Mathf.MoveTowards(pieceFade, 0, seconds / PieceFade);
+            if (piece.isPlaying) piece.volume = Music ? pieceFade : 0;
         }
 
         void Loops(bool wanted)
@@ -183,7 +187,25 @@ namespace OttieRun
             if (wanted && music && (fresher || !calm.isPlaying || !chase.isPlaying || !pace.isPlaying)) StartTune();
             else if (calm.isPlaying && (!music || tune <= 0 && !wanted))
                 foreach (var loop in new[] { calm, chase, pace }) loop.Stop();
-            var level = music ? tune * duck * Master : 0;
+        }
+
+        /// <summary>
+        /// The app goes away, and iOS stops drawing at once. So everything holds still here and now, and it comes
+        /// back the way a paused run sounds.
+        /// </summary>
+        public void Leave(bool paused)
+        {
+            Freeze(true);
+            Buzz.Stop();
+            if (!paused) return;
+            (open, tune, rumble) = (0, Mathf.Min(tune, Held), 0);
+            boulder.volume = 0;
+            Mix();
+        }
+
+        void Mix()
+        {
+            var level = Music ? tune * duck : 0;
             calm.volume = level * Mathf.Cos(near * Mathf.PI / 2);
             chase.volume = level * Mathf.Sin(near * Mathf.PI / 2);
             pace.volume = level * drums * Mathf.Lerp(1, DrumsInChase, near);
@@ -208,7 +230,7 @@ namespace OttieRun
 
         static void Level(AudioSource loop, float volume)
         {
-            loop.volume = volume * Master;
+            loop.volume = volume;
             if (loop.clip == null || volume > 0 == loop.isPlaying) return;
             if (volume > 0) loop.Play();
             else loop.Stop();
@@ -254,14 +276,14 @@ namespace OttieRun
             AudioSource source;
             if (music)
             {
-                (source, pieceFade) = (piece, 1);
-                source.volume = Master;
+                (source, pieceFade, playing) = (piece, 1, noise);
+                source.volume = 1;
             }
             else
             {
                 source = voices[voice];
                 voice = (voice + 1) % Voices;
-                source.volume = cue.Volume * Master;
+                source.volume = cue.Volume;
             }
             source.clip = clips[turn[(int)noise]++ % clips.Length];
             source.Play();

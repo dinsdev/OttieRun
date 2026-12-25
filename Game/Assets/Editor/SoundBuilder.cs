@@ -26,6 +26,7 @@ namespace OttieRun
             foreach (var old in Directory.GetFiles(To, "*.wav"))
                 if (!names.Contains(Path.GetFileName(old))) AssetDatabase.DeleteAsset($"{To}/{Path.GetFileName(old)}");
             AssetDatabase.Refresh();
+            Link();
             foreach (var name in names) Store($"{To}/{name}");
 
             var book = AssetDatabase.LoadAssetAtPath<SoundBook>(Book);
@@ -40,6 +41,17 @@ namespace OttieRun
             EditorUtility.SetDirty(book);
             AssetDatabase.SaveAssets();
             return book;
+        }
+
+        /// <summary>Xcode only links Apple's vibration framework when the plugin asks for it.</summary>
+        static void Link()
+        {
+            var plugin = (PluginImporter)AssetImporter.GetAtPath("Assets/Plugins/iOS/Buzz.mm");
+            if (plugin.GetPlatformData(BuildTarget.iOS, "FrameworkDependencies") == "CoreHaptics;") return;
+            plugin.SetCompatibleWithAnyPlatform(false);
+            plugin.SetCompatibleWithPlatform(BuildTarget.iOS, true);
+            plugin.SetPlatformData(BuildTarget.iOS, "FrameworkDependencies", "CoreHaptics;");
+            plugin.SaveAndReimport();
         }
 
         /// <summary>HitWood is hit-wood.wav, or hit-wood-1.wav, hit-wood-2.wav and so on.</summary>

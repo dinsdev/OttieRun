@@ -43,10 +43,14 @@ namespace OttieRun
             Relieved = false;
             for (; read < sim.Events.Count; read++) Use(sim.Events[read], sim, into);
             Step(sim.Floor(ahead) > OnTop ? frame : -1, into);
-            var near = Boulder(sim, ahead);
-            if (near.row <= felt || near.seconds > Felt || near.seconds < 0) return;
-            felt = near.row;
-            into.Add(new Cue(Shake.Pass));
+            for (var row = boulder; ; row++)
+            {
+                var left = Left(sim, row, ahead);
+                if (left > Felt) break;
+                if (row <= felt || left < 0 || !sim.Course[row].Has(Hazard.Boulder)) continue;
+                felt = row;
+                into.Add(new Cue(Shake.Pass));
+            }
         }
 
         void Use(RunEvent e, RunSim sim, List<Cue> into)
@@ -133,22 +137,32 @@ namespace OttieRun
         }
 
         /// <summary>
-        /// The boulder that reaches him next, or has just passed. Its row, its lane and the seconds until they meet,
-        /// which go below 0 behind him.
+        /// The boulder that is heard most. Its row, its lane and the seconds until they meet, which go below 0
+        /// behind him. Two can come close together, and then the next takes over from the one that has passed.
         /// </summary>
         public (int row, int lane, double seconds) Boulder(RunSim sim, double ahead)
         {
-            var clock = sim.Clock(ahead);
             // Rows only ever go by, so it never has to look back.
-            while (sim.Course.Pace.Seconds(sim.Course[boulder].Distance) - clock < -Gone) boulder++;
+            while (Left(sim, boulder, ahead) < -Gone) boulder++;
+            var best = (row: -1, lane: 0, seconds: double.PositiveInfinity);
             for (var row = boulder; ; row++)
             {
+                var left = Left(sim, row, ahead);
+                if (left > Coming) return best;
                 var line = sim.Course[row];
-                var left = sim.Course.Pace.Seconds(line.Distance) - clock;
-                if (left > Coming) return (-1, 0, double.PositiveInfinity);
-                if (line.Has(Hazard.Boulder))
-                    return (row, line.Left == Hazard.Boulder ? -1 : line.Center == Hazard.Boulder ? 0 : 1, left);
+                if (!line.Has(Hazard.Boulder) || best.row >= 0 && Loud(left) <= Loud(best.seconds)) continue;
+                best = (row, line.Left == Hazard.Boulder ? -1 : line.Center == Hazard.Boulder ? 0 : 1, left);
             }
         }
+
+        /// <summary>From 0 to 1. A boulder swells while it comes closer, and is gone soon after it has passed.</summary>
+        public static float Loud(double seconds)
+        {
+            var left = Math.Max(0, seconds >= 0 ? 1 - seconds / Coming : 1 + seconds / Gone);
+            return (float)(left * left);
+        }
+
+        static double Left(RunSim sim, int row, double ahead) =>
+            sim.Course.Pace.Seconds(sim.Course[row].Distance) - sim.Clock(ahead);
     }
 }

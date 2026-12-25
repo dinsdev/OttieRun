@@ -313,6 +313,8 @@ namespace OttieRun
                     DrawTag(seconds);
                     break;
             }
+            // It also comes back up when a run starts right after the settings.
+            sign.Sink(Choosing && Stage == Stage.Ready, seconds);
             sound.Show(Stage switch
             {
                 Stage.Ready => screen.Loading ? Mood.Silent : Mood.Opening,
@@ -350,7 +352,6 @@ namespace OttieRun
         void DrawReady(float time, float seconds)
         {
             Light();
-            sign.Sink(Choosing, seconds);
             ottie.ShowReady(time, seconds);
             luna.ShowReady(time, seconds);
         }
@@ -397,7 +398,11 @@ namespace OttieRun
         void Interrupt(bool away)
         {
             recorder?.Flush();
-            if (away) Pause();
+            if (away)
+            {
+                Pause();
+                sound.Leave(Stage == Stage.Paused);
+            }
             input?.Reset();
             screen.DropTouch();
             DropTouches();

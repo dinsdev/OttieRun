@@ -35,7 +35,7 @@ namespace OttieRun
         Rect area;
         float tall;
         Vector2 pressed;
-        int shown, finger = -1, counted, droppedAt = -1;
+        int shown, finger = -1, counted, droppedAt = -1, downAt;
         float breath, appear, appearTime, peek, peekSpeed, stamp;
         bool lunaClose, silent, greeting;
 
@@ -113,11 +113,12 @@ namespace OttieRun
             });
             tap.RegisterCallback<PointerCancelEvent>(_ => DropTouch());
             root.Q<Button>("pause").clicked += () => Pause?.Invoke();
-            // iOS takes a touch back when the player leaves. That must not flip a switch.
+            // iOS takes a touch back when the player leaves. Its end must not flip a switch, even some frames later.
+            root.RegisterCallback<PointerDownEvent>(_ => downAt = Time.frameCount, TrickleDown.TrickleDown);
             foreach (var name in new[] { "gear", "pausedGear" })
-                root.Q<Button>(name).clicked += () => { if (droppedAt != Time.frameCount) Settings?.Invoke(); };
+                root.Q<Button>(name).clicked += () => { if (droppedAt < downAt) Settings?.Invoke(); };
             foreach (Switch which in Enum.GetValues(typeof(Switch)))
-                root.Q<Button>(Rows[(int)which]).clicked += () => { if (droppedAt != Time.frameCount) Flip?.Invoke(which); };
+                root.Q<Button>(Rows[(int)which]).clicked += () => { if (droppedAt < downAt) Flip?.Invoke(which); };
             root.RegisterCallback<GeometryChangedEvent>(_ => Place());
             area = default;
             shown = -1;

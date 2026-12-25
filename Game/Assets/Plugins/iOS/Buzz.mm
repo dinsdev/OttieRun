@@ -16,6 +16,7 @@
     NSMutableArray<id<CHHapticPatternPlayer>>* _players;
     BOOL _running, _starting;
     int _waiting;
+    NSTimeInterval _asked;
     BOOL _otherMusic;
 }
 
@@ -109,18 +110,19 @@ static CHHapticPattern* Shape(NSArray<CHHapticEvent*>* events, NSArray<NSNumber*
 {
     if (_engine == nil)
         return;
+    if (next >= 0)
+        _asked = NSProcessInfo.processInfo.systemUptime;
     _waiting = next;
     if (_starting)
         return;
     _starting = YES;
     __weak OttieBuzzer* weak = self;
-    NSTimeInterval asked = NSProcessInfo.processInfo.systemUptime;
     [_engine startWithCompletionHandler: ^(NSError* error) {
-        dispatch_async(dispatch_get_main_queue(), ^{ [weak started: error == nil asked: asked]; });
+        dispatch_async(dispatch_get_main_queue(), ^{ [weak started: error == nil]; });
     }];
 }
 
-- (void)started:(BOOL)worked asked:(NSTimeInterval)asked
+- (void)started:(BOOL)worked
 {
     _starting = NO;
     _running = worked;
@@ -137,7 +139,7 @@ static CHHapticPattern* Shape(NSArray<CHHapticEvent*>* events, NSArray<NSNumber*
         }
         [_players addObject: player];
     }
-    if (_waiting >= 0 && NSProcessInfo.processInfo.systemUptime - asked < 0.2)
+    if (_waiting >= 0 && NSProcessInfo.processInfo.systemUptime - _asked < 0.2)
         [self play: _waiting];
     _waiting = -1;
 }
