@@ -75,9 +75,12 @@ namespace OttieRun
 
             var sign = (OpeningSign)PrefabUtility.InstantiatePrefab(OpeningSignBuilder.Build());
 
+            var sound = new GameObject("Sound").AddComponent<RunSound>();
+            Set(sound, ("book", SoundBuilder.Build()));
+
             var game = new GameObject("Run").AddComponent<RunGame>();
             Set(game, ("settings", settings), ("sign", sign), ("ottie", actor.GetComponent<OttieView>()),
-                ("luna", chaser.GetComponent<LunaView>()), ("screen", Words()),
+                ("luna", chaser.GetComponent<LunaView>()), ("screen", Words()), ("sound", sound),
                 ("chase", camera.GetComponent<ChaseCamera>()), ("hazards", hazards), ("trail", trail),
                 ("practice", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Traces/Practice.csv")),
                 ("states", AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.GraphicsStateCollection>("Assets/Settings/iPhone.graphicsstate")));

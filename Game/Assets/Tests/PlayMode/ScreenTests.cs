@@ -273,10 +273,28 @@ namespace OttieRun.Tests
             yield return null;
             yield return null;
             Check("pausedMeters", "words");
+            Check("pausedGear");
+            Large("pausedGear", 44);
+            game.Choose();
+            yield return null;
+            yield return null;
+            Settings();
+            game.Primary();
+            yield return null;
             game.Primary();
             yield return null;
             yield return null;
             Check("count");
+            game.Open();
+            yield return Seconds(4);
+            Check("gear", "words");
+            Large("gear", 44);
+            Assert.That(Root.Q("gear").worldBound.xMin, Is.GreaterThan(Root.Q("words").worldBound.xMax), "Beside the tap line");
+            game.Choose();
+            yield return null;
+            yield return null;
+            Settings();
+            game.Primary();
             // The count would go on under a result that only this check asked for.
             game.enabled = false;
             foreach (var (other, best) in new[] { (12345, true), (12345, false), (0, false) })
@@ -285,6 +303,29 @@ namespace OttieRun.Tests
                 yield return null;
                 yield return null;
                 Check(best ? "resultHoney" : "resultMeters", "resultNote", "words");
+            }
+
+            void Settings()
+            {
+                Check("settingsSign", "words");
+                var last = 0f;
+                foreach (var name in new[] { "music", "sounds", "vibration" })
+                {
+                    Check(name);
+                    Large(name, 44);
+                    var row = Root.Q(name);
+                    Assert.That(row.worldBound.yMin, Is.GreaterThanOrEqualTo(last - 0.5f), "One under the other");
+                    last = row.worldBound.yMax;
+                    var word = row.Q<Engraved>();
+                    Assert.That(word.worldBound.xMin + word.Wide, Is.LessThan(row.Q(className: "switch").worldBound.xMin), name);
+                }
+                Assert.That(Root.Q("words").worldBound.yMin, Is.GreaterThan(Root.Q("settingsSign").worldBound.yMax), "The line is under the sign");
+            }
+
+            void Large(string name, float least)
+            {
+                var box = Root.Q(name).worldBound;
+                Assert.That(Mathf.Min(box.width, box.height), Is.GreaterThanOrEqualTo(least - 0.01f), name);
             }
 
             void Check(params string[] names)

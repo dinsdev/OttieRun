@@ -1,0 +1,493 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace OttieRun.Tests
+{
+    /// <summary>
+    /// What a run sounds and feels like. The rules are checked on the simulation alone, and the player, the
+    /// switches and the settings sign in the real scene.
+    /// </summary>
+    public class SoundTests
+    {
+        const Hazard None = Hazard.None, Trunk = Hazard.Trunk, Log = Hazard.Log, Branch = Hazard.Branch, Boulder = Hazard.Boulder;
+        RunGame game;
+        string realBest, realSwitches;
+        readonly List<Noise> heard = new List<Noise>();
+        readonly List<Shake> felt = new List<Shake>();
+        RunSound Sound => game.Sound;
+
+        [SetUp]
+        public void Begin()
+        {
+            (realBest, realSwitches) = (Best.Key, Switches.Key);
+            (Best.Key, Switches.Key) = ("test-best", "test-");
+            PlayerPrefs.DeleteKey(Best.Key);
+            Switches.Forget();
+            heard.Clear();
+            felt.Clear();
+            Buzz.Felt += felt.Add;
+        }
+
+        [TearDown]
+        public void End()
+        {
+            Buzz.Felt -= felt.Add;
+            Buzz.Pretend = null;
+            Calm.Pretend = null;
+            PlayerPrefs.DeleteKey(Best.Key);
+            Switches.Forget();
+            (Best.Key, Switches.Key) = (realBest, realSwitches);
+            Time.captureDeltaTime = 0;
+            if (glass == null) return;
+            game.Overlay.Document.panelSettings.targetTexture = null;
+            glass.Release();
+            glass = null;
+        }
+
+        // The rules
+
+        /// <summary>Every cue of a run with these rows and swipes, with the second it was asked for.</summary>
+        static List<(double at, Cue cue)> Listen(Course course, double until, params (double at, Swipe swipe)[] swipes)
+        {
+            var session = new RunSession(new MoveSettings(), course, 0.1, true);
+            foreach (var (at, swipe) in swipes) session.Add(swipe, at);
+            var cues = new RunCues();
+            cues.Begin();
+            var all = new List<(double, Cue)>();
+            var fresh = new List<Cue>();
+            while (session.Time < until && !session.Over)
+            {
+                session.Advance(1 / 60.0);
+                fresh.Clear();
+                cues.Follow(session.Sim, session.Ahead, -1, fresh);
+                all.AddRange(fresh.Select(cue => (session.Time, cue)));
+            }
+            return all;
+        }
+
+        static string Names(IEnumerable<(double at, Cue cue)> cues) => string.Join(" ", cues.Select(e => e.cue));
+        static Course One(Hazard kind) => new Course(100000, new Row(24, None, kind, None));
+
+        [Test]
+        public void Every_move_has_its_own_sound()
+        {
+            Assert.That(Names(Listen(One(None), 2, (0.5, Swipe.Left))), Is.EqualTo("Dodge"));
+            Assert.That(Names(Listen(One(None), 3, (0.5, Swipe.Up))), Is.EqualTo("Jump Land"));
+            Assert.That(Names(Listen(One(None), 3, (0.5, Swipe.Down))), Is.EqualTo("Slide"), "His feet never left the ground");
+            Assert.That(Names(Listen(One(None), 2, (0.2, Swipe.Left), (0.8, Swipe.Left))), Is.EqualTo("Dodge"), "Nothing at the edge");
+        }
+
+        [TestCase(Trunk, "HitWood [Thud]")]
+        [TestCase(Log, "HitWood [Thud]")]
+        [TestCase(Branch, "HitLeaves [Thud]")]
+        [TestCase(Boulder, "[Pass] HitBoulder [Crash]")]
+        public void Each_hazard_has_its_own_hit_and_then_Luna_comes(Hazard kind, string hit)
+        {
+            var cues = Listen(One(kind), 3.5);
+            Assert.That(Names(cues), Is.EqualTo(hit + " Luna [Purr]"));
+            Assert.That(cues.Last().cue.After, Is.EqualTo(0.15f), "The growl waits for the thud");
+        }
+
+        [Test]
+        public void Luna_gives_up_after_six_seconds_and_a_second_hit_ends_it()
+        {
+            Assert.That(Names(Listen(One(Trunk), 12)), Does.EndWith("Luna [Purr] GivesUp"));
+            var cues = Listen(new Course(100000, new Row(24, None, Trunk, None), new Row(48, None, Trunk, None)), 12);
+            Assert.That(Names(cues), Is.EqualTo("HitWood [Thud] Luna [Purr] HitWood [Thud] Tag Pat [Pats]"));
+            Assert.That(cues.Last().cue.After, Is.EqualTo((float)OttieMoves.TagDelay), "They wait until she reaches him");
+        }
+
+        static IEnumerable<string> Ways => LogWays.Names;
+
+        /// <summary>Every way on and off a big log. A touch of the bark is always heard, and only a hit is felt.</summary>
+        [Test]
+        public void A_big_log_sounds_right([ValueSource(nameof(Ways))] string name, [Values(8, 11, 14)] double speed)
+        {
+            var way = LogWays.Get(name, speed);
+            var pace = way.Course.Pace;
+            var session = new RunSession(new MoveSettings(), way.Course, 0.1, true);
+            foreach (var (at, swipe) in way.Swipes) session.Add(swipe, pace.Seconds(at));
+            var cues = new RunCues();
+            cues.Begin();
+            var all = new List<Cue>();
+            while (session.Time < pace.Seconds(LogWays.Start + LogWays.Long(speed)) + 2 && !session.Over)
+            {
+                session.Advance(1 / 60.0);
+                cues.Follow(session.Sim, session.Ahead, -1, all);
+            }
+            TestContext.WriteLine(string.Join(" ", all));
+            var events = session.Sim.Events;
+            int Of(params EventKind[] kinds) => events.Count(e => kinds.Contains(e.Kind));
+            int Heard(params Noise[] noises) => all.Count(cue => cue.Noise is Noise noise && noises.Contains(noise));
+            Assert.That(Heard(Noise.Scramble), Is.EqualTo(Of(EventKind.Climb)));
+            Assert.That(Heard(Noise.Drop), Is.EqualTo(Of(EventKind.Fall)));
+            Assert.That(all.Count(cue => cue.Shake is Shake.Thud or Shake.Crash), Is.EqualTo(Of(EventKind.Hit)));
+            var ticks = events.Where(e => e.Kind is EventKind.Hit or EventKind.Climb or EventKind.Bump).Select(e => e.Tick).Distinct().Count();
+            Assert.That(Heard(Noise.HitLog, Noise.HitWood, Noise.HitLeaves, Noise.HitBoulder), Is.EqualTo(ticks), "One knock each");
+        }
+
+        [Test]
+        public void His_feet_are_heard_on_moss_and_not_on_the_trail()
+        {
+            var way = LogWays.Get("ramp-and-end", 8);
+            var sim = new RunSim(new MoveSettings(), way.Course);
+            var cues = new RunCues();
+            cues.Begin();
+            var on = new List<Cue>();
+            var off = new List<Cue>();
+            var time = 0.0;
+            while (sim.Clock() < way.Course.Pace.Seconds(LogWays.Start) + 1.7)
+            {
+                sim.Step();
+                if (sim.Tick % 2 != 0) continue;
+                cues.Follow(sim, 0, (float)(sim.Clock() * 36 % 24), sim.Floor() > 0.2 ? on : off);
+                if (sim.Floor() > 0.2) time += 1 / 60.0;
+            }
+            Assert.That(off, Is.Empty);
+            Assert.That(on.All(cue => cue.Noise == Noise.MossStep));
+            Assert.That(on.Count, Is.EqualTo(time * 3).Within(1.01), "Two feet in every stride of 24 frames");
+        }
+
+        [Test]
+        public void A_boulder_swells_until_it_reaches_him()
+        {
+            Assert.That(RunSound.Loud(3), Is.Zero);
+            Assert.That(RunSound.Loud(0), Is.EqualTo(1));
+            Assert.That(RunSound.Loud(-0.6), Is.Zero.Within(1e-6f));
+            for (var left = 2.9; left > 0; left -= 0.1) Assert.That(RunSound.Loud(left - 0.1), Is.GreaterThan(RunSound.Loud(left)));
+
+            var course = new Course(100000, new Row(24, Trunk, None, None), new Row(56, None, None, Boulder), new Row(100, None, Trunk, None));
+            var sim = new RunSim(new MoveSettings(), course);
+            var cues = new RunCues();
+            cues.Begin();
+            var met = course.Pace.Seconds(56);
+            for (var i = 0; i < 1400; i++)
+            {
+                sim.Step();
+                var (row, lane, seconds) = cues.Boulder(sim, 0);
+                var left = met - sim.Clock();
+                var near = left <= RunCues.Coming && left >= -RunCues.Gone;
+                Assert.That(row, Is.EqualTo(near ? 1 : -1), $"{left:F2} s before");
+                if (near) Assert.That((lane, seconds), Is.EqualTo((1, left)));
+            }
+        }
+
+        // The player
+
+        /// <summary>The scene as it opens, with the loading picture already gone when a run is started.</summary>
+        IEnumerator Launch(bool opening = false)
+        {
+            Time.captureDeltaTime = 1 / 60f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            Sound.Heard += heard.Add;
+            yield return null;
+            if (!opening) yield break;
+            yield return Until(() => !game.Overlay.Loading);
+            yield return Seconds(1.2f);
+        }
+
+        static IEnumerator Until(Func<bool> done, float seconds = 60)
+        {
+            var end = Time.time + seconds;
+            while (!done())
+            {
+                Assert.That(Time.time, Is.LessThan(end), "Took too long");
+                yield return null;
+            }
+        }
+
+        static IEnumerator Seconds(float seconds)
+        {
+            var end = Time.time + seconds;
+            while (Time.time < end) yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Every_sound_is_there_and_loaded_before_the_first_tap()
+        {
+            yield return Launch(true);
+            Assert.That(Sound.Ready, Is.True);
+            var book = Book();
+            foreach (Noise noise in Enum.GetValues(typeof(Noise)))
+            {
+                Assert.That(book.Clips(noise), Is.Not.Empty, $"{noise}");
+                foreach (var clip in book.Clips(noise)) Assert.That(clip.loadState, Is.EqualTo(AudioDataLoadState.Loaded), clip.name);
+            }
+            Assert.That((book.chase.samples, book.pace.samples), Is.EqualTo((book.calm.samples, book.calm.samples)), "They stay in step");
+            Assert.That(book.calm.samples / (double)book.calm.frequency, Is.EqualTo(128 * 0.4), "32 bars of four beats");
+        }
+
+        SoundBook Book() => (SoundBook)typeof(RunSound)
+            .GetField("book", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(Sound);
+
+        [UnityTest]
+        public IEnumerator The_tune_follows_the_chase()
+        {
+            yield return Launch(true);
+            Assert.That(Sound.Tune, Is.EqualTo(0.25f).Within(0.01f), "Soft under the opening");
+            Assert.That(Sound.Open, Is.Zero, "And muffled");
+            game.FixedSeed = 5;
+            game.Retry();
+            game.Autopilot(false, 1);
+            yield return Until(() => game.Session.Chase.Close);
+            Assert.That(Sound.Tune, Is.EqualTo(0.6f).Within(0.01f));
+            Assert.That(Sound.Open, Is.EqualTo(1));
+            yield return Seconds(0.12f);
+            Assert.That(Sound.Near, Is.EqualTo(1), "The chase is there with the thud");
+            yield return Until(() => !game.Session.Chase.Close);
+            Assert.That(heard, Has.Member(Noise.GivesUp));
+            yield return Seconds(0.1f);
+            Assert.That(Sound.Tune, Is.EqualTo(0.3f).Within(0.01f), "It makes room for the short tune");
+            yield return Seconds(0.65f);
+            Assert.That(Sound.Near, Is.Zero, "Calm again by the next beat");
+            yield return Seconds(1.2f);
+            Assert.That(Sound.Tune, Is.EqualTo(0.6f).Within(0.01f));
+            var (calm, chase, pace) = Sound.At;
+            Assert.That(chase, Is.EqualTo(calm).Within(4096), "Side by side");
+            Assert.That(pace, Is.EqualTo(calm).Within(4096), "Side by side");
+            Assert.That(felt.Take(2), Is.EqualTo(new[] { Shake.Thud, Shake.Purr }));
+        }
+
+        [UnityTest]
+        public IEnumerator The_drums_join_in_as_he_gets_faster()
+        {
+            yield return Launch();
+            foreach (var (speed, drums) in new[] { (8.0, 0f), (11.25, 0.5f), (14, 1) })
+            {
+                game.RunOn(new Course(100000, new Row(5000, None, None, None)) { Pace = new Pace(speed, speed, 0) });
+                yield return Seconds(0.2f);
+                Assert.That(Sound.Drums, Is.EqualTo(drums).Within(0.01f), $"{speed} m/s");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator A_pause_or_a_call_holds_everything_still()
+        {
+            yield return Launch();
+            game.FixedSeed = 5;
+            game.Retry();
+            game.Autopilot(false, 1);
+            yield return Until(() => game.Session.Chase.Close);
+            Assert.That(heard, Has.No.Member(Noise.Luna));
+            heard.Clear();
+            felt.Clear();
+            // What iOS does for a call or the app switcher.
+            game.SendMessage("OnApplicationFocus", false);
+            game.SendMessage("OnApplicationPause", true);
+            yield return Seconds(2);
+            Assert.That(heard, Is.Empty, "The growl waits, and leaving makes no sound of its own");
+            Assert.That(felt, Is.Empty);
+            Assert.That(Sound.Open, Is.Zero, "The tune goes on, muffled");
+            Assert.That(Sound.Tune, Is.EqualTo(0.3f).Within(0.01f));
+            game.SendMessage("OnApplicationPause", false);
+            game.SendMessage("OnApplicationFocus", true);
+            yield return Seconds(1);
+            Assert.That(heard, Is.Empty, "Only a tap goes on");
+            game.Primary();
+            Assert.That((heard.Single(), felt.Single()), Is.EqualTo((Noise.Tap, Shake.Tap)));
+            yield return Until(() => game.Stage == Stage.Running);
+            yield return Seconds(0.2f);
+            Assert.That(heard, Has.Member(Noise.Luna));
+            Assert.That(felt, Has.Member(Shake.Purr));
+            Assert.That(Sound.Near, Is.EqualTo(1));
+        }
+
+        /// <summary>A call or new headphones can end everything that plays. The game has to start it again itself.</summary>
+        [UnityTest]
+        public IEnumerator The_tune_comes_back_after_the_phone_stopped_it()
+        {
+            yield return Launch();
+            game.RunOn(new Course(100000, new Row(5000, None, None, None)));
+            yield return Seconds(0.5f);
+            foreach (var source in Sound.GetComponentsInChildren<AudioSource>()) source.Stop();
+            yield return null;
+            yield return null;
+            var playing = Sound.GetComponentsInChildren<AudioSource>().Where(source => source.isPlaying).Select(source => source.name);
+            Assert.That(playing, Is.EquivalentTo(new[] { "Calm", "Chase", "Pace", "Forest" }));
+        }
+
+        [UnityTest]
+        public IEnumerator The_tag_ends_the_tune_and_a_new_run_starts_it_further_on()
+        {
+            yield return Launch();
+            Best.Offer(1);
+            game.FixedSeed = 5;
+            game.Retry();
+            game.Autopilot(true, 1, 2);
+            yield return Until(() => game.Stage == Stage.Caught);
+            heard.Clear();
+            yield return Seconds(0.1f);
+            Assert.That(Sound.Tune, Is.Zero);
+            Assert.That(heard, Is.Empty, "She is not there yet");
+            yield return Until(() => game.ResultShown);
+            Assert.That(heard, Is.EquivalentTo(new[] { Noise.Tag, Noise.Pat }));
+            Assert.That(felt.Last(), Is.EqualTo(Shake.Pats));
+            yield return Seconds(0.6f);
+            Assert.That(heard.Last(), Is.EqualTo(Noise.NewBest));
+            var before = -1;
+            for (var run = 0; run < 5; run++)
+            {
+                game.Retry();
+                yield return null;
+                yield return null;
+                var part = Sound.At.calm / (Book().calm.samples / 4);
+                if (before >= 0) Assert.That(part, Is.EqualTo((before + 1) % 4), "Eight bars further on");
+                before = part;
+                Assert.That(Sound.Near, Is.Zero);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Each_switch_only_turns_off_its_own()
+        {
+            yield return Launch();
+            foreach (var off in new Switch?[] { null, Switch.Music, Switch.Sounds, Switch.Vibration })
+            {
+                Switches.Forget();
+                if (off is Switch which) Switches.Set(which, false);
+                heard.Clear();
+                felt.Clear();
+                game.FixedSeed = 5;
+                game.Retry();
+                game.Autopilot(false, 1);
+                yield return Until(() => heard.Contains(Noise.GivesUp) || game.Session.Time > 16);
+                yield return null;
+                var loops = Sound.GetComponentsInChildren<AudioSource>().Where(source => source.loop && source.isPlaying).Select(source => source.name).ToList();
+                Assert.That(loops.Contains("Calm"), Is.EqualTo(off != Switch.Music), $"{off}");
+                Assert.That(loops.Contains("Forest"), Is.EqualTo(off != Switch.Sounds), $"{off}");
+                Assert.That(heard.Contains(Noise.GivesUp), Is.EqualTo(off != Switch.Music), $"{off}");
+                Assert.That(heard.Contains(Noise.Luna), Is.EqualTo(off != Switch.Sounds), $"{off}");
+                Assert.That(felt.Count > 0, Is.EqualTo(off != Switch.Vibration), $"{off}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator The_players_own_music_silences_ours_and_not_the_sounds()
+        {
+            yield return Launch();
+            Buzz.Pretend = true;
+            game.FixedSeed = 5;
+            game.Retry();
+            game.Autopilot(false, 1);
+            yield return Until(() => !game.Session.Chase.Close && game.Session.Sim.Events.Any(e => e.Kind == EventKind.Safe));
+            var playing = Sound.GetComponentsInChildren<AudioSource>().Where(source => source.isPlaying).Select(source => source.name).ToList();
+            Assert.That(playing, Has.No.Member("Calm").And.No.Member("Piece"));
+            Assert.That(playing, Has.Member("Forest"));
+            Assert.That(heard, Has.Member(Noise.Luna).And.No.Member(Noise.GivesUp));
+            Buzz.Pretend = false;
+            yield return null;
+            yield return null;
+            Assert.That(Sound.GetComponentsInChildren<AudioSource>().Single(source => source.name == "Calm").isPlaying, Is.True, "Back when theirs stops");
+        }
+
+        // The settings
+
+        RenderTexture glass;
+
+        /// <summary>The window of a test run is small and wide, and there the sign leaves no room beside it.</summary>
+        IEnumerator OnPhone()
+        {
+            glass = new RenderTexture(1206, 2622, 24);
+            game.Overlay.Document.panelSettings.targetTexture = glass;
+            game.Overlay.Clear = () => new Rect(0, 102 / 2622f, 1, 1 - 288 / 2622f);
+            yield return Seconds(0.1f);
+        }
+
+        VisualElement Root => game.Overlay.Document.rootVisualElement;
+
+        IEnumerator Tap(string name) => Tap(Root.Q(name).worldBound.center);
+
+        /// <summary>Goes in at the panel, which picks what is on top.</summary>
+        IEnumerator Tap(Vector2 at)
+        {
+            var tree = Root.panel.visualTree;
+            using (var down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = at })) tree.SendEvent(down);
+            yield return null;
+            using (var up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = at })) tree.SendEvent(up);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator The_gear_opens_the_settings_and_never_starts_a_run()
+        {
+            yield return Launch(true);
+            yield return OnPhone();
+            yield return Tap("gear");
+            Assert.That((game.Stage, game.Choosing), Is.EqualTo((Stage.Ready, true)));
+            yield return Seconds(0.8f);
+            foreach (Switch which in Enum.GetValues(typeof(Switch)))
+            {
+                yield return Tap(which.ToString().ToLowerInvariant());
+                Assert.That(Switches.On(which), Is.False);
+                yield return Tap(which.ToString().ToLowerInvariant());
+                Assert.That(Switches.On(which), Is.True);
+            }
+            Assert.That(felt, Is.EqualTo(new[] { Shake.Tap }), "Turning vibration on can be felt");
+            yield return Tap("vibration");
+            var board = Root.Q("settingsSign").worldBound;
+            yield return Tap(new Vector2(board.center.x, board.yMin + 40));
+            Assert.That(game.Choosing, Is.True, "A tap on the wood does not close it");
+            yield return Tap(new Vector2(200, board.yMax + 120));
+            Assert.That((game.Stage, game.Choosing), Is.EqualTo((Stage.Ready, false)), "Back to the opening, not into a run");
+            felt.Clear();
+            yield return Tap(new Vector2(200, board.yMax + 120));
+            Assert.That(game.Stage, Is.EqualTo(Stage.Running));
+            Assert.That(felt, Is.Empty, "Vibration stayed off");
+        }
+
+        [UnityTest]
+        public IEnumerator A_paused_run_stays_paused_behind_the_settings()
+        {
+            yield return Launch(true);
+            yield return OnPhone();
+            game.Retry();
+            yield return Seconds(1);
+            game.Pause();
+            yield return Seconds(1);
+            var tick = game.Session.Sim.Tick;
+            yield return Tap("pausedGear");
+            Assert.That((game.Stage, game.Choosing), Is.EqualTo((Stage.Paused, true)));
+            yield return Seconds(1);
+            yield return Tap("music");
+            Assert.That(Sound.GetComponentsInChildren<AudioSource>().Single(source => source.name == "Calm").isPlaying, Is.False, "At once");
+            game.SendMessage("OnApplicationFocus", false);
+            game.SendMessage("OnApplicationFocus", true);
+            Assert.That(game.Choosing, Is.True, "Leaving the app keeps the sign up");
+            game.Primary();
+            Assert.That((game.Stage, game.Choosing), Is.EqualTo((Stage.Paused, false)), "Space goes back first");
+            Assert.That(game.Session.Sim.Tick, Is.EqualTo(tick));
+            game.Primary();
+            Assert.That(game.Stage, Is.EqualTo(Stage.Counting));
+        }
+
+        // The runs
+
+        /// <summary>The same trail and mistakes with everything on, and with everything off.</summary>
+        [UnityTest]
+        public IEnumerator Sound_never_changes_a_run()
+        {
+            yield return Launch();
+            var runs = new List<string>();
+            foreach (var on in new[] { true, false })
+            {
+                foreach (Switch which in Enum.GetValues(typeof(Switch))) Switches.Set(which, on);
+                UnityEngine.Random.InitState(3);
+                game.FixedSeed = 23;
+                game.Retry();
+                game.Autopilot(false, 12, 39, 40);
+                yield return Until(() => game.Stage == Stage.Caught, 200);
+                runs.Add(string.Join("\n", game.Session.Sim.Events) + game.Session.Meters + UnityEngine.Random.value);
+            }
+            Assert.That(runs[0], Is.EqualTo(runs[1]));
+        }
+    }
+}

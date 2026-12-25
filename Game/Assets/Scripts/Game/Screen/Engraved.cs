@@ -20,6 +20,8 @@ namespace OttieRun
 
         [UxmlAttribute] public string Cut { get; set; } = "line";
         [UxmlAttribute] public bool Even { get; set; }
+        /// <summary>Begin at the left edge of the box and not in the middle.</summary>
+        [UxmlAttribute] public bool Start { get; set; }
         [UxmlAttribute] public string Words { get => words; set => Change(ref words, value); }
         /// <summary>The font size in points.</summary>
         [UxmlAttribute] public float Size { get => size; set => Change(ref size, value); }
@@ -47,7 +49,7 @@ namespace OttieRun
             var style = letters.Find(Cut);
             var wide = letters.Lay(words, style, size, Even, line);
             var box = contentRect;
-            var pen = new Vector2(box.center.x - wide / 2, box.center.y + style.cap * size / style.size / 2);
+            var pen = new Vector2(Start ? box.xMin : box.center.x - wide / 2, box.center.y + style.cap * size / style.size / 2);
             var mesh = to.Allocate(line.Count * 4, line.Count * 6, letters.picture);
             for (var i = 0; i < line.Count; i++)
             {

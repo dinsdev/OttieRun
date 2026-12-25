@@ -29,6 +29,41 @@
       <ui:VisualElement class="paused-board" picking-mode="Ignore" />
       <run:Engraved class="paused-title" cut="title" size="75" words="Paused" />
       <run:Engraved name="pausedMeters" class="paused-meters" cut="line" size="39" />
+      <ui:VisualElement class="gear-vines" picking-mode="Ignore" />
+      <ui:Button name="pausedGear" class="gear paused-gear" focusable="false">
+        <ui:VisualElement class="gear-log" picking-mode="Ignore" />
+      </ui:Button>
+    </ui:VisualElement>
+
+    <ui:Button name="gear" class="gear opening-gear hidden" focusable="false">
+      <ui:VisualElement class="gear-log" picking-mode="Ignore" />
+    </ui:Button>
+
+    <!-- A near miss between two rows stays on the board, so it does not close the sign. -->
+    <ui:VisualElement name="settingsSign" class="settings-sign">
+      <ui:VisualElement class="settings-board" picking-mode="Ignore" />
+      <run:Engraved class="settings-title" cut="settings" size="60" words="Settings" />
+      <ui:Button name="music" class="row" focusable="false">
+        <run:Engraved class="row-words" cut="row" size="32" words="Music" start="true" />
+        <ui:VisualElement class="switch" picking-mode="Ignore">
+          <ui:VisualElement name="moss" class="switch-moss" picking-mode="Ignore" />
+          <ui:VisualElement name="peg" class="switch-peg" picking-mode="Ignore" />
+        </ui:VisualElement>
+      </ui:Button>
+      <ui:Button name="sounds" class="row row-2" focusable="false">
+        <run:Engraved class="row-words" cut="row" size="32" words="Sounds" start="true" />
+        <ui:VisualElement class="switch" picking-mode="Ignore">
+          <ui:VisualElement name="moss" class="switch-moss" picking-mode="Ignore" />
+          <ui:VisualElement name="peg" class="switch-peg" picking-mode="Ignore" />
+        </ui:VisualElement>
+      </ui:Button>
+      <ui:Button name="vibration" class="row row-3" focusable="false">
+        <run:Engraved class="row-words" cut="row" size="32" words="Vibration" start="true" />
+        <ui:VisualElement class="switch" picking-mode="Ignore">
+          <ui:VisualElement name="moss" class="switch-moss" picking-mode="Ignore" />
+          <ui:VisualElement name="peg" class="switch-peg" picking-mode="Ignore" />
+        </ui:VisualElement>
+      </ui:Button>
     </ui:VisualElement>
 
     <ui:VisualElement name="countSign" class="count-sign" picking-mode="Ignore">

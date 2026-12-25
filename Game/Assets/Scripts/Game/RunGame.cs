@@ -21,6 +21,7 @@ namespace OttieRun
         [SerializeField] TrailView trail;
         [SerializeField] OpeningSign sign;
         [SerializeField] GameScreen screen;
+        [SerializeField] RunSound sound;
         [SerializeField] TextAsset practice;
         [Tooltip("What the iPhone has to compile before it can draw the run. DeviceCheck records it.")]
         [SerializeField] GraphicsStateCollection states;
@@ -33,13 +34,15 @@ namespace OttieRun
         const float ResultAfter = 0.9f;
         // How long 3, 2 and 1 each stay before a paused run moves again.
         const float Beat = 0.65f;
+        // From the result to the stamp of Luna's paw on it, and with it the tune for a new best.
+        const float StampAfter = 0.43f;
         // The distance sign comes in once the trail sign has swung out of view.
         const float SignAfter = 0.25f;
 
         PlayerInput input;
         RunRecorder recorder;
         Pilot pilot;
-        bool replaying, counts, resultShown;
+        bool replaying, counts, resultShown, ran;
         float clock;
         int bestBefore;
 
@@ -53,6 +56,9 @@ namespace OttieRun
         public LunaView Luna => luna;
         public OpeningSign Sign => sign;
         public GameScreen Overlay => screen;
+        public RunSound Sound => sound;
+        /// <summary>The settings sign is up, in place of the one that was there. Nothing moves on behind it.</summary>
+        public bool Choosing { get; private set; }
         public TextAsset Practice => practice;
         /// <summary>The trail being run, or null in the practice sequence.</summary>
         public Trail Trail => Session.Sim.Course as Trail;
@@ -72,11 +78,13 @@ namespace OttieRun
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             input = new PlayerInput();
             input.Primary += () => { if (!screen.Loading) Primary(); };
-            input.Pause += Pause;
+            input.Pause += PressPause;
             input.Dropped += screen.DropTouch;
             screen.Primary += Primary;
-            screen.Pause += Pause;
-            screen.Ready = () => !compiling || states.isWarmedUp;
+            screen.Pause += PressPause;
+            screen.Settings += Choose;
+            screen.Flip += Flip;
+            screen.Ready = () => (!compiling || states.isWarmedUp) && sound.Ready;
             // Ottie's hello starts when he can be seen.
             screen.Revealed += () => clock = 0;
         }
@@ -100,7 +108,7 @@ namespace OttieRun
             chase.Begin(settings, true);
             luna.Begin(true);
             sign.Begin(true, Best.Meters);
-            Stage = Stage.Ready;
+            (Stage, Choosing) = (Stage.Ready, false);
             screen.ShowReady();
             // The close-up looks the other way, at tiles the run would hide.
             trail.Show(0, chase.transform.position.z, true);
@@ -169,15 +177,57 @@ namespace OttieRun
             screen.ShowPaused(Session.Meters);
         }
 
+        /// <summary>A call or the app switcher pauses without a sound. A finger on the button gets one.</summary>
+        void PressPause()
+        {
+            if (Stage is Stage.Running or Stage.Counting) sound.Click(Noise.Tap);
+            Pause();
+        }
+
         /// <summary>Whatever the tap line says right now. A count can not be hurried.</summary>
         public void Primary()
         {
+            if (Choosing)
+            {
+                sound.Click(Noise.Tap);
+                GoBack();
+                return;
+            }
             switch (Stage)
             {
                 case Stage.Ready: Run(); break;
                 case Stage.Paused: Count(); break;
                 case Stage.Caught when resultShown: Retry(); break;
+                default: return;
             }
+            sound.Click(Noise.Tap);
+            Buzz.Play(Shake.Tap);
+        }
+
+        /// <summary>Put up the settings sign. Only the opening and a paused run have the button for it.</summary>
+        public void Choose()
+        {
+            if (Choosing || screen.Loading || Stage != Stage.Ready && Stage != Stage.Paused) return;
+            Choosing = true;
+            sound.Click(Noise.Tap);
+            screen.ShowSettings();
+        }
+
+        void GoBack()
+        {
+            Choosing = false;
+            if (Stage == Stage.Ready) screen.ShowReady();
+            else screen.ShowPaused(Session.Meters);
+        }
+
+        void Flip(Switch which)
+        {
+            if (!Choosing) return;
+            Switches.Set(which, !Switches.On(which));
+            screen.ShowSwitches();
+            sound.Click(Noise.Switch);
+            // So the player feels what it does.
+            if (which == Switch.Vibration) Buzz.Play(Shake.Tap);
         }
 
         Trail NextTrail() =>
@@ -189,7 +239,7 @@ namespace OttieRun
             Session = new RunSession(settings.Move, course, settings.SwipeReach, chased);
             recorder = new RunRecorder(Session);
             pilot = null;
-            replaying = resultShown = false;
+            replaying = resultShown = Choosing = false;
             counts = chased;
             clock = 0;
             bestBefore = Best.Meters;
@@ -201,6 +251,8 @@ namespace OttieRun
             luna.Begin(false);
             luna.Settings = settings.Move;
             sign.Begin(false, 0);
+            sound.Begin(ran);
+            ran = false;
             screen.ShowMeters(0);
             screen.ShowLuna(false);
             Draw(0);
@@ -211,6 +263,7 @@ namespace OttieRun
         {
             DropTouches();
             Stage = Stage.Running;
+            ran = true;
             // The first run swings away from the trail sign, and two signs at once would be a muddle.
             // The camera knows how far it has swung, even after a pause in the middle.
             var swung = (1 - chase.CloseUp) * settings.OpeningTime;
@@ -260,6 +313,13 @@ namespace OttieRun
                     DrawTag(seconds);
                     break;
             }
+            sound.Show(Stage switch
+            {
+                Stage.Ready => screen.Loading ? Mood.Silent : Mood.Opening,
+                Stage.Running => Mood.Running,
+                Stage.Caught => Mood.Silent,
+                _ => Mood.Waiting,
+            }, seconds);
         }
 
         void Advance(float seconds)
@@ -272,6 +332,8 @@ namespace OttieRun
             screen.ShowMeters(Session.Meters);
             screen.ShowLuna(Session.Chase is { Close: true });
             Draw(seconds);
+            // Last, and only from what has happened, so nothing heard can change the run.
+            sound.Follow(Session.Sim, Session.Ahead, ottie.Moves.Step(Session.Sim.Clock(Session.Ahead)));
             if (!Session.Over) return;
             Stage = Stage.Caught;
             clock = 0;
@@ -288,6 +350,7 @@ namespace OttieRun
         void DrawReady(float time, float seconds)
         {
             Light();
+            sign.Sink(Choosing, seconds);
             ottie.ShowReady(time, seconds);
             luna.ShowReady(time, seconds);
         }
@@ -307,7 +370,9 @@ namespace OttieRun
             hazards.ShowTag(Session.Sim.Clock(), distance, clock, seconds);
             if (resultShown || clock < ResultAfter) return;
             resultShown = true;
-            screen.ShowCaught(Session.Meters, Best.Meters, counts && Session.Meters > bestBefore);
+            var isBest = counts && Session.Meters > bestBefore;
+            screen.ShowCaught(Session.Meters, Best.Meters, isBest);
+            if (isBest) sound.Celebrate(StampAfter);
         }
 
         void Draw(float seconds)

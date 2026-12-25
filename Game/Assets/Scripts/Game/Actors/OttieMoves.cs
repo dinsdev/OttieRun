@@ -119,6 +119,8 @@ namespace OttieRun
         /// <summary>The clip on top right now, for tests and the phone log.</summary>
         public string Now => layers[^1].Clip.name;
         public bool Mirrored => layers[^1].Mirror;
+        /// <summary>The frame of his stride at a moment that Follow has seen, or -1 when he does anything but run.</summary>
+        public float Step(double time) => Top.Kind == Kind.Run ? Frame(Top, time) : -1;
         /// <summary>Where he comes to rest after the second hit, and on which side Luna stands.</summary>
         public TagSpot Spot => spot;
 
