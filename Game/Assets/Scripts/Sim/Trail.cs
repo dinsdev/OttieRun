@@ -66,6 +66,7 @@ namespace OttieRun
             Challenge = challenge.Copy();
             Pace = Challenge.Pace();
             Roll = Challenge.BoulderSpeed;
+            if (Challenge.Rules >= 12) SwipeAhead = Challenge.SwipeAhead;
             dice = new Dice(seed);
         }
 

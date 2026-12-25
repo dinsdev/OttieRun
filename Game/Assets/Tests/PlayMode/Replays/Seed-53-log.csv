@@ -1,10 +1,10 @@
 # touch,seconds,kind,finger,x,y (screen widths)
 # swipe,tick,direction
 # event,tick,kind,lane,row,hazard (120 ticks per second)
-# challenge,speed,climbs to (m/s),by (m),row time,row time after the climb (s),rules,boulder speed (m/s),first boulder after (m),clear time before it (s),first big log after (m),clear time before it (s),least length of one (s),leaves the climb at (m),easy until (m),row time (s),first step ends at (m),speed,row time,last step ends at (m),speed,row time,meters ahead
+# challenge,speed,climbs to (m/s),by (m),row time,row time after the climb (s),rules,boulder speed (m/s),first boulder after (m),clear time before it (s),first big log after (m),clear time before it (s),least length of one (s),leaves the climb at (m),easy until (m),row time (s),first step ends at (m),speed,row time,last step ends at (m),speed,row time,meters ahead,a swipe waits from (s before the end)
 # section,number,start in meters,first row,pattern
 seed,53
-challenge,8,11,1000,2,1.3,12,4,150,3,300,3,1.8,500,700,1.5,1000,11.3,1.28,5000,13,1.04,0
+challenge,8,11,1000,2,1.3,12,4,150,3,300,3,1.8,500,700,1.5,1000,11.3,1.28,5000,13,1.04,0,0.2
 section,0,24,0,Grove start
 section,1,72.4,3,Hop then duck mirrored
 section,2,104.75,5,Stairs mirrored

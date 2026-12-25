@@ -31,6 +31,12 @@ namespace OttieRun
         /// for the fastest a run gets.
         /// </summary>
         public double LastAt = 5000, LastSpeed = 13, LastRowTime = 1.04;
+        /// <summary>
+        /// From rules 12 on a jump or slide swiped during another one waits only when it comes this many seconds
+        /// or less before the end of that one. An earlier swipe does nothing. With 1 every swipe waits, as it did
+        /// up to rules 11. A proposal, for Din to try on the phone.
+        /// </summary>
+        public double SwipeAhead = 0.2;
         /// <summary>Starts a run as hard as it is after this many meters. For looking at one step, never for a real run.</summary>
         public double Ahead = 0;
         /// <summary>Meters a second that boulders roll toward him.</summary>

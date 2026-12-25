@@ -85,6 +85,7 @@ MonoBehaviour:
     LastAt: 5000
     LastSpeed: 13
     LastRowTime: 1.04
+    SwipeAhead: 0.2
     Ahead: 0
     BoulderSpeed: 4
     FirstBoulder: 150

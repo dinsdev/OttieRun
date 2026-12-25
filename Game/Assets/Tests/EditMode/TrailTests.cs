@@ -43,6 +43,7 @@ namespace OttieRun.Tests
             return new Course(100000, placed)
             {
                 Pace = pace.After(from),
+                SwipeAhead = challenge.Rules < 12 ? double.PositiveInfinity : challenge.SwipeAhead,
             };
         }
 

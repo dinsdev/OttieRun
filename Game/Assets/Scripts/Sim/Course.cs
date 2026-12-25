@@ -89,6 +89,12 @@ namespace OttieRun
         /// <summary>Meters a second that boulders roll toward him. Challenge has the number for a trail.</summary>
         public double Roll { get; set; } = 4;
 
+        /// <summary>
+        /// Seconds before a jump or slide ends from which on the next one waits for it. A swipe made earlier does
+        /// nothing. Here every one waits. Challenge has the number for a trail.
+        /// </summary>
+        public double SwipeAhead { get; set; } = double.PositiveInfinity;
+
         /// <summary>Hazards are drawn from this far ahead of Ottie, past the haze, to this far behind him, past the camera.</summary>
         public const double SeenAhead = 110, SeenBehind = 8;
 

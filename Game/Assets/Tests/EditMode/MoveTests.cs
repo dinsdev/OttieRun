@@ -151,6 +151,63 @@ namespace OttieRun.Tests
             TestContext.WriteLine($"{tried} pairs of swipes");
         }
 
+        /// <summary>
+        /// On a run of today a jump or slide waits only when it is swiped in the last fifth of a second of the
+        /// move before. An earlier one does nothing. A test above holds what older runs and the practice trail do.
+        /// </summary>
+        [Test]
+        public void A_swipe_waits_only_near_the_end_of_a_move(
+            [Values(Swipe.Up, Swipe.Down)] Swipe first, [Values(Swipe.Up, Swipe.Down)] Swipe second)
+        {
+            var (ends, waits) = (86, (int)Math.Round(new Challenge().SwipeAhead * RunSim.Rate));
+            Assert.That(waits, Is.EqualTo(24));
+            for (var at = 0; at < ends; at++)
+            {
+                // The first row is 60 m in, so nothing else happens here.
+                var sim = new RunSim(new MoveSettings(), new Trail(1));
+                sim.Apply(first);
+                sim.Go(at);
+                sim.Apply(second);
+                sim.Go(ends - at);
+                var began = at >= ends - waits;
+                Assert.That(sim.Pose, Is.EqualTo(!began ? Pose.Run : second == Swipe.Up ? Pose.Jump : Pose.Slide), $"After {at} ticks");
+                Assert.That(sim.Count(EventKind.Held), Is.EqualTo(began ? 1 : 0));
+                Assert.That(sim.Count(EventKind.Dropped), Is.EqualTo(began ? 0 : 1));
+            }
+        }
+
+        [Test]
+        public void An_early_swipe_leaves_the_one_that_waits_and_a_dodge_alone()
+        {
+            var sim = new RunSim(new MoveSettings(), new Trail(1));
+            sim.Apply(Swipe.Up);
+            sim.Go(10);
+            sim.Apply(Swipe.Down);
+            sim.Apply(Swipe.Left);
+            Assert.That(sim.TargetLane, Is.EqualTo(-1), "A dodge works at any time");
+            sim.Go(60);
+            sim.Apply(Swipe.Up);
+            sim.Apply(Swipe.Down);
+            sim.Go(16);
+            Assert.That(sim.Pose, Is.EqualTo(Pose.Slide), "The newer one still takes the place of the one that waits");
+        }
+
+        /// <summary>Up to rules 11 every swipe waits, however early, and with 1 second so does every one today.</summary>
+        [Test]
+        public void Older_runs_and_a_full_second_let_every_swipe_wait()
+        {
+            foreach (var challenge in new[] { Challenge.Steady, new Challenge { Rules = 9 }, new Challenge { Rules = 11 }, new Challenge { SwipeAhead = 1 } })
+                for (var at = 0; at < 86; at++)
+                {
+                    var sim = new RunSim(new MoveSettings(), new Trail(1, challenge));
+                    sim.Apply(Swipe.Up);
+                    sim.Go(at);
+                    sim.Apply(Swipe.Down);
+                    sim.Go(86 - at);
+                    Assert.That(sim.Pose, Is.EqualTo(Pose.Slide), $"Rules {challenge.Rules} after {at} ticks");
+                }
+        }
+
         [Test]
         public void The_newest_waiting_move_wins()
         {

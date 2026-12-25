@@ -127,9 +127,11 @@ namespace OttieRun.Tests
         }
 
         [Test]
-        public void A_swipe_while_he_falls_off_works_at_once([ValueSource(nameof(Speeds))] double speed)
+        public void A_swipe_while_he_falls_off_works_at_once([ValueSource(nameof(Speeds))] double speed, [Values] bool today)
         {
             var course = One(speed, None, Ramp, None);
+            // On the trail an early swipe may do nothing. In a fall every swipe counts.
+            if (today) course.SwipeAhead = new Challenge().SwipeAhead;
             foreach (var side in new[] { false, true })
                 for (var wait = 1; wait < 45; wait++)
                     foreach (var swipe in new[] { Swipe.Up, Swipe.Down })

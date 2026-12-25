@@ -194,7 +194,7 @@ namespace OttieRun.Tests
         {
             var other = new Trail(5, new Challenge { Speed = 7.5, ClimbSpeed = 12.25, ClimbAt = 640, RowTime = 1.9, ClimbRowTime = 1.21, Rules = 8 });
             foreach (var trail in new[] { other, new Trail(5), new Trail(5, Challenge.Steady),
-                new Trail(5, new Challenge { Rules = 9 }), new Trail(5, new Challenge { Rules = 11 }), new Trail(5, new Challenge { Ahead = 3000 }),
+                new Trail(5, new Challenge { Rules = 9 }), new Trail(5, new Challenge { Rules = 11 }), new Trail(5, new Challenge { Ahead = 3000, SwipeAhead = 0.35 }),
                 new Trail(5, new Challenge { StepsFrom = 450, EasyUntil = 650, EasyRowTime = 1.55, SteepAt = 900, SteepSpeed = 11.2, SteepRowTime = 1.31, LastAt = 4400, LastSpeed = 13.5, LastRowTime = 1.1 }),
                 new Trail(5, new Challenge { BoulderSpeed = 5.5, FirstBoulder = 90, FirstBoulderTime = 2.6 }) })
             {
@@ -202,6 +202,7 @@ namespace OttieRun.Tests
                 for (var i = 0; i < 400; i++) Assert.That(again[i], Is.EqualTo(trail[i]));
                 Assert.That(again.Pace.Meters(200), Is.EqualTo(trail.Pace.Meters(200)));
                 Assert.That(again.Roll, Is.EqualTo(trail.Roll));
+                Assert.That(again.SwipeAhead, Is.EqualTo(trail.SwipeAhead));
             }
             // Before Phase 9 a log named only its seed.
             var old = Trace.ReadRun("seed,7\nswipe,12,Up\n");

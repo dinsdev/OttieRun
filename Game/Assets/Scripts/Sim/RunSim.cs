@@ -187,6 +187,14 @@ namespace OttieRun
         /// <summary>Where the blunt end stands that he is scrambling up right now, or null.</summary>
         public double? Scrambles => Pose == Pose.Climb ? Course.Log(climbs).Start : (double?)null;
 
+        /// <summary>Ticks until the move he is in ends.</summary>
+        double Remains => Pose switch
+        {
+            Pose.Climb => climbTicks - poseTick,
+            Pose.Slide => slideTicks - poseTick,
+            _ => Left(),
+        };
+
         /// <summary>Ticks until he lands if the ground stays as it is.</summary>
         double Left()
         {
@@ -255,6 +263,12 @@ namespace OttieRun
             }
             else
             {
+                // Too early to be meant for what comes after this move. Off a big log it works at once, below.
+                if (!(falling && Pose == Pose.Jump) && Remains > Course.SwipeAhead * Rate + Tiny)
+                {
+                    Note(EventKind.Dropped);
+                    return;
+                }
                 // Wait for the ground. A newer jump or slide replaces the one waiting.
                 if (held != null) Note(EventKind.Dropped);
                 held = swipe;
