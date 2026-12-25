@@ -70,7 +70,7 @@ namespace OttieRun
             var hazards = new GameObject("Hazards").AddComponent<HazardField>();
             Set(hazards, ("trunk", trunk), ("log", log), ("branch", branch), ("boulder", boulder), ("bigLog", BigLog()));
             var pickups = new GameObject("Pickups").AddComponent<PickupField>();
-            Set(pickups, ("berry", new Object[] { Plain("berry"), Plain("berry"), Plain("berry") }), ("jar", new Object[] { Plain("jar"), Plain("jar") }),
+            Set(pickups, ("berry", Piece("Berry").levels), ("jar", Piece("Jar").levels[..2]),
                 ("solid", Surface("Grove pickup", "Grove Pickup")), ("glint", Surface("Grove glint", "Grove Glint")));
             var actor = (GameObject)PrefabUtility.InstantiatePrefab(ottie);
 
@@ -178,7 +178,7 @@ namespace OttieRun
         static GrovePiece Piece(string name)
         {
             var piece = AssetDatabase.LoadAssetAtPath<GrovePiece>($"{Grove}/{name}.grove");
-            return piece != null ? piece : throw new FileNotFoundException($"{Grove}/{name}.grove is missing. Run Art/Tools/pack_grove_game.py, or export_boulder_game.py for the boulder");
+            return piece != null ? piece : throw new FileNotFoundException($"{Grove}/{name}.grove is missing. Run Art/Tools/pack_grove_game.py, export_boulder_game.py for the boulder or export_pickups_game.py for the berry and the jar");
         }
 
         static Texture2D Painting(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{Grove}/Paint/{name}.png");
@@ -361,43 +361,6 @@ namespace OttieRun
                 for (var k = 0; k < 6; k++) faces[6 * i + k] = 2 * i + new[] { 0, 2, 1, 1, 2, 3 }[k];
             mesh.Clear();
             (mesh.vertices, mesh.uv, mesh.triangles) = (corners, charts, faces);
-            EditorUtility.SetDirty(mesh);
-            return mesh;
-        }
-
-        /// <summary>A stand-in for a pickup. Two balls, one on top of the other, with the points of a finished one.</summary>
-        static Mesh Plain(string name)
-        {
-            var path = $"{Grove}/Plain {name}.asset";
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (mesh == null) AssetDatabase.CreateAsset(mesh = new Mesh { name = $"Plain {name}" }, path);
-            var fruit = name == "berry";
-            var (points, faces) = (new System.Collections.Generic.List<(Vector3 at, Vector3 way, Color32 dye, Color32 glow)>(), new System.Collections.Generic.List<int>());
-            Ball(Vector3.zero, fruit ? new Vector3(0.17f, 0.20f, 0.17f) : new Vector3(0.28f, 0.27f, 0.28f), fruit ? new Color32(232, 72, 92, 150) : new Color32(240, 170, 60, 150), fruit ? Color.clear : new Color(0.42f, 0.28f, 0.05f));
-            Ball(Vector3.up * (fruit ? 0.17f : 0.25f), fruit ? new Vector3(0.14f, 0.05f, 0.14f) : new Vector3(0.25f, 0.12f, 0.25f), fruit ? new Color32(150, 200, 40, 40) : new Color32(150, 90, 50, 20), Color.clear);
-
-            void Ball(Vector3 middle, Vector3 size, Color32 dye, Color glow)
-            {
-                const int rows = 8, sides = 12;
-                var from = points.Count;
-                for (var i = 0; i <= rows; i++)
-                    for (var k = 0; k < sides; k++)
-                    {
-                        float up = Mathf.PI * i / rows, around = 2 * Mathf.PI * k / sides;
-                        var way = new Vector3(Mathf.Sin(up) * Mathf.Cos(around), Mathf.Cos(up), Mathf.Sin(up) * Mathf.Sin(around));
-                        glow.a = 1;
-                        points.Add((middle + Vector3.Scale(way, size), way, dye, glow));
-                        if (i < rows)
-                            foreach (var (row, side) in new[] { (0, 0), (1, 0), (0, 1), (0, 1), (1, 0), (1, 1) }) faces.Add(from + (i + row) * sides + (k + side) % sides);
-                    }
-            }
-
-            mesh.Clear();
-            mesh.vertices = points.ConvertAll(p => p.at).ToArray();
-            mesh.colors32 = points.ConvertAll(p => p.dye).ToArray();
-            mesh.SetUVs(0, points.ConvertAll(p => new Vector4(p.way.x, p.way.y, p.way.z, 1) * 0.5f + new Vector4(0.5f, 0.5f, 0.5f, 0.5f)));
-            mesh.SetUVs(2, points.ConvertAll(p => (Vector4)(Color)p.glow));
-            mesh.triangles = faces.ToArray();
             EditorUtility.SetDirty(mesh);
             return mesh;
         }

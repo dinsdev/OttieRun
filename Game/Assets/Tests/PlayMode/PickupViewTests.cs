@@ -127,6 +127,32 @@ namespace OttieRun.Tests
             Assert.That(most, Is.LessThan(PickupField.Most), "And some are on their way to him too");
         }
 
+        /// <summary>As big as the rules think they are, simpler with distance, and facing the camera from every side.</summary>
+        [UnityTest]
+        public IEnumerator The_models_fit_the_rules()
+        {
+            yield return Launch();
+            var rules = game.Settings.Move.Pickup;
+            Mesh[] Levels(string name) => (Mesh[])typeof(PickupField).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(game.Pickups);
+            foreach (var (name, size, most) in new[] { ("berry", rules.Berry, new[] { 1400, 400, 100 }), ("jar", rules.Jar, new[] { 3200, 700 }) })
+            {
+                var levels = Levels(name);
+                Assert.That(levels.Length, Is.EqualTo(most.Length));
+                for (var i = 0; i < levels.Length; i++)
+                {
+                    var mesh = levels[i];
+                    Assert.That(mesh.triangles.Length / 3, Is.LessThan(most[i]), $"{name} {i}");
+                    var box = mesh.bounds.size;
+                    Assert.That(size, Is.InRange(0.94 * box.x, box.y), $"{name} {i} is {box}, so its size is not between its width and its height");
+                    // The space inside comes out above zero only when the outsides of the faces look out.
+                    var (points, faces, space) = (mesh.vertices, mesh.triangles, 0f);
+                    for (var k = 0; k < faces.Length; k += 3)
+                        space += Vector3.Dot(points[faces[k]], Vector3.Cross(points[faces[k + 1]], points[faces[k + 2]])) / 6;
+                    Assert.That(space, Is.GreaterThan(0.2f * box.x * box.x * box.x), $"{name} {i}");
+                }
+            }
+        }
+
         [UnityTest]
         public IEnumerator Fireflies_come_and_leave_one_by_one([Values(false, true)] bool calm)
         {

@@ -29,9 +29,10 @@ namespace OttieRun
         /// <summary>The fireflies leave one by one over the last seconds, so he can see that it is about to end.</summary>
         public const float Warning = 3;
         const float Between = Warning / Swarm;
+        static readonly Vector2[] InJar = { new Vector2(0, 0), new Vector2(-0.12f, -0.06f), new Vector2(0.12f, -0.07f), new Vector2(-0.12f, -0.18f), new Vector2(0.05f, -0.2f) };
 
         static readonly int At = Shader.PropertyToID("_At"), Turn = Shader.PropertyToID("_Turn");
-        static readonly Color Amber = new Color(1, 0.62f, 0.10f), Gold = new Color(1, 0.80f, 0.26f), Lemon = new Color(1, 0.95f, 0.42f);
+        static readonly Color Amber = new Color(1, 0.62f, 0.10f), Gold = new Color(1, 0.80f, 0.26f), Lemon = new Color(1, 0.90f, 0.22f);
         static readonly Color Wing = new Color(1, 0.96f, 0.74f), Dark = Color.black;
 
         /// <summary>Copies of one mesh in one draw.</summary>
@@ -216,21 +217,23 @@ namespace OttieRun
         void ShowInside(Vector3 at, float size)
         {
             var toward = (view.position - at).normalized;
+            var up = Vector3.Cross(toward, view.right).normalized;
+            if (up.y < 0) up = -up;
             for (var k = 0; k < 5; k++)
             {
-                var around = Angle(0.9 + 0.13 * k, k * 1.257);
-                var inside = new Vector3(0.15f * Mathf.Cos(around), 0.10f * Wave(1.3 + 0.2 * k, k * 2.1) - 0.09f, 0);
-                ShowFly(at + (inside + toward * 0.27f) * size, 0.62f * size, k, 1);
+                // Each one keeps to its own part of the jar, as in the picture.
+                var inside = view.right * (InJar[k].x + 0.03f * Wave(1.1 + 0.17 * k, k * 1.257)) + up * (InJar[k].y + 0.03f * Wave(1.3 + 0.2 * k, k * 2.1));
+                ShowFly(at + (inside + toward * 0.31f) * size, 0.58f * size, k, 0.85f);
             }
         }
 
         void ShowFly(Vector3 at, float size, int number, float bright)
         {
-            glints.Dot(at, 0.17f * size, Amber, 0.75f * bright, 0, 2);
+            glints.Dot(at, 0.17f * size, Amber, 0.6f * bright, 0, 2);
             var flap = 0.75f + 0.25f * Wave(38, number * 1.7);
             for (var side = -1; side <= 1; side += 2)
-                glints.Petal(at + (view.right * (side * 0.045f * flap) + view.up * 0.062f) * size, 0.024f * size, 0.045f * size, side * 0.75f * flap, Wing, 0.8f * bright, 0.7f, 0.5f);
-            glints.Dot(at, 0.042f * size, Lemon, bright, 1, 0.35f);
+                glints.Petal(at + (view.right * (side * 0.052f * flap) + view.up * 0.056f) * size, 0.026f * size, 0.042f * size, side * 0.95f * flap, Wing, 0.6f * bright, 0.6f, 0.5f);
+            glints.Dot(at, 0.044f * size, Lemon, bright, 1, 0.3f);
             Flies++;
         }
 

@@ -150,6 +150,56 @@ namespace OttieRun.Tests
         }
 
         /// <summary>
+        /// Berries and jars close up on the trail, to lay beside their approved pictures. A berry every five
+        /// seconds and every jar, between OTTIE_FROM and OTTIE_TO on OTTIE_SEED.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Save_the_pickups()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            Time.captureDeltaTime = 1 / 30f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            yield return null;
+            game.RunOn(new Trail(uint.Parse(Environment.GetEnvironmentVariable("OTTIE_SEED") ?? "1")));
+            game.Autopilot(false, -1);
+            var lens = new GameObject("Close").AddComponent<Camera>();
+            lens.CopyFrom(game.Chase.Lens);
+            lens.enabled = false;
+            var view = lens.targetTexture = new RenderTexture(900, 900, 24) { antiAliasing = 4 };
+            var picture = new Texture2D(900, 900, TextureFormat.RGBA32, false);
+            lens.Render();
+            var (berries, jars) = (game.Session.Basket.Pickups.Berries, game.Session.Basket.Pickups.Powerups);
+            var (nextBerry, nextJar) = (From, 0);
+            while (game.Session.Time < To)
+            {
+                yield return null;
+                if (game.Session.Time < From) continue;
+                var at = game.Session.Sim.Distance(game.Session.Ahead);
+                Vector3 Place(int lane, double height, double distance) => new Vector3(lane * 2, (float)height, (float)(distance - at));
+                for (; nextJar < jars.Count && jars[nextJar].Distance < at + 4; nextJar++)
+                    if (jars[nextJar].Distance > at + 3) Save("jar", Place(jars[nextJar].Lane, jars[nextJar].Height, jars[nextJar].Distance), 17);
+                var near = berries.FirstOrDefault(b => b.Distance > at + 2.5);
+                if (game.Session.Time < nextBerry || near.Distance > at + 4 || near.Distance == 0) continue;
+                nextBerry = game.Session.Time + 5;
+                Save("berry", Place(near.Lane, near.Height, near.Distance), 11);
+            }
+            view.Release();
+
+            void Save(string name, Vector3 at, float angle)
+            {
+                var from = at + new Vector3(0.1f, 0.9f, -3.2f);
+                lens.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at + Vector3.up * 0.04f - from));
+                lens.fieldOfView = angle;
+                lens.Render();
+                Read(view, picture);
+                File.WriteAllBytes(Path.Combine(folder, $"{name}-{game.Session.Time:F0}.png"), picture.EncodeToPNG());
+            }
+        }
+
+        /// <summary>
         /// Eight seconds after the start and after every 500 m of one run on OTTIE_SEED, as the pilot plays it,
         /// up to where a run stops getting harder. The way from one to the next is played quickly.
         /// </summary>

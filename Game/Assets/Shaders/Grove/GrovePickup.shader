@@ -10,7 +10,6 @@ Shader "Ottie Run/Grove Pickup"
         {
             Name "Forward"
             Tags { "LightMode" = "UniversalForward" }
-            Cull Off
             HLSLPROGRAM
             #pragma target 4.5
             #pragma vertex Place
@@ -25,7 +24,7 @@ Shader "Ottie Run/Grove Pickup"
             // A soft lamp up on the left behind the camera, as in the approved pictures. The sun is ahead.
             #define LAMP float3(-0.46, 0.68, -0.57)
 
-            struct Point { float3 place : POSITION; float4 dye : COLOR; float4 faces : TEXCOORD0; float4 own : TEXCOORD2; };
+            struct Point { float3 place : POSITION; float4 dye : COLOR; float4 faces : TEXCOORD0; /* How much it is glass in w */ float4 own : TEXCOORD2; };
             struct Seen
             {
                 float4 position : SV_POSITION;
@@ -33,7 +32,7 @@ Shader "Ottie Run/Grove Pickup"
                 float4 way : TEXCOORD1;     // How open the point is in w
                 float4 faces : TEXCOORD2;   // The share of the sun that gets here in w
                 float3 around : TEXCOORD3;
-                float3 glow : TEXCOORD4;
+                float4 glow : TEXCOORD4;    // How much it is glass in w
             };
 
             float3 Turned(float3 p, float4 turn)
@@ -59,7 +58,7 @@ Shader "Ottie Run/Grove Pickup"
                 // The soil's orange light would turn the leaves yellow.
                 around = lerp(around, dot(around, float3(0.3, 0.5, 0.2)), 0.6);
                 f.around = (around * 0.9 + 0.34 + 0.30 * saturate(dot(faces, LAMP))) * v.own.a;
-                f.glow = Light8(v.own.rgb);
+                f.glow = float4(Light8(v.own.rgb), v.faces.w);
                 return f;
             }
 
@@ -67,8 +66,11 @@ Shader "Ottie Run/Grove Pickup"
             {
                 float3 n = normalize(f.faces.xyz), v = -normalize(f.way.xyz);
                 float3 sun = GROVE_OPEN * f.faces.w * saturate((dot(n, GROVE_SUN) + 0.25) / 1.25) * 0.8;
-                float3 color = f.dye.rgb * (f.around + sun) + f.glow;
-                float shine = pow(saturate(dot(n, normalize(LAMP + v))), 60) + 0.25 * pow(1 - saturate(dot(n, v)), 4);
+                float3 color = f.dye.rgb * (f.around + sun) + f.glow.rgb;
+                float edge = 1 - saturate(dot(n, v));
+                // Seen from the side, glass is thick and pale.
+                color += f.glow.w * smoothstep(0.45, 0.95, edge) * float3(0.62, 0.50, 0.20);
+                float shine = pow(saturate(dot(n, normalize(LAMP + v))), 50) + 0.2 * pow(edge, 4);
                 color += f.dye.w * shine * (0.55 + 0.35 * f.faces.w) * f.way.w;
                 return Finish(Hazed(color, f.way.xyz), f.way.xyz);
             }
