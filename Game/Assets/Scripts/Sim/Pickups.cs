@@ -53,7 +53,9 @@ namespace OttieRun
         readonly Dice dice, slots;
         readonly Walk main;
         readonly Walk[] others;
-        readonly List<Berry> berries = new List<Berry>();
+        // Room for a long run, so nothing has to be made anew on the way.
+        readonly List<Berry> berries = new List<Berry>(4096);
+        readonly List<int> ticks = new List<int>();
         readonly List<Powerup> powerups = new List<Powerup>();
         // Found, but another one may still come before it.
         readonly List<(int tick, Berry berry)> waiting = new List<(int tick, Berry berry)>();
@@ -98,6 +100,8 @@ namespace OttieRun
             foreach (var other in others) other.To(Math.Min(ahead, other.Last + 6));
         }
 
+        static readonly Comparison<(int tick, Berry berry)> InOrder = (a, b) => a.tick != b.tick ? a.tick.CompareTo(b.tick) : a.berry.Lane.CompareTo(b.berry.Lane);
+
         int At(int row) => (int)Math.Round(trail.Pace.Seconds(trail[row].Distance) * RunSim.Rate);
 
         /// <summary>The way from one row to the next.</summary>
@@ -117,8 +121,9 @@ namespace OttieRun
                 lined = dice.Roll(10) < Lined || section == 0 || pattern == Pattern.FirstLog;
             }
             var steps = Math.Max(1, (int)Math.Round((end - start) / (double)Every));
-            var ticks = Enumerable.Range(row == 0 ? 0 : 1, steps + (row == 0 ? 1 : 0)).Select(k => start + (int)Math.Round((end - start) * k / (double)steps)).ToArray();
-            var jar = Place(ticks, start, end);
+            ticks.Clear();
+            for (var k = row == 0 ? 0 : 1; k <= steps; k++) ticks.Add(start + (int)Math.Round((end - start) * k / (double)steps));
+            var jar = Place(start, end);
             foreach (var tick in ticks)
             {
                 var feast = tick > from && tick <= until;
@@ -128,11 +133,15 @@ namespace OttieRun
             }
             row++;
             // A line that is still too short may turn out to be one.
-            var first = others.Append(main).Where(w => w.Short.Count > 0).Select(w => w.Short[0].tick).DefaultIfEmpty(int.MaxValue).Min();
-            foreach (var (_, berry) in waiting.Where(b => b.tick < first).OrderBy(b => b.tick).ThenBy(b => b.berry.Lane)) berries.Add(berry);
-            waiting.RemoveAll(b => b.tick < first);
+            var first = main.Oldest;
+            foreach (var other in others) first = Math.Min(first, other.Oldest);
+            waiting.Sort(InOrder);
+            var sure = 0;
+            for (; sure < waiting.Count && waiting[sure].tick < first; sure++) berries.Add(waiting[sure].berry);
+            waiting.RemoveRange(0, sure);
             known = first < int.MaxValue ? trail.Pace.Meters((first - 1) / (double)RunSim.Rate) : trail[row - 1].Distance;
-            foreach (var walk in others.Append(main)) walk.Forget(end - 2 * RunSim.Rate);
+            main.Forget(end - 2 * RunSim.Rate);
+            foreach (var other in others) other.Forget(end - 2 * RunSim.Rate);
         }
 
         void Lay(Walk walk, int tick, bool wanted)
@@ -151,8 +160,15 @@ namespace OttieRun
             walk.Short.Add((tick, new Berry(step.Lane, trail.Pace.Meters(tick / (double)RunSim.Rate), step.Height)));
             if (walk.Length < Least) return;
             foreach (var found in walk.Short)
-                if (!waiting.Any(b => b.tick == found.tick && b.berry.Lane == found.berry.Lane)) waiting.Add(found);
+                if (!Waits(found.tick, found.berry.Lane)) waiting.Add(found);
             walk.Short.Clear();
+        }
+
+        bool Waits(int tick, int lane)
+        {
+            foreach (var other in waiting)
+                if (other.tick == tick && other.berry.Lane == lane) return true;
+            return false;
         }
 
         /// <summary>
@@ -171,7 +187,7 @@ namespace OttieRun
             // A boulder would roll right through it.
             var distance = trail.Pace.Meters(tick / (double)RunSim.Rate);
             for (var near = Math.Max(0, row - 8); trail[near].Distance < distance + 5; near++)
-                foreach (var boulder in trail.Boulders(near))
+                if (trail[near][step.Lane] == Hazard.Boulder) foreach (var boulder in trail.Boulders(near))
                     if (boulder.Lane == step.Lane && distance > boulder.Near - set.Boulder.Depth && distance < boulder.Far + set.Boulder.Depth) return false;
             return true;
         }
@@ -185,7 +201,7 @@ namespace OttieRun
         }
 
         /// <summary>The tick of this stretch that gets a powerup, or -1.</summary>
-        int Place(int[] ticks, int start, int end)
+        int Place(int start, int end)
         {
             var pattern = trail.Sections[section].Pattern;
             // One new thing at a time.
@@ -222,7 +238,7 @@ namespace OttieRun
             readonly RunSession session;
             readonly Pilot pilot;
             readonly MoveSettings set;
-            readonly List<Step> steps = new List<Step>();
+            readonly List<Step> steps = new List<Step>(2048);
             int first;
 
             public readonly List<(int tick, Berry berry)> Short = new List<(int tick, Berry berry)>();
@@ -239,6 +255,8 @@ namespace OttieRun
 
             public Step this[int tick] => steps[tick - first];
             public int Last => first + steps.Count - 1;
+            /// <summary>The tick of the first berry of a line that is still too short.</summary>
+            public int Oldest => Short.Count > 0 ? Short[0].tick : int.MaxValue;
 
             public void Break()
             {

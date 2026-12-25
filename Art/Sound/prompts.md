@@ -106,6 +106,16 @@ Codex made none of these. [build_trail_sounds.py](../Tools/build_trail_sounds.py
 
 In a first blind check Codex heard the rolling boulder as footsteps, the scramble as a toy machine gun and one step as a click. Those three were made again.
 
+## Berries and fireflies
+
+Codex made none of these either. [build_pickup_sounds.py](../Tools/build_pickup_sounds.py) makes them from the clips above and from plain tones in the key of the tune. Din has not heard them yet.
+
+| Sound | Made from |
+| --- | --- |
+| Strawberry | A short note that jumps up like a drop, a softened landing and a bit of leaf. Four that take turns, each under a tenth of a second |
+| Jar | A knock for the lid, five glass notes going up and a little leaf for the wings |
+| Fireflies | Many faint glass notes, laid over each other into a loop of 6 seconds |
+
 ## Make them again
 
 Run these from the repository root. The first one uses Codex, and new clips will differ. The raw clips stay in `.work/sound/raw`, which Git ignores.
@@ -118,4 +128,4 @@ uv run Art/Tools/sound_demo.py
 
 `uv run Art/Tools/build_trail_sounds.py` makes the boulder and big log sounds and the light drums. `uv run Art/Tools/mix_tune.py` makes the two loops from the raw takes in `.work/sound/a` and `.work/sound/b`.
 
-Strawberries, the yarn ball, fireflies and the belly slide get sounds when they exist in the game.
+`uv run Art/Tools/build_pickup_sounds.py` makes the strawberry, jar and firefly sounds. The yarn ball and the belly slide get sounds when they exist in the game.

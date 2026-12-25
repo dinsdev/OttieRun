@@ -695,6 +695,16 @@ namespace OttieRun.Tests
             yield return null;
             var playing = Sound.GetComponentsInChildren<AudioSource>().Where(source => source.isPlaying).Select(source => source.name);
             Assert.That(playing, Is.EquivalentTo(new[] { "Calm", "Chase", "Pace", "Forest" }));
+
+            // And the fireflies, when they are out.
+            game.RunOn(new Trail(209));
+            game.Autopilot(false, -1);
+            yield return Until(() => heard.Contains(Noise.Jar));
+            yield return Seconds(1);
+            foreach (var source in Sound.GetComponentsInChildren<AudioSource>()) source.Stop();
+            yield return null;
+            yield return null;
+            Assert.That(playing, Is.SupersetOf(new[] { "Calm", "Chase", "Pace", "Forest", "Fireflies" }));
         }
 
         [UnityTest]

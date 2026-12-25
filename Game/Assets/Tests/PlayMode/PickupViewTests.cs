@@ -205,7 +205,7 @@ namespace OttieRun.Tests
             Assert.That((game.Session.Basket.Berries, Words("berries"), game.Pickups.Flies), Is.EqualTo((0, "0", 0)));
         }
 
-        /// <summary>The tag stops the count. A berry on its way hangs in the air and does not count.</summary>
+        /// <summary>The tag stops the count. A berry on its way goes out where it is and does not count.</summary>
         [UnityTest]
         public IEnumerator The_tag_stops_berries_on_their_way()
         {
@@ -223,8 +223,55 @@ namespace OttieRun.Tests
             Assert.That(flying, Is.GreaterThan(0));
             yield return Until(() => game.SinceCaught > 1.2f);
             Assert.That((game.Session.Basket.Flying.Count, game.Session.Basket.Berries, Best.Berries), Is.EqualTo((flying, got, got)));
-            Assert.That(game.Pickups.Flies, Is.EqualTo(flying), "The swarm has left");
+            Assert.That(game.Pickups.Flies, Is.Zero, "The swarm has left, and so have those with a berry");
+            var chest = game.Ottie.transform.position + new Vector3(0, 0.7f, 0.2f);
+            Assert.That(game.Pickups.Places.Count(p => Vector3.Distance(p, chest) < 0.9f), Is.Zero, "Nothing hangs on him");
             Assert.That((Words("berries"), Words("resultBerries")), Is.EqualTo(($"{got}", $"{got}")));
+        }
+
+        /// <summary>
+        /// Something he got just before the tag, or before a pause, does not hang on him. The sparks and the light
+        /// of a jar go on after the tag. In a pause they stand still, and finish after it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Nothing_he_got_sticks_to_him()
+        {
+            yield return Launch();
+            // Berries that still lie ahead of him shrink away before they get this near.
+            int Close() => game.Pickups.Places.Count(p => Mathf.Abs(p.x - game.Ottie.transform.position.x) < 0.5f && p.z is > -0.4f and < 0.38f);
+            var (sparks, shrinking) = (0, 0);
+            for (var seed = 1; seed <= 60 && (sparks < 3 || shrinking < 2); seed++)
+            {
+                game.FixedSeed = seed;
+                game.Retry();
+                game.Autopilot(true, 3, 4);
+                yield return Until(() => game.Stage == Stage.Caught);
+                var (basket, tick) = (game.Session.Basket, game.Session.Sim.Tick);
+                var last = basket.Events.Where(e => e.Kind != PickKind.SwarmGone).Select(e => (tick - e.Tick) / (double)RunSim.Rate).DefaultIfEmpty(9).Min();
+                if (last > 0.29) continue;
+                sparks++;
+                if (last < 0.15) shrinking++;
+                var got = basket.Berries;
+                yield return Until(() => game.SinceCaught > 1);
+                Assert.That(game.Pickups.Sparks, Is.Zero, $"Seed {seed}, a second after the tag");
+                Assert.That(Close(), Is.Zero, $"Seed {seed}");
+                Assert.That(basket.Berries, Is.EqualTo(got));
+            }
+            TestContext.WriteLine($"{sparks} tags just after a berry, {shrinking} with the berry still there");
+            Assert.That((sparks, shrinking), Is.GreaterThanOrEqualTo((3, 2)));
+
+            yield return Run(61, false, -1);
+            yield return Until(() => game.Pickups.Sparks > 0);
+            game.Pause();
+            yield return null;
+            var held = game.Pickups.Sparks;
+            for (var i = 0; i < 60; i++) yield return null;
+            Assert.That(game.Pickups.Sparks, Is.EqualTo(held).And.GreaterThan(0));
+            game.Primary();
+            yield return Until(() => game.Stage == Stage.Running);
+            var clock = game.Session.Time;
+            yield return Until(() => game.Pickups.Sparks == 0);
+            TestContext.WriteLine($"Done {game.Session.Time - clock:F2} s after the pause");
         }
 
         [UnityTest]
@@ -234,15 +281,26 @@ namespace OttieRun.Tests
             Assert.That(Up("tag"), Is.False, "No best yet");
             Assert.That(Up("berryTag"), Is.True);
             Assert.That(Root.Q("berryTag").resolvedStyle.top, Is.EqualTo(51.36f).Within(0.5f), "Under the board");
-            var seen = new HashSet<string>();
+            // iOS can end an app that is paused and gone from the screen without a word, so a pause saves already.
+            yield return Until(() => game.Session.Basket.Berries > 5);
+            Assert.That(Best.Berries, Is.Zero);
+            game.Pause();
+            var held = game.Session.Basket.Berries;
+            Assert.That(Best.Berries, Is.EqualTo(held), "Saved by the pause");
+            game.Primary();
+            var seen = new HashSet<string>(Enumerable.Range(0, held + 1).Select(n => $"{n}"));
+            var hop = 1f;
             while (game.Stage != Stage.Caught)
             {
                 yield return null;
                 Assert.That(Words("berries"), Is.EqualTo($"{game.Session.Basket.Berries}"));
                 seen.Add(Words("berries"));
+                hop = Mathf.Max(hop, Root.Q("berryIcon").resolvedStyle.scale.value.x);
             }
             yield return Until(() => game.ResultShown);
             var (meters, berries) = (game.Session.Meters, game.Session.Basket.Berries);
+            Assert.That(held, Is.InRange(1, berries));
+            Assert.That(hop, Is.GreaterThan(1.05f), "The berry on the sign hops with each one");
             Assert.That(seen.Count, Is.EqualTo(berries + 1), "It counted every one");
             Assert.That((Best.Meters, Best.Berries), Is.EqualTo((meters, berries)));
             Assert.That(Words("resultMost"), Is.EqualTo($"Best {berries}"));
@@ -290,6 +348,138 @@ namespace OttieRun.Tests
             yield return Until(() => !game.Overlay.Loading);
             yield return null;
             Assert.That(game.Pickups.Places.All(p => p.w == 1 || p.z > 60), Is.True, "And the real ones after it");
+        }
+
+        /// <summary>
+        /// The other checks read what should be drawn. This one looks at the picture, with and without it: the red
+        /// of a berry and the dark spot under it, the jar with its light, and the fireflies around him.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_camera_sees_all_of_it()
+        {
+            yield return Run(JarSeed, false, -1);
+            var lens = game.Chase.Lens;
+            var target = new RenderTexture(720, 1564, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            var picture = new Texture2D(720, 1564, TextureFormat.RGBA32, false);
+            lens.targetTexture = target;
+            lens.enabled = false;
+            Color32[] with = null, without = null;
+            var jars = game.Session.Basket.Pickups.Powerups;
+            double Away() => jars[0].Distance - game.Session.Sim.Distance(game.Session.Ahead);
+
+            yield return Until(() => jars.Count > 0 && Away() < 9);
+            yield return Both();
+            var jar = game.Pickups.JarPlaces.Single(p => p.z < 12);
+            Assert.That(jar.x, Is.EqualTo(jars[0].Lane * 2).Within(0.001));
+            Assert.That(jar.y, Is.EqualTo(jars[0].Height).Within(0.051));
+            Assert.That(jar.z, Is.EqualTo(Away()).Within(0.01));
+            Assert.That(Change(jar, 14), Is.GreaterThan(40), "The jar");
+            Assert.That(Light(with, jar + new Vector4(0, 0, 0.4f), 60) - Light(without, jar + new Vector4(0, 0, 0.4f), 60), Is.GreaterThan(5), "Its light");
+            var near = game.Pickups.Places.Where(p => p.z is > 3 and < 20 && Mathf.Abs(p.x - jar.x) + Mathf.Abs(p.z - jar.z) > 2).ToArray();
+            Assert.That(near.Length, Is.GreaterThan(3));
+            foreach (var berry in near)
+            {
+                // Its seeds are yellow, so a few points around the middle.
+                var (x, y) = On(berry);
+                var red = 0f;
+                for (var j = -3; j <= 3; j++)
+                    for (var i = -3; i <= 3; i++) red += (with[(y + j) * 720 + x + i].r - with[(y + j) * 720 + x + i].g) / 49f;
+                Assert.That(red, Is.GreaterThan(60), $"A red berry at {berry}");
+            }
+            var least = near.Where(p => p.y < 0.8f).Min(p => Light(with, new Vector4(p.x, 0.01f, p.z), 3) - Light(without, new Vector4(p.x, 0.01f, p.z), 3));
+            Assert.That(least, Is.LessThan(-8), "The dark spot under one");
+
+            yield return Until(() => game.Session.Basket.SwarmLeft(game.Session.Sim.Clock()) is > 0 and < 6.5);
+            yield return Both();
+            var chest = game.Ottie.transform.position + new Vector3(0, 0.7f, 0);
+            var at = On(chest);
+            var bright = 0;
+            for (var y = at.y - 180; y < at.y + 180; y++)
+                for (var x = Mathf.Max(0, at.x - 180); x < Mathf.Min(720, at.x + 180); x++)
+                    if (with[y * 720 + x].g - without[y * 720 + x].g > 110) bright++;
+            TestContext.WriteLine($"Jar changes {Change(jar, 14):F0}, {near.Length} berries, darkest spot {least:F0}, {bright} bright points around him");
+            Assert.That(bright, Is.GreaterThan(150), "The fireflies");
+            lens.targetTexture = null;
+            target.Release();
+
+            // The same moment twice, the second time with nothing of the pickups in it.
+            IEnumerator Both()
+            {
+                game.Pause();
+                yield return null;
+                yield return null;
+                with = Look();
+                game.Pickups.enabled = false;
+                yield return null;
+                without = Look();
+                game.Pickups.enabled = true;
+                game.Primary();
+            }
+
+            Color32[] Look()
+            {
+                lens.Render();
+                RenderTexture.active = target;
+                picture.ReadPixels(new Rect(0, 0, 720, 1564), 0, 0);
+                RenderTexture.active = null;
+                return picture.GetPixels32();
+            }
+
+            (int x, int y) On(Vector3 place)
+            {
+                var seen = lens.WorldToViewportPoint(place);
+                return ((int)(seen.x * 720), (int)(seen.y * 1564));
+            }
+
+            float Light(Color32[] all, Vector4 place, int around)
+            {
+                var (x, y) = On(place);
+                var sum = 0f;
+                for (var j = -around; j <= around; j++)
+                    for (var i = -around; i <= around; i++)
+                    {
+                        var c = all[(y + j) * 720 + Mathf.Clamp(x + i, 0, 719)];
+                        sum += (c.r + c.g + c.b) / 3f;
+                    }
+                return sum / (2 * around + 1) / (2 * around + 1);
+            }
+
+            float Change(Vector4 place, int around)
+            {
+                var (x, y) = On(place);
+                var sum = 0f;
+                for (var j = -around; j <= around; j++)
+                    for (var i = -around; i <= around; i++)
+                    {
+                        var (a, b) = (with[(y + j) * 720 + x + i], without[(y + j) * 720 + x + i]);
+                        sum += Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
+                    }
+                return sum / (2 * around + 1) / (2 * around + 1);
+            }
+        }
+
+        /// <summary>Memory that is used once and thrown away has to be cleaned up some day, which costs a frame.</summary>
+        [UnityTest]
+        public IEnumerator Berries_leave_hardly_any_garbage()
+        {
+            yield return Launch();
+            var each = new List<double>();
+            foreach (var rules in new[] { 12, 13 })
+            {
+                game.RunOn(new Trail(JarSeed, new Challenge { Rules = rules }));
+                game.Autopilot(false, -1);
+                yield return Until(() => game.Session.Time > 20);
+                using var memory = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+                var (sum, frames) = (0L, 0);
+                for (; game.Session.Time < 50; frames++)
+                {
+                    yield return null;
+                    sum += memory.LastValue;
+                }
+                each.Add(sum / (double)frames);
+            }
+            TestContext.WriteLine($"{each[0]:F0} bytes a frame without berries, {each[1]:F0} with them");
+            Assert.That(each[1] - each[0], Is.LessThan(200));
         }
 
         /// <summary>What finding out where the berries lie costs, since it plays hidden runs ahead of him.</summary>

@@ -114,13 +114,23 @@ namespace OttieRun.Tests
         /// <summary>
         /// From OTTIE_FROM to OTTIE_TO seconds of one run on OTTIE_SEED, as the pilot plays it. OTTIE_WRONG are
         /// the rows it gets wrong, so that Luna shows up. The way there is played quickly. With OTTIE_SPEED the
-        /// rows are the hardest there are and the speed stays the same all the way. OTTIE_STEP as above.
+        /// rows are the hardest there are and the speed stays the same all the way. OTTIE_STEP as above. With
+        /// OTTIE_SOUND it also saves what the player hears and feels, for Art/Tools/sound_film.py.
         /// </summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator Save_a_stretch()
         {
             var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
             Assert.That(folder, Is.Not.Null);
+            var loud = Environment.GetEnvironmentVariable("OTTIE_SOUND") != null;
+            var best = Best.Key;
+            if (loud)
+            {
+                // A best of its own, so both signs have something to show.
+                Best.Key = "recording-best";
+                Best.Offer(1250);
+                Best.OfferBerries(268);
+            }
             Time.captureDeltaTime = 1 / 20f;
             yield return SceneManager.LoadSceneAsync("Run");
             var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
@@ -134,17 +144,44 @@ namespace OttieRun.Tests
                 challenge.Ahead = challenge.LastAt;
             }
             game.RunOn(new Trail(uint.Parse(Environment.GetEnvironmentVariable("OTTIE_SEED") ?? "1"), challenge));
-            game.Autopilot(false, (Environment.GetEnvironmentVariable("OTTIE_WRONG") ?? "-1").Split(',').Select(int.Parse).ToArray());
+            game.Autopilot(loud, (Environment.GetEnvironmentVariable("OTTIE_WRONG") ?? "-1").Split(',').Select(int.Parse).ToArray());
             while (game.Session.Time < From - 1) yield return null;
             Time.captureDeltaTime = 1 / 60f;
             while (game.Session.Time < From) yield return null;
-            // The clock stops at the tag. Two and a half seconds more show all of it.
-            for (int frame = 0, after = 0; game.Session.Time < To && after < 150; frame++)
+            using var wave = loud ? new BinaryWriter(File.Create(Path.Combine(folder, "sound.f32"))) : null;
+            var (saved, notes) = (0, new StringBuilder());
+            Action<Shake> feel = shake => notes.AppendLine($"{saved / 60f:F2},[{shake}]");
+            Buzz.Felt += feel;
+            if (loud) AudioRenderer.Start();
+            try
             {
-                yield return null;
-                if (game.Stage == Stage.Caught) after++;
-                if (frame % step == 0) phone.Save(Path.Combine(folder, $"{frame / step:D4}.jpg"));
+                // The clock stops at the tag. Two and a half seconds more show all of it, and with sound four.
+                for (var after = 0; game.Session.Time < To && after < (loud ? 240 : 150); saved++)
+                {
+                    yield return null;
+                    if (loud)
+                    {
+                        var sound = new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame() * 2, Allocator.Temp);
+                        Assert.That(AudioRenderer.Render(sound), Is.True);
+                        foreach (var sample in sound) wave.Write(sample);
+                        sound.Dispose();
+                    }
+                    if (game.Stage == Stage.Caught) after++;
+                    if (saved % step == 0) phone.Save(Path.Combine(folder, $"{saved / step:D4}.jpg"));
+                }
             }
+            finally
+            {
+                if (loud)
+                {
+                    AudioRenderer.Stop();
+                    Best.Forget();
+                    Best.Key = best;
+                }
+                Buzz.Felt -= feel;
+            }
+            notes.AppendLine($"{saved / 60f:F2},end");
+            if (loud) File.WriteAllText(Path.Combine(folder, "heard.csv"), notes.ToString());
             TestContext.WriteLine($"Ends at {game.Session.Meters} m, {game.Session.Sim.Speed():F1} m/s, {game.Session.Sim.Hits} hits");
             Time.captureDeltaTime = 0;
         }

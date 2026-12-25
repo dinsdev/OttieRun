@@ -31,6 +31,14 @@ namespace OttieRun
         /// <summary>Queue the swipes for every row that is coming up. Call before each Advance.</summary>
         public void Drive(RunSession session)
         {
+            // This comes by on every tick, so it only sets out the work below when there is some.
+            var next = session.Sim.Course;
+            if (next.Pace.Seconds(next[row].Distance) < (double)session.Sim.Tick / RunSim.Rate + Ahead) Answer(session);
+            else from ??= session.Sim.TargetLane;
+        }
+
+        void Answer(RunSession session)
+        {
             var course = session.Sim.Course;
             // Seconds from the start until he reaches a row.
             double Contact(int row) => course.Pace.Seconds(course[row].Distance);

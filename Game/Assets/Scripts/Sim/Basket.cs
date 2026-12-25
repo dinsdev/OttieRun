@@ -30,7 +30,7 @@ namespace OttieRun
         public Pickups Pickups => pickups;
         /// <summary>Strawberries so far.</summary>
         public int Berries { get; private set; }
-        public List<PickEvent> Events { get; } = new List<PickEvent>();
+        public List<PickEvent> Events { get; } = new List<PickEvent>(4096);
         /// <summary>Berries that a firefly is bringing, and the tick each one arrives on.</summary>
         public IReadOnlyList<(int index, int tick)> Flying => flying;
         /// <summary>Whether a berry is gone from its place. For all that the camera can still see.</summary>

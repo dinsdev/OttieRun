@@ -103,6 +103,9 @@ Two things differ from the preview:
 | Bump that does not count | `Bump`, `Climb` | Hollow wood, half as loud | None |
 | Scramble up | `Climb` | Paws on bark | None of its own |
 | Running on a big log | None | Soft steps on moss | None |
+| Gets a strawberry | `Berry`, `Fetched` | A soft pop. In a row each is a little higher. A proposal of [Phase 12](phase-12.md) | None |
+| Gets the jar | `Powerup` | Five glass notes. A proposal | Light tap |
+| Fireflies are with him | None | A quiet glitter that fades as they leave. A proposal | None |
 | Off a big log | `Fall` | A soft swoop | None |
 | Luna closes in | `Chased` | Growl | A purr that fades in about 1.5 seconds |
 | Tag | `Tagged` | Paw pat | Two soft pats |
@@ -121,12 +124,14 @@ Jumps and slides have no vibration. They happen all the time, and hits feel stro
 
 1. Put the finished clip in `Art/Sound/Effects`, for example `berry.wav`. For clips that take turns, use `berry-1.wav`, `berry-2.wav` and so on. Make it mono at 48 kHz. `save` in [build_trail_sounds.py](../../Art/Tools/build_trail_sounds.py) sets its level for a small speaker: about -34 dB for something constant, -25 for a move and -17 for a hit.
 2. Add the same name to `Noise` in [Noise.cs](../../Game/Assets/Scripts/Game/Sound/Noise.cs), here `Berry`. `HitWood` belongs to `hit-wood`. Names after `GivesUp` are music and follow the Music switch.
-3. Say when it plays in `Use` in [RunCues.cs](../../Game/Assets/Scripts/Game/Sound/RunCues.cs): `case EventKind.Berry: into.Add(new Cue(Noise.Berry)); break;`
+3. Say when it plays in [RunCues.cs](../../Game/Assets/Scripts/Game/Sound/RunCues.cs). What he does goes in `Use`, for example `case EventKind.Jump: into.Add(new Cue(Noise.Jump)); break;`. What he picks up goes in `Pick`.
 4. Run **Ottie Run > Rebuild Sound Book** in Unity, or build the scene. It stops with a message if a name has no clip.
 
 ### A sound that lasts
 
 For something that goes on for a while, such as fireflies or the belly slide. The rolling boulder is the example to copy.
+
+The fireflies of [Phase 12](phase-12.md) were made this way.
 
 1. Put a clip that loops without a click in `Art/Sound/Effects`, for example `fireflies.wav`. Do not add it to `Noise`.
 2. In [SoundBook.cs](../../Game/Assets/Scripts/Game/Sound/SoundBook.cs), add `fireflies` to the loops and to the list in `Loaded`, so the loading picture waits for it.
@@ -140,6 +145,8 @@ For something that goes on for a while, such as fireflies or the belly slide. Th
 Add a name to `Shake` and its pattern in the same place in [Buzz.mm](../../Game/Assets/Plugins/iOS/Buzz.mm). Only read the simulation's events. Never let a sound or a vibration decide anything.
 
 Ten sounds can play at once. When all ten are busy, the oldest small one makes room. A hit or the growl only does when nothing else is left.
+
+Strawberries have two voices of their own, because up to ten come in a second. So they never take one from a hit or the growl. A berry within 0.07 seconds of the last one is counted but not heard.
 
 ## Checks
 

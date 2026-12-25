@@ -9,6 +9,7 @@ namespace OttieRun
     /// Draws the strawberries, the jars and the fireflies. All of it follows from the clock of the run and from
     /// what the basket says, so it stops with a pause and never feeds back.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     public sealed class PickupField : MonoBehaviour
     {
         [Tooltip("The berry near, further off and far away. The jar near and further off.")]
@@ -61,7 +62,18 @@ namespace OttieRun
         public int Berries => draws[0].Count + draws[1].Count + draws[2].Count;
         public int Jars => draws[3].Count + draws[4].Count;
         public int Flies { get; private set; }
+        /// <summary>Berries that just went into him, and the light of a jar he just took.</summary>
+        public int Sparks { get; private set; }
         public Glints Glints => glints;
+        /// <summary>The place of each jar in view, with its size in w.</summary>
+        public IEnumerable<Vector4> JarPlaces
+        {
+            get
+            {
+                for (var k = 3; k < 5; k++)
+                    for (var i = 0; i < draws[k].Count; i++) yield return draws[k].Place[i];
+            }
+        }
         /// <summary>The place of each berry in view, with its size in w.</summary>
         public IEnumerable<Vector4> Places
         {
@@ -87,7 +99,7 @@ namespace OttieRun
         void Clear()
         {
             foreach (var each in draws) each.Count = 0;
-            Flies = 0;
+            Flies = Sparks = 0;
             glints.Begin(view);
         }
 
@@ -251,28 +263,34 @@ namespace OttieRun
         {
             var ticks = settings.Move.Pickup.Flight * RunSim.Rate;
             var berries = basket.Pickups.Berries;
-            for (var i = 0; i < basket.Flying.Count; i++)
+            // After the tag none of them gets there any more, so they go out where they are.
+            var stays = 1 - Mathf.Clamp01(since / 0.3f);
+            for (var i = 0; i < basket.Flying.Count && stays > 0; i++)
             {
                 var (index, tick) = basket.Flying[i];
                 var part = (float)(1 - (tick - clock * RunSim.Rate) / ticks);
                 var from = new Vector3(Lane(berries[index].Lane), (float)berries[index].Height, (float)(berries[index].Distance - distance));
                 for (var k = 0; k <= Tail; k++) line[k] = Flight(from, part - k * 0.035f);
-                ShowTrail(Tail, 0.035f, 0.9f);
-                PutBerry(line[0], 1 - 0.45f * Mathf.Clamp01(part * part * part), Angle(5, index), 0.25f);
-                ShowFly(line[0] + Vector3.up * 0.24f, 0.9f, index, 1);
+                ShowTrail(Tail, 0.035f, 0.9f * stays);
+                PutBerry(line[0], (1 - 0.45f * Mathf.Clamp01(part * part * part)) * stays, Angle(5, index), 0.25f);
+                ShowFly(line[0] + Vector3.up * 0.24f, 0.9f, index, stays);
             }
             var called = -1.0;
             for (var i = basket.Events.Count - 1; i >= 0; i--)
             {
                 var pick = basket.Events[i];
                 var ago = clock - pick.Tick / (double)RunSim.Rate;
+                // The clock stands still after the tag, but what he just got still finds its way into him.
+                var passed = (float)(ago + since);
                 if (pick.Kind == PickKind.Powerup)
                 {
                     called = ago;
-                    if (ago < 0.4) glints.Dot(chest + Vector3.up * 0.15f, 0.4f + 1.2f * (float)ago, Amber, 0.8f * (1 - (float)ago / 0.4f), 0, 2);
+                    if (passed < 0.4f) Sparks++;
+                    // Small and faint, because the next small log can be right behind it.
+                    if (passed < 0.4f) glints.Dot(chest + Vector3.up * 0.1f, 0.4f + 0.4f * passed, Amber, 0.4f * (1 - passed / 0.4f), 0, 2);
                     break;
                 }
-                if (ago < 0.3 && pick.Kind is (PickKind.Berry or PickKind.Fetched)) ShowGot(pick, berries[pick.Index], (float)ago);
+                if (passed < 0.3f && pick.Kind is (PickKind.Berry or PickKind.Fetched)) ShowGot(pick, berries[pick.Index], passed);
             }
             if (called >= 0) ShowSwarm(ottie, (float)called, (float)(((Trail)course).Challenge.SwarmTime - called));
         }
@@ -287,6 +305,7 @@ namespace OttieRun
         /// <summary>It goes into him with a few sparks. One that a firefly brought is there already.</summary>
         void ShowGot(PickEvent pick, Berry was, float ago)
         {
+            Sparks++;
             if (pick.Kind == PickKind.Berry && ago < Gets)
             {
                 var part = ago / Gets;
@@ -309,7 +328,7 @@ namespace OttieRun
             // How much of the light is still there.
             var bright = Mathf.Clamp01(ago / 0.3f) * Mathf.Clamp01((left + 0.3f) / Warning + 0.12f) * Mathf.Clamp01(1 - since / 0.8f);
             glints.Patch(new Vector3(ottie.x, ottie.y > 0.05f ? (float)course.Ground(settings.Move, ottie.x, distance) + 0.012f : 0.012f, 0), 1.5f, 0, Amber, 0.42f * bright, 0, 1.6f);
-            glints.Dot(chest + Vector3.forward * 0.5f, 1.05f, Amber, 0.42f * bright, 0, 1.8f);
+            glints.Dot(chest + Vector3.forward * 0.5f, 0.7f, Amber, 0.14f * bright, 0, 1.8f);
             for (var k = 0; k < Swarm; k++)
             {
                 // The first one goes three seconds before the end and the last one just before it.
