@@ -38,7 +38,7 @@ namespace OttieRun
         // The ball on his back against one on the trail, the seconds until it hangs there and the seconds from his back to Luna.
         const float Carried = 0.52f, Hangs = 0.3f, Rolls = 0.4f;
         // On his belly the ball would hide his head, so it floats along beside his hip. Meters from him and seconds to get there.
-        const float Beside = 0.50f, Beyond = -0.12f, Floats = 0.25f;
+        const float Beside = 0.50f, Beyond = -0.12f, Floats = 0.2f;
         static readonly Vector2[] InJar = { new Vector2(0, 0), new Vector2(-0.12f, -0.06f), new Vector2(0.12f, -0.07f), new Vector2(-0.12f, -0.18f), new Vector2(0.05f, -0.2f) };
 
         static readonly int At = Shader.PropertyToID("_At"), Turn = Shader.PropertyToID("_Turn");
@@ -116,7 +116,7 @@ namespace OttieRun
         public void Begin(RunSettings settings, RunSession session, Transform view, OttieView ottie, LunaView luna)
         {
             glints ??= new Glints(512);
-            slide ??= new SlideWater((at, size, turn) => Put(draws[Splash], at, size, turn));
+            slide ??= new SlideWater((at, size, turn, tail) => Put(draws[Splash], at, size, new Quaternion(turn.x * tail, turn.y * tail, turn.z * tail, turn.w * tail)));
             var shapes = new[] { berry, jar, yarn, dewdrop, new[] { splash } }.SelectMany(levels => levels).ToArray();
             for (var i = 0; i < draws.Length; i++) draws[i] ??= new Copies { Mesh = shapes[i], Block = new MaterialPropertyBlock() };
             (this.settings, this.view, course, basket) = (settings, view, session.Sim.Course, session.Basket);
@@ -166,7 +166,7 @@ namespace OttieRun
                 basket.Pickups.Reveal(distance + Ahead);
                 basket.Pickups.Prepare();
                 // What lies on the ground comes first.
-                slide.Show(sim, settings.Move, ahead + since);
+                slide.Show(sim, settings.Move, ahead + since, this.ottie.Held);
                 ShowPowerups();
                 ShowBerries(ottie);
                 ShowPicked(ottie);
@@ -314,9 +314,11 @@ namespace OttieRun
                 }
                 var size = Mathf.Lerp(1, Carried, hung);
                 var at = Vector3.Lerp(from, back, hung) + Vector3.up * (0.5f * Mathf.Sin(Mathf.PI * hung));
-                at = Vector3.Lerp(at, new Vector3(his.x + Beside, his.y + BallRadius * size + 0.03f * Wave(1.3, 0), Beyond), Afloat(sim, his.y));
                 // He leans far back in a slide under a branch, and the ball must not go into the ground.
                 at.y = Mathf.Max(at.y, (float)course.Ground(settings.Move, at.x, distance + at.z) + BallRadius * size);
+                // In the water it keeps to his height, also beside a big log and in front of a blunt end.
+                var drawn = ottie.transform.localPosition;
+                at = Vector3.Lerp(at, new Vector3(drawn.x + Beside, his.y + BallRadius * size + 0.03f * Wave(1.3, 0), drawn.z + Beyond), Afloat(sim, his.y));
                 Ball = new Vector4(at.x, at.y, at.z, size);
                 var swings = Turned(0.4f * Wave(2.2, 0), 0.25f * Wave(9, 0));
                 Put(draws[Yarn], at - swings * Vector3.up * (BallOver * size), size, swings);
@@ -329,7 +331,8 @@ namespace OttieRun
             var (paws, side, over) = (luna.Ball, luna.Side, Mathf.Max(0, ago - LunaView.Plays));
             paws.y = Mathf.Lerp(paws.y, luna.At.y + LunaView.BallSize, over / 0.15f);
             paws.z -= over * (float)sim.Speed();
-            if (paws.z < -Behind) return;
+            // At first it is still on its way to her, and she can come from far behind.
+            if (over > 0 && paws.z < -Behind) return;
             var rolled = Mathf.Clamp01(ago / Rolls);
             var place = Vector3.Lerp(back, paws, Mathf.SmoothStep(0, 1, rolled)) + Vector3.up * (0.45f * Mathf.Sin(Mathf.PI * rolled));
             var large = Mathf.Lerp(Carried, LunaView.BallSize / BallRadius, rolled) * Mathf.Clamp01(1 - since / 0.4f);
@@ -346,7 +349,7 @@ namespace OttieRun
         {
             if (sim.Belly == null) return 0;
             var (going, left) = ((float)playTime - sim.BellySince / (float)RunSim.Rate, (float)sim.Belly.Ticks / RunSim.Rate);
-            var part = Mathf.Min(going - 0.1f, left + 0.1f - going) / Floats;
+            var part = Mathf.Min(going, left + 0.2f - going) / Floats;
             return Mathf.SmoothStep(0, 1, part) * Mathf.Clamp01(1 - 2 * (lift - ottie.Floor));
         }
 

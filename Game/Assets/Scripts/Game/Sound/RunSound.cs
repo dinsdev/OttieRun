@@ -163,7 +163,8 @@ namespace OttieRun
             {
                 // Whatever is left of this beat.
                 back = Beat - (calm.clip == null ? 0 : calm.timeSamples / (float)calm.clip.frequency % Beat);
-                ease = Flourish + AfterFlourish;
+                // The tune makes room for the flourish. After the yarn there is none.
+                if (fresh.Exists(cue => cue.Noise == Noise.GivesUp)) ease = Flourish + AfterFlourish;
             }
             if (cues.Chased) (back, ease) = (-1, 0);
             var (row, lane, seconds) = cues.Boulder(sim, ahead);

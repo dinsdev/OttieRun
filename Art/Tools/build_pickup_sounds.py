@@ -8,8 +8,24 @@ Codex made none of these. The berry, the yarn and everything that knocks or spla
 clips in Art/Sound/Effects. The bells, plucks and drops are drawn note by note in D major, the key of the tune.
 Give names to make only those, for example `... build_pickup_sounds.py yarn flung-1`."""
 import sys
+
 import numpy as np
-from build_trail_sounds import R, band, cut, ends, even, knock, land, lay, leafy, leaves, pitch, save, whoosh, wood
+from build_trail_sounds import (
+    R,
+    band,
+    cut,
+    ends,
+    even,
+    knock,
+    land,
+    lay,
+    leafy,
+    leaves,
+    pitch,
+    save,
+    whoosh,
+    wood,
+)
 
 dice = np.random.default_rng(13)
 

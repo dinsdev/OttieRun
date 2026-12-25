@@ -615,6 +615,13 @@ namespace OttieRun.Tests
             Switches.Set(Switch.Sounds, true);
             yield return Seconds(0.1f);
             Assert.That(water.isPlaying);
+            game.Pause();
+            yield return Seconds(0.5f);
+            Assert.That(water.isPlaying, Is.False, "Behind a pause");
+            game.Primary();
+            yield return Until(() => game.Stage == Stage.Running);
+            yield return Seconds(0.3f);
+            Assert.That(water.isPlaying);
             yield return Until(() => game.Session.Sim.BellyLeft() < 0.1);
             Assert.That(water.volume, Is.InRange(0.8f * SlideWater.Thin, 1.5f * SlideWater.Thin));
             yield return Seconds(0.3f);
@@ -716,15 +723,20 @@ namespace OttieRun.Tests
                 {
                     var to = Ticks(EventKind.BellyOver).First(tick => tick > from);
                     var during = all.Where(a => a.tick > from && a.tick < to).ToArray();
-                    Assert.That(all.Where(a => a.tick >= from && a.tick < to).Any(a => a.cue.Noise == Noise.Splash), $"Seed {seed}");
-                    Assert.That(during.Select(a => a.cue.Noise), Has.None.EqualTo(Noise.Land).And.None.EqualTo(Noise.MossLand).And.None.EqualTo(Noise.HitWood));
+                    // None of these slides goes over a big log, where he could fall into the water once more.
+                    Assert.That(all.Where(a => a.tick >= from && a.tick < to).Count(a => a.cue.Noise == Noise.Splash), Is.EqualTo(1), $"Seed {seed}");
+                    Assert.That(during.Select(a => a.cue.Noise), Has.None.EqualTo(Noise.Land).And.None.EqualTo(Noise.Scramble).And.None.EqualTo(Noise.MossLand).And.None.EqualTo(Noise.HitWood));
                     Assert.That(during.Select(a => a.cue.Shake), Has.None.EqualTo(Shake.Thud).And.None.EqualTo(Shake.Crash));
                     Assert.That(wet.Count(tick => tick > from && tick < to), Is.GreaterThan((to - from) / 2 * 0.8f));
                     Assert.That(wet.Any(tick => tick > to && tick < to + 60), Is.False);
-                    if (!wet.Any(tick => Math.Abs(tick - from) <= 2)) landed++;
+                    if (wet.Any(tick => Math.Abs(tick - from) <= 2)) continue;
+                    landed++;
+                    var down = events.First(e => e.Kind == EventKind.Land && e.Tick >= from).Tick;
+                    Assert.That(wet.Any(tick => tick >= from && tick < down - 2), Is.False, "Nothing rushes while he is in the air");
                 }
             }
             TestContext.WriteLine($"{landed} slides out of a jump");
+            Assert.That(landed, Is.GreaterThan(0));
         }
 
         /// <summary>

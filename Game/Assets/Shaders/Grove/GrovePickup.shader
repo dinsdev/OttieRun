@@ -20,7 +20,7 @@ Shader "Ottie Run/Grove Pickup"
             // PickupField.Most has the same number.
             #define MOST 160
             float4 _At[MOST];       // The middle, and the size in w
-            float4 _Turn[MOST];     // How it is turned, as a quaternion
+            float4 _Turn[MOST];     // How it is turned, as a quaternion. A shorter one also shortens the tail of a drop
             // A soft lamp up on the left behind the camera, as in the approved pictures. The sun is ahead.
             #define LAMP float3(-0.46, 0.68, -0.57)
 
@@ -43,8 +43,13 @@ Shader "Ottie Run/Grove Pickup"
             Seen Place(Point v, uint copy : SV_InstanceID)
             {
                 float4 at = _At[copy];
-                float3 world = at.xyz + Turned(v.place * at.w, _Turn[copy]);
-                float3 faces = Turned(normalize(v.faces.xyz * 2 - 1), _Turn[copy]);
+                float tail = length(_Turn[copy]);
+                float4 turn = _Turn[copy] / tail;
+                float3 place = v.place;
+                // Everything but a flying drop has a turn of length 1 and stays as it is.
+                if (tail < 0.99 && place.y < 0.1) place.y = 0.1 + (place.y - 0.1) * tail;
+                float3 world = at.xyz + Turned(place * at.w, turn);
+                float3 faces = Turned(normalize(v.faces.xyz * 2 - 1), turn);
                 float4 here = GroveLight(at.xyz);
                 float3 sky = 1.45 * lerp(here.rgb, dot(here.rgb, 0.333), 0.7);
                 Seen f;

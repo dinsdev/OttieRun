@@ -32,6 +32,8 @@ namespace OttieRun
         public OttieMoves Moves => moves;
         /// <summary>Where a small ball hangs on his back, as last drawn.</summary>
         public Vector3 Back => body.Place.MultiplyPoint3x4(body.Carry(back, BackAt));
+        /// <summary>Meters he is drawn behind his place, because a blunt end holds him up.</summary>
+        public float Held => held;
         /// <summary>Height of the ground under him, as last drawn.</summary>
         public float Floor { get; private set; }
 

@@ -48,6 +48,7 @@ Three loops of the same length always run side by side: the calm tune, the chase
 | First hit | `Chased` | The chase at once, hidden under the thud and Luna's growl |
 | She gives up | `Safe` | A short relieved flourish, then the calm tune on the next beat |
 | Tag | `Tagged` | The music stops. The sting lands with her paw, 0.35 seconds later |
+| The yarn saves him while she is close | `Fooled` | The calm tune on the next beat, with no flourish. A proposal |
 | New best | None | A proud flourish with the paw stamp on the sign |
 | Pause, or leaving the app | None | Muffled |
 | Retry | None | The tune starts eight bars further on, so the start does not wear out |
@@ -91,7 +92,7 @@ Two things differ from the preview:
 | Tap to run, keep running or run again | None | Soft wooden knock | Light tap |
 | Other buttons | None | The knock, or a peg click for a switch | None, but a light tap when Vibration goes on |
 | Jump | `Jump` | Small whoosh | None |
-| Landing | `Land` after a jump or a drop | Soft thump, or a mossy one on a big log | None |
+| Landing | `Land` after a jump or a drop | Soft thump, a mossy one on a big log, or a splash on his belly | None |
 | Slide | `Slide` | Leafy swish | None |
 | A swipe that comes too early during a jump or slide | `Dropped` | None, because nothing happens | None |
 | Lane change | `Dodge` | Very faint swish | None |
@@ -151,7 +152,7 @@ The fireflies of [Phase 12](phase-12.md) were made this way.
 
 Add a name to `Shake` and its pattern in the same place in [Buzz.mm](../../Game/Assets/Plugins/iOS/Buzz.mm). Only read the simulation's events. Never let a sound or a vibration decide anything.
 
-Ten sounds can play at once. When all ten are busy, the oldest small one makes room. A hit or the growl only does when nothing else is left.
+Ten sounds can play at once. When all ten are busy, the oldest small one makes room. A hit, the growl or the yarn that saves him only does when nothing else is left.
 
 Strawberries have two voices of their own, because up to ten come in a second. So they never take one from a hit or the growl. A berry within 0.07 seconds of the last one is counted but not heard.
 

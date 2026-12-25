@@ -21,7 +21,7 @@ namespace OttieRun
         public const float Falls = 0.45f;
         /// <summary>Meters after which the pattern of the water repeats. GroveWater.shader has the same number.</summary>
         const double Repeats = 60;
-        const float Half = 0.56f, Front = 0.85f, Behind = -3.4f;
+        const float Half = 0.50f, Front = 0.40f, Behind = -3.4f;
         const float High = 0.013f;
         // How far behind him it is still blue.
         const float Blue = 1.5f;
@@ -29,6 +29,8 @@ namespace OttieRun
         const int Most = 64;                            // Cuts across the water
         // Drops go along with him for most of the way, or they would be behind the camera at once.
         const float Along = 0.6f;
+        // The tail of one that flies, against one that is still in the water.
+        const float Round = 0.3f;
 
         struct Corner
         {
@@ -44,8 +46,8 @@ namespace OttieRun
         const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
         static readonly Bounds Everywhere = new Bounds(new Vector3(0, 0, 40), Vector3.one * 200);
 
-        /// <summary>Draws one drop: where, how long it is in meters and how it is turned. Its head is up.</summary>
-        public delegate void Splashes(Vector3 at, float size, Quaternion turn);
+        /// <summary>Draws one drop: where, how long it is in meters, how it is turned and how much tail it has. Its head is up.</summary>
+        public delegate void Splashes(Vector3 at, float size, Quaternion turn, float tail);
 
         readonly NativeArray<Corner> corners = new NativeArray<Corner>(2 * Most, Allocator.Persistent);
         NativeArray<Corner> open;
@@ -91,13 +93,14 @@ namespace OttieRun
             Send();
         }
 
-        public void Show(RunSim sim, MoveSettings set, double ahead)
+        /// <summary>The water at one moment, for someone who is drawn so many meters behind his place.</summary>
+        public void Show(RunSim sim, MoveSettings set, double ahead, float held)
         {
             Clear();
             if (sim.Belly == null) return;
             var begun = sim.Tick - sim.BellySince + ahead * RunSim.Rate;
             if (begun < 0 || begun > sim.Belly.Ticks + Falls * RunSim.Rate) return;
-            var now = new Moment(sim, set, ahead, begun);
+            var now = new Moment(sim, set, ahead, begun, held);
             Flow(now);
             Send();
             Splash(now);
@@ -115,9 +118,17 @@ namespace OttieRun
             public readonly RunSim Sim;
             public readonly MoveSettings Set;
             public readonly double Ahead, Begun, Distance;
+            /// <summary>Ticks since he was where he is drawn now. More than 0 only while a blunt end holds him up.</summary>
+            public readonly double Late;
 
-            public Moment(RunSim sim, MoveSettings set, double ahead, double begun) =>
-                (Sim, Set, Ahead, Begun, Distance) = (sim, set, ahead, begun, sim.Distance(ahead));
+            public Moment(RunSim sim, MoveSettings set, double ahead, double begun, float held)
+            {
+                (Sim, Set, Ahead, Begun, Distance, Late) = (sim, set, ahead, begun, sim.Distance(ahead), 0);
+                while (held > 0 && Late < begun && Covered(Late) < held) Late += 0.5;
+            }
+
+            /// <summary>Whether he is in the water where he is drawn. On his way up a blunt end he is not.</summary>
+            public bool Down => Sim.Lift(Ahead) < Place(Late).at.y + 0.12;
 
             /// <summary>Meters he has covered in the last so many ticks.</summary>
             public float Covered(double ticks)
@@ -152,17 +163,18 @@ namespace OttieRun
         void Flow(Moment now)
         {
             var start = Math.Floor(now.Distance / Repeats) * Repeats;
-            // From his paws back to where the camera sees no more of it. The front runs out in a tip.
-            var (at, wet) = now.Place(0);
-            var full = wet ? now.Water(0) : 0;
-            for (var k = 0; k < 3; k++)
+            // From his chest back to where the camera sees no more of it. The front is round and hidden under him.
+            var (at, wet) = now.Place(now.Late);
+            var full = wet ? now.Water(now.Late) : 0;
+            for (var k = 0; k < 6; k++)
             {
-                var z = Front * (3 - k) / 3;
-                At(new Vector3(at.x, (float)now.Sim.Course.Ground(now.Set, at.x, now.Distance + z), z), k == 0 ? 0 : full, 0.45f + 0.18f * k);
+                var turn = Mathf.PI / 12 * k;
+                var z = at.z + Front * Mathf.Cos(turn);
+                At(new Vector3(at.x, (float)now.Sim.Course.Ground(now.Set, at.x, now.Distance + z), z), full, Mathf.Sin(turn));
             }
             At(at, full, 1);
             var last = full > 0;
-            for (var ticks = 0; at.z > Behind && now.Begun - ticks >= 0; ticks += Step)
+            for (var ticks = now.Late; at.z > Behind && now.Begun - ticks >= 0; ticks += Step)
             {
                 var (next, down) = now.Place(ticks + Step);
                 var less = down ? now.Water(ticks + Step) : 0;
@@ -199,8 +211,8 @@ namespace OttieRun
             for (var k = first; k * Born <= now.Begun && k * Born < now.Sim.Belly.Ticks; k++)
             {
                 var ticks = now.Begun - k * Born;
-                var (at, wet) = now.Place(ticks);
-                if (!wet) continue;
+                var (at, wet) = now.Place(Math.Max(ticks, now.Late));
+                if (!wet || ticks < now.Late && !now.Down) continue;
                 var strong = now.Water(ticks);
                 for (var side = -1; side <= 1; side += 2)
                     Drop(at + new Vector3(side * 0.40f, 0, 0.3f), at.y, ticks, 7 * k + side, side, strong);
@@ -219,9 +231,9 @@ namespace OttieRun
         /// <summary>The water he pushes up at both sides. It stays with him and never stands still.</summary>
         void Wings(Moment now)
         {
-            var (at, wet) = now.Place(0);
-            var strong = now.Water(0);
-            if (!wet || strong <= 0) return;
+            var (at, wet) = now.Place(now.Late);
+            var strong = now.Water(now.Late);
+            if (!wet || !now.Down || strong <= 0) return;
             var time = (float)(now.Begun / RunSim.Rate);
             for (var side = -1; side <= 1; side += 2)
                 for (var k = 0; k < Wing.Length; k++)
@@ -233,19 +245,19 @@ namespace OttieRun
                     size *= strong * (1 + 0.16f * Mathf.Sin(time * (23 - 4 * k) + k - side));
                     Drops++;
                     // Its tail stays in the water at his side.
-                    splashes(at + new Vector3(side * 0.24f, 0.02f, z) + way * (0.55f * size), size, Turned(way, side));
+                    splashes(at + new Vector3(side * 0.24f, 0.02f, z) + way * (0.55f * size), size, Turned(way, side), 1);
                 }
         }
 
-        // How steep, how long and how far ahead of his middle each bit of a wing is.
-        static readonly (float angle, float size, float z)[] Wing = { (22, 0.62f, 0.02f), (47, 0.74f, 0.16f), (68, 0.50f, 0.32f) };
+        // How steep, how long and how far ahead of his middle each bit of a wing is: three at his hip, two at his shoulder.
+        static readonly (float angle, float size, float z)[] Wing = { (16, 0.50f, -0.10f), (40, 0.66f, 0.02f), (64, 0.42f, 0.14f), (30, 0.44f, 0.36f), (60, 0.34f, 0.46f) };
 
         static Quaternion Turned(Vector3 way, int side) => Quaternion.FromToRotation(Vector3.up, way) * Quaternion.Euler(0, side > 0 ? 180 : 0, 0);
 
         void Burst(Moment now, double ticks, int number, int many)
         {
             if (ticks < 0 || ticks > Falls * RunSim.Rate) return;
-            var (at, _) = now.Place(ticks);
+            var (at, _) = now.Place(Math.Max(ticks, now.Late));
             for (var k = 0; k < many; k++)
             {
                 var way = k % 2 * 2 - 1;
@@ -266,8 +278,8 @@ namespace OttieRun
             if (t >= Falls || at.y < ground) return;
             Drops++;
             var big = Chance(number + 211);
-            var size = (0.12f + 0.32f * big * big) * Mathf.Min(1, strong) * (1 - 0.55f * t / Falls);
-            splashes(at, size, Turned(new Vector3(fly.x, fly.y - 12 * t, -0.25f), side));
+            var size = (0.16f + 0.22f * big * big) * Mathf.Min(1, strong) * (1 - 0.55f * t / Falls);
+            splashes(at, size, Turned(new Vector3(fly.x, fly.y - 12 * t, -0.25f), side), Round);
         }
 
         /// <summary>Always the same number from 0 to 1 for the same drop.</summary>

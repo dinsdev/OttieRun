@@ -21,6 +21,8 @@ namespace OttieRun
         // the ball, or it and her paw would be hidden behind her head. Meters, degrees and the seconds to get there. She
         // still has room behind him when he crosses to her side, and beside the next lane.
         const float Forward = 1.0f, Off = 0.7f, Facing = 28, Joins = 0.4f;
+        // How far to her side the ball gets, and how far it stays from the middle of a trunk.
+        const float Reaches = 0.65f, Trunk = 0.95f;
         // No further out than this from the middle of the trail, or the ball would be out of the picture.
         const float Edge = 0.35f;
         const float Leaving = 1.25f;                    // From the tap until she is out of sight
@@ -149,7 +151,7 @@ namespace OttieRun
                 Tread(game.Sim, ahead, at, appears ? 0 : seconds);
                 at = Bark.Clear(game.Sim.Course, Settings, at, floor, game.Sim.Distance(ahead) + z, Berth);
             }
-            Place(at, floor + lift, z, Mathf.Clamp(side * 2.2f, -22, 22) + Side * Facing * beside, -side * 0.7f, seconds, his);
+            Place(at, floor + lift, z, Mathf.Clamp(side * 2.2f, -22, 22) + Side * Facing * beside * Mathf.Lerp(0.5f, 1, wide), -side * 0.7f, seconds, his);
             var ball = Batted(bats);
             Ball = body.Place.MultiplyPoint3x4(new Vector3(-Side * ball.x, ball.y, ball.z));
         }
@@ -166,6 +168,14 @@ namespace OttieRun
                 if (course.Log(i).End < distance - 1) continue;
                 var middle = course.Log(i).Lane * (float)sim.LaneWidth;
                 if (middle > Mathf.Min(at, next) - Berth && middle < Mathf.Max(at, next) + Berth) return false;
+            }
+            // And no trunk where she would bat the ball.
+            var ball = next + Side * Reaches;
+            for (var row = Mathf.Max(0, sim.NextRow - 3); course[row].Distance < distance + 1.5 + soon; row++)
+            {
+                if (course[row].Distance < distance - 0.8) continue;
+                for (var lane = -1; lane <= 1; lane++)
+                    if (course[row][lane] == Hazard.Trunk && Mathf.Abs(ball - lane * (float)sim.LaneWidth) < Trunk) return false;
             }
             return true;
         }

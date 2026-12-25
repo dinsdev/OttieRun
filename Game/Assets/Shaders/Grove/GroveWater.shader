@@ -43,7 +43,8 @@ Shader "Ottie Run/Grove Water"
             float4 Fill(Seen f) : SV_Target
             {
                 float u = f.at.x, s = f.at.y, much = f.at.z, near = f.at.w;
-                float side = u < 0 ? 1.7 : 0;
+                // Both sides have their own waves, and in the middle one turns into the other.
+                float side = 1.7 * smoothstep(-0.35, 0.35, -u);
                 // Two slow waves that bend the edge, and quick ones that break up the light.
                 float bend = sin(s * WAVE(13) + side) + 0.6 * sin(s * WAVE(31) - 2 * side);
                 // Fine ripples run along with him, a little slower. If they lay still they would only flicker past.
@@ -58,9 +59,9 @@ Shader "Ottie Run/Grove Water"
                 // Where he pushes through it, it is churned white and blue.
                 float churned = near * near * smoothstep(0.45, 0.95, out_ + 0.12 * quick);
                 float sun = 0.45 + 0.55 * f.light.w;
-                float3 blue = lerp(float3(0.42, 0.52, 0.80), float3(0.03, 0.40, 1.00), near) * sun;
+                float3 blue = lerp(float3(0.36, 0.50, 1.00), float3(0.03, 0.42, 1.05), near) * sun;
                 float white = saturate(0.95 * glitter + 0.55 * churned);
-                float cover = saturate(lerp(0.13 + 0.34 * saturate(sky), 0.62, near * near) + 0.85 * white) * inside * much;
+                float cover = saturate(lerp(0.10 + 0.50 * saturate(sky), 0.66, near) + 0.85 * white) * inside * much;
                 float3 color = Develop(lerp(blue, float3(0.90, 1.04, 1.14) * sun * 1.3, white));
                 return float4(color * cover, cover);
             }

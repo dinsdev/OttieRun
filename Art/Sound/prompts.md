@@ -106,7 +106,7 @@ Codex made none of these. [build_trail_sounds.py](../Tools/build_trail_sounds.py
 
 In a first blind check Codex heard the rolling boulder as footsteps, the scramble as a toy machine gun and one step as a click. Those three were made again.
 
-## Berries and fireflies
+## Berries, fireflies, yarn and slide
 
 Codex made none of these either. [build_pickup_sounds.py](../Tools/build_pickup_sounds.py) makes them from the clips above and from plain tones in the key of the tune. Din has not heard them yet.
 
@@ -115,6 +115,13 @@ Codex made none of these either. [build_pickup_sounds.py](../Tools/build_pickup_
 | Strawberry | A short note that jumps up like a drop, a softened landing and a bit of leaf. Four that take turns, each under a tenth of a second |
 | Jar | A knock for the lid, five glass notes going up and a little leaf for the wings |
 | Fireflies | Many faint glass notes, laid over each other into a loop of 6 seconds |
+| Yarn | A soft thump on his back, and three plucked notes going up while the strand winds tight |
+| Yarn saves him | A big soft thump, a springy note that falls and the strand that runs off |
+| Dewdrop | One round note that jumps up like a drop, and a glass ring that belongs with the jar |
+| Splash | He comes down flat in the water, and drops fall back |
+| Running water | Water that rushes along with a gurgle here and there, as a loop |
+| Flung aside | A round wooden bonk with some splash. Three that take turns |
+| Shaken off | He shakes off the water, in quick flicks that die away |
 
 ## Make them again
 
@@ -128,4 +135,4 @@ uv run Art/Tools/sound_demo.py
 
 `uv run Art/Tools/build_trail_sounds.py` makes the boulder and big log sounds and the light drums. `uv run Art/Tools/mix_tune.py` makes the two loops from the raw takes in `.work/sound/a` and `.work/sound/b`.
 
-`uv run Art/Tools/build_pickup_sounds.py` makes the strawberry, jar and firefly sounds. The yarn ball and the belly slide get sounds when they exist in the game.
+`uv run Art/Tools/build_pickup_sounds.py` makes the sounds of the strawberry, the jar, the fireflies, the yarn, the dewdrop and the belly slide.

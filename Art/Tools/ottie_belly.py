@@ -15,7 +15,7 @@ put where the water is.
 """
 
 import sys
-from math import radians, sin, tau
+from math import radians, tau
 from pathlib import Path
 
 import bpy
@@ -26,7 +26,6 @@ from mathutils import Euler, Quaternion
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from luna_moves import Curve
-from ottie_poses import controls
 from ottie_rig import RIG, SIDES
 
 NAME = "Belly"
@@ -53,21 +52,21 @@ def curve(keys):
 def turns():
     """Angles of each control: forward, to the side and about the vertical."""
     out = {
-        "Body": (held({0: 4, 5: 34, 10: 84, 14: 98}, 91, {4: 72, 9: 34, 15: 8, 24: 0}), {}, {}),
+        "Body": (held({0: 4, 5: 34, 10: 80, 14: 90}, 83, {4: 66, 9: 34, 15: 8, 24: 0}), {}, {}),
         "Hips": (held({0: 16, 6: 2, 12: -8}, 2, {5: 14, 10: 26, 16: 20, 24: 16}), {}, {}),
-        "Spine": (held({0: 10, 6: -4, 12: -4, 16: -7}, -2, {4: -14, 10: 6, 17: 13, 24: 10}), {}, {}),
-        "Chest": (held({0: 5, 6: -8, 12: -4, 16: -9}, -5, {4: -16, 10: 4, 17: 8, 24: 5}), {}, {}),
-        "Neck": (held({0: -4, 7: -18, 13: -20}, -28, {5: -24, 11: -14, 24: -4}), {}, {}),
-        "Head": (held({0: -7, 7: -24, 13: -34, 16: -52}, -50, {4: -34, 10: -18, 24: -7}), {}, {}),
+        "Spine": (held({0: 10, 6: -4, 12: -4, 16: 0}, 4, {4: -14, 10: 6, 17: 13, 24: 10}), {}, {}),
+        "Chest": (held({0: 5, 6: -8, 12: -4, 16: 0}, 5, {4: -16, 10: 4, 17: 8, 24: 5}), {}, {}),
+        "Neck": (held({0: -4, 7: -18, 13: -20}, -24, {5: -22, 11: -14, 24: -4}), {}, {}),
+        "Head": (held({0: -7, 7: -24, 13: -34, 16: -52}, -40, {4: -34, 10: -18, 24: -7}), {}, {}),
         "Crest": (held({0: 4, 7: 14, 14: -10}, 8, {6: -6, 13: 12, 24: 4}), {}, {}),
-        "Tail": (held({0: 8, 6: -34, 12: -64, 15: -54}, -70, {5: -62, 11: -28, 18: 2, 24: 8}), {}, {}),
+        "Tail": (held({0: 8, 6: -40, 12: -84, 15: -86}, -100, {5: -76, 11: -36, 18: 0, 24: 8}), {}, {}),
     }
     for i, bend in enumerate((3, 0, -12, -11, -5, -2), 1):
-        out[f"Tail {i:02d}"] = (held({0: bend, 9 + i // 2: (-8, -9, -8, -5, -2, 0)[i - 1]}, (-9, -9, -7, -2, 3, 5)[i - 1], {8 + i // 2: 4, 24: bend}), {}, {})
+        out[f"Tail {i:02d}"] = (held({0: bend, 9 + i // 2: (-8, -9, -8, -5, -2, 0)[i - 1]}, (-6, 0, 6, 8, 5, 3)[i - 1], {8 + i // 2: 4, 24: bend}), {}, {})
     for sign, side in SIDES:
         out["Arm." + side] = (
-            held({0: -10, 5: -78, 10: -150, 14: -172}, -170, {5: -112, 10: -52, 16: -10, 24: 6}),
-            {0: -14 * sign, 5: 2 * sign, 10: 6 * sign, LIES: 14 * sign, RISES: 14 * sign, RISES + 6: 10 * sign, RISES + 13: -14 * sign, END: -14 * sign},
+            held({0: -10, 5: -78, 10: -150, 14: -166}, -160, {5: -112, 10: -52, 16: -10, 24: 6}),
+            {0: -14 * sign, 5: 2 * sign, 10: 6 * sign, LIES: 30 * sign, RISES: 30 * sign, RISES + 6: 26 * sign, RISES + 13: -14 * sign, END: -14 * sign},
             {0: -10 * sign, 8: 0, LIES: 0, RISES: 0, END: -10 * sign},
         )
         out["Forearm." + side] = (held({0: -56, 6: -40, 11: -6}, -8, {4: -46, 10: -52, 24: -59}), {}, {})
@@ -75,8 +74,8 @@ def turns():
         # Feet together behind him in the air, a little apart in the water, and one after the other under him.
         late = 0 if sign > 0 else 2
         out["Thigh." + side] = (
-            held({0: 20, 6: 22, 12: 14}, 12, {4: -18, 9 + late: -62, 15 + late: -44, 24: -20 - 6 * late}),
-            {0: 0, LIES: -11 * sign, RISES: -11 * sign, RISES + 10: -4 * sign, END: 0},
+            held({0: 20, 6: 22, 12: 10}, 4, {4: -20, 9 + late: -62, 15 + late: -44, 24: -20 - 6 * late}),
+            {0: 0, LIES: -15 * sign, RISES: -15 * sign, RISES + 10: -4 * sign, END: 0},
             {},
         )
         out["Shin." + side] = (held({0: 50, 6: 38, 12: 8}, 4, {4: 44, 10 + late: 92, 16 + late: 74, 24: 50}), {}, {})
@@ -119,7 +118,7 @@ def paddling():
         add("Forearm." + side, 5 * beat(t, 2, 0.2 + half))
         add("Paw." + side, 9 * beat(t, 2, 0.35 + half))
         # Small quick kicks, three a second.
-        add("Thigh." + side, 9 * beat(t, 3, half), 2 * beat(t, 1, half))
+        add("Thigh." + side, 7 * beat(t, 3, half), 2 * beat(t, 1, half))
         add("Shin." + side, 9 * beat(t, 3, 0.15 + half))
         add("Foot." + side, 13 * beat(t, 3, 0.3 + half))
         add("Ear." + side, 6 * beat(t, 4, 0.3 + half))
@@ -140,8 +139,8 @@ def plain():
         ("Face", '["Blink"]', 0, held({0: 0.0, 10: 0.0, 14: 0.85}, 0.12, {3: 0.4, 8: 0.0, 24: 0.0})),
         ("Face", ".location", 2, held({0: 0.009}, 0.03, {24: 0.009})),
         ("Tail", '["Sweep"]', 0, held({0: 0.5}, 0.5, {24: 0.5})),
-        ("Body", '["Extension.L"]', 0, held({0: 0.0, 10: 0.10}, 0.06, {10: 0.0, 24: 0.0})),
-        ("Body", '["Extension.R"]', 0, held({0: 0.0, 10: 0.10}, 0.06, {10: 0.0, 24: 0.0})),
+        ("Body", '["Extension.L"]', 0, held({0: 0.0, 10: 0.10}, 0.22, {10: 0.0, 24: 0.0})),
+        ("Body", '["Extension.R"]', 0, held({0: 0.0, 10: 0.10}, 0.22, {10: 0.0, 24: 0.0})),
         ("Brow.L", ".location", 2, held({0: 0.0, 7: 0.010, 14: -0.004}, 0.009, {24: 0.0})),
         ("Brow.R", ".location", 2, held({0: 0.0, 7: 0.010, 14: -0.004}, 0.007, {24: 0.0})),
     ]

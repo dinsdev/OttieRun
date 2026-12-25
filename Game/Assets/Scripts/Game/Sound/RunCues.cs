@@ -100,8 +100,10 @@ namespace OttieRun
                     into.Add(new Cue(Noise.Drop));
                     break;
                 case EventKind.Climb:
+                    // On his belly the water lifts him, and his paws have nothing to do. It splashes if he came flying.
+                    if (!belly) into.Add(new Cue(Noise.Scramble, 0.05f));
+                    else if (up is EventKind.Jump or EventKind.Fall) into.Add(new Cue(Noise.Splash));
                     up = e.Kind;
-                    into.Add(new Cue(Noise.Scramble, 0.05f));
                     if (!Hits(sim, e.Tick)) into.Add(new Cue(Noise.HitLog, 0, 0.5f));
                     break;
                 case EventKind.Bump:

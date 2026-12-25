@@ -89,10 +89,12 @@ namespace OttieRun.Tests
                 yield return null;
                 var (basket, distance) = (game.Session.Basket, game.Session.Sim.Distance(game.Session.Ahead));
                 var ahead = basket.Pickups.Powerups.Where((p, i) => !basket.Used(i) && p.Distance > distance - 4 && p.Distance < distance + 60).ToArray();
+                // A little more than what is drawn. One that he used stands behind him or right here, and does not count.
+                var most = basket.Pickups.Powerups.Where((p, i) => !basket.Used(i) && p.Distance > distance - 5.3 && p.Distance < distance + 72.1).ToArray();
                 var own = game.Pickups.Ball.w > 0 ? 1 : 0;
-                Assert.That(game.Pickups.Jars, Is.InRange(ahead.Count(p => p.Kind == Power.Fireflies), 1), $"{game.Session.Time:F1} s");
-                Assert.That(game.Pickups.Yarns - own, Is.InRange(ahead.Count(p => p.Kind == Power.Yarn), 1), $"{game.Session.Time:F1} s");
-                Assert.That(game.Pickups.Dewdrops, Is.InRange(ahead.Count(p => p.Kind == Power.Dewdrop), 1), $"{game.Session.Time:F1} s");
+                Assert.That(game.Pickups.Jars, Is.InRange(ahead.Count(p => p.Kind == Power.Fireflies), most.Count(p => p.Kind == Power.Fireflies)), $"{game.Session.Time:F1} s");
+                Assert.That(game.Pickups.Yarns - own, Is.InRange(ahead.Count(p => p.Kind == Power.Yarn), most.Count(p => p.Kind == Power.Yarn)), $"{game.Session.Time:F1} s");
+                Assert.That(game.Pickups.Dewdrops, Is.InRange(ahead.Count(p => p.Kind == Power.Dewdrop), most.Count(p => p.Kind == Power.Dewdrop)), $"{game.Session.Time:F1} s");
                 foreach (var each in ahead) seen.Add(each.Kind);
             }
             Assert.That(seen, Is.EquivalentTo(new[] { Power.Fireflies, Power.Yarn, Power.Dewdrop }));
@@ -182,9 +184,19 @@ namespace OttieRun.Tests
             Time.captureDeltaTime = 1 / 60f;
             while (chase.Fooled < 0) yield return null;
             Assert.That(sim.Events.Where(e => e.Kind == EventKind.Hit).Select(e => (e.Row, e.Lane)).Last(), Is.EqualTo((row, lane)));
-            var (x, moved, sharpest, deepest, wall) = (float.NaN, 0f, 0f, 0f, set.BigLog.TopWidth / 2);
+            var (x, moved, sharpest, deepest) = (float.NaN, 0f, 0f, 0f);
+            // She comes from far behind here, and all that time the ball is in the picture.
+            Assert.That(game.Luna.At.z, Is.LessThan(-6));
+            Vector3 ball = game.Pickups.Ball;
+            var thrown = 0f;
             while (Since(chase.Fooled) < LunaView.Plays + 0.5)
             {
+                if (Since(chase.Fooled) < LunaView.Plays)
+                {
+                    Assert.That(game.Pickups.Ball.w, Is.GreaterThan(0), $"{Since(chase.Fooled):F2} s after the hit");
+                    thrown = Mathf.Max(thrown, ((Vector3)game.Pickups.Ball - ball).magnitude);
+                    ball = game.Pickups.Ball;
+                }
                 yield return null;
                 var at = game.Luna.At;
                 // Further back she rushes up behind the camera.
@@ -199,7 +211,8 @@ namespace OttieRun.Tests
                     deepest = Mathf.Max(deepest, 1.2f - Mathf.Abs(at.x - (float)(log.Lane * set.LaneWidth)));
                 }
             }
-            TestContext.WriteLine($"Row {row} at {trail[row].Distance:F0} m, lane {lane}. Sharpest change to the side {sharpest * 1000:F0} mm a frame, at most {deepest * 1000:F0} mm inside a log");
+            TestContext.WriteLine($"Row {row} at {trail[row].Distance:F0} m, lane {lane}. Sharpest change to the side {sharpest * 1000:F0} mm a frame, at most {deepest * 1000:F0} mm inside a log. The ball at most {thrown * 1000:F0} mm a frame");
+            Assert.That(thrown, Is.LessThan(0.45f));
             Assert.That(sharpest, Is.LessThan(0.12f));
             Assert.That(deepest, Is.LessThan(0.05f));
         }
@@ -271,7 +284,7 @@ namespace OttieRun.Tests
             var (points, faces) = (mesh.vertices, mesh.triangles);
             foreach (var (place, turn) in all)
             {
-                var at = points.Select(p => (Vector3)place + new Quaternion(turn.x, turn.y, turn.z, turn.w) * p * place.w).ToArray();
+                var at = points.Select(p => (Vector3)place + new Quaternion(turn.x, turn.y, turn.z, turn.w).normalized * p * place.w).ToArray();
                 for (var i = 0; i < faces.Length; i += 3) sum += Covers(at[faces[i]], at[faces[i + 1]], at[faces[i + 2]]) / 2;
             }
             return sum;
@@ -340,6 +353,110 @@ namespace OttieRun.Tests
             Assert.That(inside, Is.LessThan(0));
         }
 
+        /// <summary>
+        /// He slides over a big log with a ball beside him: up a ramp on seed 16, and into a blunt end on seed 49, where the
+        /// pilot gets the rows wrong. He is held up there for a moment. The water stays under him, the ball stays beside
+        /// him, and neither they nor he jump.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator He_slides_over_a_big_log_with_the_ball_beside_him([Values(16, 49)] int seed)
+        {
+            yield return Launch();
+            game.RunOn(new Trail((uint)seed));
+            if (seed == 16) game.Autopilot(false, -1);
+            else game.Autopilot(false, 48, 49);
+            Time.captureDeltaTime = 1 / 20f;
+            while (game.Session.Time < (seed == 16 ? 82.5 : 90)) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            var (sim, set, basket) = (game.Session.Sim, game.Settings.Move, game.Session.Basket);
+            while (!sim.OnBelly) yield return null;
+            Assert.That(basket.Yarn);
+            float jump = 0, off = 0, sunk = 9, ahead = -9, top = 0, late = 0;
+            Vector3 last = game.Pickups.Ball;
+            while (sim.OnBelly || Since(sim.BellySince + sim.Belly.Ticks) < 0.5)
+            {
+                yield return null;
+                Assert.That(basket.Yarn);
+                Vector4 ball = game.Pickups.Ball;
+                var him = game.Ottie.transform.localPosition;
+                jump = Mathf.Max(jump, ((Vector3)ball - last).magnitude);
+                last = ball;
+                Assert.That(InView(ball), $"The ball at {game.Session.Time:F2} s");
+                var (distance, lift) = (sim.Distance(game.Session.Ahead), (float)sim.Lift(game.Session.Ahead));
+                (top, late) = (Mathf.Max(top, lift), Mathf.Max(late, game.Ottie.Held));
+                if (!sim.OnBelly || Since(sim.BellySince) < 0.35 || sim.BellyLeft(game.Session.Ahead) < 0.1) continue;
+                var steady = lift - (float)sim.Floor(game.Session.Ahead) < 0.05f && game.Ottie.Held < 0.01f;
+                if (steady)
+                {
+                    off = Mathf.Max(off, Mathf.Abs(ball.x - him.x - 0.5f));
+                    sunk = Mathf.Min(sunk, ball.y - ball.w * 0.29f - lift);
+                }
+                if (game.Pickups.Water == 0) continue;
+                using var data = Mesh.AcquireReadOnlyMeshData(game.Pickups.WaterMesh);
+                var strip = data[0].GetVertexData<(Vector3 at, Vector4 water)>();
+                for (var i = 0; i < 2 * game.Pickups.Water; i += 2)
+                {
+                    ahead = Mathf.Max(ahead, strip[i].at.z - him.z);
+                    if (strip[i].water.z > 0 || strip[i + 2].water.z > 0)
+                        Assert.That(Mathf.Abs(strip[i].at.y - strip[i + 2].at.y), Is.LessThan(0.41f), "No water hangs down the face of a log");
+                }
+            }
+            TestContext.WriteLine($"Up to {top:F2} m and held back {late:F2} m. The ball at most {jump * 1000:F0} mm a frame, {off * 1000:F0} mm from its place and {sunk * 1000:F0} mm over the ground. The water starts at most {ahead:F2} m ahead of him");
+            Assert.That(top, Is.GreaterThan(0.9f), "He was up there");
+            Assert.That(late, seed == 49 ? Is.GreaterThan(0.75f) : Is.LessThan(0.01f));
+            Assert.That(jump, Is.LessThan(0.3f));
+            Assert.That(off, Is.LessThan(0.05f));
+            Assert.That(sunk, Is.GreaterThan(-0.05f));
+            Assert.That(ahead, Is.LessThan(0.55f));
+        }
+
+        /// <summary>
+        /// The other checks read what should be drawn. This one looks at the picture beside his body, where there is
+        /// water and no drop, with and without the powerups.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_camera_sees_the_water()
+        {
+            yield return Play(204, 84.5);
+            Assert.That(game.Session.Sim.OnBelly);
+            game.Pause();
+            yield return null;
+            var lens = game.Chase.Lens;
+            var target = new RenderTexture(720, 1564, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            var picture = new Texture2D(720, 1564, TextureFormat.RGBA32, false);
+            lens.targetTexture = target;
+            var with = Look();
+            game.Pickups.enabled = false;
+            yield return null;
+            var without = Look();
+            game.Pickups.enabled = true;
+            var (blue, all) = (0, 0);
+            var x = game.Ottie.transform.localPosition.x;
+            for (var z = -1.7f; z < -1.1f; z += 0.02f)
+                for (var side = -0.25f; side <= 0.25f; side += 0.02f)
+                {
+                    var seen = lens.WorldToViewportPoint(new Vector3(x + side, 0.013f, z));
+                    if (seen.x is < 0 or >= 1 || seen.y is < 0 or >= 1) continue;
+                    var i = (int)(seen.y * 1564) * 720 + (int)(seen.x * 720);
+                    all++;
+                    if (with[i].b - without[i].b > 8) blue++;
+                }
+            TestContext.WriteLine($"{blue} of {all} points behind him are bluer");
+            Assert.That(all, Is.GreaterThan(200));
+            Assert.That(blue, Is.GreaterThan(all / 2));
+            lens.targetTexture = null;
+            target.Release();
+
+            Color32[] Look()
+            {
+                lens.Render();
+                RenderTexture.active = target;
+                picture.ReadPixels(new Rect(0, 0, 720, 1564), 0, 0);
+                RenderTexture.active = null;
+                return picture.GetPixels32();
+            }
+        }
+
         /// <summary>No joint may change speed at once when he goes down, while he slides and when he gets up.</summary>
         [UnityTest]
         public IEnumerator He_goes_down_and_up_without_a_snap([Values(46, 204, 405)] int seed)
@@ -388,6 +505,29 @@ namespace OttieRun.Tests
         }
 
         /// <summary>The clock of the run stops at the tag, and nothing of a powerup may hang in the air with it.</summary>
+        [UnityTest]
+        public IEnumerator The_ball_is_gone_by_the_soonest_tag()
+        {
+            yield return Launch();
+            game.RunOn(new Trail(121));
+            // The pilot gets forty rows wrong in a row at top speed. Nowhere else can a tag follow the ball so soon.
+            game.Autopilot(false, Enumerable.Range(257, 40).ToArray());
+            Time.captureDeltaTime = 1 / 20f;
+            while (game.Session.Time < 408) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            while (game.Stage != Stage.Caught) yield return null;
+            var fooled = game.Session.Chase.Fooled;
+            Assert.That(fooled, Is.GreaterThan(0));
+            Assert.That(Since(fooled), Is.LessThan(2), "No tag comes much sooner");
+            TestContext.WriteLine($"The tag comes {Since(fooled):F2} s after the hit that the ball took");
+            while (game.SinceCaught < 1.5f)
+            {
+                Assert.That(game.Pickups.Ball.w, Is.Zero, $"{game.SinceCaught:F2} s after the tag");
+                yield return null;
+            }
+        }
+
+        /// <summary>The same on the saved runs, where everything is over before the tag, and in the run after it.</summary>
         [UnityTest]
         public IEnumerator Nothing_of_them_is_left_after_the_tag([Values(46, 204, 405)] int seed)
         {
