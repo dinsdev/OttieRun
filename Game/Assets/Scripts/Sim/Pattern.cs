@@ -28,6 +28,8 @@ namespace OttieRun
                 for (var lane = 0; lane < 3; lane++)
                     if ((i > 0 && rows[i - 1][lane] is 'R' or 'W') != (rows[i][lane] == '=') || i == rows.Length - 1 && rows[i][lane] is 'R' or 'W')
                         throw new ArgumentException($"{name} has a big log that does not go on for one row");
+            // Between two of them he would be pushed from one to the other.
+            if (rows.Any(r => r.Contains("WW"))) throw new ArgumentException($"{name} has two blunt ends side by side");
         }
 
         Pattern(string name, bool mirrored, Row[] rows)
@@ -112,7 +114,7 @@ namespace OttieRun
             new Pattern("Pincer", "OLO", ".T.", "LBL") { Since = 10, From = 0.5 },
             new Pattern("Rockslide", ".O.", "LOB", "TOL", "B.T", "LTB") { Since = 10, From = 0.65 },
             // Big logs. A log cuts off the lane beyond it, so next to one every lane has to have its own answer.
-            new Pattern("High road", "RBT", "=TL") { Since = 11, From = 0.2 },
+            new Pattern("High road", "RBT", "=LT") { Since = 11, From = 0.2 },
             new Pattern("Over the top", "LRB", "B=L") { Since = 11, From = 0.2, Until = 0.8 },
             new Pattern("Log and a half", "R.T", "=BT") { Since = 11, From = 0.2, Until = 0.8 },
             new Pattern("Wrong end", "WTL", "=BT") { Since = 11, From = 0.5, Until = 0.9 },

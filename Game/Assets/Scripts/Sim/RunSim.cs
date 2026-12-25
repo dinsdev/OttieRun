@@ -368,12 +368,13 @@ namespace OttieRun
                 var up = log.Top(set.BigLog, Math.Max(distance, log.Start)) - height;
                 // Once it has let him on it does not push him off, even where a ramp rises faster than he can step.
                 if (Pose == Pose.Climb || on == i && up <= StillOn) continue;
-                if (up <= (Pose == Pose.Jump && poseTick * 2 >= jumpTicks ? set.BigLog.StepFalling : set.BigLog.Step))
+                var most = Pose == Pose.Jump && poseTick * 2 >= jumpTicks ? set.BigLog.StepFalling : set.BigLog.Step;
+                if (up <= most)
                 {
                     if (until <= 0) on = i;
                     continue;
                 }
-                if (!log.Ramp && until > -4 * Snap && (TargetLane == log.Lane && until > -2 * Snap || under - height > StillOn))
+                if (!log.Ramp && until > -4 * Snap && (TargetLane == log.Lane && until > -2 * Snap || under - height > most))
                 {
                     (Pose, poseTick, climbs, on, climbFrom, level) = (Pose.Climb, 0, i, i, height, 0);
                     climbTicks = Math.Max(1, Ticks(set.BigLog.ClimbTime * (set.BigLog.Height - height) / set.BigLog.Height
@@ -394,7 +395,7 @@ namespace OttieRun
             }
         }
 
-        /// <summary>One log is one mistake, however often he touches it.</summary>
+        /// <summary>One log is one mistake, however often he touches it, and so is everything else in its row.</summary>
         void Hit(int log)
         {
             var bit = 1 << log - nextLog;
@@ -409,6 +410,9 @@ namespace OttieRun
         void Count(int lane, int row, Hazard hazard)
         {
             if (row == nextRow) spent = true;
+            // Each row counts only once, so the big logs that start in it have had their hit too.
+            for (var i = nextLog; i < Course.LogCount && Course.Log(i).Row <= row; i++)
+                if (Course.Log(i).Row == row) spentLogs |= 1 << i - nextLog;
             Hits++;
             LastHitTick = Tick;
             Events.Add(new RunEvent(Tick, EventKind.Hit, lane, row, hazard));

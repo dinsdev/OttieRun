@@ -315,8 +315,8 @@ namespace OttieRun.Tests
                     if (Math.Abs(sim.X) > 2 + 1e-9) Assert.Fail($"Seed {seed} left the trail");
                 }
                 Interlocked.Add(ref hits, sim.Hits);
-                // Three logs could cost three hits, but never two for one.
-                Assert.That(sim.Events.Where(e => e.Kind == EventKind.Hit).Select(e => e.Lane).Distinct().Count(), Is.EqualTo(sim.Hits));
+                // They start in one row, so they are one mistake, however many of them he touches.
+                Assert.That(sim.Hits, Is.LessThan(2), $"Seed {seed}");
                 Assert.That(sim.Lift(), Is.GreaterThanOrEqualTo(0));
             });
             TestContext.WriteLine($"{hits} hits in 3,000 runs");
@@ -381,6 +381,62 @@ namespace OttieRun.Tests
             Assert.That(sim.Hits, Is.EqualTo(2), "He had most of a second");
         }
 
+        /// <summary>Whoever trips on the trunk beside a log and then runs into the log has made one mistake.</summary>
+        [Test]
+        public void A_trunk_and_the_log_beside_it_count_once([ValueSource(nameof(Speeds))] double speed, [Values(Ramp, Wall)] Hazard end)
+        {
+            var course = One(speed, None, end, Trunk);
+            for (var tick = When(course, Start + 1); tick < When(course, Start + Long); tick += 3)
+            {
+                var sim = new RunSim(Set, course);
+                sim.Apply(Swipe.Right);
+                sim.Go(tick);
+                Assert.That(sim.Hits, Is.EqualTo(1));
+                sim.Apply(Swipe.Left);
+                sim.Go(60);
+                Assert.That(sim.Hits, Is.EqualTo(1), $"Swiped {sim.Distance() - Start:F1} m along");
+            }
+        }
+
+        /// <summary>A jump out over the edge and back again does not carry him up through the wood for nothing.</summary>
+        [Test]
+        public void Nobody_gets_up_the_blunt_end_without_a_hit([Values(0, 1)] int lane)
+        {
+            const double speed = 9.5;
+            var course = lane == 0 ? One(speed, None, Wall, None) : One(speed, None, None, Wall);
+            var face = When(course, Start);
+            var ready = new RunSim(Set, course);
+            if (lane == 0) ready.Apply(Swipe.Left);
+            ready.Go(face - 100);
+            int free = 0, all = 0;
+            for (var jump = -84; jump < -20; jump++)
+                for (var over = -45; over < -8; over++)
+                    for (var back = over + 6; back < 0; back++)
+                    {
+                        var sim = ready.Fork();
+                        while (sim.Tick < face + 12)
+                        {
+                            if (sim.Tick == face + jump) sim.Apply(Swipe.Up);
+                            if (sim.Tick == face + over) sim.Apply(Swipe.Right);
+                            if (sim.Tick == face + back) sim.Apply(Swipe.Left);
+                            sim.Step();
+                            var under = course.Ground(Set, sim.X, sim.Distance()) - sim.Lift();
+                            if (sim.Hits == 0) Assert.That(under, Is.LessThan(Set.BigLog.StepFalling + 0.03), $"Jump {jump}, over {over}, back {back}");
+                        }
+                        all++;
+                        if (sim.Hits == 0) free++;
+                    }
+            TestContext.WriteLine($"{free} of {all} without a hit, all of them past the log or above its edge");
+        }
+
+        [Test]
+        public void Big_logs_are_written_down_whole_and_never_blunt_side_by_side()
+        {
+            Assert.That(() => new Pattern("Good", "RWT", "==L"), Throws.Nothing);
+            foreach (var rows in new[] { new[] { "=TT", "T.T" }, new[] { "R..", "T.." }, new[] { "..R" }, new[] { ".WW", ".==" } })
+                Assert.That(() => new Pattern("Bad", rows), Throws.ArgumentException, string.Join(" ", rows));
+        }
+
         [Test]
         public void He_crosses_from_one_top_to_the_other_with_two_swipes([ValueSource(nameof(Speeds))] double speed)
         {
@@ -438,6 +494,21 @@ namespace OttieRun.Tests
             Assert.That(Problem(8, new Row(Start, None, Wall, None), Tail(Start + 16, Trunk, Along, None)), Does.StartWith("Row 1 has no safe answer from lane -1"));
             Assert.That(Problem(8, new Row(Start, Wall, None, None), Tail(Start + 16, Along, Trunk, None)), Is.Null);
             Assert.That(Problem(8, new Row(Start, Wall, Wall, Wall)), Does.StartWith("Row 0 has no safe answer"));
+        }
+
+        /// <summary>
+        /// A jump swiped as he runs off the end starts when he has landed. There has to be time to land from
+        /// that one too, and the trail leaves it.
+        /// </summary>
+        [Test]
+        public void The_checker_tries_a_swipe_as_he_falls_off_the_end([ValueSource(nameof(Speeds))] double speed, [Values(Log, Branch)] Hazard kind)
+        {
+            var along = new Row(Start + 1.8 * speed, Log, Along, Log);
+            Row After(double time) => kind == Log ? new Row(along.Distance + time * speed, Trunk, Log, Trunk) : new Row(along.Distance + time * speed, Trunk, Branch, Trunk);
+            string With(double time) => Problem(speed, new Row(Start, None, Ramp, None) { Length = 1.8 * speed + Trail.Tail }, along, After(time));
+            Assert.That(With(kind == Log ? 1.25 : 1.05), Does.StartWith("Row 2 has no safe answer"));
+            var challenge = new Challenge { Speed = speed, TopSpeed = speed };
+            Assert.That(With(challenge.TimesAfter(along, challenge.Pace()).Min()), Is.Null);
         }
 
         [Test]

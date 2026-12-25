@@ -69,8 +69,9 @@ namespace OttieRun
         // The mix that keeps the rhythm from settling. 14, 16 and 18 m at the start.
         static readonly double[] Mix = { 0.875, 1, 1.125 };
         const double Extra = 0.1;
-        // A jump off the end of a big log lasts longer than one on the trail. He has to land in time for the next row.
-        const double AfterLog = 1.36;
+        // He may swipe while he falls off the end of a big log. That jump starts when he lands, and it has to be
+        // over in time for the next row.
+        const double AfterLog = 1.50;
 
         /// <summary>
         /// Every time the trail may leave after a row. A row that hides the next one needs more

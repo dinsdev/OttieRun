@@ -134,7 +134,7 @@ namespace OttieRun
 
         /// <summary>
         /// Every lane, with every jump or slide timing where that lane asks for one. On a big log he may also
-        /// jump and slide for fun, right up to its end.
+        /// jump and slide for fun, right up to its end and as he falls off it.
         /// </summary>
         IEnumerable<Path> Answers(Path from, int row, int contact)
         {
@@ -150,7 +150,8 @@ namespace OttieRun
                         if (clear > from.Sim.Tick && clear < contact) yield return Answer(from, row, contact, lane, null, 0, clear);
                     }
                     if (course[row][lane] == Hazard.Along)
-                        for (var tick = from.Sim.Tick; tick < End(row); tick += Try)
+                        // The last moments count most. A swipe as he runs off the end waits until he has landed.
+                        for (var tick = from.Sim.Tick; tick < End(row); tick += tick < End(row) - 2 * Try ? Try : 1)
                         {
                             yield return Answer(from, row, contact, lane, Swipe.Up, tick);
                             yield return Answer(from, row, contact, lane, Swipe.Down, tick);
