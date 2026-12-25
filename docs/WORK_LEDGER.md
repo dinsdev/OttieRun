@@ -1520,7 +1520,7 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Both rules are fixed.** There are now 1.5 seconds after a big log, so a jump swiped while he falls off it still leaves time for the next row. The checker now also tries the last moments on a log and the first ones of the fall. A row and the logs that start in it count once. 3,000 trails to 1,100 m have none of these left. The old spacing had them in at least 105 of 300.
 - **Rules stay at 11**, because no build with them has left this Mac. The fingerprint and the saved runs 4, 17 and 23 were made again, and now include a scramble and a bump.
 - **More open than Phase 9, fuller than Phase 10.** At full speed 32% of rows have an empty lane. Phase 9 had 25% and Phase 10 had 34%.
-- **One unfair case is open.** A swipe while he drops off the side of a log can leave no time for a small log or a branch beside it. The [review page](reviews/phase-11.md#one-unfair-case) has the numbers and the choice.
+- **One unfair case is open.** A swipe while he drops off the side of a log can leave no time for a small log or a branch beside it. The entry below closes it.
 - **Review page.** [Phase 11](reviews/phase-11.md) has the film of all 22 ways, the finish checks and eight questions for Din.
 - **Tests.** On the final code (f66ee7b) all 168 rule tests and 161 scene tests pass in one run on the real project. 15 more only save films and replays. Two earlier runs failed only because the join check ran out of time.
 - **Simulator.** 1,030 m without a hit, and a run with a hit on a blunt end that ended in a tag at 1,099 m.
@@ -1528,3 +1528,18 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **A slip.** One of the session's own scripts emptied its scratch folder, `.work/p11`. Films, logs and helper scripts from the day are gone. Git, the other `.work` folders and the committed film were not touched.
 
 **Resume** on the iPhone, when the coordinating session gives the word. Follow the steps in the shared notes, `phase-10-first-launch`, with the run named in `phase-11-handoff.md` there. Before that, settle the unfair case, because its fix changes the trails and the saved runs. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
+
+## 2026-12-24 | Phase 11, a swipe in the air works at once
+
+- **Sent back.** The coordinating session did not accept Phase 11 with the unfair case beside a log, and asked for a fix in how he moves. It also found a pattern that hid a small log beside a big one.
+- **The movement.** A swipe while he falls off a log no longer waits for the ground. Up is a jump from the air. Down drops him into the slide within 0.1 seconds. `BigLogSize.Late` in `MoveSettings.cs` holds that number, and from 0.13 on some trails are unfair again. Falls exist only beside big logs, so older rules are untouched.
+- **The checker** now tries a side step off a log with one jump or slide before, during or after it. With the old movement it failed on all 40 trails tried. With the new one it finds nothing.
+- **The pattern** "Over the top" has its branch and its small log the other way around. A check now also draws the rows on the way to top speed, where the old one was hidden.
+- **Saved runs.** Seeds 4, 17 and 110 for rules 11. Seed 23 no longer ends in a tag, so 110 took its place. It hits every kind of obstacle and is also the run for recording the shader list.
+- **Shader list check.** `ShaderListTests` is in, and it is red. It names the boulder, its faded version, the dust and the big log. Only the iPhone can record them.
+- **Simulator.** Seed 110 ended in a tag at 1,080 m with all eight hits, as planned. After loading, no frame took longer than 31 ms.
+- **The ten-minute run** of Phase 10 would end after 62 seconds on the new trails. Seed 4 with a hit on every eighth row lasts the whole time.
+- **Tests.** On `3356891`, 187 of 188 rule tests pass on the real project. The red one is the shader list. In a copy of the same files at the same time, all 167 scene tests pass and 15 more only save films and replays. An earlier run hit the time limit in two rule tests, so those are split and shared out better now. No limit went up, and the number of cases is exactly the same.
+- **Commits.** `70e5da8` has the movement, the checker and the pattern. `3356891` has the split checks.
+
+**Resume** on the iPhone, when the coordinating session gives the word. The scripts are in `.work/p11/phone`, and `phase-11-handoff.md` in the shared notes has the steps. They use a test app of their own, so the game on the phone and its saved data stay as they are. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
