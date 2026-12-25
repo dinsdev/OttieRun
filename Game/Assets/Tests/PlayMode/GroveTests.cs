@@ -122,7 +122,7 @@ namespace OttieRun.Tests
 
         /// <summary>
         /// The checker lets a row stand close behind logs and side trunks, because they do not hide it. This
-        /// looks. At top speed, 1.5 seconds before every kind of row, each obstacle shows past the closest row
+        /// looks. At top speed and on the way there, 1.5 seconds before every kind of row, each obstacle shows past the closest row
         /// that may stand before it. Someone still in the lane of a trunk then sees less, but has to be out of
         /// it when he gets there. So it looks again at that moment, which leaves him more than a second.
         /// </summary>
@@ -138,11 +138,14 @@ namespace OttieRun.Tests
             var lens = game.Chase.Lens;
             (lens.clearFlags, lens.backgroundColor) = (CameraClearFlags.SolidColor, Color.black);
             // Every two rows that follow each other, as close as they come.
-            var pairs = new Dictionary<string, (Row before, Row next, Row[] logs)>();
-            for (uint seed = 1; seed <= 60; seed++)
+            var pairs = new Dictionary<string, (Row before, Row next, Row[] logs, Pace pace)>();
+            // Some patterns stop before top speed, so what only comes on the way there is added at its own speed.
+            var flat = new HashSet<string>();
+            for (uint run = 0; run < 120; run++)
             {
-                var trail = new Trail(seed, Drawn.FlatOut);
-                for (var i = 1; i < 250; i++)
+                var climb = run >= 60;
+                var trail = new Trail(run % 60 + 1, climb ? new Challenge() : Drawn.FlatOut);
+                for (var i = 1; climb ? trail[i].Distance < 1100 : i < 250; i++)
                 {
                     Row a = trail[i - 1], b = trail[i];
                     // A big log can begin a few rows before and still be there. What lies beyond the next row hides nothing.
@@ -152,16 +155,20 @@ namespace OttieRun.Tests
                     if (a.Length > 0) a = new Row(a.Distance, a.Left, a.Center, a.Right) { Length = Math.Min(a.Length, b.Distance - a.Distance) };
                     var name = string.Concat(logs.Where(r => r.Distance < a.Distance).Select(r => $"{r.Left} {r.Center} {r.Right}, "))
                         + $"{a.Left} {a.Center} {a.Right}, then {b.Left} {b.Center} {b.Right}";
-                    if (!pairs.TryGetValue(name, out var had) || b.Distance - a.Distance < had.next.Distance - had.before.Distance)
-                        pairs[name] = (a, b, logs.Where(r => r.Distance < a.Distance).ToArray());
+                    double Apart(Row x, Row y) => trail.Pace.Seconds(y.Distance) - trail.Pace.Seconds(x.Distance);
+                    if (climb && flat.Contains(name)) continue;
+                    if (!climb) flat.Add(name);
+                    if (!pairs.TryGetValue(name, out var had) || Apart(a, b) < Apart(had.before, had.next))
+                        pairs[name] = (a, b, logs.Where(r => r.Distance < a.Distance).ToArray(), trail.Pace);
                 }
             }
             using var eye = new Eye(lens, 302, 656);
-            var pace = Drawn.FlatOut.Pace();
+            Pace pace = null;
             List<(float share, string where)> early = new List<(float, string)>(), late = new List<(float, string)>();
             var least = 9.0;
-            foreach (var (name, (before, next, logs)) in pairs)
+            foreach (var (name, (before, next, logs, own)) in pairs)
             {
+                pace = own;
                 var contact = pace.Seconds(next.Distance) - pace.Seconds(before.Distance);
                 var trunk = Enumerable.Range(-1, 3).Any(l => before[l] == Hazard.Trunk);
                 Look(before, next, Reach.Sight, name, early, false, logs);
@@ -183,6 +190,11 @@ namespace OttieRun.Tests
             Assert.That(pairs.Count, Is.GreaterThan(200));
             Assert.That(late.Count, Is.GreaterThan(200));
             Assert.That(least, Is.GreaterThan(1.1));
+
+            // Every pattern has to be among them, also the ones that stop before top speed.
+            foreach (var pattern in Pattern.All.Where(p => p.Since == 11 && p.Count > 1))
+                Assert.That(pairs.Keys.Any(k => k.Contains($"{pattern[0].Left} {pattern[0].Center} {pattern[0].Right}, then {pattern[1].Left} {pattern[1].Center} {pattern[1].Right}")
+                    || k.Contains($"{pattern[0].Right} {pattern[0].Center} {pattern[0].Left}, then {pattern[1].Right} {pattern[1].Center} {pattern[1].Left}")), $"{pattern} was drawn");
 
             // It has to be able to tell. A log right behind a center trunk can not be seen.
             var hidden = new List<(float share, string where)>();

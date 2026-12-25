@@ -44,10 +44,16 @@ namespace OttieRun
         readonly MoveSettings set;
         readonly Course course;
 
-        public Reach(MoveSettings settings, Course course, int rows, params int[] startLanes)
+        readonly bool drops;
+
+        public Reach(MoveSettings settings, Course course, int rows, params int[] startLanes) : this(settings, course, rows, true, startLanes) { }
+
+        /// <summary>The third says whether to try every way to leave a big log by its side as well.</summary>
+        public Reach(MoveSettings settings, Course course, int rows, bool drops, params int[] startLanes)
         {
             set = settings;
             this.course = course;
+            this.drops = drops;
             if (startLanes.Length == 0) startLanes = new[] { 0 };
             var paths = startLanes.Select(Start).ToList();
             for (var row = 0; row < rows && Problem == null; row++) paths = Cross(paths, row);
@@ -94,10 +100,21 @@ namespace OttieRun
             var ready = Ticks(readable + Reaction);
             // Most moves are over by the time he can react, so many paths have become the same.
             var starts = new Dictionary<object, Path>();
+            var dropped = new Dictionary<object, Path>();
             foreach (var path in paths)
             {
+                if (drops && course[row].Has(Hazard.Along))
+                    foreach (var drop in Drops(path, ready)) dropped.TryAdd(drop.Sim.State, drop);
                 while (path.Sim.Tick < ready) path.Sim.Step();
                 starts.TryAdd(path.Sim.State, path);
+            }
+            foreach (var path in dropped.Values)
+            {
+                if (starts.ContainsKey(path.Sim.State)) continue;
+                Checked++;
+                if (Answers(path, row, contact).Any(end => !end.Sim.Events.Any(e => e.Kind == EventKind.Hit))) continue;
+                Fail(path, $"Row {row} has no safe answer from lane {path.Sim.TargetLane} after he left a big log by its side");
+                return paths;
             }
             var ends = new Dictionary<object, Path>();
             foreach (var path in starts.Values)
@@ -114,6 +131,50 @@ namespace OttieRun
                 return paths;
             }
             return ends.Values.ToList();
+        }
+
+        /// <summary>
+        /// The ways to leave a big log by its side with one jump or slide before, during or after that, all of
+        /// it before he can react to the row beside the log. Each swipe is tried every few ticks and at the last
+        /// one. They only need a way past that row, and are not followed into the next.
+        /// </summary>
+        IEnumerable<Path> Drops(Path from, int ready)
+        {
+            var last = ready - 1;
+            for (var first = from.Sim.Tick; first <= last; first = Next(first))
+            {
+                while (from.Sim.Tick < first) from.Sim.Step();
+                if (!On(from.Sim)) continue;
+                foreach (var side in new[] { Swipe.Left, Swipe.Right })
+                {
+                    if (Math.Abs(from.Sim.TargetLane + (side == Swipe.Left ? -1 : 1)) > 1) continue;
+                    foreach (var move in new[] { Swipe.Up, Swipe.Down })
+                        for (var second = first; second <= last; second = Next(second))
+                        {
+                            yield return Pair(side, move, second);
+                            if (second > first) yield return Pair(move, side, second);
+                        }
+                }
+            }
+            int Next(int tick) => tick < last ? Math.Min(last, tick + Try) : last + 1;
+            Path Pair(Swipe a, Swipe b, int second)
+            {
+                var path = new Path { Sim = from.Sim.Fork(), From = from };
+                Press(path, path.Sim.Tick, a);
+                while (path.Sim.Tick < second) path.Sim.Step();
+                Press(path, second, b);
+                while (path.Sim.Tick < ready) path.Sim.Step();
+                return path;
+            }
+        }
+
+        /// <summary>Whether he is on a big log and means to stay in its lane.</summary>
+        bool On(RunSim sim)
+        {
+            var distance = sim.Distance();
+            for (var i = course.LogNear(distance); i < course.LogCount && course.Log(i).Start < distance; i++)
+                if (course.Log(i).Lane == sim.TargetLane && course.Log(i).End > distance) return sim.Floor() > 0;
+            return false;
         }
 
         /// <summary>What is wrong when a big log in the same lane hides a small one beyond its far end, or null.</summary>
@@ -151,8 +212,8 @@ namespace OttieRun
                         if (clear > from.Sim.Tick && clear < contact) yield return Answer(from, row, contact, lane, null, 0, clear);
                     }
                     if (course[row][lane] == Hazard.Along)
-                        // A swipe as he runs off the end waits until he has landed, so the last moments are the
-                        // worst ones. None of them is left out.
+                        // What he swipes as he runs off the end takes the longest, so none of the last moments
+                        // is left out.
                         for (var tick = from.Sim.Tick; tick < End(row); tick += Math.Max(1, Math.Min(Try, End(row) - Last - tick)))
                         {
                             yield return Answer(from, row, contact, lane, Swipe.Up, tick);

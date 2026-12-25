@@ -115,7 +115,7 @@ namespace OttieRun
             new Pattern("Rockslide", ".O.", "LOB", "TOL", "B.T", "LTB") { Since = 10, From = 0.65 },
             // Big logs. A log cuts off the lane beyond it, so next to one every lane has to have its own answer.
             new Pattern("High road", "RBT", "=LT") { Since = 11, From = 0.2 },
-            new Pattern("Over the top", "LRB", "B=L") { Since = 11, From = 0.2, Until = 0.8 },
+            new Pattern("Over the top", "RLB", "=BL") { Since = 11, From = 0.2, Until = 0.8 },
             new Pattern("Log and a half", "R.T", "=BT") { Since = 11, From = 0.2, Until = 0.8 },
             new Pattern("Wrong end", "WTL", "=BT") { Since = 11, From = 0.5, Until = 0.9 },
             new Pattern("Two ends", "WTR", "=L=") { Since = 11, From = 0.5 },

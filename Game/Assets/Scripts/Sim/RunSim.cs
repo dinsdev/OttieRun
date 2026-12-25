@@ -50,7 +50,7 @@ namespace OttieRun
 
         readonly MoveSettings set;
         readonly double limit, kick;
-        readonly int jumpTicks, slideTicks;
+        readonly int jumpTicks, slideTicks, lateTicks;
         double step;
         int poseTick, nextRow;
         bool spent;
@@ -58,6 +58,9 @@ namespace OttieRun
         // His lowest point, the height of what is under him, and the height his jump is measured from.
         double height, ground, from;
         bool falling;
+        // How much faster than usual he comes down, from which tick on and how far along the jump that was.
+        double quick = 1, quickAt;
+        int quickFrom = int.MaxValue;
         // How far he still has to come up after a step, and for how many ticks.
         double below;
         int level;
@@ -90,6 +93,7 @@ namespace OttieRun
             kick = limit / Math.Max(1, Math.Round(set.CrossRamp * Rate));
             jumpTicks = Ticks(set.JumpTime);
             slideTicks = Ticks(set.SlideTime);
+            lateTicks = Math.Max(1, Ticks(set.BigLog.Late));
         }
 
         /// <summary>
@@ -105,11 +109,12 @@ namespace OttieRun
         }
 
         /// <summary>Everything that decides what happens next, apart from the trail and the time.</summary>
-        public (double x, double step, int lane, Pose pose, int tick, Swipe? held, (double, double, double, int, int, int, int) height) State =>
+        public (double x, double step, int lane, Pose pose, int tick, Swipe? held, (double, double, double, int, int, int, int, double, double) height) State =>
             (X, step, TargetLane, Pose, Pose == Pose.Run ? 0 : poseTick, held, Course.LogCount == 0 ? default
                 : (Math.Round(height, 6), Pose == Pose.Jump ? Math.Round(from, 6) : Pose == Pose.Climb ? Math.Round(climbFrom, 6) : 0,
                     level > 0 ? Math.Round(below, 6) : 0, level * 2 + (falling && Pose == Pose.Jump ? 1 : 0),
-                    on, spentLogs, Recent ? LastHitTick * 2 + (hitLog ? 1 : 0) : -1));
+                    on, spentLogs, Recent ? LastHitTick * 2 + (hitLog ? 1 : 0) : -1,
+                    Pose == Pose.Jump ? Math.Round(quick, 6) : 1, Pose == Pose.Jump && quick > 1 ? Math.Round(Passed(poseTick), 6) : 0));
 
         /// <summary>Whether another hit would still be part of the same mistake.</summary>
         bool Recent => LastHitTick >= 0 && Tick - LastHitTick <= set.BigLog.OneMistake * Rate;
@@ -146,7 +151,7 @@ namespace OttieRun
             {
                 case Pose.Jump:
                     var air = from + rise + Arc(poseTick + ahead * Rate) - Short(ahead * Rate);
-                    return under - air is > 0 and <= Snap ? under : Math.Max(0, air);
+                    return under - air is > 0 and <= Snap || quick > 1 && air < under && Math.Abs(under - ground) <= Snap ? under : Math.Max(0, air);
                 case Pose.Climb:
                     return Climbed(poseTick + ahead * Rate);
                 default:
@@ -176,7 +181,7 @@ namespace OttieRun
         /// </summary>
         public double Air(double ahead = 0) => Pose != Pose.Jump ? 1 : Math.Min(1, phase + ahead * Rate * (1 - phase) / Left());
 
-        /// <summary>Seconds until he lands if the ground stays as it is.</summary>
+        /// <summary>Seconds until he lands if the ground stays as it is. A jump off a log can end about 0.1 seconds sooner.</summary>
         public double AirLeft => Pose == Pose.Jump ? Left() / Rate : 0;
 
         /// <summary>Where the blunt end stands that he is scrambling up right now, or null.</summary>
@@ -187,13 +192,25 @@ namespace OttieRun
         {
             var drop = from - Under(TargetX, Distance());
             var t = drop <= -set.JumpHeight ? 0.5 : (1 + Math.Sqrt(1 + drop / set.JumpHeight)) / 2;
-            return Math.Max(1, t * jumpTicks - poseTick);
+            return Math.Max(1, (t * jumpTicks - Passed(poseTick)) / quick);
+        }
+
+        /// <summary>How far along a jump he is, in ticks of a jump on the trail.</summary>
+        double Passed(double ticks) => ticks <= quickFrom ? ticks : quickAt + (ticks - quickFrom) * quick;
+
+        /// <summary>Come down in this many ticks at most.</summary>
+        void Hurry(double within)
+        {
+            var usual = Left();
+            if (usual <= within) return;
+            (quickAt, quickFrom) = (Passed(poseTick), poseTick);
+            quick *= usual / within;
         }
 
         /// <summary>Height of a jump this many ticks in. It goes on below 0 where the ground is lower than at take-off.</summary>
         double Arc(double ticks)
         {
-            var t = ticks / jumpTicks;
+            var t = Passed(ticks) / jumpTicks;
             return 4 * set.JumpHeight * t * (1 - t);
         }
 
@@ -229,8 +246,11 @@ namespace OttieRun
                 TargetLane = lane;
                 Note(EventKind.Dodge);
             }
-            else if (Pose == Pose.Run)
+            else if (Pose == Pose.Run || falling && Pose == Pose.Jump && swipe == Swipe.Up)
             {
+                // Off a big log he can jump from the air. It takes the place of a slide that waits.
+                if (held != null) Note(EventKind.Dropped);
+                held = null;
                 Begin(swipe);
             }
             else
@@ -239,6 +259,8 @@ namespace OttieRun
                 if (held != null) Note(EventKind.Dropped);
                 held = swipe;
                 Note(EventKind.Held);
+                // Off a big log he drops straight into the slide.
+                if (falling && Pose == Pose.Jump) Hurry(lateTicks);
             }
         }
 
@@ -257,7 +279,7 @@ namespace OttieRun
             Pose = swipe == Swipe.Up ? Pose.Jump : Pose.Slide;
             poseTick = 0;
             // A swipe in the middle of a step still gives a whole jump.
-            (from, falling, phase) = (height + Short(), false, 0);
+            (from, falling, phase, quick, quickFrom) = (height + Short(), false, 0, 1, int.MaxValue);
             Note(swipe == Swipe.Up ? EventKind.Jump : EventKind.Slide);
         }
 
@@ -296,7 +318,13 @@ namespace OttieRun
                         return;
                     }
                     height = up - Short();
-                    if (up <= ground + Tiny) Land();
+                    if (up <= ground + Tiny)
+                    {
+                        // A quick drop goes a long way in one tick. It still ends on the ground.
+                        if (quick > 1 && Math.Abs(ground - before) <= Snap) height = Math.Max(height, ground);
+                        Land();
+                    }
+                    else if (!falling && quick == 1 && ground < from - Snap) Hurry(Math.Max(0, jumpTicks - poseTick) + lateTicks);
                     return;
             }
             if (ground < height - Snap)
@@ -323,6 +351,7 @@ namespace OttieRun
         {
             Pose = Pose.Jump;
             poseTick = jumpTicks / 2;
+            (quick, quickFrom) = (1, int.MaxValue);
             (from, falling, phase) = (height - Arc(poseTick), true, 0.5);
             level = 0;
             Note(EventKind.Fall);

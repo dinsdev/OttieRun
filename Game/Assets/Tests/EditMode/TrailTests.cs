@@ -69,18 +69,31 @@ namespace OttieRun.Tests
             return $"{reach.Problem}. Saved to Game/{path}";
         }
 
-        // The rising one takes up to twenty minutes in Unity when other work uses the Mac, and three in .NET.
-        [Timeout(1200000)]
-        [TestCase("steady")]
-        [TestCase("rising")]
-        public void Every_allowed_join_has_a_safe_route_from_all_three_lanes(string kind)
+        // How many joins begin with each part of the patterns. Together that is every allowed one.
+        static readonly int[] Joins = { 624, 635, 609, 609, 619, 619, 599, 599 };
+        // And how many of them are from before the boulders.
+        static readonly int[] Old = { 215, 215, 180, 180, 188, 188, 182, 182 };
+
+        // In parts, because the rising ones are long in Unity.
+        [Timeout(600000)]
+        [TestCase("steady", 0)]
+        [TestCase("rising", 0)]
+        [TestCase("rising", 1)]
+        [TestCase("rising", 2)]
+        [TestCase("rising", 3)]
+        [TestCase("rising", 4)]
+        [TestCase("rising", 5)]
+        [TestCase("rising", 6)]
+        [TestCase("rising", 7)]
+        public void Every_allowed_join_has_a_safe_route_from_all_three_lanes(string kind, int part)
         {
+            var firsts = kind == "steady" ? Every : Every.Where((_, i) => i % Joins.Length == part).ToArray();
             var challenge = Pick(kind);
             var least = 9.0;
             int joins = 0, old = 0, courses = 0, states = 0;
             var problems = new List<string>();
             var tried = new HashSet<string>();
-            Parallel.ForEach(Every, before =>
+            Parallel.ForEach(firsts, before =>
             {
                 foreach (var next in Every.Where(p => Pattern.MayFollow(before, p)))
                 {
@@ -99,7 +112,8 @@ namespace OttieRun.Tests
                         {
                             var course = Join(challenge, from, rows, (row, times) => row != before.Count - 1 ? times.Min()
                                 : next == Pattern.First ? challenge.FirstBoulderTime : next == Pattern.FirstLog ? challenge.FirstLogTime : times[i]);
-                            var reach = new Reach(Set, course, rows.Length, -1, 0, 1);
+                            // Steps off a log are the same whatever the time between the patterns, so once is enough.
+                            var reach = new Reach(Set, course, rows.Length, i == 0, -1, 0, 1);
                             lock (problems)
                             {
                                 if (reach.Problem != null) problems.Add($"{before} then {next} from {from} m, time {i}: {reach.Report()}");
@@ -117,18 +131,22 @@ namespace OttieRun.Tests
                 }
             });
             Assert.That(problems, Is.Empty);
-            TestContext.WriteLine($"{Every.Length} patterns, {joins} joins, {old} of them from before the boulders, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
-            Assert.That(old, Is.EqualTo(kind == "steady" ? 508 : 1530));
-            Assert.That(joins, kind == "steady" ? Is.EqualTo(508) : Is.EqualTo(4913));
+            TestContext.WriteLine($"{firsts.Length} of {Every.Length} patterns, {joins} joins, {old} of them from before the boulders, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
+            if (kind == "steady") Assert.That((old, joins), Is.EqualTo((508, 508)));
+            else
+            {
+                Assert.That((joins, old), Is.EqualTo((Joins[part], Old[part])));
+                Assert.That((Joins.Sum(), Old.Sum()), Is.EqualTo((4913, 1530)));
+            }
             // Nothing that real trails do may be missing from that.
             for (uint seed = 1; seed <= 3000; seed++)
             {
                 var trail = new Trail(seed, challenge);
                 for (var i = 0; trail[i].Distance < 1100; i++) { }
                 for (var i = 1; i < trail.Sections.Count; i++)
-                    Assert.That(tried, Does.Contain($"{trail.Sections[i - 1].Pattern} then {trail.Sections[i].Pattern}"));
+                    if (firsts.Contains(trail.Sections[i - 1].Pattern)) Assert.That(tried, Does.Contain($"{trail.Sections[i - 1].Pattern} then {trail.Sections[i].Pattern}"));
                 // A boulder's lane can run on past the next pattern, so whole trails are looked at too.
-                for (var i = 0; trail[i].Distance < 1100; i++) Assert.That(trail.RollsInto(i, Set), Is.Null, $"Seed {seed}");
+                for (var i = 0; part == 0 && trail[i].Distance < 1100; i++) Assert.That(trail.RollsInto(i, Set), Is.Null, $"Seed {seed}");
             }
             if (kind == "steady") Assert.That(courses, Is.EqualTo(1440), "Nothing changed for old runs");
         }

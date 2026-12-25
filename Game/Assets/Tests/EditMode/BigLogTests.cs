@@ -120,13 +120,75 @@ namespace OttieRun.Tests
         {
             var course = One(speed, None, Ramp, None);
             var jump = Run(course, Start + Long + 15, (Start + Long - 0.2, Swipe.Up));
-            Assert.That(First(jump, EventKind.Land) - First(jump, EventKind.Jump), Is.InRange(109, 112), "0.92 s");
+            Assert.That(First(jump, EventKind.Land) - First(jump, EventKind.Jump), Is.InRange(97, 99), "0.1 s longer than on the trail");
             Assert.That(jump.Hits, Is.Zero);
             var slide = Run(course, Start + Long + 15, (Start + Long - 2, Swipe.Down));
             Assert.That((slide.Hits, slide.Count(EventKind.Fall)), Is.EqualTo((0, 1)));
-            // What he wants next waits for the ground.
-            var held = Run(course, Start + Long + 20, (Start + Long + 1, Swipe.Up));
-            Assert.That(First(held, EventKind.Jump), Is.EqualTo(First(held, EventKind.Land)));
+        }
+
+        [Test]
+        public void A_swipe_while_he_falls_off_works_at_once([ValueSource(nameof(Speeds))] double speed)
+        {
+            var course = One(speed, None, Ramp, None);
+            foreach (var side in new[] { false, true })
+                for (var wait = 1; wait < 45; wait++)
+                    foreach (var swipe in new[] { Swipe.Up, Swipe.Down })
+                    {
+                        var sim = new RunSim(Set, course);
+                        On(sim, Start + Long - (side ? 8 : 0.1), null);
+                        if (side) sim.Apply(Swipe.Left);
+                        while (sim.Count(EventKind.Fall) == 0) sim.Step();
+                        for (var i = 0; i < wait; i++) sim.Step();
+                        var (tick, height) = (sim.Tick, sim.Lift());
+                        sim.Apply(swipe);
+                        double highest = 0, steepest = 0;
+                        while (sim.Pose != Pose.Run)
+                        {
+                            var before = sim.Lift();
+                            sim.Step();
+                            highest = Math.Max(highest, sim.Lift());
+                            steepest = Math.Max(steepest, before - sim.Lift());
+                            Assert.That(sim.Lift(), Is.GreaterThanOrEqualTo(0));
+                        }
+                        var name = $"{swipe} {wait} ticks into the fall, by the side {side}";
+                        // A jump and a slide take 86 ticks on the trail.
+                        Assert.That(sim.Tick - tick, Is.InRange(86, 86 + 13), name);
+                        Assert.That(highest, swipe == Swipe.Up ? Is.EqualTo(height + Set.JumpHeight).Within(0.001) : Is.LessThan(height), name);
+                        Assert.That(steepest, Is.LessThan(0.18), name);
+                        Assert.That(sim.Count(swipe == Swipe.Up ? EventKind.Jump : EventKind.Slide), Is.EqualTo(1), name);
+                        Assert.That((sim.Hits, sim.Lift()), Is.EqualTo((0, 0.0)), name);
+                    }
+        }
+
+        [Test]
+        public void The_checker_finds_a_drop_off_the_side_that_takes_too_long()
+        {
+            // With a drop as slow as any other fall he can not get past the log beside the big one.
+            Reach With(double late, uint seed)
+            {
+                var set = new MoveSettings();
+                set.BigLog.Late = late;
+                return new Reach(set, new Trail(seed), 25);
+            }
+            Assert.That(With(9, 3).Problem, Does.EndWith("after he left a big log by its side"));
+            for (uint seed = 1; seed <= 20; seed++) Assert.That(With(Set.BigLog.Late, seed).Problem, Is.Null, $"Seed {seed}");
+
+            // The swipes that showed it first.
+            foreach (var swipe in new[] { Swipe.Down, Swipe.Up })
+            {
+                var trail = new Trail(2);
+                var sim = new RunSim(Set, trail);
+                while (sim.Tick < 4701) sim.Step();
+                sim.Apply(Swipe.Left);
+                while (sim.Tick < 4736) sim.Step();
+                sim.Apply(swipe);
+                var hits = sim.Hits;
+                while (sim.Pose != Pose.Run) sim.Step();
+                Assert.That(trail[18].Left, Is.EqualTo(Log));
+                sim.Apply(Swipe.Up);
+                while (sim.NextRow <= 18) sim.Step();
+                Assert.That(sim.Hits, Is.EqualTo(hits), $"{swipe}, then a jump as soon as he is on his feet");
+            }
         }
 
         [Test]
@@ -307,7 +369,8 @@ namespace OttieRun.Tests
                     if (random.Next(14) == 0) sim.Apply((Swipe)random.Next(4));
                     sim.Step();
                     if (sim.Lift() - last > 0.14) Assert.Fail($"Seed {seed}: he rose {sim.Lift() - last:F2} m in one tick");
-                    if (last - sim.Lift() > 0.075) Assert.Fail($"Seed {seed}: he dropped {last - sim.Lift():F2} m in one tick");
+                    // A swipe while he falls brings him down faster than a jump does.
+                    if (last - sim.Lift() > 0.18) Assert.Fail($"Seed {seed}: he dropped {last - sim.Lift():F2} m in one tick");
                     last = sim.Lift();
                     Inside(sim, course);
                     under = sim.Pose != Pose.Climb && course.Ground(Set, sim.X, sim.Distance()) - sim.Lift() > 0.01 ? under + 1 : 0;
@@ -506,7 +569,7 @@ namespace OttieRun.Tests
             var along = new Row(Start + 1.8 * speed, Log, Along, Log);
             Row After(double time) => kind == Log ? new Row(along.Distance + time * speed, Trunk, Log, Trunk) : new Row(along.Distance + time * speed, Trunk, Branch, Trunk);
             string With(double time) => Problem(speed, new Row(Start, None, Ramp, None) { Length = 1.8 * speed + Trail.Tail }, along, After(time));
-            Assert.That(With(kind == Log ? 1.25 : 1.05), Does.StartWith("Row 2 has no safe answer"));
+            Assert.That(With(kind == Log ? 1.10 : 1.05), Does.StartWith("Row 2 has no safe answer"));
             var challenge = new Challenge { Speed = speed, TopSpeed = speed };
             Assert.That(With(challenge.TimesAfter(along, challenge.Pace()).Min()), Is.Null);
         }

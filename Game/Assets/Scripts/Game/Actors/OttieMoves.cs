@@ -311,7 +311,7 @@ namespace OttieRun
         /// <summary>His pose at this moment. The height above the ground is in the root.</summary>
         public void Pose(double time, ActorPose pose)
         {
-            float low = 0, height = 0;
+            float low = 0, height = 0, airborne = 0;
             for (var i = 0; i < layers.Count; i++)
             {
                 var layer = layers[i];
@@ -326,7 +326,9 @@ namespace OttieRun
                 low = Mathf.Lerp(low, under, share);
                 // The clip already rises. Only the difference to the simulated height is added, so
                 // his lowest point is where the collisions say it is, also while clips are mixed.
-                if (layer.Kind == Kind.Jump) height = (layer == flying ? Rise(time) : 0) - low * share;
+                // A jump out of a fall takes over from a clip that was already in the air.
+                airborne = Mathf.Lerp(airborne, layer.Kind == Kind.Jump ? 1 : 0, share);
+                if (layer.Kind == Kind.Jump) height = (layer == flying ? Rise(time) : 0) - low * airborne;
                 else height = Mathf.Lerp(height, 0, share);
             }
             pose.Root = new Vector3(0, 0, height);

@@ -22,12 +22,13 @@ namespace OttieRun.Tests
         // A trail and the rows the pilot gets wrong on it. The last pair is always the tag.
         // The first five are from the steady game. The next three go on past the point where it is
         // hardest. Then come three with boulders, and three with big logs too. He runs into some of them.
+        // The last one hits everything there is, both ends and the side of a big log too.
         static readonly (int rules, int seed, int[] wrong)[] Chases =
         {
             (8, 7, new[] { 1, 6, 7 }), (8, 1, new[] { 2, 3 }), (8, 3, new[] { 5, 6 }), (8, 12, new[] { 0, 5, 9, 10 }), (8, 29, new[] { 4, 9, 14, 15 }),
             (9, 5, new[] { 3, 70, 71 }), (9, 18, new[] { 20, 45, 95, 96 }), (9, 41, new[] { 110, 111 }),
             (10, 2, new[] { 10, 37, 38 }), (10, 13, new[] { 9, 60, 88, 89 }), (10, 31, new[] { 21, 112, 113 }),
-            (11, 4, new[] { 37, 60, 61 }), (11, 17, new[] { 20, 50, 96, 97 }), (11, 23, new[] { 39 }),
+            (11, 4, new[] { 37, 60, 61 }), (11, 17, new[] { 20, 50, 96, 97 }), (11, 110, new[] { 4, 12, 22, 31, 39, 47, 59, 60 }),
         };
         RunGame game;
         string realBest;

@@ -69,8 +69,8 @@ namespace OttieRun
         // The mix that keeps the rhythm from settling. 14, 16 and 18 m at the start.
         static readonly double[] Mix = { 0.875, 1, 1.125 };
         const double Extra = 0.1;
-        // He may swipe while he falls off the end of a big log. That jump starts when he lands, and it has to be
-        // over in time for the next row.
+        // He may swipe while he falls off the end of a big log. That jump or slide has to be over in time for
+        // the next row.
         const double AfterLog = 1.50;
 
         /// <summary>

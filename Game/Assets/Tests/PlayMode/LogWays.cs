@@ -29,6 +29,10 @@ namespace OttieRun.Tests
             ["off-left"] = v => One(v, Ramp, (Start + 0.9 * v, Swipe.Left)),
             ["off-right"] = v => One(v, Ramp, (Start + 0.9 * v, Swipe.Right)),
             ["jump-off-side"] = v => One(v, Ramp, (Start + 0.8 * v, Swipe.Up), (Start + 0.85 * v, Swipe.Left)),
+            // A swipe while he falls works at once.
+            ["off-left-then-jump"] = v => One(v, Ramp, (Start + 0.9 * v, Swipe.Left), (Start + 1.15 * v, Swipe.Up)),
+            ["off-right-then-slide"] = v => One(v, Ramp, (Start + 0.9 * v, Swipe.Right), (Start + 1.15 * v, Swipe.Down)),
+            ["off-end-then-slide"] = v => One(v, Ramp, (Start + Long(v) + 0.1 * v, Swipe.Down)),
             // The foot of the ramp is low enough to step onto, and a jump reaches further up it.
             ["on-from-side"] = v => One(v, Ramp, (Start - 6, Swipe.Left), (Start - 0.05 * v, Swipe.Right)),
             ["jump-on-from-side"] = v => One(v, Ramp, (Start - 6, Swipe.Left), (Start - 0.15 * v, Swipe.Up), (Start, Swipe.Right)),

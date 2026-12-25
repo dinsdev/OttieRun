@@ -180,7 +180,8 @@ namespace OttieRun.Tests
                     }
                 });
                 foreach (var (who, (step, when)) in most) TestContext.WriteLine($"{name} at {speed} m/s: {who} moves at most {step.x * 100:F0} cm across, {step.y * 100:F0} up or down and {step.z * 100:F0} along in a frame, {when}");
-                Assert.That(most["Ottie"].step.y, Is.LessThan(0.18f), most["Ottie"].when);
+                // A slide swiped while he falls brings him down from a meter up in a tenth of a second.
+                Assert.That(most["Ottie"].step.y, Is.LessThan(name.EndsWith("-then-slide") ? 0.3f : 0.18f), most["Ottie"].when);
                 Assert.That(most["Ottie"].step.x, Is.LessThan(plain + 0.05f), $"A plain lane change is {plain * 100:F0} cm");
                 if (most.TryGetValue("Luna", out var luna)) Assert.That(luna.step.y, Is.LessThan(0.2f), luna.when);
                 Assert.That(most["Camera"].step.y, Is.LessThan(0.04f));
