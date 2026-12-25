@@ -484,7 +484,7 @@ namespace OttieRun.Tests
         void Say(Noise noise) => typeof(RunSound)
             .GetMethod("Play", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(Sound, new object[] { new Cue(noise) });
 
-        /// <summary>Strawberries will come up to nine times a second. They may not cut her growl or a hit.</summary>
+        /// <summary>Strawberries come up to ten times a second. They may not cut her growl or a hit.</summary>
         [UnityTest]
         public IEnumerator Small_sounds_never_cut_the_growl_or_a_hit()
         {
@@ -496,20 +496,88 @@ namespace OttieRun.Tests
             var clips = big.Select(source => source.clip).ToArray();
             Assert.That(big.Length, Is.EqualTo(2));
             for (var i = 0; i < 40; i++) Say(Noise.Slide);
+            for (var i = 0; i < 40; i++)
+            {
+                Say(Noise.Berry);
+                Sound.Show(Mood.Running, 0.1f);
+            }
+            Assert.That(heard.Count(noise => noise == Noise.Berry), Is.EqualTo(40));
             Assert.That(big.Select(source => source.clip), Is.EqualTo(clips));
             Assert.That(big.All(source => source.isPlaying));
-            Assert.That(Sound.GetComponentsInChildren<AudioSource>().Count(source => source.isPlaying && !source.loop), Is.EqualTo(10), "And every voice is used");
+            Assert.That(Sound.GetComponentsInChildren<AudioSource>().Count(source => source.isPlaying && source.name.StartsWith("Voice")), Is.EqualTo(10), "And every voice is used");
             for (var i = 0; i < 12; i++) Say(Noise.HitWood);
             Assert.That(heard.Count(noise => noise == Noise.HitWood), Is.EqualTo(13), "A hit is always heard");
         }
 
+        /// <summary>
+        /// A soft pop for each berry but never a buzz of them, one tap to feel for the jar and none for a berry. The
+        /// fireflies are heard for as long as they stay, softer as they leave, and not behind a pause or a switch.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Berries_and_fireflies_are_heard()
+        {
+            yield return Launch();
+            game.FixedSeed = 209;
+            game.Retry();
+            game.Autopilot(false, -1);
+            felt.Clear();
+            var times = new List<float>();
+            void Note(Noise noise) { if (noise == Noise.Berry) times.Add(Time.time); }
+            Sound.Heard += Note;
+            var loop = Voice("Fireflies");
+            yield return Until(() => heard.Contains(Noise.Jar));
+            Assert.That(felt.Count(shake => shake == Shake.Tap), Is.EqualTo(1));
+            var before = game.Session.Basket.Berries;
+            yield return Seconds(1);
+            Assert.That(game.Session.Basket.Berries, Is.GreaterThan(before + 3));
+            Assert.That(felt.Count(shake => shake == Shake.Tap), Is.EqualTo(1), "Berries are not felt");
+            Assert.That(loop.isPlaying && loop.volume == 1);
+            game.Pause();
+            yield return Seconds(0.5f);
+            Assert.That(loop.isPlaying, Is.False, "Behind a pause");
+            game.Primary();
+            yield return Until(() => game.Stage == Stage.Running);
+            yield return Seconds(0.5f);
+            Assert.That(loop.isPlaying && loop.volume == 1);
+            Switches.Set(Switch.Sounds, false);
+            yield return Seconds(0.1f);
+            Assert.That(loop.isPlaying, Is.False, "Behind the switch");
+            Switches.Set(Switch.Sounds, true);
+            var last = 1f;
+            double Left() => game.Session.Basket.SwarmLeft(game.Session.Sim.Clock(game.Session.Ahead));
+            yield return Until(() => Left() < 2.9);
+            for (; Left() > 0; last = loop.volume)
+            {
+                yield return null;
+                Assert.That(loop.volume, Is.LessThanOrEqualTo(last));
+            }
+            yield return Seconds(0.3f);
+            Assert.That(loop.isPlaying, Is.False, "They have left");
+            Sound.Heard -= Note;
+            Assert.That(times.Zip(times.Skip(1), (a, b) => b - a).Min(), Is.GreaterThan(0.066f));
+            var got = game.Session.Basket.Berries;
+            TestContext.WriteLine($"{times.Count} pops for {got} berries");
+            Assert.That(times.Count, Is.InRange(got * 0.6, got));
+
+            // Leaving in the middle of a swarm says nothing, and neither does the next run.
+            yield return Until(() => Left() > 6);
+            yield return Seconds(0.5f);
+            game.SendMessage("OnApplicationFocus", false);
+            Assert.That(loop.volume, Is.Zero);
+            game.Retry();
+            yield return Seconds(1);
+            Assert.That(loop.isPlaying, Is.False);
+        }
+
         // The balance that Din approved on 24 December 2026, in dB against each clip's own file: first the preview,
-        // and in the last line the boulder and big log sounds as they are in the film.
+        // and in the last lines the boulder and big log sounds as they are in the film, and the berry and the jar,
+        // which are a proposal.
         static readonly (Noise noise, float level)[] Approved =
         {
             (Noise.Tap, 0), (Noise.Jump, 0), (Noise.Land, 0), (Noise.Slide, 0), (Noise.Dodge, 0), (Noise.HitWood, 0),
             (Noise.HitLeaves, 0), (Noise.Luna, 0), (Noise.Pat, 0), (Noise.GivesUp, -4), (Noise.Tag, 0), (Noise.NewBest, 0),
             (Noise.Switch, 0), (Noise.HitBoulder, 0), (Noise.HitLog, 0), (Noise.Scramble, 0), (Noise.Drop, 0), (Noise.MossLand, 0), (Noise.MossStep, 0),
+            (Noise.Berry, 0), (Noise.Jar, 0),
         };
         const float ApprovedForest = 0, ApprovedTune = -4.4f, ApprovedOpening = -12.2f;
 
@@ -534,8 +602,8 @@ namespace OttieRun.Tests
                 (LogWays.Start / 8 + 0.4, Swipe.Right), (LogWays.Start / 8 + 1.1, Swipe.Right)).Select(e => e.cue));
             foreach (var cue in all.Where(cue => cue.Noise != null))
                 Assert.That(cue.Volume, cue.Noise == Noise.HitLog ? Is.EqualTo(1).Or.EqualTo(0.5f) : Is.EqualTo(1), $"{cue}");
-            // Two are not from a run, and the steps need his stride, which another check has.
-            var others = new[] { Noise.Tap, Noise.Switch, Noise.NewBest, Noise.MossStep };
+            // Two are not from a run. The steps need his stride and the berries a trail, which other checks have.
+            var others = new[] { Noise.Tap, Noise.Switch, Noise.NewBest, Noise.MossStep, Noise.Berry, Noise.Jar };
             Assert.That(all.Select(cue => cue.Noise).OfType<Noise>().Distinct(), Is.EquivalentTo(Enum.GetValues(typeof(Noise)).Cast<Noise>().Except(others)));
             Assert.That(all.Any(cue => cue.Noise == Noise.HitLog && cue.Volume == 0.5f));
         }

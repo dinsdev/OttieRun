@@ -17,6 +17,7 @@ MonoBehaviour:
   pace: {fileID: 8300000, guid: 9484047fc8f3141c58a17d7dc4f967a7, type: 3}
   forest: {fileID: 8300000, guid: f313c8a8667114dda94cae475a2a8378, type: 3}
   boulder: {fileID: 8300000, guid: ddcaf09c8a0f94e7a8c21504c443c9aa, type: 3}
+  fireflies: {fileID: 8300000, guid: 1523561b737b347a6b404ef8f61c7daa, type: 3}
   pages:
   - noise: Tap
     clips:
@@ -90,6 +91,15 @@ MonoBehaviour:
   - noise: Pat
     clips:
     - {fileID: 8300000, guid: 51e3e4ac7b3ec48b6ae9eba03c84a43e, type: 3}
+  - noise: Berry
+    clips:
+    - {fileID: 8300000, guid: 464b7c5341f774d80a5b5e997d854e91, type: 3}
+    - {fileID: 8300000, guid: eb547e4c3a07f4d2791462e1050bcb31, type: 3}
+    - {fileID: 8300000, guid: 9ae8f4c8b71bf436a9e684387ff3f224, type: 3}
+    - {fileID: 8300000, guid: 078929a6bb78e45219721a673e4d00bf, type: 3}
+  - noise: Jar
+    clips:
+    - {fileID: 8300000, guid: 783793c6fbc804020afc31e782163886, type: 3}
   - noise: GivesUp
     clips:
     - {fileID: 8300000, guid: 74fdcda15e20d4e388b225ff86c9c637, type: 3}

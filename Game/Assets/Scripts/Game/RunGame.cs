@@ -342,7 +342,7 @@ namespace OttieRun
             screen.ShowLuna(Session.Chase is { Close: true });
             Draw(seconds);
             // Last, and only from what has happened, so nothing heard can change the run.
-            sound.Follow(Session.Sim, Session.Ahead, ottie.Moves.Step(Session.Sim.Clock(Session.Ahead)));
+            sound.Follow(Session.Sim, Session.Ahead, ottie.Moves.Step(Session.Sim.Clock(Session.Ahead)), Session.Basket);
             if (!Session.Over) return;
             Stage = Stage.Caught;
             clock = 0;

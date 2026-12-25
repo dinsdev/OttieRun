@@ -21,7 +21,7 @@ namespace OttieRun
         /// <summary>Seconds that a boulder is heard before it reaches him, and after.</summary>
         public const double Coming = 3, Gone = 0.6;
 
-        int read, boulder, felt;
+        int read, picked, boulder, felt;
         EventKind? up;          // What took him off his feet
         float stepped;
 
@@ -32,7 +32,7 @@ namespace OttieRun
 
         public void Begin()
         {
-            (read, boulder, felt, up, stepped) = (0, 0, -1, null, -1);
+            (read, picked, boulder, felt, up, stepped) = (0, 0, 0, -1, null, -1);
             Chased = Relieved = false;
         }
 
@@ -51,6 +51,23 @@ namespace OttieRun
                 felt = row;
                 into.Add(new Cue(Shake.Pass));
             }
+        }
+
+        /// <summary>What he picked up since the last call. A berry counts as one whether he or a firefly got it.</summary>
+        public void Pick(Basket basket, List<Cue> into)
+        {
+            for (; picked < basket.Events.Count; picked++)
+                switch (basket.Events[picked].Kind)
+                {
+                    case PickKind.Berry:
+                    case PickKind.Fetched:
+                        into.Add(new Cue(Noise.Berry));
+                        break;
+                    case PickKind.Powerup:
+                        into.Add(new Cue(Noise.Jar));
+                        into.Add(new Cue(Shake.Tap));
+                        break;
+                }
         }
 
         void Use(RunEvent e, RunSim sim, List<Cue> into)

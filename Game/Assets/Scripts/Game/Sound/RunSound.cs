@@ -36,20 +36,26 @@ namespace OttieRun
         const float RollOut = 1.2f;             // A boulder rolls on this long after the tag
         const float PieceFade = 0.3f;           // A short tune makes room for the next thing
         const float Across = 4, Slower = 1.5f;  // How fast the rumble may change sides and pitch, a second
+        // Berries can come ten times a second. They have two voices of their own, so they never take one from a hit,
+        // and one that comes sooner than this after the last is not heard. In a row each is a little higher.
+        const float BerryGap = 0.07f, BerryRow = 0.45f, BerryStep = 0.03f;
+        const int BerrySteps = 8;
+        const float SwarmFades = 4;             // How fast the fireflies may get louder or softer, a second
         const int Voices = 10;
         const float Stuck = 0.5f;               // A loop that stands still this long has been stopped by the phone
 
-        AudioSource calm, chase, pace, forest, boulder, piece, click;
+        AudioSource calm, chase, pace, forest, boulder, fireflies, piece, click;
         AudioLowPassFilter[] filters;
-        AudioSource[] voices;
+        AudioSource[] voices, pops;
         readonly (Noise noise, int since)[] uses = new (Noise, int)[Voices];
         readonly RunCues cues = new RunCues();
         readonly List<Cue> fresh = new List<Cue>();
         readonly List<(float left, Cue cue)> waiting = new List<(float left, Cue cue)>();
         readonly int[] turn = new int[Enum.GetValues(typeof(Noise)).Length];
         float near, drums, tune, air, open, ease, duck, rumble, side, pitch = 1, back = -1, pieceFade = 1, pieceLoud = 1, still;
+        float swarm, buzzing, sinceBerry = 1;
         double looked;
-        int part, count, spot;
+        int part, count, spot, pop, inRow;
         bool frozen, fresher, sounded;
         Noise playing;
 
@@ -66,6 +72,8 @@ namespace OttieRun
         /// <summary>How loud the nearest boulder is, and how clear the tune, from 0 to 1.</summary>
         public float Rumble => rumble;
         public float Open => open;
+        /// <summary>How loud the fireflies are, from 0 to 1.</summary>
+        public float Swarm => buzzing;
         /// <summary>Where the three loops are, in samples.</summary>
         public (int calm, int chase, int pace) At => (calm.timeSamples, chase.timeSamples, pace.timeSamples);
 
@@ -80,10 +88,12 @@ namespace OttieRun
             filters = Array.ConvertAll(new[] { calm, chase, pace }, loop => loop.gameObject.AddComponent<AudioLowPassFilter>());
             forest = Source("Forest", book.forest, true);
             boulder = Source("Boulder", book.boulder, true);
+            fireflies = Source("Fireflies", book.fireflies, true);
             piece = Source("Piece", null, false);
             click = Source("Click", null, false);
             voices = new AudioSource[Voices];
             for (var i = 0; i < Voices; i++) voices[i] = Source($"Voice {i}", null, false);
+            pops = new[] { Source("Berry 0", null, false), Source("Berry 1", null, false) };
             duck = 1;
             AudioListener.volume = Whole;
             Buzz.Prepare();
@@ -108,9 +118,11 @@ namespace OttieRun
             waiting.Clear();
             Freeze(false);
             foreach (var each in voices) each.Stop();
+            foreach (var each in pops) each.Stop();
             piece.Stop();
             Buzz.Stop();
             (near, back, duck, ease, rumble, drums) = (0, -1, 1, 0, 0, 0);
+            (swarm, sinceBerry, inRow) = (0, 1, 0);
             fresher |= again;
         }
 
@@ -129,11 +141,15 @@ namespace OttieRun
         public void Celebrate(float after) => waiting.Add((after, new Cue(Noise.NewBest)));
 
         /// <summary>Listen to a run up to what is drawn now.</summary>
-        public void Follow(RunSim sim, double ahead, float stride)
+        public void Follow(RunSim sim, double ahead, float stride, Basket basket = null)
         {
             fresh.Clear();
             Freeze(false);
             cues.Follow(sim, ahead, stride, fresh);
+            if (basket != null) cues.Pick(basket, fresh);
+            // They get softer as they leave one by one, so he also hears that it is about to end.
+            var left = basket == null ? 0 : (float)basket.SwarmLeft(sim.Clock(ahead));
+            swarm = Mathf.Clamp01(left / PickupField.Warning);
             foreach (var cue in fresh)
                 if (cue.After > 0) waiting.Add((cue.After, cue));
                 else Play(cue);
@@ -160,10 +176,15 @@ namespace OttieRun
             var goes = mood is Mood.Running or Mood.Silent;
             // Before anything goes on, so that half a growl does not come back after its switch is off.
             if (sounded && !Sounds)
+            {
                 foreach (var each in voices) each.Stop();
+                foreach (var each in pops) each.Stop();
+            }
             sounded = Sounds;
             Freeze(mood == Mood.Waiting);
             if (goes) Wait(seconds);
+            if (goes) sinceBerry += seconds;
+            if (mood != Mood.Running) swarm = 0;
             if (mood != Mood.Running) rumble = mood == Mood.Waiting ? 0 : Mathf.MoveTowards(rumble, 0, seconds / RollOut);
 
             if (back >= 0 && goes) back -= seconds;
@@ -184,6 +205,8 @@ namespace OttieRun
             boulder.panStereo = quiet ? side : Mathf.MoveTowards(boulder.panStereo, side, seconds * Across);
             boulder.pitch = quiet ? pitch : Mathf.MoveTowards(boulder.pitch, pitch, seconds * Slower);
             Level(boulder, Sounds ? rumble : 0);
+            buzzing = Mathf.MoveTowards(buzzing, swarm, seconds * SwarmFades);
+            Level(fireflies, Sounds ? buzzing : 0);
             // Her relief is over when he runs into the next thing, and the tag makes room for a new best.
             var over = cues.Chased && playing == Noise.GivesUp;
             foreach (var (left, cue) in waiting) over |= cue.Noise == Noise.NewBest && left < PieceFade;
@@ -219,7 +242,7 @@ namespace OttieRun
         void Revive()
         {
             still = 0;
-            foreach (var loop in new[] { calm, chase, pace, forest, boulder }) loop.Stop();
+            foreach (var loop in new[] { calm, chase, pace, forest, boulder, fireflies }) loop.Stop();
         }
 
         /// <summary>
@@ -231,8 +254,8 @@ namespace OttieRun
             Freeze(true);
             Buzz.Stop();
             if (!paused) return;
-            (open, tune, rumble) = (0, Mathf.Min(tune, Held), 0);
-            boulder.volume = 0;
+            (open, tune, rumble, swarm, buzzing) = (0, Mathf.Min(tune, Held), 0, 0, 0);
+            boulder.volume = fireflies.volume = 0;
             Mix();
         }
 
@@ -278,6 +301,9 @@ namespace OttieRun
             foreach (var each in voices)
                 if (still) each.Pause();
                 else each.UnPause();
+            foreach (var each in pops)
+                if (still) each.Pause();
+                else each.UnPause();
             if (still)
             {
                 piece.Pause();
@@ -308,7 +334,15 @@ namespace OttieRun
             var music = noise >= Noise.GivesUp;
             if (clips.Length == 0 || !(music ? Music : Sounds)) return;
             AudioSource source;
-            if (music)
+            if (noise == Noise.Berry)
+            {
+                if (sinceBerry < BerryGap) return;
+                inRow = sinceBerry < BerryRow ? Mathf.Min(inRow + 1, BerrySteps) : 0;
+                sinceBerry = 0;
+                source = pops[pop = 1 - pop];
+                (source.volume, source.pitch) = (cue.Volume, 1 + BerryStep * inRow);
+            }
+            else if (music)
             {
                 (source, pieceFade, playing) = (piece, 1, noise);
                 pieceLoud = noise == Noise.GivesUp ? Relief : 1;

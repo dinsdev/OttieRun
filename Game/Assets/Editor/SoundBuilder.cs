@@ -35,8 +35,8 @@ namespace OttieRun
                 book = ScriptableObject.CreateInstance<SoundBook>();
                 AssetDatabase.CreateAsset(book, Book);
             }
-            (book.calm, book.chase, book.pace, book.forest, book.boulder) =
-                (One("calm"), One("chase"), One("pace"), One("forest"), One("boulder"));
+            (book.calm, book.chase, book.pace, book.forest, book.boulder, book.fireflies) =
+                (One("calm"), One("chase"), One("pace"), One("forest"), One("boulder"), One("fireflies"));
             book.pages = Enum.GetNames(typeof(Noise)).Select(noise => new SoundBook.Page { noise = noise, clips = Named(noise) }).ToArray();
             EditorUtility.SetDirty(book);
             AssetDatabase.SaveAssets();
