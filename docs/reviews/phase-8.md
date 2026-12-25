@@ -25,11 +25,11 @@ From left to right: before and now in the sun, then before and now in the shade.
 
 | Idea | Decision | State |
 | --- | --- | --- |
-| Rising pace | Yes. This replaces the brief's steady speed and challenge | [In the game](phase-9.md), waiting for Din. The [harder runs](harder-runs.md) build on it |
+| Rising pace | Yes. This replaces the brief's steady speed and challenge | [In the game](phase-9.md) and approved by Din. The [harder runs](harder-runs.md) build on it |
 | Rolling boulders | Yes. They never touch another obstacle | Picture approved. [In the game](phase-10.md) and approved |
 | Big logs to run on | Yes, with ramps | Pictures approved. [In the game](phase-11.md) and approved |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. Planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13) |
-| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Music and sounds approved in the preview and the film. [Built](sound.md), waiting for the iPhone |
+| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Music and sounds approved in the preview and the film. [Built](sound.md), played on the iPhone and approved by Din |
 | [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Built with the [music and sounds](sound.md) |
 
 ## Starting values

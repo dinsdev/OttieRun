@@ -38,7 +38,7 @@ The following defaults flesh out the interview choices. Start on iPhone in portr
 | ID | Observable check |
 | --- | --- |
 | A | On an iPhone, a new player starts, moves, pauses, resumes, loses and retries without a network connection. No forced menu or repeat intro between runs. |
-| B | Each legal swipe produces one action. Two quick lateral swipes can cross two lanes. A dodge during either a jump or a slide works. An outward swipe at the edge stays in bounds. |
+| B | Each legal swipe produces one action. The one exception, approved by Din on 25 December 2026, is a [jump or slide swiped too early](reviews/harder-runs.md#a-swipe-too-early) during another one, which does nothing. Two quick lateral swipes can cross two lanes. A dodge during either a jump or a slide works. An outward swipe at the edge stays in bounds. |
 | C | Every allowed pair of sections has a reachable safe route with time to react. Test the joins and long generated sequences. Speed, spacing policy and pattern selection weights stay fixed in the first build. The [rising pace](reviews/phase-8.md#starting-values) must pass the same check at every speed. |
 | D | Each obstacle row can count only once. A clean stretch restores safety. Two mistakes in separate rows within the chase window trigger exactly one catch. Ten retries reset distance and chase state. Best distance survives a relaunch. |
 | E | At gameplay size, a reviewer recognizes Ottie from behind and identifies the safe response to every obstacle before contact. Repeat with Luna close. Neither foliage nor characters hide a required choice. |

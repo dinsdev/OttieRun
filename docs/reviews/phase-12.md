@@ -1,6 +1,6 @@
 # Phase 12 | Strawberries and fireflies
 
-**Ready for Din to look at. Nothing here is accepted yet.** Ottie can now collect strawberries and catch a jar of fireflies that fetch them for him. Nothing has run on the iPhone.
+**Approved by Din on 25 December 2026**, after playing it from a fresh install on the iPhone: "I played the build on my phone! Game works amazing. No complaints". Din did not answer the [questions](#for-din-to-judge) one by one, so the values stay as they are. Ottie can now collect strawberries and catch a jar of fireflies that fetch them for him. The shader list and the [measurements on the iPhone](#on-the-iphone) are still open.
 
 [**Watch the film, with sound**](../../Art/Review/Pickups/Strawberries-and-fireflies.mp4). It takes 42 seconds. The first 30 are one run at 9 m/s from 190 m on, with a jar under the roots, the fireflies in shade and sun, two mistakes and the result sign. The last 12 are at 13 m/s, the most the game gets to, with berries along the top of a big log. The best counts in it are made up.
 
@@ -88,7 +88,7 @@ The numbers are 10,510 views of 5,255 obstacles, on six whole runs:
 | All ramps of big logs | 162 | 0 | 76% |
 | All blunt ends of big logs | 82 | 0 | 92% |
 
-**The limits changed after the measurement.** The first version of this test looked at the first 1,000 m only, left out the big logs and wanted more than 50% in every view. Over whole runs 3 of the 10,510 views missed that, with 33, 44 and 45%. All three are small logs. The limits were then changed, and the coordinating session agreed to that. Din has not.
+**The limits changed after the measurement.** The first version of this test looked at the first 1,000 m only, left out the big logs and wanted more than 50% in every view. Over whole runs 3 of the 10,510 views missed that, with 33, 44 and 45%. All three are small logs. The limits were then changed, and the coordinating session agreed to that. Din approved the phase later, but was not asked about these limits on their own.
 
 | | Before | Now | Measured |
 | --- | --- | --- | --- |

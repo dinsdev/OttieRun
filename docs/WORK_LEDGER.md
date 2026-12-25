@@ -1632,3 +1632,10 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **For Phase 13.** It will be rules 14. A new powerup goes at the end of `Power` in `Pickups.cs`. `slots` there sets only the time between powerups, so the kind needs dice of its own, or the berries of rules 13 move. `PickupField` draws at most 160 of each shape and 512 soft ones. Effects have to go on with the time since the tag, because the clock stops there. `.work/phone/assets` and `.work/luna/rig` were left alone.
 
 **Resume** on the iPhone, when the coordinating session gives the word. The [steps](reviews/phase-12.md#on-the-iphone) take about 30 minutes and go together with the harder runs and the sound. Then Din plays and answers the [questions](reviews/phase-12.md#for-din-to-judge). `Build Phase 13` comes after that.
+
+## 2026-12-25 | Din approves Phase 9, the harder runs, the sound and Phase 12
+
+- Din played the build of `4fbb97b` on the iPhone, freshly installed, and wrote: "I played the build on my phone! Game works amazing. No complaints". Asked what to mark as accepted, Din chose [Phase 9](reviews/phase-9.md), the [harder runs](reviews/harder-runs.md), the [sound, vibration and settings sign](reviews/sound.md) and [Phase 12](reviews/phase-12.md), "including the new rule for quick swipes".
+- **The rule changes an earlier promise.** A jump or slide swiped too early during another one [does nothing](reviews/harder-runs.md#a-swipe-too-early). [Check B](PRD.md#what-the-build-needs-to-prove) and [Phase 3](PHASES.md#phase-3) now name that exception.
+- Din did not answer the single questions in the reviews. The values stay as they are.
+- **Still open on the iPhone:** the shader list for the new shaders, a first run after that without a freeze, ten minutes of frame times, a real call and headphones. That build still had the old shader list, and Din reported no freeze.

@@ -130,7 +130,7 @@ Show Din a glade before and after beside its concept image before carrying the l
 
 **Review** the opening sequence in `Game/Assets/Scenes/Run.unity` and a short recording with test results in `docs/reviews/phase-3.md`.
 
-**Finish when** [check B](PRD.md#what-the-build-needs-to-prove) passes, a standing or jumping Ottie hits a low branch, a sliding Ottie clears it, a timed jump clears a log and only a dodge clears a trunk, and no valid second swipe is lost to an unfinished pose. Record the same input trace at 30 and 60 fps. Note unavailable hardware separately.
+**Finish when** [check B](PRD.md#what-the-build-needs-to-prove) passes, a standing or jumping Ottie hits a low branch, a sliding Ottie clears it, a timed jump clears a log and only a dodge clears a trunk, and no valid second swipe is lost to an unfinished pose. (Since the [harder runs](reviews/harder-runs.md#a-swipe-too-early), a jump or slide swiped too early during another one does nothing. Din approved that on 25 December 2026.) Record the same input trace at 30 and 60 fps. Note unavailable hardware separately.
 
 ## Phase 4
 

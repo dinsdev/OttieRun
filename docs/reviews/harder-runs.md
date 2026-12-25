@@ -1,6 +1,6 @@
 # Harder runs | A new step every 500 m
 
-**Waiting for Din.** The coordinating session reports that Din watched the film on 25 December 2026 and said "film looks good!". That is about the film only. Nobody has played these runs yet.
+**Approved by Din on 25 December 2026**, after the film and after playing on the iPhone: "I played the build on my phone! Game works amazing. No complaints". That includes the rule for [a swipe too early](#a-swipe-too-early). Din did not answer the [questions](#for-din-to-judge) one by one, so the values stay as they are. The [measurements on the iPhone](#on-the-iphone) are still open.
 
 Din asked for a run that gets harder every 500 m and is "playable but hard to keep up" around 5,000 m, and chose to start at 500 m and leave the first 500 m as they are. This does that. The first 500 m are the same row for row, 500 m is now the biggest step, and at 5,000 m Ottie runs 13 m/s instead of 11.
 
@@ -8,7 +8,7 @@ Din asked for a run that gets harder every 500 m and is "playable but hard to ke
 
 ![The start, 500, 1,000, 2,000, 3,000, 3,500 and 5,000 m of the same run](../../Art/Review/Harder/Steps.jpg)
 
-**One change needs Din's word.** An early second swipe up or down in the middle of a jump or slide now [does nothing](#a-swipe-too-early). Before, it waited and could cost him the next row.
+**One change to an earlier promise, approved by Din.** An early second swipe up or down in the middle of a jump or slide now [does nothing](#a-swipe-too-early). Before, it waited and could cost him the next row.
 
 ## The steps
 
@@ -63,7 +63,7 @@ Two quick swipes up or down, the second in the middle of the first move, could l
 The first three columns try every pair on 60 trails. The last two are simulated players on 1,000 trails, from 4,100 to 5,000 m, and not Din's hands.
 
 - **What it does not fix.** Swiping the wrong way first and the right way 0.15 seconds later loses that row either way.
-- **What it touches.** [Check B](../PRD.md#what-the-build-needs-to-prove) says each legal swipe produces one action. Phase 3 promised that ["no valid second swipe is lost to an unfinished pose"](../PHASES.md#phase-3), and its review said that [early swipes wait their turn](phase-3.md). That is no longer so for an early jump or slide. Neither document was changed. That waits for Din.
+- **What it touches.** [Check B](../PRD.md#what-the-build-needs-to-prove) says each legal swipe produces one action. Phase 3 promised that ["no valid second swipe is lost to an unfinished pose"](../PHASES.md#phase-3), and its review said that [early swipes wait their turn](phase-3.md). That is no longer so for an early jump or slide. Din approved the change on 25 December 2026, and the brief and the build guide now say so.
 - **To switch it off,** set `Swipe Ahead` under **Challenge** to 1. Then every swipe waits, as before.
 
 ## Finish checks
@@ -82,7 +82,7 @@ The first three columns try every pair on 60 trails. The last two are simulated 
 | [Unity checks](../PHASES.md#unity-checks) | The scene tests pass in Unity: 182 pass and 17 more only save films and replays. Three of them changed after that run and pass again on their own. All 267 rule tests pass in Unity on `82a8456` in 35 minutes, with a faster checker that tries the same cases. `951aa64` added ten more. All 277 pass in .NET, and the coordinating session ran them in Unity too, where all 277 pass and none is skipped |
 | Shaders | None changed. The list from the iPhone still fits |
 | Simulator | The pilot ran seed 105 from start to tag on a simulated iPhone 17 Pro, 5,558 m in 477 seconds with six hits. The rows, the sign and the speed look right in seven pictures from 531 to 5,462 m. It says nothing about the speed of a real iPhone |
-| iPhone | Not done yet. See [below](#on-the-iphone) |
+| iPhone | Din played it on 25 December 2026 without complaints. The measurements are not done yet. See [below](#on-the-iphone) |
 
 ### Changed limits
 

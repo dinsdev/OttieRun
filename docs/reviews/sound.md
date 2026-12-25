@@ -4,7 +4,9 @@
 
 **Din then watched the film with sound**, as it is in commit `a11c404`, and wrote on 24 December 2026: "I watched the sound film and everything seems good". That covers the balance in the game and the new boulder and big log sounds, as heard in the film.
 
-**Still for Din to judge:** what a film cannot show. That is the vibration, the sound on the iPhone, a real call and the light drums above 11 m/s, which are not in the film. The [settings sign](#the-settings-sign-now) also changed a little after the film.
+**Din approved the sound, the vibration and the settings sign on 25 December 2026**, after playing on the iPhone: "I played the build on my phone! Game works amazing. No complaints". The sounds of [Phase 13](phase-13.md) came later and are not part of that.
+
+**Still open:** a real call, headphones and the other [checks on the iPhone](#only-the-iphone-can-show) that nobody has reported on.
 
 Din had said the game is "just running and boring" without music. They asked for music that follows the chase, vibration for the tap to run and for hits, and small sounds for jumps and slides. All of it is in the game, with the [settings sign](phase-8.md#settings).
 

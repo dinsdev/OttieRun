@@ -1,6 +1,6 @@
 # Phase 9 | Rising pace and tougher rows
 
-**Waiting for Din.** A run now starts at the old speed and gets faster and fuller for its first 1,000 meters. Then it stays there. Din has played it on the iPhone, together with [Phase 10](phase-10.md#on-the-iphone). It [keeps 60 frames a second](phase-10.md#the-ten-minutes) there for ten minutes.
+**Approved by Din on 25 December 2026**, after playing it on the iPhone. A run now starts at the old speed and gets faster and fuller for its first 1,000 meters. Then it stays there. Din has played it on the iPhone, together with [Phase 10](phase-10.md#on-the-iphone). It [keeps 60 frames a second](phase-10.md#the-ten-minutes) there for ten minutes.
 
 [**Watch 12 seconds of the start beside 12 seconds after 1,000 m**](../../Art/Review/Pace/Early-and-late.mp4). Both come from the same run. The pilot gets one row wrong in each, so Luna shows up.
 
