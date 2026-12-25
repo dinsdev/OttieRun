@@ -27,6 +27,7 @@ import luna_bound
 import luna_head as head
 import luna_run
 import luna_tag
+import luna_yarn
 from build_ottie_film import closed, lattice
 from coat_paint import lit, paint, smoothed, worth
 from export_ottie_phone import MORPH, gather, join, multiply, occlusion, pack
@@ -50,6 +51,8 @@ CLIPS = {
     "Crouch": (240, True),
     "Bound": (56, False),
     "Tag": (183, False),
+    # Not in Luna.blend. Its recipe lays it on her Run. New clips go last, so every old row stays.
+    "Yarn": (luna_yarn.FRAMES, True),
 }
 FEET = ("Front toes.L", "Front toes.R", "Hind toes.L", "Hind toes.R")
 # Standing, gathered and stretched in the run, crouched, patting and at rest after.
@@ -121,7 +124,7 @@ def ground():
     for name, (frames, _) in CLIPS.items():
         t = np.arange(frames + 1)
         root = np.zeros((frames + 1, 4))
-        if name == "Run":
+        if name in ("Run", "Yarn"):
             root[:, 3] = t * luna_run.STEP / UNIT
         elif name in ("Bound", "Tag"):
             path = (luna_bound if name == "Bound" else luna_tag).travel()
@@ -860,6 +863,7 @@ def main():
     names = list(dict.fromkeys(keys.values()))
     assert len(bones) < 256 and all(b.startswith("DEF-") for b in bones)
     if "motion" in given:
+        luna_yarn.build(rig)
         rows = bake(rig, bones, keys, names)
         rows.tofile(OUT / f"{NAME}-motion.bytes")
         meta = describe(rig, bones, names)

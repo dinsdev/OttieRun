@@ -699,6 +699,12 @@
    "start": 690,
    "frames": 183,
    "loop": false
+  },
+  {
+   "name": "Yarn",
+   "start": 874,
+   "frames": 60,
+   "loop": true
   }
  ],
  "head": 9,

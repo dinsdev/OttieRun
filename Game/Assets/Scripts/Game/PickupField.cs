@@ -310,16 +310,14 @@ namespace OttieRun
             if (chase == null || chase.Fooled < 0) return;
             var ago = (float)(playTime - chase.Fooled / (double)RunSim.Rate) + since;
             if (ago >= LunaView.Plays + 1) return;
-            // In front of her paws. It goes ahead with every pat, and she catches up.
-            var (her, side) = (luna.At, luna.Side);
-            var bat = Mathf.Abs(Mathf.Sin(ago * 7));
-            var paws = new Vector3(her.x + side * 0.08f * bat, her.y + full * 0.75f + 0.08f * bat, Mathf.Max(her.z, -3) + 0.75f + 0.25f * bat);
-            // When she has had enough it lies still, and the trail takes it away.
-            paws.z -= Mathf.Max(0, ago - LunaView.Plays) * (float)sim.Speed();
+            // Her clip says where her paw meets it. When she has had enough it drops, and the trail takes it away.
+            var (paws, side, over) = (luna.Ball, luna.Side, Mathf.Max(0, ago - LunaView.Plays));
+            paws.y = Mathf.Lerp(paws.y, luna.At.y + LunaView.BallSize, over / 0.15f);
+            paws.z -= over * (float)sim.Speed();
             if (paws.z < -Behind) return;
             var rolled = Mathf.Clamp01(ago / Rolls);
             var place = Vector3.Lerp(back, paws, Mathf.SmoothStep(0, 1, rolled)) + Vector3.up * (0.45f * Mathf.Sin(Mathf.PI * rolled));
-            var large = Mathf.Lerp(Carried, 0.75f, rolled) * Mathf.Clamp01(1 - since / 0.4f);
+            var large = Mathf.Lerp(Carried, LunaView.BallSize / full, rolled) * Mathf.Clamp01(1 - since / 0.4f);
             if (large <= 0) return;
             PutBall(place, large, Angle(3, 0), -side * Angle(9, 0));
             ShowStrand(place + Vector3.down * (0.7f * full * large), new Vector3(-side * 0.25f, -0.05f, -0.7f), 1);

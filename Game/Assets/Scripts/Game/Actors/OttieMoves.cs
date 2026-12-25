@@ -31,15 +31,18 @@ namespace OttieRun
         const float Cushion = 0.02f;
         // A second hit in the air or in a slide has him standing by the time the paw arrives.
         const double Fall = 0.3;
-        // Plain for now, until his own clips come from Blender: seconds from any move to lying on his belly, seconds
-        // to get up again, and how far he comes down so that his belly touches the ground.
-        const float DiveTime = 0.16f, GetUp = 0.40f, Lying = -0.02f;
-        const float Hurry = 0.15f;                          // The same when the next jump or slide cuts into it
+        // The dive leaves a run on this frame, and the way up ends on that one. Both are in the air.
+        const float DiveFrom = 5;
+        const int UpTo = 9;
+        // Out of a jump he is in the air already, and out of a slide he is down already. The dive starts further on.
+        const float InAir = 6, IsDown = 11;
+        const float Dives = 0.1f;                           // Seconds to mix into it, and out of the slide
+        const float Hurry = 0.15f;                          // The same when a jump or slide cuts into the way up
         const double Early = 0.1;
         const double TagSpeed = 8;                          // Meters a second as the tag clip starts to brake
         const float TagFade = 0.12f;
 
-        enum Kind { Run, Dodge, Jump, Landing, Slide, Trip, Tag, Belly }
+        enum Kind { Run, Dodge, Jump, Landing, Slide, Trip, Tag, Dive, Belly, Up }
 
         static readonly string[] LooseParts = { "Tail", "Arm", "Forearm", "Paw", "Finger", "Thumb" };
         static readonly string[] Legs = { "Thigh", "Shin", "Foot", "Toes" };
@@ -55,29 +58,26 @@ namespace OttieRun
             public double From, Since;
             public int Exit;        // The run frame it ends on
             public float Air;       // How much of a jump is behind him
+            // Around the slide: the pose below it as it began, and the joints that then had the opposite sign in its own.
+            public Quaternion[] Mine;
+            public bool[] Turned;
         }
 
         readonly ActorMotion motion;
         readonly MoveSettings set;
         RunSim sim;                 // The run that Follow has seen last
         readonly Func<double, double> ground;
-        readonly Clip idle, run, dodgeLeft, dodgeRight, jump, landing, slide, trip, tag;
+        readonly Clip idle, run, dodgeLeft, dodgeRight, jump, landing, slide, trip, tag, dive, belly, up;
         readonly List<Layer> layers = new List<Layer>();
-        readonly ActorPose other, rest;
+        readonly ActorPose other, rest, start;
         readonly int[] tail, breathing;
         readonly int[] group;       // 0 for the body, 1 for the legs, 2 for the arms and tail
         readonly Quaternion[] turns;
         readonly Vector3[] shifts;
         readonly (int bone, Vector3 point)[] soles;
-        readonly (int bone, float forward, float roll, float yaw)[] lying;      // From standing still to his belly
-        readonly (int left, int right) thighs;
         int read, lane;
         bool busy;                  // In the air or sliding
         bool falls;                 // In the air, also while he is on his belly
-        // How far down he is, from 0 on his feet to 1 on his belly. It goes from one to the other from this moment on,
-        // in so many seconds. It lies over whatever else he does, so his arms always go around the same way.
-        float lieFrom, lieTo, lieTime;
-        double lieAt;
         double hitAt = -9;
         float gap;                  // -1 or 1, the way he glances after a hit
         Hazard struck;
@@ -104,8 +104,10 @@ namespace OttieRun
             slide = info.Clip("Slide");
             trip = info.Clip("Trip");
             tag = info.Clip("Tag");
+            (dive, belly, up) = (info.Clip("Belly dive"), info.Clip("Belly"), info.Clip("Belly up"));
             other = new ActorPose(info);
             rest = new ActorPose(info);
+            start = new ActorPose(info);
             tail = Enumerable.Range(0, info.bones.Length).Where(i => info.bones[i].Contains("Tail")).ToArray();
             breathing = new[] { "DEF-Spine", "DEF-Chest" }.Select(info.Bone).Concat(tail).ToArray();
             // He has to be down in four frames when he slides. His legs sweep in just behind the drop.
@@ -123,15 +125,6 @@ namespace OttieRun
                     (toes, At(-0.08f, -0.045f)), (toes, At(0.08f, -0.045f)), (toes, At(-0.06f, -0.085f)), (toes, At(0.06f, -0.085f)),
                 };
             }).ToArray();
-            lying = new[]
-            {
-                (info.Bone("DEF-Hips"), 95f, 0f, 0f), (info.Bone("DEF-Neck"), -28, 0, 0), (info.Bone("DEF-Head"), -42, 0, 0),
-                (info.Bone("DEF-Arm.L"), -172, 0, -28), (info.Bone("DEF-Arm.R"), -172, 0, 28),
-                (info.Bone("DEF-Thigh.L"), 0, -14, 0), (info.Bone("DEF-Thigh.R"), 0, 14, 0),
-                (info.Bone("DEF-Foot.L"), 60, 0, 0), (info.Bone("DEF-Foot.R"), 60, 0, 0),
-                (info.Bone("DEF-Tail 01"), -102, 0, 0), (info.Bone("DEF-Tail 02"), -8, 0, 0),
-            };
-            thighs = (info.Bone("DEF-Thigh.L"), info.Bone("DEF-Thigh.R"));
             Begin();
         }
 
@@ -139,7 +132,7 @@ namespace OttieRun
         public string Now => layers[^1].Clip.name;
         public bool Mirrored => layers[^1].Mirror;
         /// <summary>The frame of his stride at a moment that Follow has seen, or -1 when he does anything but run.</summary>
-        public float Step(double time) => Top.Kind == Kind.Run && Down(time) <= 0 ? Frame(Top, time) : -1;
+        public float Step(double time) => Top.Kind == Kind.Run ? Frame(Top, time) : -1;
         /// <summary>Whether he is on his belly.</summary>
         public bool Lies { get; private set; }
         /// <summary>Where he comes to rest after the second hit, and on which side Luna stands.</summary>
@@ -153,7 +146,6 @@ namespace OttieRun
             read = lane = 0;
             busy = falls = Lies = false;
             hitAt = bumpAt = -9;
-            (lieFrom, lieTo, lieTime, lieAt) = (0, 0, 1, -9);
             sideways = false;
             tagAt = double.PositiveInfinity;
             (flying, rise, left, spot) = (null, 0, 0, default);
@@ -184,7 +176,7 @@ namespace OttieRun
                 case EventKind.Dodge:
                     var clip = e.Lane < lane ? dodgeLeft : dodgeRight;
                     lane = e.Lane;
-                    if (busy || Lies) break;
+                    if (busy || Lies || Top.Kind == Kind.Up) break;
                     Push(Kind.Dodge, clip, false, at, DodgeFrom, 0.14f, clip == dodgeLeft ? 18 : 6);
                     break;
                 case EventKind.Bump:
@@ -193,9 +185,8 @@ namespace OttieRun
                     break;
                 case EventKind.Jump:
                     busy = falls = true;
-                    if (Down(at) > 0) Lay(at, 0, Hurry);
                     // Either foot can push off. The nearer one keeps the legs from crossing.
-                    Push(Kind.Jump, jump, Nearer(at, TakeOff), at, TakeOff, 0.08f, 0);
+                    Push(Kind.Jump, jump, Nearer(at, TakeOff), at, TakeOff, Top.Kind == Kind.Up ? Hurry : 0.08f, 0);
                     flying = Top;
                     break;
                 case EventKind.Fall:
@@ -210,21 +201,18 @@ namespace OttieRun
                     break;
                 case EventKind.Slide:
                     busy = true;
-                    if (Down(at) > 0) Lay(at, 0, Hurry);
-                    Push(Kind.Slide, slide, Nearer(at, SlideFrom), at, SlideFrom, 0.08f, 0);
+                    Push(Kind.Slide, slide, Nearer(at, SlideFrom), at, SlideFrom, Top.Kind == Kind.Up ? Hurry : 0.08f, 0);
                     break;
                 case EventKind.Belly:
                     // A slide under a branch goes over into this one and has no end of its own. Out of a jump he comes
                     // down on his belly.
                     (busy, Lies) = (false, true);
-                    Push(Kind.Belly, idle, false, at, 0, DiveTime, 0);
-                    Lay(at, 1, DiveTime);
+                    Push(Kind.Dive, dive, Nearer(at, DiveFrom), at, Top.Kind == Kind.Slide ? IsDown : Top.Kind == Kind.Jump ? InAir : 0, Dives, 0);
                     break;
                 case EventKind.BellyOver:
                     Lies = false;
-                    Lay(at, 0, GetUp);
                     if (falls) Drop(at);
-                    else Push(Kind.Run, run, false, at, 0, GetUp, 0);
+                    else Push(Kind.Up, up, Top.Mirror, at, 0, Dives, UpTo);
                     break;
                 case EventKind.Land:
                     busy = falls = false;
@@ -271,11 +259,18 @@ namespace OttieRun
 
         Layer Top => layers[^1];
 
-        void Push(Kind kind, Clip clip, bool mirror, double at, float from, float fade, int exit) => layers.Add(new Layer
+        void Push(Kind kind, Clip clip, bool mirror, double at, float from, float fade, int exit)
         {
-            Kind = kind, Clip = clip, Mirror = mirror, Began = at, Since = at, From = from, Fade = fade,
-            Exit = (exit + (mirror ? Stride / 2 : 0)) % Stride,
-        });
+            var layer = new Layer
+            {
+                Kind = kind, Clip = clip, Mirror = mirror, Began = at, Since = at, From = from, Fade = fade,
+                Exit = (exit + (mirror ? Stride / 2 : 0)) % Stride,
+            };
+            if (fade > 0 && (OnBelly(layer) || layers.Any(OnBelly))) Hold(layer);
+            layers.Add(layer);
+        }
+
+        static bool OnBelly(Layer layer) => layer.Kind is Kind.Dive or Kind.Belly or Kind.Up;
 
         /// <summary>Start whatever follows each clip that has ended by now.</summary>
         void Settle(double time)
@@ -291,6 +286,9 @@ namespace OttieRun
                 var done = Top;
                 if (done.Kind == Kind.Jump)
                     Push(Kind.Landing, landing, done.Mirror, End(done), 0, 0.03f, 0);
+                else if (done.Kind == Kind.Dive)
+                    // The same layer goes on, because it may still be fading in.
+                    (done.Kind, done.Clip, done.From, done.Since) = (Kind.Belly, belly, 0, End(done));
                 else
                     Push(Kind.Run, run, false, End(done), done.Exit, done.Mirror ? 0.1f : 0, 0);
             }
@@ -305,6 +303,7 @@ namespace OttieRun
         {
             // The simulation says when he lands. After the second hit it has stopped.
             Kind.Jump => layer != flying ? layer.Began : caughtAt + left,
+            Kind.Dive or Kind.Up => layer.Since + (layer.Clip.frames - layer.From) / Fps,
             Kind.Slide => motion.Ends(layer.Clip, SlideEnd, layer.Began + Up(layer, set.SlideTime), ground),
             _ => motion.Ends(layer.Clip, layer.From, layer.Since, ground),
         };
@@ -339,7 +338,10 @@ namespace OttieRun
                     if (t < up) return Mathf.Lerp(SlideDown, SlideUp, (t - down) / (up - down));
                     return Mathf.Lerp(SlideUp, SlideEnd, (t - up) / (end - up));
                 case Kind.Belly:
-                    return 0;
+                    // It can go on for longer than a float would count well.
+                    return (float)((time - layer.Since) * Fps % layer.Clip.frames);
+                case Kind.Dive:
+                case Kind.Up:
                 case Kind.Tag:
                     return (float)(layer.From + (time - layer.Since) * Fps);
                 default:
@@ -351,7 +353,7 @@ namespace OttieRun
         bool Nearer(double at, float entry)
         {
             var top = Top;
-            if (top.Kind == Kind.Jump) return top.Mirror;
+            if (top.Kind is Kind.Jump or Kind.Dive or Kind.Belly) return top.Mirror;
             var now = top.Kind == Kind.Run ? Frame(top, at) : top.Exit - (top.Clip.frames - Frame(top, at));
             var off = Mathf.Abs(Mathf.DeltaAngle(now * 360 / Stride, entry * 360 / Stride));
             return off > 90;
@@ -367,10 +369,7 @@ namespace OttieRun
                 var frame = Frame(layer, time);
                 var share = i == 0 ? 1 : Share(layer, time, layer.Fade);
                 motion.Sample(layer.Clip, frame, layer.Mirror, i == 0 ? pose : other);
-                if (i > 0) pose.Mix(other, share, group, stackalloc float[]
-                {
-                    share, Share(layer, time, layer.Fade + (layer.Kind == Kind.Slide ? Sweep : 0)), Share(layer, time, layer.Fade + Loose),
-                });
+                if (i > 0) Mix(pose, layer, time, share);
                 var under = ActorMotion.Between(motion.Info.low, layer.Clip, frame);
                 low = Mathf.Lerp(low, under, share);
                 // The clip already rises. Only the difference to the simulated height is added, so
@@ -378,31 +377,50 @@ namespace OttieRun
                 // A jump out of a fall takes over from a clip that was already in the air.
                 airborne = Mathf.Lerp(airborne, layer.Kind == Kind.Jump ? 1 : 0, share);
                 if (layer.Kind == Kind.Jump) height = (layer == flying ? Rise(time) : 0) - low * airborne;
-                else height = Mathf.Lerp(height, layer.Kind == Kind.Belly ? Rise(time) : 0, share);
+                else height = Mathf.Lerp(height, layer.Kind is Kind.Dive or Kind.Belly ? Over(Rise(time), under) : 0, share);
             }
-            var down = Down(time);
-            if (down > 0) Lie(time, down, pose);
-            pose.Root = new Vector3(0, 0, height + down * Lying);
+            pose.Root = new Vector3(0, 0, height);
             if (layers.Count > 1) Ground(time, pose);
             Flinch(time, pose);
             if (time > caughtAt) Clear(time, pose);
             if (Top.Kind == Kind.Tag) Breathe(time - tagAt - Top.Clip.frames / Fps, pose);
         }
 
-        float Down(double time) => Mathf.SmoothStep(lieFrom, lieTo, (float)(time - lieAt) / lieTime);
-
-        void Lay(double at, float to, float time) => (lieFrom, lieTo, lieAt, lieTime) = (Down(at), to, at, time);
+        void Mix(ActorPose pose, Layer layer, double time, float share)
+        {
+            ReadOnlySpan<float> shares = stackalloc float[]
+            {
+                share, Share(layer, time, layer.Fade + (layer.Kind == Kind.Slide ? Sweep : 0)), Share(layer, time, layer.Fade + Loose),
+            };
+            if (layer.Mine == null) pose.Mix(other, share, group, shares);
+            else pose.Mix(other, share, group, shares, layer.Mine, layer.Turned);
+        }
 
         /// <summary>
-        /// Flat on his belly with his arms in front of him and his feet paddling. The angles were tried on his real
-        /// mesh, which then touches the ground at his belly and has nothing under it.
+        /// In the slide his arms lie past his ears, more than half a turn from where they swing in a run. What he does as
+        /// it begins says which way around they go, for the whole mix.
         /// </summary>
-        void Lie(double time, float down, ActorPose into)
+        void Hold(Layer layer)
         {
-            foreach (var (bone, forward, roll, yaw) in lying) into.Bend(bone, forward * down, roll * down, yaw * down);
-            var kick = 9 * down * Mathf.Sin((float)(time * 3 % 1) * 2 * Mathf.PI);
-            into.Bend(thighs.left, kick, 0, 0);
-            into.Bend(thighs.right, -kick, 0, 0);
+            for (var i = 0; i < layers.Count; i++)
+            {
+                motion.Sample(layers[i].Clip, Frame(layers[i], layer.Began), layers[i].Mirror, i == 0 ? start : other);
+                if (i > 0) Mix(start, layers[i], layer.Began, Share(layers[i], layer.Began, layers[i].Fade));
+            }
+            motion.Sample(layer.Clip, (float)layer.From, layer.Mirror, other);
+            layer.Mine = (Quaternion[])start.Turn.Clone();
+            layer.Turned = other.Turn.Select((turn, i) => Quaternion.Dot(turn, start.Turn[i]) < 0).ToArray();
+        }
+
+        /// <summary>
+        /// What is left of a jump when he dives out of it. The dive has a leap of its own, and he is as high as the
+        /// higher of the two.
+        /// </summary>
+        static float Over(float rise, float leap)
+        {
+            if (leap <= 0) return rise;
+            var more = rise - leap;
+            return (more + Mathf.Sqrt(more * more + leap * leap / 4)) / 2;
         }
 
         static float Share(Layer layer, double time, float fade) =>
@@ -525,8 +543,8 @@ namespace OttieRun
             }
         }
 
-        /// <summary>In the air and on his belly he crosses a lane without the dodge clip, and there is room to lean.</summary>
-        public bool Free => Top.Kind is Kind.Jump or Kind.Belly;
+        /// <summary>In the air, on his belly and on the way up he crosses a lane without the dodge clip, and there is room to lean.</summary>
+        public bool Free => Top.Kind is Kind.Jump or Kind.Dive or Kind.Belly or Kind.Up;
 
         /// <summary>
         /// How far the trail still slides past after the second hit. He runs on until the pat,

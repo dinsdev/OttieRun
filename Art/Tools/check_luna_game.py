@@ -4,7 +4,7 @@ Blender --factory-startup -b Art/Characters/Luna.blend \
     --python-exit-code 1 -P Art/Tools/check_luna_game.py
 
 Reads only what the game reads, repeats its skinning in NumPy and measures how
-far every point lands from Blender's own surface over all five actions. It then
+far every point lands from Blender's own surface over all six actions. It then
 writes .work/p5/luna/truth.npz and Luna-truth.json for a test in Unity.
 """
 
@@ -23,6 +23,7 @@ import luna_bound
 import luna_crouch
 import luna_run
 import luna_tag
+import luna_yarn
 from export_luna_game import MAGIC, NAME, OUT, PARTS, SCLERA, SKIN8, WORK, deform, use
 from export_ottie_phone import MORPH
 from luna import ACTOR, UNIT
@@ -37,6 +38,7 @@ FRAMES = {
     "Crouch": (0, 60, 120, 190),
     "Bound": (8, 20, 32, 45),
     "Tag": (4, 11, 21, 30, 67, 120, 183),
+    "Yarn": (0, 10, 25, 40, 55),
 }
 # Farthest allowed median, 99th percentile and worst miss, in millimeters.
 LIMIT = {"near": (0.4, 2.0, 9.0), "far": (0.8, 4.5, 16.0)}
@@ -512,6 +514,7 @@ def files():
 
 def main():
     rig = bpy.data.objects[RIG]
+    luna_yarn.build(rig)
     meta, motion, clips = read()
     bones = len(meta["bones"])
     levels = {k: load(k) for k in ("near", "far")}

@@ -17,9 +17,12 @@ namespace OttieRun
         // Seconds from the hit that a ball of yarn takes for him until she has had enough of the ball. She is there for
         // most of it, also when she was far behind.
         public const float Plays = 1.5f;
-        // While she plays she comes forward and beside him, or the picture would only show her ears. This many meters, and
-        // seconds to get there. She still has room behind him when he crosses to her side, and beside the next lane.
-        const float Forward = 0.6f, Off = 0.6f, Joins = 0.4f;
+        // While she plays she comes forward and beside him, or the picture would only show her ears. She also turns toward
+        // the ball, or it and her paw would be hidden behind her head. Meters, degrees and the seconds to get there. She
+        // still has room behind him when he crosses to her side, and beside the next lane.
+        const float Forward = 1.0f, Off = 0.7f, Facing = 28, Joins = 0.4f;
+        // No further out than this from the middle of the trail, or the ball would be out of the picture.
+        const float Edge = 0.35f;
         const float Leaving = 1.25f;                    // From the tap until she is out of sight
         const float Fps = 60;
         const float Stride = 8;                         // Meters a second that her run was made for
@@ -29,13 +32,15 @@ namespace OttieRun
         // comes back. Then how far she keeps from the middle of that lane, and how quickly she gets there.
         const float StepAside = 0.4f, StepBack = 0.17f, Berth = 1.25f, Quick = 0.08f;
 
-        Clip idle, run, crouch, bound, tag;
+        Clip idle, run, crouch, bound, tag, yarn;
         ActorPose pose, from;
         float z = Far, step, waited, left = -1;
         float x, yaw, roll, lift;   // As last drawn
         float aside, sideways;      // Meters she has stepped out of a boulder's way, and how fast
         float near;                 // 0 far behind and 1 on his heels
         float plays;                // 0 behind him and 1 beside him with the yarn
+        float wide, widens;         // 1 beside him and 0 in his track, where there is a big log
+        bool second;                // Her clip with the ball takes two strides, and this is the other one
         double covers;              // Meters a second over the ground
         System.Func<double, double> ground;
         // The ground under her, and how fast she drops when there is none.
@@ -51,6 +56,9 @@ namespace OttieRun
         public Vector3 At => new Vector3(x, floor, z);
         /// <summary>How far behind Ottie she is drawn, in meters.</summary>
         public float Behind => -z;
+        /// <summary>The middle of the ball she bats, as last drawn, and its radius in meters.</summary>
+        public Vector3 Ball { get; private set; }
+        public const float BallSize = 0.27f;
         public bool Shown => gameObject.activeSelf;
         public ActorBody Body => body;
         public MoveSettings Settings { get; set; }
@@ -65,11 +73,13 @@ namespace OttieRun
                 from = new ActorPose(body.Info);
                 (idle, run) = (body.Info.Clip("Idle"), body.Info.Clip("Run"));
                 (crouch, bound, tag) = (body.Info.Clip("Crouch"), body.Info.Clip("Bound"), body.Info.Clip("Tag"));
+                yarn = body.Info.Clip("Yarn");
             }
             z = waiting ? Waiting : Far;
             left = waiting ? 0 : -1;
             (step, waited, tagging, near) = (0, 0, false, 0);
-            (aside, sideways, plays) = (0, 0, 0);
+            (aside, sideways, plays, wide, widens) = (0, 0, 0, 1, 0);
+            second = false;
             (floor, dropping) = (0, 0);
             body.Coat = ActorBody.Coats;
             body.Cut();
@@ -92,10 +102,10 @@ namespace OttieRun
                 return;
             }
             // A ball of yarn brings her close for a moment too, but it means no harm. The rules know nothing of it.
-            var yarn = game.Chase is { Close: false, Fooled: >= 0 } && game.Sim.PlayTime(ahead) - game.Chase.Fooled / (double)RunSim.Rate < Plays;
-            var close = yarn || game.Chase is { Close: true };
-            if (yarn && plays == 0) Side = game.Sim.X < -0.5 ? 1 : -1;
-            plays = Mathf.MoveTowards(plays, yarn ? 1 : 0, seconds / Joins);
+            var fooled = game.Chase is { Close: false, Fooled: >= 0 } && game.Sim.PlayTime(ahead) - game.Chase.Fooled / (double)RunSim.Rate < Plays;
+            var close = fooled || game.Chase is { Close: true };
+            if (fooled && plays == 0) (Side, wide, widens) = (game.Sim.X < -0.5 ? 1 : -1, 1, 0);
+            plays = Mathf.MoveTowards(plays, fooled ? 1 : 0, seconds / Joins);
             var beside = Mathf.SmoothStep(0, 1, plays);
             var before = z;
             // She rushes up out of sight, then takes the last meter slowly. She loses ground the same way.
@@ -115,19 +125,62 @@ namespace OttieRun
             var his = (float)game.Sim.Speed(ahead);
             var speed = seconds > 0 ? his + (z - before) / seconds : his;
             covers = Mathf.Clamp(speed, 0.4f * his, 1.8f * his);
+            var was = step;
             step = (float)body.Motion.Run(run, step, 0, seconds, ground ??= _ => covers);
+            if (step < was) second = !second;
             body.Motion.Sample(run, step, false, pose);
+            var bats = step + (second ? run.frames : 0);
+            if (beside > 0)
+            {
+                // The clip has the ball on her left, where she is on his left. Mirrored it is on the outside again.
+                body.Motion.Sample(yarn, bats, Side > 0, from);
+                pose.Mix(from, beside);
+            }
             var (at, lift) = Past(game.Sim, ahead, 0);
+            var next = Side * Mathf.Min(Side * at + Off, Edge);
+            if (beside > 0) wide = Mathf.SmoothDamp(wide, Room(game.Sim, ahead, at, next) ? 1 : 0, ref widens, Quick, Mathf.Infinity, seconds);
+            at = Mathf.Lerp(at, next, beside * wide);
             // She turns into a lane change over a tenth of a second instead of snapping.
             var side = (Past(game.Sim, ahead, -6).x - Past(game.Sim, ahead, 6).x) / 0.1f;
             if (seconds > 0) aside = Mathf.SmoothDamp(aside, Clear(game.Sim, ahead, at) - at, ref sideways, Quick, Mathf.Infinity, seconds);
-            (at, side) = (at + aside + Side * Off * beside, side + sideways);
+            (at, side) = (at + aside, side + sideways);
             if (game.Sim.Course.LogCount > 0)
             {
                 Tread(game.Sim, ahead, at, appears ? 0 : seconds);
                 at = Bark.Clear(game.Sim.Course, Settings, at, floor, game.Sim.Distance(ahead) + z, Berth);
             }
-            Place(at, floor + lift, z, Mathf.Clamp(side * 2.2f, -22, 22), -side * 0.7f, seconds, his);
+            Place(at, floor + lift, z, Mathf.Clamp(side * 2.2f, -22, 22) + Side * Facing * beside, -side * 0.7f, seconds, his);
+            var ball = Batted(bats);
+            Ball = body.Place.MultiplyPoint3x4(new Vector3(-Side * ball.x, ball.y, ball.z));
+        }
+
+        /// <summary>
+        /// Whether she can be beside his track. Around a big log she runs where he did, up onto it or past it, because
+        /// a step to the side would take her off the top or into the bark.
+        /// </summary>
+        bool Room(RunSim sim, double ahead, float at, float next)
+        {
+            var (course, distance, soon) = (sim.Course, sim.Distance(ahead) + z, (float)sim.Speed(ahead) * 0.35f);
+            for (var i = course.LogNear(distance - 1); i < course.LogCount && course.Log(i).Start < distance + soon; i++)
+            {
+                if (course.Log(i).End < distance - 1) continue;
+                var middle = course.Log(i).Lane * (float)sim.LaneWidth;
+                if (middle > Mathf.Min(at, next) - Berth && middle < Mathf.Max(at, next) + Berth) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Where the ball is on a frame of her clip, in Blender's space with her at 0. `ball` in luna_yarn.py has the
+        /// same numbers. She made that clip around them, so her paw meets it.
+        /// </summary>
+        static Vector3 Batted(float frame)
+        {
+            const float pat = 10, stride = 30;
+            var u = Mathf.Repeat(frame - pat, stride) / stride;
+            var far = Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.75f));
+            var hop = Mathf.Abs(Mathf.Sin(2 * Mathf.PI * Mathf.Pow(u, 0.8f))) * (1 - 0.6f * u);
+            return new Vector3(0.300f + 0.052f * far, -0.830f - 0.260f * far, BallSize + 0.124f * hop);
         }
 
         /// <summary>

@@ -18,8 +18,11 @@ namespace OttieRun
         /// <summary>Radians about the vertical.</summary>
         public float Yaw;
 
+        readonly Quaternion[] turns;
+
         public ActorPose(ActorInfo info)
         {
+            turns = new Quaternion[info.bones.Length];
             Turn = new Quaternion[info.bones.Length];
             Shift = new Vector3[info.bones.Length];
             Shapes = new float[info.shapes.Length];
@@ -41,6 +44,35 @@ namespace OttieRun
             for (var i = 0; i < Shapes.Length; i++) Shapes[i] = Mathf.Lerp(Shapes[i], to.Shapes[i], share);
             Root = Vector3.Lerp(Root, to.Root, share);
             Yaw = Mathf.Lerp(Yaw, to.Yaw, share);
+        }
+
+        /// <summary>
+        /// The same for joints that swing past half a turn while two clips are mixed. The short way around would then
+        /// change sides and a hand would jump. So each joint keeps to the side it started on: `mine` is this pose at the
+        /// start of the mix, and `turned` says which joints of the other then had the opposite sign. Inside a clip no
+        /// sign ever changes, so that holds for the whole mix.
+        /// </summary>
+        public void Mix(ActorPose to, float share, int[] group, ReadOnlySpan<float> shares, Quaternion[] mine, bool[] turned)
+        {
+            if (share <= 0) return;
+            for (var i = 0; i < Turn.Length; i++)
+                turns[i] = Around(Quaternion.Dot(Turn[i], mine[i]) < 0 ? Minus(Turn[i]) : Turn[i], turned[i] ? Minus(to.Turn[i]) : to.Turn[i], shares[group[i]]);
+            Mix(to, share, group, shares);
+            for (var i = 0; i < Turn.Length; i++) Turn[i] = turns[i];
+        }
+
+        /// <summary>The same turn, written the other way.</summary>
+        static Quaternion Minus(Quaternion q) => new Quaternion(-q.x, -q.y, -q.z, -q.w);
+
+        /// <summary>From one to the other without a look at which way is shorter.</summary>
+        static Quaternion Around(Quaternion a, Quaternion b, float part)
+        {
+            var dot = Quaternion.Dot(a, b);
+            // Almost the same, or almost a whole turn apart, which is the same too.
+            if (dot > 0.999f || dot < -0.95f) return Quaternion.Slerp(a, b, part);
+            var angle = Mathf.Acos(dot);
+            var (more, less) = (Mathf.Sin(part * angle), Mathf.Sin((1 - part) * angle));
+            return new Quaternion(less * a.x + more * b.x, less * a.y + more * b.y, less * a.z + more * b.z, less * a.w + more * b.w).normalized;
         }
 
         /// <summary>Turn one joint further, about the axes of the resting character.</summary>

@@ -127,7 +127,9 @@ namespace OttieRun.Tests
             Assert.That(chase.Fooled, Is.GreaterThan(0));
             Assert.That(chase.Close, Is.False);
             Assert.That(game.Luna.Shown, "She was close already");
-            var (apart, unseen, forward, frames) = (0f, 0, -9f, 0);
+            var (apart, unseen, forward, frames, paw) = (0f, 0, -9f, 0, 9f);
+            // The one on the outside, away from him.
+            var toes = game.Luna.Body.Info.Bone(game.Luna.Side < 0 ? "DEF-Front toes.L" : "DEF-Front toes.R");
             for (; Since(chase.Fooled) < LunaView.Plays; frames++)
             {
                 Vector3 ball = game.Pickups.Ball;
@@ -138,23 +140,68 @@ namespace OttieRun.Tests
                     apart = Mathf.Max(apart, (ball - game.Luna.At).magnitude);
                     forward = Mathf.Max(forward, game.Luna.At.z);
                     if (!InView(ball)) unseen++;
+                    var luna = game.Luna.Body;
+                    paw = Mathf.Min(paw, (luna.Place.MultiplyPoint3x4(luna.Carry(toes, luna.Motion.Head(toes))) - ball).magnitude);
                     Assert.That((ball - game.Ottie.transform.position).magnitude, Is.GreaterThan(0.7f), "Not in Ottie");
                 }
                 before = ball;
                 yield return null;
             }
             TestContext.WriteLine($"On his back it stays {far * 1000:F0} mm from its place and {low * 1000:F0} mm over the ground, {hidden} frames out of view. "
-                + $"Luna plays {apart:F2} m from it, up to {-forward:F2} m behind him, {unseen} of {frames} frames out of view. At most {step * 1000:F0} mm a frame");
+                + $"Luna plays {apart:F2} m from it, up to {-forward:F2} m behind him, {unseen} of {frames} frames out of view. Her paw comes within {paw * 1000:F0} mm of its middle. At most {step * 1000:F0} mm a frame");
             Assert.That(far, Is.LessThan(0.06f));
             Assert.That(low, Is.GreaterThan(-0.005f));
             Assert.That(hidden, Is.Zero);
             Assert.That(apart, Is.LessThan(1.3f));
-            Assert.That(forward, Is.InRange(-1.9f, -1.5f), "Up close, but not at his heels");
+            Assert.That(forward, Is.InRange(-1.6f, -1.3f), "Up close, but not at his heels");
             Assert.That(unseen, Is.Zero);
+            Assert.That(paw, Is.InRange(LunaView.BallSize - 0.03f, LunaView.BallSize + 0.07f), "She hits it, and her paw does not go into it");
             Assert.That(step, Is.LessThan(0.35f), "It never jumps");
             while (Since(chase.Fooled) < LunaView.Plays + 1.4) yield return null;
             Assert.That(game.Luna.Shown, Is.False, "She has lost him");
             Assert.That(game.Pickups.Ball.w, Is.Zero);
+        }
+
+        /// <summary>
+        /// The ball can also take the blunt end of a big log in a lane at the side. She plays on the log or beside it, but
+        /// she neither jumps from one to the other nor runs through it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Luna_plays_on_a_big_log_without_a_jump([Values(15, 24, 44)] int seed)
+        {
+            yield return Launch();
+            var trail = new Trail((uint)seed);
+            game.RunOn(trail);
+            // The pilot has a ball by then, and gets these rows wrong in the lane of the log.
+            var (row, lane) = seed switch { 15 => (37, -1), 24 => (34, 1), _ => (41, 1) };
+            Assert.That(trail[row][lane], Is.EqualTo(Hazard.Wall));
+            var (sim, set, chase) = (game.Session.Sim, game.Settings.Move, game.Session.Chase);
+            game.Autopilot(false, row);
+            Time.captureDeltaTime = 1 / 20f;
+            while (sim.Course[sim.NextRow].Distance < trail[row].Distance) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            while (chase.Fooled < 0) yield return null;
+            Assert.That(sim.Events.Where(e => e.Kind == EventKind.Hit).Select(e => (e.Row, e.Lane)).Last(), Is.EqualTo((row, lane)));
+            var (x, moved, sharpest, deepest, wall) = (float.NaN, 0f, 0f, 0f, set.BigLog.TopWidth / 2);
+            while (Since(chase.Fooled) < LunaView.Plays + 0.5)
+            {
+                yield return null;
+                var at = game.Luna.At;
+                // Further back she rushes up behind the camera.
+                if (!game.Luna.Shown || at.z < -5) continue;
+                if (!float.IsNaN(x)) (sharpest, moved) = (Mathf.Max(sharpest, Mathf.Abs(at.x - x - moved)), at.x - x);
+                x = at.x;
+                var there = sim.Distance(game.Session.Ahead) + at.z;
+                for (var i = sim.Course.LogNear(there); i < sim.Course.LogCount && sim.Course.Log(i).Start < there; i++)
+                {
+                    var log = sim.Course.Log(i);
+                    if (log.End < there || log.Top(set.BigLog, there) - at.y < 0.3) continue;
+                    deepest = Mathf.Max(deepest, 1.2f - Mathf.Abs(at.x - (float)(log.Lane * set.LaneWidth)));
+                }
+            }
+            TestContext.WriteLine($"Row {row} at {trail[row].Distance:F0} m, lane {lane}. Sharpest change to the side {sharpest * 1000:F0} mm a frame, at most {deepest * 1000:F0} mm inside a log");
+            Assert.That(sharpest, Is.LessThan(0.12f));
+            Assert.That(deepest, Is.LessThan(0.05f));
         }
 
         /// <summary>

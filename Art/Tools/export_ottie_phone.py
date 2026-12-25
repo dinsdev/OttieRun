@@ -78,8 +78,10 @@ def travel(frame):
     return (frame - first) * 8 / 60
 
 
-def bake(rig, bones, targets):
-    """Every frame of the reel: a rotation and offset per bone, shapes, travel."""
+def bake(rig, bones, targets, frames=None, way=travel):
+    """Every frame of the reel: a rotation and offset per bone, shapes, travel.
+
+    `frames` takes other ones, from an action that is not on the reel."""
     scene = bpy.context.scene
     # The skeleton alone evaluates quickly. The skins are not needed here.
     hidden = [o for o in bpy.data.collections["Ottie"].all_objects if o != rig]
@@ -94,8 +96,9 @@ def bake(rig, bones, targets):
         )
         for obj, key in targets
     }
-    rows = np.zeros((LAST, len(bones) * 8 + len(targets) + 1), np.float32)
-    covered = [f for a, b in CLIPS.values() for f in range(a, b + 1)]
+    covered = frames or [f for a, b in CLIPS.values() for f in range(a, b + 1)]
+    size = max(covered) if frames else LAST
+    rows = np.zeros((size, len(bones) * 8 + len(targets) + 1), np.float32)
     for frame in covered:
         scene.frame_set(frame)
         row = rows[frame - 1]
@@ -107,7 +110,7 @@ def bake(rig, bones, targets):
         start = len(bones) * 8
         for i, curve in enumerate(drivers.values()):
             row[start + i] = np.clip(shape_value(rig, curve), 0, 1)
-        row[-1] = travel(frame)
+        row[-1] = way(frame)
     for obj in hidden:
         obj.hide_viewport = False
     return rows

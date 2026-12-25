@@ -1,7 +1,7 @@
 {
     "name": "Ottie",
     "bones": 39,
-    "clips": 10,
+    "clips": 13,
     "triangles": 61806,
     "hairs": 12000,
     "chain": "DEF-Hips<-1 DEF-Spine<0 DEF-Chest<1 DEF-Neck<2 DEF-Head<3 DEF-Glasses<4 DEF-Crest<4 DEF-Ear.L<4 DEF-Brow.L<4 DEF-Eye.L<4 DEF-Ear.R<4 DEF-Brow.R<4 DEF-Eye.R<4 DEF-Shoulder.L<2 DEF-Arm.L<13 DEF-Forearm.L<14 DEF-Paw.L<15 DEF-Thumb.L<16 DEF-Fingers.L<16 DEF-Shoulder.R<2 DEF-Arm.R<19 DEF-Forearm.R<20 DEF-Paw.R<21 DEF-Thumb.R<22 DEF-Fingers.R<22 DEF-Thigh.L<0 DEF-Shin.L<25 DEF-Foot.L<26 DEF-Toes.L<27 DEF-Thigh.R<0 DEF-Shin.R<29 DEF-Foot.R<30 DEF-Toes.R<31 DEF-Tail 01<0 DEF-Tail 02<33 DEF-Tail 03<34 DEF-Tail 04<35 DEF-Tail 05<36 DEF-Tail 06<37",

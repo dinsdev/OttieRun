@@ -1,9 +1,10 @@
 """Repack the approved iPhone Ottie for Unity, with his clips cut for the game.
 
     blender --factory-startup -b Art/Characters/Ottie-Film-Animation.blend \
-        --python-exit-code 1 -P Art/Tools/export_ottie_game.py
+        --python-exit-code 1 -P Art/Tools/export_ottie_game.py [-- motion]
 
-Run `export_ottie_phone.py` first. The meshes, hairs, poses and iris are the ones Din
+After the dashes `motion` writes only the clips of `ottie_belly.py`, behind the ones that are there. Every
+old frame stays as it is. The rest needs `export_ottie_phone.py` first, and the belly again afterwards. The meshes, hairs, poses and iris are the ones Din
 approved on the phone. The coat is painted here from every film hair, because the
 phone's color for each vertex was too coarse to show how it is combed. The open file is
 only read, for those hairs and for the rest pose of each joint.
@@ -17,6 +18,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ottie_belly
 from build_ottie_tag import TAP
 from build_ottie_tag import ground as braking
 from coat_paint import lit, paint, pieces, smoothed, worth
@@ -25,6 +27,7 @@ from export_ottie_phone import (
     PAWS,
     SKIN,
     array,
+    bake,
     deform,
     flat_material,
     paw_color,
@@ -397,6 +400,59 @@ def reach(parts, motion, bones):
     return low, high
 
 
+def solid(level):
+    """The coat and the bare parts of a finished game mesh, as `reach` wants them."""
+    data = (OUT / f"Ottie-{level}.bytes").read_bytes()
+    head = np.frombuffer(data, "<u4", 16)
+    assert tuple(head[:2]) == (MAGIC, 4)
+    at, parts = head.nbytes, []
+
+    def take(kind, count):
+        nonlocal at
+        found = np.frombuffer(data, kind, int(count), at)
+        at += found.nbytes
+        return found
+
+    for i in range(2):
+        rows, corners = head[2 + 2 * i], head[3 + 2 * i]
+        parts.append((take("<f4", rows * 16).reshape(-1, 16), take("<u4", corners), take(SKIN, rows), take(MORPH, head[10 + i])))
+    return parts
+
+
+def belly(rig, names, shapes):
+    """Add the dive, the slide on his belly and the way up to the motion that is there."""
+    data = json.loads((OUT / "Ottie.json").read_text())
+    assert (data["bones"], data["shapes"]) == (names, shapes)
+    clips = [c for c in data["clips"] if c["name"] not in ottie_belly.CLIPS]
+    count = sum(c["frames"] + 1 for c in clips)
+    wide = len(names) * 8 + len(shapes) + 4
+    old = np.fromfile(OUT / "Ottie-motion.bytes", "<f4").reshape(-1, wide)[:count]
+    assert len(old) == count
+    ottie_belly.light()
+    ottie_belly.build(rig)
+    targets = [tuple(s.split("/")) for s in shapes]
+    reel = bake(rig, names, targets, [*range(1, ottie_belly.END + 2)], lambda frame: 0)
+    new = []
+    for name, (first, last) in ottie_belly.CLIPS.items():
+        clip = np.zeros((last - first + 1, wide), np.float32)
+        clip[:, : wide - 4] = reel[first : last + 1, :-1]
+        for i in range(1, len(clip)):
+            now, was = (clip[k, : len(names) * 8].reshape(-1, 8) for k in (i, i - 1))
+            now[np.sum(now[:, :4] * was[:, :4], axis=1) < 0, :4] *= -1
+        clip[:, -1] = np.arange(len(clip)) * 8 / 60
+        clips.append({"name": name, "start": count + sum(map(len, new)), "frames": last - first, "loop": name == "Belly"})
+        new.append(clip)
+    new = np.concatenate(new)
+    low, high = reach(solid("far"), new, len(names))
+    data["clips"] = clips
+    data["low"], data["high"] = data["low"][:count] + low, data["high"][:count] + high
+    np.concatenate((old, new)).tofile(OUT / "Ottie-motion.bytes")
+    (OUT / "Ottie.json").write_text(json.dumps(data, indent=1) + "\n")
+    for name, (first, last) in ottie_belly.CLIPS.items():
+        rows = slice(first, last + 1)
+        print(f"GAME {name}: lowest {min(low[rows]):.3f} to {max(low[rows]):.3f} m, top {max(high[rows]):.3f} m")
+
+
 def partner(name):
     """The same joint or shape on his other side. Looking left becomes looking right."""
     thing, _, key = name.partition("/")
@@ -419,6 +475,9 @@ def main():
         if o.data.shape_keys
         for k in o.data.shape_keys.key_blocks[1:]
     ]
+    if "motion" in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else False:
+        belly(rig, names, shapes)
+        return
     phone = json.loads((PHONE / "ottie.json").read_text())
     assert (phone["bones"], phone["targets"]) == (len(names), len(shapes))
     motion, clips = cut(phone_rows(names, shapes), len(names))
