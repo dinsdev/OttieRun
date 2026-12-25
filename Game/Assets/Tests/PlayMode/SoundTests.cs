@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -102,6 +103,14 @@ namespace OttieRun.Tests
             var cues = Listen(new Course(100000, new Row(24, None, Trunk, None), new Row(48, None, Trunk, None)), 12);
             Assert.That(Names(cues), Is.EqualTo("HitWood [Thud] Luna [Purr] HitWood [Thud] Tag Pat [Pats]"));
             Assert.That(cues.Last().cue.After, Is.EqualTo((float)OttieMoves.TagDelay), "They wait until she reaches him");
+        }
+
+        [Test]
+        public void He_lands_softly_on_moss_and_plainly_on_the_trail()
+        {
+            string On(string name) => Names(Listen(LogWays.Get(name, 8).Course, 18, LogWays.Get(name, 8).Swipes.Select(e => (e.at / 8, e.swipe)).ToArray()));
+            Assert.That(On("ramp-jumps"), Does.Contain("Jump MossLand"));
+            Assert.That(On("ramp-and-end"), Does.EndWith("Drop Land"));
         }
 
         static IEnumerable<string> Ways => LogWays.Names;
@@ -256,7 +265,7 @@ namespace OttieRun.Tests
         public IEnumerator The_tune_follows_the_chase()
         {
             yield return Launch(true);
-            Assert.That(Sound.Tune, Is.EqualTo(0.4f).Within(0.01f), "Soft under the opening");
+            Assert.That(Sound.Tune, Is.EqualTo(0.25f).Within(0.01f), "Soft under the opening");
             Assert.That(Sound.Open, Is.Zero, "And muffled");
             game.FixedSeed = 5;
             game.Retry();
@@ -266,6 +275,7 @@ namespace OttieRun.Tests
             Assert.That(Sound.Open, Is.EqualTo(1));
             yield return Seconds(0.12f);
             Assert.That(Sound.Near, Is.EqualTo(1), "The chase is there with the thud");
+            Assert.That(Voice("Pace").volume, Is.Zero, "It has drums of its own");
             yield return Until(() => !game.Session.Chase.Close);
             Assert.That(heard, Has.Member(Noise.GivesUp));
             yield return Seconds(0.1f);
@@ -284,11 +294,11 @@ namespace OttieRun.Tests
         public IEnumerator The_drums_join_in_as_he_gets_faster()
         {
             yield return Launch();
-            foreach (var (speed, drums) in new[] { (8.0, 0f), (11.25, 0.5f), (14, 1) })
+            foreach (var (speed, top, drums) in new[] { (8.0, 8.0, 0f), (11, 11, 0), (11, 13, 0), (12, 13, 0.5f), (13, 13, 1) })
             {
-                game.RunOn(new Course(100000, new Row(5000, None, None, None)) { Pace = new Pace(speed, speed, 0) });
+                game.RunOn(new Course(100000, new Row(5000, None, None, None)) { Pace = new Pace(speed, top, top > speed ? 1e6 : 0) });
                 yield return Seconds(0.2f);
-                Assert.That(Sound.Drums, Is.EqualTo(drums).Within(0.01f), $"{speed} m/s");
+                Assert.That(Sound.Drums, Is.EqualTo(drums).Within(0.01f), $"{speed} m/s in a run that reaches {top}");
             }
         }
 
@@ -345,6 +355,179 @@ namespace OttieRun.Tests
             var playing = Sound.GetComponentsInChildren<AudioSource>().Where(source => source.isPlaying).Select(source => source.name);
             Assert.That(playing, Is.EquivalentTo(new[] { "Calm", "Chase", "Pace" }));
         }
+
+        AudioSource Voice(string name) => Sound.GetComponentsInChildren<AudioSource>().Single(source => source.name == name);
+
+        /// <summary>The app goes away while she growls. The growl holds still, and goes on from there after the tap.</summary>
+        [UnityTest]
+        public IEnumerator Half_a_growl_waits_while_the_app_is_away()
+        {
+            yield return Launch();
+            game.FixedSeed = 5;
+            game.Retry();
+            game.Autopilot(false, 1);
+            yield return Until(() => heard.Contains(Noise.Luna));
+            yield return Seconds(0.2f);
+            var growl = Sound.GetComponentsInChildren<AudioSource>().Single(source => source.clip == Book().Clips(Noise.Luna)[0]);
+            Assert.That(growl.isPlaying, Is.True);
+            game.SendMessage("OnApplicationFocus", false);
+            game.SendMessage("OnApplicationPause", true);
+            Assert.That(growl.isPlaying, Is.False);
+            var at = growl.timeSamples;
+            Assert.That(at, Is.Positive);
+            yield return Seconds(1);
+            game.SendMessage("OnApplicationPause", false);
+            game.SendMessage("OnApplicationFocus", true);
+            yield return Seconds(0.5f);
+            Assert.That((growl.isPlaying, growl.timeSamples), Is.EqualTo((false, at)));
+            game.Primary();
+            yield return Until(() => game.Stage == Stage.Running);
+            yield return null;
+            yield return null;
+            Assert.That(growl.isPlaying, Is.True);
+            Assert.That(growl.timeSamples, Is.GreaterThanOrEqualTo(at));
+            Assert.That(heard.Count(noise => noise == Noise.Luna), Is.EqualTo(1), "It is the same growl");
+        }
+
+        /// <summary>A call that is only a banner. The app stays in front, so only the sound is told.</summary>
+        [UnityTest]
+        public IEnumerator A_call_in_a_banner_pauses_the_run()
+        {
+            yield return Launch();
+            game.RunOn(new Course(100000, new Row(5000, None, None, None)));
+            yield return Seconds(0.5f);
+            heard.Clear();
+            Buzz.PretendCall(true);
+            yield return null;
+            yield return null;
+            Assert.That(game.Stage, Is.EqualTo(Stage.Paused));
+            Assert.That(heard, Is.Empty);
+            yield return Seconds(1);
+            var before = Sound.At.calm;
+            Buzz.PretendCall(false);
+            yield return null;
+            yield return null;
+            Assert.That(Mathf.Abs(Sound.At.calm - before), Is.GreaterThan(48000), "The loops were started again, whatever they say");
+            Assert.That(game.Stage, Is.EqualTo(Stage.Paused), "Only a tap goes on");
+        }
+
+        /// <summary>Unity may say that a loop plays while the phone holds it still.</summary>
+        [UnityTest]
+        public IEnumerator A_loop_that_stands_still_is_started_again()
+        {
+            yield return Launch();
+            // In real time, because a test frame is much shorter than it says.
+            Time.captureDeltaTime = 0;
+            game.RunOn(new Course(100000, new Row(5000, None, None, None)));
+            yield return Seconds(1);
+            var calm = Voice("Calm");
+            calm.pitch = 0;
+            yield return Seconds(0.1f);
+            var stuck = calm.timeSamples;
+            Assert.That((calm.isPlaying, stuck > 0), Is.EqualTo((true, true)));
+            yield return Until(() => calm.timeSamples != stuck, 10);
+        }
+
+        void Say(Noise noise) => typeof(RunSound)
+            .GetMethod("Play", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(Sound, new object[] { new Cue(noise) });
+
+        /// <summary>Strawberries will come up to nine times a second. They may not cut her growl or a hit.</summary>
+        [UnityTest]
+        public IEnumerator Small_sounds_never_cut_the_growl_or_a_hit()
+        {
+            yield return Launch();
+            game.enabled = false;
+            Say(Noise.Luna);
+            Say(Noise.HitWood);
+            var big = Sound.GetComponentsInChildren<AudioSource>().Where(source => source.isPlaying && !source.loop).ToArray();
+            var clips = big.Select(source => source.clip).ToArray();
+            Assert.That(big.Length, Is.EqualTo(2));
+            for (var i = 0; i < 40; i++) Say(Noise.Slide);
+            Assert.That(big.Select(source => source.clip), Is.EqualTo(clips));
+            Assert.That(big.All(source => source.isPlaying));
+            Assert.That(Sound.GetComponentsInChildren<AudioSource>().Count(source => source.isPlaying && !source.loop), Is.EqualTo(10), "And every voice is used");
+            for (var i = 0; i < 12; i++) Say(Noise.HitWood);
+            Assert.That(heard.Count(noise => noise == Noise.HitWood), Is.EqualTo(13), "A hit is always heard");
+        }
+
+        // The balance of the preview that Din approved on 24 December 2026, in dB against each clip's own file.
+        static readonly (Noise noise, float level)[] Approved =
+        {
+            (Noise.Tap, 0), (Noise.Jump, 0), (Noise.Land, 0), (Noise.Slide, 0), (Noise.Dodge, 0), (Noise.HitWood, 0),
+            (Noise.HitLeaves, 0), (Noise.Luna, 0), (Noise.Pat, 0), (Noise.GivesUp, -4), (Noise.Tag, 0), (Noise.NewBest, 0),
+        };
+        const float ApprovedTune = -4.4f, ApprovedOpening = -12.2f;
+
+        /// <summary>
+        /// Listens to what Unity really puts out and compares it with the files. Everything may be softer or
+        /// louder together, but nothing may move against the rest.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Everything_is_as_loud_as_in_the_preview()
+        {
+            yield return Launch(true);
+            game.enabled = false;
+            var whole = 20 * Mathf.Log10(AudioListener.volume);
+            var levels = new List<(string name, float level, float wanted)>();
+            var took = new List<float>();
+            AudioRenderer.Start();
+            try
+            {
+                Voice("Forest").mute = true;
+                yield return Take(1, Mood.Opening);
+                var from = Voice("Calm").timeSamples;
+                yield return Take(1.5f, Mood.Opening);
+                levels.Add(("the opening", Power(took) - Power(Samples(Book().calm, from, took.Count / 2)), ApprovedOpening));
+                foreach (var (near, clip, name) in new[] { (0f, Book().calm, "Calm"), (1, Book().chase, "Chase") })
+                {
+                    yield return Take(1, Mood.Running, near);
+                    from = Voice(name).timeSamples;
+                    yield return Take(1.5f, Mood.Running, near);
+                    levels.Add((name, Power(took) - Power(Samples(clip, from, took.Count / 2)), ApprovedTune));
+                }
+                yield return Take(0.5f, Mood.Silent);
+                foreach (var (noise, level) in Approved)
+                {
+                    Say(noise);
+                    var clip = Sound.GetComponentsInChildren<AudioSource>().Single(source => source.isPlaying && !source.loop).clip;
+                    yield return Take(clip.length + 0.1f, Mood.Silent);
+                    levels.Add(($"{noise}", Power(took) - Power(Samples(clip, 0, took.Count / 2, false)), level));
+                }
+            }
+            finally
+            {
+                AudioRenderer.Stop();
+            }
+            foreach (var (name, level, wanted) in levels) TestContext.WriteLine($"{name}: {level - whole:F1} dB, in the preview {wanted:F1}");
+            foreach (var (name, level, wanted) in levels) Assert.That(level - whole, Is.EqualTo(wanted).Within(0.7f), name);
+
+            IEnumerator Take(float seconds, Mood mood, float near = 0)
+            {
+                took.Clear();
+                var field = typeof(RunSound).GetField("near", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                for (var end = Time.time + seconds; Time.time < end;)
+                {
+                    // Show eases it back a little, which one more frame of the chase makes up for.
+                    field.SetValue(Sound, near > 0 ? 1.2f : 0);
+                    Sound.Show(mood, 1 / 60f);
+                    yield return null;
+                    using var part = new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame() * 2, Allocator.Temp);
+                    Assert.That(AudioRenderer.Render(part), Is.True);
+                    took.AddRange(part);
+                }
+            }
+        }
+
+        /// <summary>Part of a clip with two channels, around its end or with silence after it.</summary>
+        static List<float> Samples(AudioClip clip, int from, int count, bool around = true)
+        {
+            Assert.That(clip.channels, Is.EqualTo(2), $"{clip.name} would play 3 dB softer");
+            var all = new float[clip.samples * 2];
+            Assert.That(clip.GetData(all, 0), Is.True);
+            return Enumerable.Range(from * 2, count * 2).Select(i => around ? all[i % all.Length] : i < all.Length ? all[i] : 0).ToList();
+        }
+
+        static float Power(List<float> samples) => 10 * Mathf.Log10((float)samples.Average(each => (double)each * each) + 1e-12f);
 
         /// <summary>A call or new headphones can end everything that plays. The game has to start it again itself.</summary>
         [UnityTest]

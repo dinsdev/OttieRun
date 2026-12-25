@@ -18,6 +18,7 @@
     int _waiting;
     NSTimeInterval _asked;
     BOOL _otherMusic;
+    int _call;
 }
 
 + (OttieBuzzer*)shared
@@ -61,6 +62,9 @@ static CHHapticPattern* Shape(NSArray<CHHapticEvent*>* events, NSArray<NSNumber*
     NSNotificationCenter* center = NSNotificationCenter.defaultCenter;
     [center addObserver: self selector: @selector(listen) name: AVAudioSessionSilenceSecondaryAudioHintNotification object: nil];
     [center addObserver: self selector: @selector(back) name: UIApplicationDidBecomeActiveNotification object: nil];
+    // On the main thread, where the game asks for it.
+    [center addObserverForName: AVAudioSessionInterruptionNotification object: nil queue: NSOperationQueue.mainQueue
+        usingBlock: ^(NSNotification* note) { [[OttieBuzzer shared] call: note]; }];
     [self listen];
     if (!CHHapticEngine.capabilitiesForHardware.supportsHaptics)
         return self;
@@ -172,6 +176,26 @@ static CHHapticPattern* Shape(NSArray<CHHapticEvent*>* events, NSArray<NSNumber*
         [self start: -1];
 }
 
+/// A call takes the sound, even when it is only a banner over the running game.
+- (void)call:(NSNotification*)note
+{
+    if ([note.userInfo[AVAudioSessionInterruptionTypeKey] unsignedIntegerValue] == AVAudioSessionInterruptionTypeBegan)
+    {
+        _call |= 1;
+        return;
+    }
+    _call |= 2;
+    [self back];
+}
+
+/// 1 when a call came since the last look, 2 when it ended, 3 for both.
+- (int)news
+{
+    int news = _call;
+    _call = 0;
+    return news;
+}
+
 - (void)listen
 {
     _otherMusic = AVAudioSession.sharedInstance.secondaryAudioShouldBeSilencedHint;
@@ -189,5 +213,6 @@ extern "C"
     void OttieBuzzPrepare(void) { [[OttieBuzzer shared] start: -1]; }
     void OttieBuzz(int which) { [[OttieBuzzer shared] play: which]; }
     void OttieBuzzStop(void) { [[OttieBuzzer shared] silence]; }
+    int OttieCall(void) { return [[OttieBuzzer shared] news]; }
     bool OttieOtherMusic(void) { return [[OttieBuzzer shared] otherMusic]; }
 }

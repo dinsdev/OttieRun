@@ -1,8 +1,12 @@
 # Music, sound and vibration
 
-**Built, not yet heard by Din.** On 24 December 2026 Din said the game is "just running and boring" without music. He asked for music that follows the chase, vibration for the tap to run and for hits, and small sounds for jumps and slides. All of it is in the game on the branch `sound-and-settings`, with the [settings sign](phase-8.md#settings).
+**Din approved the music and sounds of the 44-second preview on 24 December 2026.** Their words were "Love it" and "I keep every sound as it is and only add the missing ones". That covers the calm and chase tunes, the three short pieces, the first ten sounds and how loud each is against the rest.
 
-**[Watch the film with sound](../../Art/Review/Sound/Sound-and-settings.mp4)** (74 seconds). It is one real run, with the sound that Unity plays. A small label names each vibration, because a film cannot shake.
+**Still for Din to judge:** the vibration, the new boulder and big log sounds, the light drums on faster runs, and how it all sounds in the finished game.
+
+Din had said the game is "just running and boring" without music. They asked for music that follows the chase, vibration for the tap to run and for hits, and small sounds for jumps and slides. All of it is in the game on the branch `sound-and-settings`, with the [settings sign](phase-8.md#settings).
+
+**[Watch the film with sound](../../Art/Review/Sound/Sound-and-settings.mp4)** (99 seconds). It has the sound that Unity plays. A small label names each vibration, because a film cannot shake.
 
 | Seconds | What to listen for |
 | --- | --- |
@@ -12,15 +16,16 @@
 | 38 to 42 | The first boulder rolls closer and past |
 | 57 to 60 | Paws on the moss of a big log, and the drop at its end |
 | 64 to 70 | A hit on wood, a boulder, the tag and a new best |
+| **74 to 99** | **Every boulder and big log sound alone**, with its name and without music or forest |
 
 ## What Din decided
 
 | Idea | Decision | State |
 | --- | --- | --- |
 | Music style | **Woodland caper**: plucked strings, marimba and clarinet | Chosen |
-| Tune | **Take B**, with take A's drums in the [chase](../../Art/Sound/prompts.md#the-finished-loops) | Take B is Din's pick. The drums are Claude's change |
-| Short pieces and sounds | [Three pieces and ten sounds](../../Art/Sound/prompts.md#picks) | Picked by Claude at his request. He has not heard them |
-| Boulder and big log | [Made from those clips](../../Art/Sound/prompts.md#boulders-and-big-logs), at no cost | Claude's proposal |
+| Tune | **Take B**, with take A's drums in the [chase](../../Art/Sound/prompts.md#the-finished-loops) | Take B is Din's pick. Approved with the drums in the preview |
+| Short pieces and sounds | [Three pieces and ten sounds](../../Art/Sound/prompts.md#picks) | Picked by Claude at Din's request. Approved by Din in the preview |
+| Boulder and big log | [Made from those clips](../../Art/Sound/prompts.md#boulders-and-big-logs), at no cost | Claude's proposal, for Din to judge |
 | Settings sign | [Pictures approved](phase-8.md#settings) | Built |
 
 ## Music
@@ -31,7 +36,7 @@ Three loops of the same length always run side by side: the calm tune, the chase
 | --- | --- | --- |
 | Opening | None | The calm tune, soft and muffled, under the forest |
 | Running | None | The calm tune |
-| Faster | None | The light drums join from 8.5 m/s and are all there at 14 m/s |
+| Faster than 11 m/s | None | The light drums join, up to the run's top speed. None in a chase. A proposal |
 | First hit | `Chased` | The chase at once, hidden under the thud and Luna's growl |
 | She gives up | `Safe` | A short relieved flourish, then the calm tune on the next beat |
 | Tag | `Tagged` | The music stops. The sting lands with her paw, 0.35 seconds later |
@@ -39,7 +44,20 @@ Three loops of the same length always run side by side: the calm tune, the chase
 | Pause, or leaving the app | None | Muffled |
 | Retry | None | The tune starts eight bars further on, so the start does not wear out |
 
-**The pace.** The tempo stays at 150 beats a minute, because speeding up a recording would raise its pitch. At the present top speed of 11 m/s a little under half of the light drums are heard. The harder runs reach 14 m/s, and there they are all in. The two speeds are `DrumsFrom` and `DrumsAt` in [RunSound](../../Game/Assets/Scripts/Game/Sound/RunSound.cs).
+**The pace.** The tempo stays at 150 beats a minute, because speeding up a recording would raise its pitch. The light drums were not in the preview, so nobody hears them at today's speeds. They come in above 11 m/s and are all there at the top speed of the run, whatever that will be. The harder runs plan 13 m/s, which is not final. `DrumsFrom` in [RunSound](../../Game/Assets/Scripts/Game/Sound/RunSound.cs) is where they start, and 0 for `DrumsLoud` leaves them out.
+
+**The balance.** Everything is as loud against the rest as in the preview. All of it together is 2 dB softer than the files, so that a hit, a growl, the chase and a boulder at once stay clean. Unity plays a clip with one channel 3 dB softer than one with two, so the sound book gives every small sound a second one. A test records what Unity puts out and measured this:
+
+| Heard | In the preview | In the game |
+| --- | --- | --- |
+| Small sounds, hits and growl | 0 dB | 0.0 dB |
+| Tag and new best | 0 dB | 0.0 dB |
+| Luna gives up | -4 dB | -4.0 dB |
+| Calm tune | -4.4 dB | -4.4 dB |
+| Chase tune | -4.4 dB | -4.6 dB |
+| Opening, muffled above 700 Hz | -12.2 dB | -12.3 dB |
+
+Each number is against the clip's own file. A pause is new since the preview. It is muffled like the opening and a little louder.
 
 ## Sound and vibration
 
@@ -69,7 +87,8 @@ Jumps and slides have no vibration. They happen all the time, and hits feel stro
 
 - The silent switch silences everything but vibration.
 - If the player already plays music, theirs goes on. Our tune and flourishes stay quiet, and the sounds stay.
-- A call or the app switcher pauses the run without a sound. Only a tap goes on.
+- The app switcher pauses the run without a sound. Only a tap goes on.
+- A call should do the same, even as a small banner that leaves the game in front. The game listens for the moment iOS takes the sound away, and starts the loops again when it comes back. This is tested with a pretend call. **No real call has been tried.**
 - Every clip loads behind the loading picture. If one cannot load, the game starts without it.
 
 ## How to add a sound
@@ -79,15 +98,32 @@ Jumps and slides have no vibration. They happen all the time, and hits feel stro
 3. Say when it plays in `Use` in [RunCues.cs](../../Game/Assets/Scripts/Game/Sound/RunCues.cs): `case EventKind.Berry: into.Add(new Cue(Noise.Berry)); break;`
 4. Run **Ottie Run > Rebuild Sound Book** in Unity, or build the scene. It stops with a message if a name has no clip.
 
-For a vibration, add a name to `Shake` and its pattern in the same place in [Buzz.mm](../../Game/Assets/Plugins/iOS/Buzz.mm). Only read the simulation's events. Never let a sound decide anything.
+### A sound that lasts
+
+For something that goes on for a while, such as fireflies or the belly slide. The rolling boulder is the example to copy.
+
+1. Put a clip that loops without a click in `Art/Sound/Effects`, for example `fireflies.wav`. Do not add it to `Noise`.
+2. In [SoundBook.cs](../../Game/Assets/Scripts/Game/Sound/SoundBook.cs), add `fireflies` to the loops and to the list in `Loaded`, so the loading picture waits for it.
+3. In [SoundBuilder.cs](../../Game/Assets/Editor/SoundBuilder.cs), add `One("fireflies")` where the other loops are filled in. Rebuild the sound book.
+4. In [RunSound.cs](../../Game/Assets/Scripts/Game/Sound/RunSound.cs), make its source in `Awake` with `Source("Fireflies", book.fireflies, true)` and add it to the list in `Revive`, so it comes back after a call.
+5. In `Follow`, set how loud it should be from the simulation, from 0 to 1. In `Show`, let that go to 0 when the mood is not `Running`, and call `Level(fireflies, Sounds ? loud : 0)`. `Level` starts and stops it. Move toward a new volume with `Mathf.MoveTowards`, because a jump clicks.
+6. Set it to 0 in `Begin` for a new run and in `Leave` for an app that goes away, as `rumble` is.
+
+### A vibration
+
+Add a name to `Shake` and its pattern in the same place in [Buzz.mm](../../Game/Assets/Plugins/iOS/Buzz.mm). Only read the simulation's events. Never let a sound or a vibration decide anything.
+
+Ten sounds can play at once. When all ten are busy, the oldest small one makes room. A hit or the growl only does when nothing else is left.
 
 ## Checks
 
-[SoundTests](../../Game/Assets/Tests/PlayMode/SoundTests.cs) covers every event, all 22 ways on and off a big log at three speeds, the switches, a pause, a retry, leaving the app in the middle of a growl, and the player's own music. One run gives the same events and distance with everything on and everything off. [ScreenTests](../../Game/Assets/Tests/PlayMode/ScreenTests.cs) checks the gear and the sign on six iPhone sizes. On 24 December 2026, 250 of 250 scene tests and 168 of 168 rule tests pass on this branch, over three rounds. The full scene round had one failure: a tap in an older test landed on the new gear in the small test window, so the test now taps beside it. The long join check ran out of time while the Mac was busy, and passed alone in 18 minutes. In the iPhone 17 Pro simulator the gear, a switch and its memory work, and the run of the film ends at the same 428 m.
+[SoundTests](../../Game/Assets/Tests/PlayMode/SoundTests.cs) covers every event, all 22 ways on and off a big log at three speeds, landing on moss, the switches, a pause, a retry, leaving the app before and in the middle of a growl, a pretend call, a full set of voices, the balance of the preview and the player's own music. One run gives the same events and distance with everything on and everything off. [ScreenTests](../../Game/Assets/Tests/PlayMode/ScreenTests.cs) checks the gear and the sign on six iPhone sizes. Everything to tap is at least 44 real points, also on the smallest iPhones.
 
-The sound of the film never clips. Its highest peak is 0.71 of 1. Codex listened to the new clips without their names and heard a heavy rolling rumble, a thump with rubble, hollow wood and soft pops.
+On 24 December 2026, all 132 sound, screen, touch and loop tests pass with the new balance. The rule tests were not run again, because the simulation is unchanged since they last passed. One clean run of everything comes when `main` is in this branch. The app also builds, opens and starts a run in the iPhone 17 Pro simulator.
 
-Make the film again:
+The sound of the film never clips. Its highest peak is 0.77 of 1. Codex listened to the boulder and big log clips without their names and heard a heavy rolling rumble, a thump with rubble, hollow wood and soft pops.
+
+Make the film again. When the trails change, seed 32 no longer has the same rows. Run the test `OttieRun.Tests.Recording.Find_a_run_for_the_sound` first and put one of the lines it prints in `OTTIE_RUN`.
 
 ```sh
 editor="/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity"
@@ -104,6 +140,8 @@ About ten minutes in one go, with sound up and the silent switch off. Nothing he
 | --- | --- |
 | Fresh install, then the first run | No freeze at the first tap, jump or hit |
 | Jump and slide a few times | The sound comes with the swipe. It uses a short buffer, about 5 thousandths of a second at a time |
+| Fresh run, very first tap | The light tap can be felt |
+| Hit two trunks in one run, more than six seconds apart | The second thud is as strong as the first |
 | Hit a trunk, then a boulder, then get tagged | Thud, then purr. The boulder is longer and heavier. Two soft pats at the tag |
 | Let a boulder roll past | It can be heard coming. The faint rumble is not annoying |
 | Silent switch on | No sound at all. Vibration stays |
@@ -115,8 +153,8 @@ About ten minutes in one go, with sound up and the silent switch off. Nothing he
 
 ## For Din to judge
 
-1. Does the music fit, and is it loud enough against the sounds?
-2. Do the boulder and big log sounds belong with the rest? They are made from the other clips. Codex can make new ones if he prefers.
-3. Is any vibration too strong, too weak or too much?
+1. Do the boulder and big log sounds belong with the rest? They are made from the other clips. Codex can make new ones instead.
+2. On the phone: does it all sound right in the finished game, and is any vibration too strong, too weak or too much?
+3. With the harder runs: do the light drums above 11 m/s help, or should they go?
 
 Before release, check the terms for using audio made by Codex.

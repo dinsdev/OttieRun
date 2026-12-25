@@ -325,8 +325,8 @@ namespace OttieRun.Tests
 
         /// <summary>
         /// The opening, the settings and one whole run, as pictures and with what the player hears. The sound is
-        /// what Unity plays, one picture's worth at a time. OTTIE_RUN is a line from Find_a_run_for_the_sound,
-        /// and OTTIE_STEP keeps only every so many pictures.
+        /// what Unity plays, one picture's worth at a time. OTTIE_RUN is a line from Find_a_run_for_the_sound.
+        /// At the end come the sounds of boulders and big logs alone. OTTIE_STEP keeps only every so many pictures.
         /// </summary>
         [UnityTest, Timeout(1800000)]
         public IEnumerator Save_the_sound()
@@ -378,6 +378,8 @@ namespace OttieRun.Tests
                 game.Primary();
                 yield return Wait(3);
                 notes.AppendLine($"{frame / 60f:F2},end");
+                yield return Alone();
+                notes.AppendLine($"{frame / 60f:F2},end");
                 File.WriteAllText(Path.Combine(folder, "heard.csv"), notes.ToString());
             }
             finally
@@ -388,6 +390,51 @@ namespace OttieRun.Tests
                 PlayerPrefs.DeleteKey(Best.Key);
                 Switches.Forget();
                 (Best.Key, Switches.Key) = (best, switches);
+            }
+
+            // What Din has not heard yet: boulders and big logs, with no music and no forest around them.
+            IEnumerator Alone()
+            {
+                Switches.Set(Switch.Music, false);
+                Switches.Set(Switch.Vibration, false);
+                game.Sound.GetComponentsInChildren<AudioSource>().Single(source => source.name == "Forest").mute = true;
+                foreach (var (name, course, from, until) in new[]
+                {
+                    ("A boulder rolls past", new Course(100000, new Row(45, Hazard.None, Hazard.None, Hazard.Boulder)) { Pace = new Pace(10, 10, 0) }, 1.2, 5.4),
+                    ("On a big log and off its end", LogWays.Get("ramp-and-end", 10).Course, 10.9, 14.4),
+                })
+                {
+                    game.RunOn(course);
+                    // Not filmed, so the film goes straight to it.
+                    while (game.Session.Time < from) yield return Skip();
+                    notes.AppendLine($"{frame / 60f:F2},#{name}");
+                    yield return Film(() => game.Session.Time > until);
+                }
+                game.enabled = false;
+                var play = typeof(RunSound).GetMethod("Play", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                foreach (var (name, noise, times, apart) in new[]
+                {
+                    ("Hits a boulder", Noise.HitBoulder, 2, 1.3f), ("Hits a big log", Noise.HitLog, 3, 0.9f),
+                    ("Scrambles up", Noise.Scramble, 3, 0.9f), ("Lands on moss", Noise.MossLand, 3, 0.7f),
+                    ("Steps on moss", Noise.MossStep, 8, 0.33f), ("Drops off the end", Noise.Drop, 2, 0.9f),
+                })
+                {
+                    notes.AppendLine($"{frame / 60f:F2},#{name}");
+                    yield return Wait(0.5f);
+                    for (var i = 0; i < times; i++)
+                    {
+                        play.Invoke(game.Sound, new object[] { new Cue(noise) });
+                        yield return Wait(apart);
+                    }
+                }
+            }
+
+            IEnumerator Skip()
+            {
+                yield return null;
+                var sound = new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame() * 2, Allocator.Temp);
+                AudioRenderer.Render(sound);
+                sound.Dispose();
             }
 
             void Press(string name)

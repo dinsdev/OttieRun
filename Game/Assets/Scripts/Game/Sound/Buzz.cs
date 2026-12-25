@@ -16,6 +16,32 @@ namespace OttieRun
         /// <summary>Whether another app plays music. Ours leaves the room to it.</summary>
         public static bool OtherMusic => Pretend ?? Asked;
 
+        /// <summary>Whether a phone call or an alarm took the sound since the last look. Its banner may leave the game in front.</summary>
+        public static bool CallCame() => Take(ref came);
+        /// <summary>Whether it gave the sound back since the last look.</summary>
+        public static bool CallEnded() => Take(ref ended);
+
+        static bool came, ended;
+
+        /// <summary>For tests: a call comes, or it ends.</summary>
+        public static void PretendCall(bool comes)
+        {
+            if (comes) came = true;
+            else ended = true;
+        }
+
+        static bool Take(ref bool what)
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            var news = OttieCall();
+            came |= (news & 1) != 0;
+            ended |= (news & 2) != 0;
+#endif
+            var had = what;
+            what = false;
+            return had;
+        }
+
         public static void Play(Shake shake)
         {
             if (!Switches.On(Switch.Vibration)) return;
@@ -47,6 +73,7 @@ namespace OttieRun
         [DllImport("__Internal")] static extern void OttieBuzzPrepare();
         [DllImport("__Internal")] static extern void OttieBuzz(int shake);
         [DllImport("__Internal")] static extern void OttieBuzzStop();
+        [DllImport("__Internal")] static extern int OttieCall();
         [DllImport("__Internal")]
         [return: MarshalAs(UnmanagedType.I1)]
         static extern bool OttieOtherMusic();

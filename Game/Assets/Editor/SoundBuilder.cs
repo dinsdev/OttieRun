@@ -21,7 +21,7 @@ namespace OttieRun
         {
             Directory.CreateDirectory(To);
             var files = Folders.SelectMany(folder => Directory.GetFiles($"{From}/{folder}", "*.wav")).ToArray();
-            foreach (var file in files) File.Copy(file, $"{To}/{Path.GetFileName(file)}", true);
+            foreach (var file in files) File.WriteAllBytes($"{To}/{Path.GetFileName(file)}", TwoSided(file));
             var names = files.Select(Path.GetFileName).ToHashSet();
             foreach (var old in Directory.GetFiles(To, "*.wav"))
                 if (!names.Contains(Path.GetFileName(old))) AssetDatabase.DeleteAsset($"{To}/{Path.GetFileName(old)}");
@@ -41,6 +41,42 @@ namespace OttieRun
             EditorUtility.SetDirty(book);
             AssetDatabase.SaveAssets();
             return book;
+        }
+
+        /// <summary>
+        /// Unity plays a clip with one channel 3 dB softer than one with two. The tunes have two, so the small
+        /// sounds get a second one here, and everything is as loud against the rest as it was in the preview.
+        /// </summary>
+        static byte[] TwoSided(string path)
+        {
+            var bytes = File.ReadAllBytes(path);
+            int At(string name)
+            {
+                for (var i = 12; i + 8 <= bytes.Length; i += 8 + (BitConverter.ToInt32(bytes, i + 4) + 1) / 2 * 2)
+                    if (System.Text.Encoding.ASCII.GetString(bytes, i, 4) == name) return i + 8;
+                throw new InvalidDataException($"{path} has no {name}");
+            }
+            int format = At("fmt "), data = At("data"), size = BitConverter.ToInt32(bytes, data - 4);
+            var rate = BitConverter.ToInt32(bytes, format + 4);
+            if (BitConverter.ToInt16(bytes, format + 14) != 16) throw new InvalidDataException($"{path} is not 16 bits");
+            if (BitConverter.ToInt16(bytes, format + 2) == 2) return bytes;
+            using var stream = new MemoryStream();
+            using var wave = new BinaryWriter(stream);
+            wave.Write("RIFF".ToCharArray());
+            wave.Write(36 + 2 * size);
+            wave.Write("WAVEfmt ".ToCharArray());
+            wave.Write(16);
+            wave.Write((short)1);
+            wave.Write((short)2);
+            wave.Write(rate);
+            wave.Write(rate * 4);
+            wave.Write((short)4);
+            wave.Write((short)16);
+            wave.Write("data".ToCharArray());
+            wave.Write(2 * size);
+            for (var i = data; i < data + size; i += 2)
+                for (var side = 0; side < 2; side++) wave.Write(bytes, i, 2);
+            return stream.ToArray();
         }
 
         /// <summary>Xcode only links Apple's vibration framework when the plugin asks for it.</summary>
@@ -77,7 +113,7 @@ namespace OttieRun
         static void Store(string path)
         {
             var importer = (AudioImporter)AssetImporter.GetAtPath(path);
-            var longer = new FileInfo(path).Length > 1 << 19;
+            var longer = new FileInfo(path).Length > 1 << 20;
             var wanted = new AudioImporterSampleSettings
             {
                 loadType = AudioClipLoadType.DecompressOnLoad,

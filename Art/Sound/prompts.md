@@ -74,7 +74,7 @@ One single sound that starts at once, then silence. Recorded dry and close. No m
 
 ## Picks
 
-Din stepped away and said, "pick your favourite ones! I trust your taste". Claude chose from the waveforms, the notes and two blind listening checks, in which Codex heard numbered clips without their names. The runners-up are in [Spare](Spare).
+Din stepped away and said, "pick your favourite ones! I trust your taste". Claude chose from the waveforms, the notes and two blind listening checks, in which Codex heard numbered clips without their names. The runners-up are in [Spare](Spare). Din heard the picks in the preview on 24 December 2026 and approved them: "I keep every sound as it is".
 
 | Sound | Kept | Why |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ The paw pat first sounded like two knocks, so its high notes are filtered out.
 
 ## Boulders and big logs
 
-Codex made none of these. [build_trail_sounds.py](../Tools/build_trail_sounds.py) cuts and layers the finished clips above, so they cost nothing and sound like one family.
+Codex made none of these. [build_trail_sounds.py](../Tools/build_trail_sounds.py) cuts and layers the finished clips above, so they cost nothing and sound like one family. Din has not judged these yet.
 
 | Sound | Made from |
 | --- | --- |

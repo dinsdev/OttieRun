@@ -29,7 +29,7 @@ From left to right: before and now in the sun, then before and now in the shade.
 | Rolling boulders | Yes. They never touch another obstacle | Picture approved. [In the game](phase-10.md), waiting for Din |
 | Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. Planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13) |
-| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Style chosen, prompts ready |
+| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Music and sounds approved in the preview. [Built](sound.md), waiting for the iPhone |
 | [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Built with the [music and sounds](sound.md) |
 
 ## Starting values

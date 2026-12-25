@@ -293,6 +293,8 @@ namespace OttieRun
         {
             var seconds = Mathf.Min(Time.deltaTime, LongestFrame);
             clock += seconds;
+            // A call that is only a banner leaves the game in front, and iOS tells nobody but the sound.
+            if (Buzz.CallCame()) Interrupt(true);
             switch (Stage)
             {
                 case Stage.Ready:

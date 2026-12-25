@@ -20,29 +20,35 @@ namespace OttieRun
         const float Beat = 0.4f;
         const int Parts = 4;
         const double Lead = 0.05;               // Seconds for all three to start on the same sample
-        // How loud, from 0 to 1. The clips are already level with each other on a phone.
-        const float Playing = 0.6f, Hinted = 0.4f, Held = 0.4f, UnderFlourish = 0.3f;
-        const float Muffled = 1200, Clear = 22000;   // Highest pitch that gets through, in hertz
+        // How loud, from 0 to 1. Din approved this balance in the preview, and SoundTests holds the game to it.
+        const float Playing = 0.6f, Hinted = 0.25f, Held = 0.4f, UnderFlourish = 0.3f;
+        const float Relief = 0.63f;             // The tune when Luna gives up is 4 dB softer than its file
+        // Everything together, so that a hit, a growl, the chase and a boulder at once stay clean.
+        const float Whole = 0.8f;
+        const float Muffled = 700, Clear = 22000;    // Highest pitch that gets through, in hertz
         // Seconds. The chase hides under the thud, the calm comes back softly.
         const float ToChase = 0.08f, ToCalm = 0.25f, Stop = 0.05f, FadeIn = 1, ToRun = 0.3f;
         const float Flourish = 1.2f, AfterFlourish = 0.6f;
-        // The speed at which the light drums start to join in, and where they are all there, in meters a second.
-        const float DrumsFrom = 8.5f, DrumsAt = 14;
-        const float DrumsInChase = 0.35f;       // The chase has drums of its own
+        // The light drums join above this speed, in meters a second, and are all there at the run's top speed.
+        // They were not in the preview, so today's runs have none. 0 for DrumsLoud leaves them out for good.
+        const float DrumsFrom = 11, DrumsLoud = 1;
         const float RollOut = 1.2f;             // A boulder rolls on this long after the tag
         const float PieceFade = 0.3f;           // A short tune makes room for the next thing
         const float Across = 4, Slower = 1.5f;  // How fast the rumble may change sides and pitch, a second
         const int Voices = 10;
+        const float Stuck = 0.5f;               // A loop that stands still this long has been stopped by the phone
 
         AudioSource calm, chase, pace, forest, boulder, piece, click;
         AudioLowPassFilter[] filters;
         AudioSource[] voices;
+        readonly (Noise noise, int since)[] uses = new (Noise, int)[Voices];
         readonly RunCues cues = new RunCues();
         readonly List<Cue> fresh = new List<Cue>();
         readonly List<(float left, Cue cue)> waiting = new List<(float left, Cue cue)>();
         readonly int[] turn = new int[Enum.GetValues(typeof(Noise)).Length];
-        float near, drums, tune, air, open, ease, duck, rumble, side, pitch = 1, back = -1, pieceFade = 1;
-        int part, voice;
+        float near, drums, tune, air, open, ease, duck, rumble, side, pitch = 1, back = -1, pieceFade = 1, pieceLoud = 1, still;
+        double looked;
+        int part, count, spot;
         bool frozen, fresher, sounded;
         Noise playing;
 
@@ -78,6 +84,7 @@ namespace OttieRun
             voices = new AudioSource[Voices];
             for (var i = 0; i < Voices; i++) voices[i] = Source($"Voice {i}", null, false);
             duck = 1;
+            AudioListener.volume = Whole;
             Buzz.Prepare();
         }
 
@@ -124,6 +131,7 @@ namespace OttieRun
         public void Follow(RunSim sim, double ahead, float stride)
         {
             fresh.Clear();
+            Freeze(false);
             cues.Follow(sim, ahead, stride, fresh);
             foreach (var cue in fresh)
                 if (cue.After > 0) waiting.Add((cue.After, cue));
@@ -137,7 +145,8 @@ namespace OttieRun
             if (cues.Chased) (back, ease) = (-1, 0);
             var (row, lane, seconds) = cues.Boulder(sim, ahead);
             rumble = row < 0 ? 0 : RunCues.Loud(seconds);
-            drums = Mathf.InverseLerp(DrumsFrom, DrumsAt, (float)sim.Speed(ahead));
+            var top = (float)sim.Course.Pace.Speed(double.MaxValue);
+            drums = top > DrumsFrom ? DrumsLoud * Mathf.InverseLerp(DrumsFrom, top, (float)sim.Speed(ahead)) : 0;
             if (row < 0) return;
             side = Mathf.Clamp((float)(lane * sim.LaneWidth - sim.DrawnX(ahead)) / 8, -0.5f, 0.5f);
             // Lower once it rolls away from him.
@@ -165,6 +174,7 @@ namespace OttieRun
             var target = mood switch { Mood.Opening => Hinted, Mood.Running => Playing, Mood.Waiting => Held, _ => 0 };
             tune = Mathf.MoveTowards(tune, target, seconds * Playing / (target == 0 ? Stop : mood == Mood.Opening ? FadeIn : ToRun));
             open = Mathf.MoveTowards(open, mood == Mood.Running ? 1 : 0, seconds / ToRun);
+            if (Buzz.CallEnded() | Stands(seconds)) Revive();
             Loops(target > 0);
             Mix();
             air = Mathf.MoveTowards(air, 1, seconds / FadeIn);
@@ -177,16 +187,38 @@ namespace OttieRun
             var over = cues.Chased && playing == Noise.GivesUp;
             foreach (var (left, cue) in waiting) over |= cue.Noise == Noise.NewBest && left < PieceFade;
             if (over) pieceFade = Mathf.MoveTowards(pieceFade, 0, seconds / PieceFade);
-            if (piece.isPlaying) piece.volume = Music ? pieceFade : 0;
+            if (piece.isPlaying) piece.volume = Music ? pieceFade * pieceLoud : 0;
         }
 
         void Loops(bool wanted)
         {
             var music = Music;
-            // Everything stops when a phone call or new headphones reset the sound, so it is asked each time.
+            // New headphones can stop everything, so it is asked each time. For a call, see Revive.
             if (wanted && music && (fresher || !calm.isPlaying || !chase.isPlaying || !pace.isPlaying)) StartTune();
             else if (calm.isPlaying && (!music || tune <= 0 && !wanted))
                 foreach (var loop in new[] { calm, chase, pace }) loop.Stop();
+        }
+
+        /// <summary>
+        /// Whether a loop says that it plays but does not move. Unity is reported to say so after a phone call.
+        /// Both clocks have to agree, because a check or a slow frame can run one of them ahead.
+        /// </summary>
+        bool Stands(float seconds)
+        {
+            var now = Time.realtimeSinceStartupAsDouble;
+            var passed = Mathf.Min(seconds, (float)(now - looked));
+            var loop = calm.isPlaying ? calm : forest;
+            var at = loop.timeSamples;
+            (looked, still) = (now, loop.isPlaying && at == spot ? still + passed : 0);
+            spot = at;
+            return still > Stuck;
+        }
+
+        /// <summary>Stop every loop for real, so that each one that is wanted starts again.</summary>
+        void Revive()
+        {
+            still = 0;
+            foreach (var loop in new[] { calm, chase, pace, forest, boulder }) loop.Stop();
         }
 
         /// <summary>
@@ -208,7 +240,8 @@ namespace OttieRun
             var level = Music ? tune * duck : 0;
             calm.volume = level * Mathf.Cos(near * Mathf.PI / 2);
             chase.volume = level * Mathf.Sin(near * Mathf.PI / 2);
-            pace.volume = level * drums * Mathf.Lerp(1, DrumsInChase, near);
+            // The chase has drums of its own.
+            pace.volume = level * drums * (1 - near);
             // Evenly by ear, which is not evenly in hertz.
             var cutoff = Muffled * Mathf.Pow(Clear / Muffled, open);
             foreach (var filter in filters) (filter.enabled, filter.cutoffFrequency) = (open < 1, cutoff);
@@ -277,17 +310,38 @@ namespace OttieRun
             if (music)
             {
                 (source, pieceFade, playing) = (piece, 1, noise);
-                source.volume = 1;
+                pieceLoud = noise == Noise.GivesUp ? Relief : 1;
+                source.volume = pieceLoud;
             }
             else
             {
+                var voice = Voice();
+                uses[voice] = (noise, ++count);
                 source = voices[voice];
-                voice = (voice + 1) % Voices;
                 source.volume = cue.Volume;
             }
             source.clip = clips[turn[(int)noise]++ % clips.Length];
             source.Play();
             Heard?.Invoke(noise);
         }
+
+        /// <summary>
+        /// A voice that has nothing to say. With all of them busy, the oldest small sound makes room, and the
+        /// growl or a hit only when nothing else is left.
+        /// </summary>
+        int Voice()
+        {
+            var best = 0;
+            for (var i = 0; i < Voices; i++)
+            {
+                // A held voice does not play either, but it still has something to say.
+                if (!frozen && !voices[i].isPlaying) return i;
+                if ((Matters(uses[i].noise), uses[i].since).CompareTo((Matters(uses[best].noise), uses[best].since)) < 0) best = i;
+            }
+            return best;
+        }
+
+        static bool Matters(Noise noise) =>
+            noise is Noise.Luna or Noise.HitWood or Noise.HitLeaves or Noise.HitBoulder or Noise.HitLog;
     }
 }
