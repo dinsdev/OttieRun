@@ -1677,3 +1677,15 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Still to check.** A real call and headphones, the frame times on the Pro Max, and what a slide costs the graphics chip at full speed. The one 65 ms frame is still [not explained](reviews/phase-13.md#fresh-installs).
 
 **Phase 13 is the last phase of the build guide.** Nothing has been pushed. New work starts from a request by Din, for example the open questions in the reviews.
+
+## 2026-12-25 | Version 0.1.0, the first complete and playable game
+
+- Din wrote: "Mark everything as accepted! And close this off as the first complete and playable version of the game". With that the [plan](PLAN.md) and [Phase 8](reviews/phase-8.md) are accepted too, and nothing in the [tracker](TASKS.md) is pending.
+- **What it is.** The code of `37236e6` with the shader list of `78585b8`. Later commits change documents only. The app has carried the version number 0.1.0 all along, so the tag is `v0.1.0`. The same build is on the iPhone 17 Pro and the iPhone 18 Pro Max.
+- **Checks.** 354 of 354 PlayMode tests on `37236e6` and 327 of 327 EditMode tests on `78585b8`. The [iPhone results](reviews/phase-13.md#on-the-iphone) are in the Phase 13 review.
+- **Backup.** At Din's request `main` was pushed to GitHub up to `d96025e`. The repository is public.
+- **Work files.** At Din's request the old test copies, builds, film frames and drafts in `.work` were deleted, `.work/luna` and `.work/grove-game` among them. Git never held them. Commands in older reviews that read from there need the steps before them to run first.
+- **Nobody has checked yet:** a real call and headphones, frame times on the Pro Max, what a slide costs the graphics chip at full speed, and whether the best scores survived the last install. One 65 ms frame is [not explained](reviews/phase-13.md#fresh-installs).
+- **Open, for a next version:** the four differences from the slide picture, whether the MIT license should also cover the art and the music, and the terms for the sounds made with Codex before any release.
+
+**Resume** only with a new request by Din.

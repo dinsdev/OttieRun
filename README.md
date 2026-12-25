@@ -2,11 +2,31 @@
 
 Ottie adjusts his glasses. Luna crouches. One tap and the chase is on.
 
-Ottie Run is a 3D endless runner in progress for iPhone. Guide Ottie along three paths through a sunlit grove of giant mushrooms and arching roots. Swipe sideways to dodge trees and rolling boulders, up to jump fallen logs and down to slide under branches.
+Ottie Run is a 3D endless runner for iPhone. Guide Ottie along three paths through a sunlit grove of giant mushrooms and arching roots. Swipe sideways to dodge trees and rolling boulders, up to jump fallen logs and down to slide under branches. Run up a ramp and along the top of a big mossy log.
 
 Luna, a black panther, plays tag. One stumble brings her close. A second lets her catch Ottie. Run clean for a few seconds and she falls behind again.
 
+Strawberries line the way. A jar of fireflies fetches them for Ottie, a ball of yarn takes the next hit and keeps Luna busy, and a dewdrop sends him sliding on his belly through everything in his lane. Every 500 meters the run gets harder, up to 5,000.
+
 ## Project status
+
+**Version 0.1.0 is the first complete and playable version**, approved by Din on 25 December 2026. All 13 phases of the [build guide](docs/PHASES.md) are done. It has been played on an iPhone 17 Pro and an iPhone 18 Pro Max. It is not in the App Store.
+
+![The same run at the start, 500, 1,000, 2,000, 3,000, 3,500 and 5,000 meters](Art/Review/Harder/Steps.jpg)
+
+| Watch | What it shows |
+| --- | --- |
+| [Yarn ball and belly slide](Art/Review/Powerups/Yarn-and-slide.mp4) | The yarn saves Ottie and Luna plays with it, then four slides. 45 seconds, with sound |
+| [Strawberries and fireflies](Art/Review/Pickups/Strawberries-and-fireflies.mp4) | Rows, arcs and the jar in shade, in sun and at top speed |
+| [Big logs](Art/Review/BigLog/Big-logs.mp4) | Every way on and off |
+| [Harder runs](Art/Review/Harder/Steps.mp4) | Eight seconds of every step up to 5,000 meters |
+| [Sound and settings](Art/Review/Sound/Sound-and-settings.mp4) | The music follows the chase. The film shows an earlier step of the game |
+
+To play it on a Mac, get the [large files](#get-the-large-files), open the `Game` folder in Unity 6000.7.1f1, open `Assets/Scenes/Run.unity` and press Play. The arrow keys take the place of swipes.
+
+## How it was made
+
+These are the steps on the way, from the newest to the first Blender model.
 
 The [endless chase](docs/reviews/phase-4.md) is approved. [Watch Luna chase, lose and tag Ottie](Art/Review/Run/Chase.mp4) in 30 seconds, with simple stand-ins for them and the forest. Every trail is new, every one has a safe way through, and your best distance is saved.
 
@@ -30,7 +50,7 @@ The [finished grove](docs/reviews/phase-2.md#phase-2f--the-finished-grove) is ap
 
 Open [Grove.blend](Art/World/Grove.blend) and press Space to follow the camera, or [see the whole trail from above](Art/Review/Grove/2F/Map.png). Four 16 m sections carry it from the Strawberry Glade through the Root Cathedral.
 
-Din has approved [Phase 1](docs/reviews/phase-1.md) and [Phase 2](docs/reviews/phase-2.md). The [tracker](docs/TASKS.md) shows what comes next.
+Din has approved [Phase 1](docs/reviews/phase-1.md) and [Phase 2](docs/reviews/phase-2.md). The [tracker](docs/TASKS.md) lists every step.
 
 [Watch all eleven Phase 1 actions](Art/Review/Ottie/Phase-1.mp4) in under 20 seconds. Near the start, Ottie straightens his glasses with both paws. Compare that with the [one-paw adjustment](Art/Review/Ottie/Tag.png) when he's been caught.
 
@@ -83,8 +103,8 @@ git lfs pull
 | [Reference study](docs/RESEARCH.md) | Character design, animation and how to keep the trail readable |
 | [Implementation plan](docs/PLAN.md) | Opening sequence, obstacle spacing and the Blender to Unity workflow |
 | [Design](docs/DESIGN.md) | Screens, colors, type, motion, launch and app icon |
-| [Build guide](docs/PHASES.md) | Eight phases with deliverables and review checks |
-| [Task tracker](docs/TASKS.md) | Current status and next steps |
+| [Build guide](docs/PHASES.md) | 13 phases with deliverables and review checks |
+| [Task tracker](docs/TASKS.md) | Status of every step |
 | [Work ledger](docs/WORK_LEDGER.md) | Decisions, evidence and handoffs |
 
 ## License

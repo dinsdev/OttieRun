@@ -1,6 +1,6 @@
 # Ottie Run | First playable
 
-MVP plan for review, 20 December 2026. Din owns acceptance.
+MVP plan of 20 December 2026. Din accepted it on 25 December 2026, with the [first complete version](WORK_LEDGER.md#2026-12-25--version-010-the-first-complete-and-playable-game) of the game.
 
 **One more run should feel worth it at the same speed.** Ottie runs through a magical forest. You read a gap, dodge a tree, clear a log and see how far you can get. The first build tests movement, obstacle readability and the appeal of the chase.
 

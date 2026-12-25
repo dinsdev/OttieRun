@@ -1,6 +1,6 @@
 # Phase 8 | A harder run
 
-**In progress.** Din started the review on 24 December 2026. The graphics and the 60 fps are right, he said, but the game was too easy. Since then the rising pace, the boulders, the big logs and the [harder runs](harder-runs.md) are in the game, and so are the [settings, music, sounds and vibration](sound.md). The strawberries and powerups are still to come.
+**Approved by Din on 25 December 2026.** Din started the review on 24 December 2026. The graphics and the 60 fps are right, he said, but the game was too easy. Since then the rising pace, the boulders, the big logs and the [harder runs](harder-runs.md) are in the game, and so are the [settings, music, sounds and vibration](sound.md). The [strawberries and fireflies](phase-12.md) and the [yarn ball and belly slide](phase-13.md) followed.
 
 ## The chosen boulder
 
