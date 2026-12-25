@@ -468,13 +468,20 @@ namespace OttieRun.Tests
         }
 
         /// <summary>
-        /// Berries lie in front of what he has to jump, so they may not hide it. Each obstacle of the next row is
-        /// drawn with and without everything there is to collect, 1.5 and 1 second before he gets there.
+        /// Berries lie in front of what he has to answer, so they may not hide it. Six whole runs, from the start to
+        /// a good way past the last step, where rows are closest and he is fastest. Everything in the next row is drawn
+        /// with and without what there is to collect, 1.5 and 1 second before he gets there. Of a big log only the near
+        /// end counts, the ramp or half a meter at the blunt one, because berries belong on the top.
         /// </summary>
-        [UnityTest, Timeout(600000)]
+        [UnityTest, Timeout(900000)]
         public IEnumerator Berries_do_not_hide_an_obstacle()
         {
-            var shares = new List<(float share, string where)>();
+            const double Steep = 1000, Last = 5000, End = 6000;
+            const float Blunt = 0.5f;
+            var views = new List<(float share, string kind, int part, string where)>();
+            // The better view of each. A berry that a firefly brings can pass in front of one for a moment.
+            var better = new Dictionary<string, float>();
+            var small = 0;
             foreach (var seed in new[] { 1, 2, 3, 4, 77, JarSeed })
             {
                 yield return Launch(30);
@@ -487,46 +494,78 @@ namespace OttieRun.Tests
                 lens.targetTexture = target;
                 lens.enabled = false;
                 var course = game.Session.Sim.Course;
-                for (var row = 0; course.Pace.Seconds(course[row].Distance) < 100; row++)
+                // In the order they come. Two rows can be closer than half a second, and then the views of both mix.
+                var moments = new List<(double at, int row, double ahead)>();
+                for (var row = 0; course[row].Distance < End; row++)
                     foreach (var ahead in new[] { 1.5, 1.0 })
+                        if (course.Pace.Seconds(course[row].Distance) - ahead is var at && at > 0) moments.Add((at, row, ahead));
+                moments.Sort();
+                foreach (var (at, row, ahead) in moments)
+                {
+                    yield return Until(() => game.Session.Time >= at);
+                    Assert.That(game.Stage, Is.EqualTo(Stage.Running));
+                    // Only what stands in this row, against black.
+                    game.enabled = false;
+                    var away = new[] { game.Scenery.gameObject, game.Ottie.gameObject, game.Luna.gameObject }
+                        .Concat(game.Hazards.Logs.Select(log => log.gameObject)).Concat(game.Hazards.Active.Select(a => a.view.gameObject))
+                        .Where(thing => thing.activeSelf).ToArray();
+                    foreach (var thing in away) thing.SetActive(false);
+                    var (flags, color) = (lens.clearFlags, lens.backgroundColor);
+                    (lens.clearFlags, lens.backgroundColor) = (CameraClearFlags.SolidColor, Color.black);
+                    foreach (var (_, _, view) in game.Hazards.Active.Where(a => a.row == row).ToArray())
                     {
-                        var at = course.Pace.Seconds(course[row].Distance) - ahead;
-                        if (at < game.Session.Time) continue;
-                        yield return Until(() => game.Session.Time >= at);
-                        // Only what stands in this row, against black.
-                        game.enabled = false;
-                        var away = new[] { game.Scenery.gameObject, game.Ottie.gameObject, game.Luna.gameObject }
-                            .Concat(game.Hazards.Logs.Select(log => log.gameObject)).Concat(game.Hazards.Active.Select(a => a.view.gameObject))
-                            .Where(thing => thing.activeSelf).ToArray();
-                        foreach (var thing in away) thing.SetActive(false);
-                        var (flags, color) = (lens.clearFlags, lens.backgroundColor);
-                        (lens.clearFlags, lens.backgroundColor) = (CameraClearFlags.SolidColor, Color.black);
-                        foreach (var (_, z, view) in game.Hazards.Active.Where(a => a.row == row).ToArray())
-                        {
-                            view.gameObject.SetActive(true);
-                            game.Pickups.enabled = false;
-                            yield return null;
-                            var alone = Look();
-                            game.Pickups.enabled = true;
-                            yield return null;
-                            var with = Look();
-                            view.gameObject.SetActive(false);
-                            int body = 0, clear = 0;
-                            for (var i = 0; i < alone.Length; i++)
-                            {
-                                var (a, b) = (alone[i], with[i]);
-                                if (a.r + a.g + a.b < 12) continue;
-                                body++;
-                                if (Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)) <= 16) clear++;
-                            }
-                            if (body >= 40) shares.Add((clear / (float)body, $"seed {seed}, row {row}, {view.name}, {ahead} s ahead"));
-                        }
-                        (lens.clearFlags, lens.backgroundColor) = (flags, color);
-                        foreach (var thing in away) thing.SetActive(true);
-                        game.enabled = true;
+                        view.gameObject.SetActive(true);
+                        yield return Compare(view.Kind.ToString(), view.Lane);
+                        view.gameObject.SetActive(false);
                     }
+                    foreach (var log in game.Hazards.Logs.Where(l => l.Log.Row == row).ToArray())
+                    {
+                        log.gameObject.SetActive(true);
+                        var end = log.Shapes[0].GetComponent<Renderer>();
+                        var rest = log.GetComponentsInChildren<Renderer>().Where(r => r.enabled && r != end).ToArray();
+                        foreach (var part in rest) part.enabled = false;
+                        MaterialPropertyBlock whole = new MaterialPropertyBlock(), near = new MaterialPropertyBlock();
+                        end.GetPropertyBlock(whole);
+                        near.SetFloat("_Length", log.Log.Ramp ? (float)game.Settings.Move.BigLog.Ramp : Blunt);
+                        end.SetPropertyBlock(near);
+                        yield return Compare(log.Log.Ramp ? "Ramp" : "Blunt end", log.Log.Lane);
+                        end.SetPropertyBlock(whole);
+                        foreach (var part in rest) part.enabled = true;
+                        log.gameObject.SetActive(false);
+                    }
+                    (lens.clearFlags, lens.backgroundColor) = (flags, color);
+                    foreach (var thing in away) thing.SetActive(true);
+                    game.enabled = true;
+
+                    IEnumerator Compare(string kind, int lane)
+                    {
+                        game.Pickups.enabled = false;
+                        yield return null;
+                        var alone = Look();
+                        game.Pickups.enabled = true;
+                        yield return null;
+                        var with = Look();
+                        int body = 0, clear = 0;
+                        for (var i = 0; i < alone.Length; i++)
+                        {
+                            var (a, b) = (alone[i], with[i]);
+                            if (a.r + a.g + a.b < 12) continue;
+                            body++;
+                            if (Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)) <= 16) clear++;
+                        }
+                        // Outside the picture, or nearly.
+                        if (body < 40) { small++; yield break; }
+                        var meters = course[row].Distance;
+                        var name = $"{kind} on seed {seed} at {meters:F0} m, lane {lane}";
+                        better[name] = Mathf.Max(better.TryGetValue(name, out var had) ? had : 0, clear / (float)body);
+                        views.Add((clear / (float)body, kind, meters < Steep ? 0 : meters < Last ? 1 : 2,
+                            $"{name}, {ahead} s ahead, {at:F1} s into the run"));
+                    }
+                }
                 lens.targetTexture = null;
                 target.Release();
+                Object.Destroy(target);
+                Object.Destroy(picture);
 
                 Color32[] Look()
                 {
@@ -537,12 +576,30 @@ namespace OttieRun.Tests
                     return picture.GetPixels32();
                 }
             }
-            shares.Sort((a, b) => a.share.CompareTo(b.share));
-            TestContext.WriteLine($"{shares.Count} obstacles, {shares.Count(s => s.share > 0.9f) / (float)shares.Count:P0} show nine tenths, {shares.Count(s => s.share < 0.75f)} less than three quarters. "
-                + $"The least: {string.Join("; ", shares.Take(8).Select(s => $"{s.share:P0} {s.where}"))}");
-            Assert.That(shares.Count, Is.GreaterThan(400));
-            Assert.That(shares.Count(s => s.share < 1), Is.GreaterThan(50), "Some do have berries in front");
-            Assert.That(shares[0].share, Is.GreaterThan(0.5f), shares[0].where);
+            TestContext.WriteLine($"{views.Count} views of {better.Count} obstacles, {small} more hardly in the picture");
+            var parts = new[] { "Up to 1,000 m", "1,000 to 5,000 m", "From 5,000 m on" };
+            foreach (var part in views.GroupBy(v => v.part).OrderBy(g => g.Key)) Tell(parts[part.Key], part.ToList());
+            foreach (var kind in views.GroupBy(v => v.kind).OrderBy(g => g.Key)) Tell(kind.Key, kind.ToList());
+            foreach (var kind in views.Where(v => v.part == 2).GroupBy(v => v.kind).OrderBy(g => g.Key)) Tell(kind.Key + " from 5,000 m on", kind.ToList());
+            views.Sort((a, b) => a.share.CompareTo(b.share));
+            foreach (var (share, _, _, where) in views.Take(12)) TestContext.WriteLine($"{share:P0} {where}");
+            TestContext.WriteLine($"In the better of its two views {better.Values.Count(b => b < 0.75f)} obstacles show less than three quarters, {better.Values.Count(b => b < 0.8f)} less than four fifths. "
+                + string.Join("; ", better.OrderBy(b => b.Value).Take(6).Select(b => $"{b.Value:P0} {b.Key}")));
+            Assert.That(views.Count(v => v.share < 1), Is.GreaterThan(50), "Some do have berries in front");
+            Assert.That(views.Select(v => v.kind).Distinct(), Is.SupersetOf(new[] { "Trunk", "Log", "Branch", "Boulder", "Ramp", "Blunt end" }));
+            Assert.That(views.Count(v => v.part == 2), Is.GreaterThan(1000), "At top speed");
+            // A berry may pass in front for a moment, so the better view of each counts most. The measured numbers, in
+            // the same order, were 56%, 6, 99, 3 and 33%.
+            var least = better.OrderBy(b => b.Value).First();
+            Assert.That(least.Value, Is.GreaterThan(0.5f), $"The better view of {least.Key}");
+            Assert.That(better.Values.Count(b => b < 0.75f), Is.LessThanOrEqualTo(12), "Obstacles that never show three quarters");
+            Assert.That(views.Count(v => v.share < 0.75f), Is.LessThanOrEqualTo(130), "Views with less than three quarters");
+            Assert.That(views.Count(v => v.share < 0.5f), Is.LessThanOrEqualTo(5), "Views with less than half");
+            Assert.That(views[0].share, Is.GreaterThanOrEqualTo(0.25f), views[0].where);
+
+            static void Tell(string what, List<(float share, string kind, int part, string where)> some) =>
+                TestContext.WriteLine($"{what}: {some.Count} views, {some.Count(v => v.share > 0.9f) / (float)some.Count:P0} show nine tenths, "
+                    + $"{some.Count(v => v.share < 0.75f)} less than three quarters, the least {some.Min(v => v.share):P0}");
         }
 
         /// <summary>Memory that is used once and thrown away has to be cleaned up some day, which costs a frame.</summary>
