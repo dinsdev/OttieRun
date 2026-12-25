@@ -1543,3 +1543,13 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Commits.** `70e5da8` has the movement, the checker and the pattern. `3356891` has the split checks.
 
 **Resume** on the iPhone, when the coordinating session gives the word. The scripts are in `.work/p11/phone`, and `phase-11-handoff.md` in the shared notes has the steps. They use a test app of their own, so the game on the phone and its saved data stay as they are. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
+
+## 2026-12-25 | Phase 11, the shader list from the iPhone
+
+- **Recorded** by the coordinating session on Din's iPhone, with Din's approval, in the test app and with seed 110. The run ended as planned, in a tag at 1,080 m. The new `iPhone.graphicsstate` names all 20 shaders of the game. The boulder, its faded version, the dust and the big log were missing before.
+- **Checked.** `ShaderListTests` passes outside Unity with the new list. The coordinating session runs the full tests on this commit.
+- **Reviewed.** Its code review of `7b43a7f` to `3356891` found no faults.
+- **Watch.** The graphics chip took 14.17 ms in half of the frames of the first minute and up to 16.05 ms in 95% of them. The limit is 16.67. That was the recording build with the old list.
+- **Still to do.** Fresh installs measured cold, with the loading time, and ten minutes of frame times. Din has approved both. The test app is still on the phone and has to come off at the end.
+
+**Resume** with those two on the iPhone, then write the numbers into the [review](reviews/phase-11.md#still-open). Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge).

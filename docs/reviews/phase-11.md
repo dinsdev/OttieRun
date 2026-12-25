@@ -1,6 +1,6 @@
 # Phase 11 | Big logs to run on
 
-**Waiting for Din.** Ottie can now run on top of big mossy logs. A green ramp is the way up. A pale face with rings is a wall. Nothing from this phase has been on the iPhone yet, so its [frame times and shader list are open](#still-open).
+**Waiting for Din.** Ottie can now run on top of big mossy logs. A green ramp is the way up. A pale face with rings is a wall. The shader list is recorded on the iPhone. [Fresh installs and ten minutes of frame times](#still-open) there are still to do.
 
 [**Watch every way on and off a log, in sun and in shade**](../../Art/Review/BigLog/Big-logs.mp4). The film takes 90 seconds and shows 25 ways, in the sun at 8 m/s on the left and in the shade at 11 m/s on the right. [The plain shapes](../../Art/Review/BigLog/Plain.mp4) that the rules were built with are there too.
 
@@ -62,7 +62,7 @@ Most numbers are in `Assets/Settings/RunSettings`, under **Move**, **Big Log** a
 | Nobody stands in the wood | Yes, on all 25 ways at two speeds, never deeper than 10 cm |
 | Older saved runs end the same | Yes, all of them. A reviewer also compared 431,865 rows of older trails and 61 million moments of play under older rules and found no difference |
 | Three new saved runs | Yes, seeds 4, 17 and 110. The last one hits every kind of obstacle, both ends of a big log and its side, and ends in a tag |
-| [Unity checks](../PHASES.md#unity-checks) | All but one on the final code (3356891). 187 of 188 rule tests pass on the real project, and all 167 scene tests in a copy of the same files at the same time. 15 more only save films and replays. The red one is the [shader list](#still-open), which needs the iPhone |
+| [Unity checks](../PHASES.md#unity-checks) | All but one on the final code (3356891). 187 of 188 rule tests pass on the real project, and all 167 scene tests in a copy of the same files at the same time. 15 more only save films and replays. The red one was the shader list. With the list from the iPhone it passes outside Unity. The full run in Unity has not been repeated with it yet |
 | Blender checks | Pass. The three log pieces are new and nothing else in the file changed |
 | Simulator | The run on seed 110 hits everything and ends in a tag at 1,080 m, as planned. Then the result, a retry, a pause and the count back in. The pictures at the top are from an earlier build |
 | iPhone timings within Phase 10 | **Not done.** See [below](#still-open) |
@@ -88,7 +88,7 @@ Counted the Phase 10 way, without lanes that a boulder needs, full speed goes fr
 - **Joins.** The exact count goes from 3,097 to 4,913 with the new patterns. The check runs in eight parts now, because in one piece it ran out of time in Unity. The check on gaps inside a pattern has six parts and the 100 long runs have four, for the same reason. Each part has its own exact count, they add up to the old totals, and no time limit went up.
 - **Rows on the way to top speed.** The check that every row shows past the one before looked only at top speed. It missed the hidden log [below](#what-the-reviews-found), and now looks at the climb as well. The limit of 95% is the same. It failed at 87% before the fix, and now the worst shows 97%.
 - **How fast he may come down.** The limit was 7.5 cm in a tick and 18 cm in a drawn frame. For a slide swiped while he falls it is 18 and 30 cm.
-- **The shader list** has a check of its own. It fails until the list is [recorded on the iPhone](#still-open).
+- **The shader list** has a check of its own. It failed until the list was [recorded on the iPhone](#the-shader-list).
 - **The checker tries more.** It used to try a jump or slide on a log at every sixth moment. It now also tries the last six before he leaves the log and three more as he starts to fall. And it tries a side step off a log with one jump or slide before, during or after it.
 
 No limit on what counts as fair or visible was changed.
@@ -119,15 +119,22 @@ These are starting values. None of them is settled.
 8. **The fast drop.** A swipe down in the air brings him to the ground in 0.1 seconds. Is that too sudden?
 9. **The height** of 1 m. He can not jump up onto the top from the trail.
 
+## The shader list
+
+The coordinating session recorded it on Din's iPhone on 25 December, with Din's approval, in a test app beside the game. Seed 110 ended in a tag after 112.6 seconds at 1,080 m with all eight hits, the same as in the simulator.
+
+- **What is in it.** All 20 shaders of the game, in 43 variants. New are the boulder, its faded version, the dust and `Grove Big Log`. Two that Unity's own old screens use are gone. The game does not need them.
+- **Frame times in that run** do not count, because the recording build still had the old list. One frame took 283 ms, and six in the first minute were late.
+- **The graphics chip is close to its limit.** It took 14.17 ms in half of the frames and up to 16.05 ms in 95% of them, with 16.67 ms to spend. The ten minutes have to show whether that holds in the normal build.
+
 ## Still open
 
-This phase has not used the iPhone, and all but one of these need it.
+The iPhone has only recorded the shader list so far. The last two of these need it.
 
-- **The shader list.** The one in the repository still lacks the boulder, its faded version and the dust, and now also `Grove Big Log`. Until it is recorded again a new player can meet the freeze. In the first simulator run one frame took 549 ms, about 27 seconds in. The cause was not looked into. Three later runs had no frame over 31 ms after loading.
 - **One slow swipe.** Someone who steps off a log and swipes sideways again in the air, toward another log, keeps his height for it. A swipe down after that can take 0.45 seconds longer than on the trail. It needs three swipes in about a tenth of a second. Neither the checker nor the reviewer tried whether that can take away the way past the next row.
 - **An older trap on the trail.** Two jumps or slides in a row, both before he can react, can still leave no time for a row. It was already in the Phase 10 that Din approved.
 - **A fresh install**, measured cold with the new list.
-- **Ten minutes of frame times.** Phase 10 left the graphics chip about 1.4 ms of room in each frame. A log is drawn in 4 m pieces, up to seven of them. A near piece has 5,700 to 7,800 triangles, where a trunk has 10,200, and there can be three or four of those at once. From 14 m on a piece has 2,000 to 3,300, and from 45 m on 300 to 900. Whether the phone keeps up has to be measured.
+- **Ten minutes of frame times.** Phase 10 left the graphics chip about 1.4 ms of room in each frame, and the [recording](#the-shader-list) left 0.6 ms or more in 95% of them. A log is drawn in 4 m pieces, up to seven of them. A near piece has 5,700 to 7,800 triangles, where a trunk has 10,200, and there can be three or four of those at once. From 14 m on a piece has 2,000 to 3,300, and from 45 m on 300 to 900. Whether the phone keeps up has to be measured.
 
 ## Reproduce
 
