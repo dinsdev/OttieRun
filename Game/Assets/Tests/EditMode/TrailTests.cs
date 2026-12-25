@@ -98,6 +98,8 @@ namespace OttieRun.Tests
         static readonly int[] Joins = { 987, 990, 977, 950, 949, 982, 1027, 1007 };
         // And how many of them are from before the steps.
         static readonly int[] Old = { 667, 687, 676, 605, 543, 621, 628, 590 };
+        // The lanes and moves it looks at in each part. A check that stops early would look at fewer.
+        static readonly int[] JoinStates = { 3085396, 2894787, 2496232, 2383801, 1966882, 1989406, 3558454, 3742232 };
 
         // In parts, because the rising ones are long in Unity.
         [Timeout(600000)]
@@ -162,6 +164,7 @@ namespace OttieRun.Tests
                 Assert.That((joins, old), Is.EqualTo((Joins[part], Old[part])));
                 Assert.That((Joins.Sum(), Old.Sum()), Is.EqualTo((7869, 5017)));
             }
+            Assert.That(states, Is.EqualTo(kind == "steady" ? 18816 : JoinStates[part]), "Lanes and moves");
             if (kind == "steady") Assert.That(courses, Is.EqualTo(1440), "Nothing changed for old runs");
         }
 
@@ -197,12 +200,14 @@ namespace OttieRun.Tests
 
         // Every pattern with every gap inside it, in six parts, and how many courses each part tries.
         static readonly int[] Gaps = { 3840, 2877, 2097, 1935, 1542, 2685 };
+        // The lanes and moves it looks at in each part. A check that stops early would look at fewer.
+        static readonly int[] GapStates = { 837697, 843503, 241097, 202549, 42033, 72258 };
 
         [Test]
         public void Every_pattern_works_with_every_gap_inside_it([Range(0, 5)] int part)
         {
             var problems = new List<string>();
-            var courses = 0;
+            int courses = 0, states = 0;
             var some = Part(part, Gaps.Length);
             var all = some.SelectMany(pattern => new[] { "steady", "rising" }.SelectMany(kind =>
                 Stops(kind).Where(from => kind == "steady" || May(Pick(kind), pattern, from)).Select(from => (pattern, kind, from)))).ToArray();
@@ -218,7 +223,11 @@ namespace OttieRun.Tests
                     var course = Join(challenge, from, Rows(pattern), (i, times) => i < picks.Length ? times[Math.Min(picks[i], times.Count - 1)] : times[0]);
                     var whole = picks.Length == pattern.Count - 1;
                     var reach = before == null ? new Reach(Set, course, 1, !whole, -1, 0, 1) : new Reach(before, course, picks.Length + 1, !whole);
-                    if (whole) Interlocked.Increment(ref courses);
+                    if (whole)
+                    {
+                        Interlocked.Increment(ref courses);
+                        Interlocked.Add(ref states, reach.Checked);
+                    }
                     if (reach.Problem != null)
                         lock (problems) problems.Add($"{pattern}, {kind}, from {from} m, gaps {string.Join(" ", picks)}: {reach.Problem}");
                     else if (!whole)
@@ -226,8 +235,62 @@ namespace OttieRun.Tests
                 }
             });
             Assert.That(problems, Is.Empty);
-            TestContext.WriteLine($"{some.Length} of {Every.Length} patterns, {courses} courses");
+            TestContext.WriteLine($"{some.Length} of {Every.Length} patterns, {courses} courses, {states} lanes and moves");
             Assert.That(courses, Is.EqualTo(Gaps[part]));
+            Assert.That(states, Is.EqualTo(GapStates[part]), "Lanes and moves");
+        }
+
+        /// <summary>
+        /// The joins and gaps above go on from rows that were played before. Going on has to find the same thing
+        /// wrong as playing it all from the start, and look at just as much. Each course here has two rows that every
+        /// check gets past, and what is wrong comes after them.
+        /// </summary>
+        [TestCase("fair", null)]
+        [TestCase("too close", "Row 2 has no safe answer")]
+        [TestCase("too close later", "Row 3 has no safe answer")]
+        [TestCase("all shut", "Row 2 has no safe answer")]
+        [TestCase("hidden", "Row 3 can only be read")]
+        [TestCase("boulder too late", "rolls into the Trunk in row 3")]
+        [TestCase("fair, with a big log", null)]
+        [TestCase("branch after a big log", "Row 4 has no safe answer")]
+        [TestCase("ramp into a trunk", "The big log in row 2 runs into the Trunk in row 3")]
+        [TestCase("ramp behind a shut row", "Row 2 has no safe answer")]
+        public void Going_on_finds_what_a_whole_check_finds(string kind, string wrong)
+        {
+            const double Speed = 11;
+            const Hazard Ramp = Hazard.Ramp, Along = Hazard.Along;
+            Row At(double seconds, Hazard left, Hazard center, Hazard right, double length = 0) => new Row(seconds * Speed, left, center, right) { Length = length * Speed };
+            Course Of(params Row[] rows) => new Course(100000, rows) { Pace = new Pace(Speed, Speed, 0) };
+            Row one = At(3, None, Log, None), two = At(4.5, Log, None, None);
+            Course Go(params Row[] rest) => Of(new[] { one, two }.Concat(rest).ToArray());
+            var fair = Go(At(6, None, Trunk, None), At(8, Log, Log, Log));
+            // A big log from 6 s to 8 s with a row beside it.
+            Course Big(params Row[] rest) => Go(new[] { At(6, None, Ramp, None, 2 + Trail.Tail / Speed), At(8, Log, Along, Log) }.Concat(rest).ToArray());
+            var course = kind switch
+            {
+                "fair" => fair,
+                "too close" => Go(At(4.7, Trunk, Trunk, Log)),
+                "too close later" => Go(At(6, None, Log, None), At(6.2, Branch, Branch, Branch)),
+                "all shut" => Go(At(6, Trunk, Trunk, Trunk)),
+                "hidden" => Go(At(6, None, Trunk, None), At(7.6, Log, Log, Log)),
+                "boulder too late" => Go(At(6, None, None, Boulder), At(7.5, None, None, Trunk)),
+                "fair, with a big log" => Big(At(10, None, Trunk, None)),
+                "branch after a big log" => Big(At(9.02, Trunk, Branch, Trunk)),
+                "ramp into a trunk" => Go(At(6, None, Ramp, None, 2), At(7.5, None, Trunk, None), At(8, Log, Along, Log)),
+                "ramp behind a shut row" => Go(At(6, Trunk, Trunk, Trunk), At(8, None, Ramp, None, 2 + Trail.Tail / Speed), At(10, Log, Along, Log)),
+                _ => throw new ArgumentException(kind),
+            };
+            var rows = course.RowsPerLap;
+            var whole = new Reach(Set, course, rows, -1, 0, 1);
+            // What was played before is from a fair course with the same start.
+            var before = new Reach(Set, course.LogCount > 0 ? Big(At(10, None, Trunk, None)) : fair, 2, true, -1, 0, 1);
+            Assert.That(before.Problem, Is.Null);
+            var after = new Reach(before, course, rows);
+            TestContext.WriteLine($"{whole.Checked} lanes and moves, {before.Checked} of them before. {whole.Problem ?? "Fair"}");
+            Assert.That(whole.Problem, wrong == null ? (NUnit.Framework.Constraints.IResolveConstraint)Is.Null : Does.Contain(wrong));
+            Assert.That(after.Problem, Is.EqualTo(whole.Problem));
+            Assert.That(after.Checked, Is.EqualTo(whole.Checked));
+            if (wrong == null) Assert.That(after.Checked, Is.GreaterThan(before.Checked));
         }
 
         /// <summary>
