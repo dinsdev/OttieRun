@@ -82,7 +82,7 @@ namespace OttieRun.Tests
         public void The_lane_it_needs_gets_shorter_with_speed()
         {
             var needs = new List<double>();
-            foreach (var speed in new[] { 8.0, 9.5, 11 })
+            foreach (var speed in Speeds)
             {
                 var course = At(speed, new Row(500, None, Boulder, None));
                 var way = course.Boulders(0).Single();
@@ -221,22 +221,28 @@ namespace OttieRun.Tests
         [Test]
         public void Later_ones_keep_coming()
         {
-            var between = new List<double>();
-            for (uint seed = 1; seed <= 200; seed++)
+            // By where he meets it: 1,000 to 4,000 m, and from there on.
+            var between = new[] { new List<double>(), new List<double>() };
+            for (uint seed = 1; seed <= 400; seed++)
             {
                 var trail = new Trail(seed);
                 double last = 0;
-                for (var i = 0; trail[i].Distance < 4000; i++)
+                for (var i = 0; trail[i].Distance < 7000; i++)
                     if (trail.Boulders(i).Any())
                     {
                         var at = trail.Pace.Seconds(trail[i].Distance);
-                        if (trail[i].Distance > 1000 && last > 0) between.Add(at - last);
+                        if (trail[i].Distance > 1000 && last > 0) between[trail[i].Distance < 4000 ? 0 : 1].Add(at - last);
                         last = at;
                     }
             }
-            between.Sort();
-            TestContext.WriteLine($"After 1,000 m a boulder every {between.Average():F1} s on average, half within {between[between.Count / 2]:F1} s, at most {between[^1]:F0} s");
-            Assert.That(between.Average(), Is.InRange(4, 12));
+            foreach (var some in between)
+            {
+                some.Sort();
+                TestContext.WriteLine($"A boulder every {some.Average():F1} s on average, half within {some[some.Count / 2]:F1} s, at most {some[^1]:F0} s");
+            }
+            Assert.That(between[0].Average(), Is.InRange(4, 12));
+            // The last steps have fewer rows with a lane to spare for one.
+            Assert.That(between[1].Average(), Is.InRange(4, 13));
         }
 
         /// <summary>Turned to other numbers, rows wait until the boulder's lane is free instead of standing in it.</summary>
@@ -245,10 +251,10 @@ namespace OttieRun.Tests
         {
             foreach (var challenge in new[]
             {
-                new Challenge { BoulderSpeed = 9 }, new Challenge { BoulderSpeed = 1.5 }, new Challenge { RowTime = 1.2, LeastRowTime = 0.8 },
-                new Challenge { Speed = 5, TopSpeed = 14, TopAt = 400, FirstBoulder = 0 },
-                new Challenge { Speed = 5, TopSpeed = 14, TopAt = 100, FirstBoulder = 0 },
-                new Challenge { BoulderSpeed = 1, TopAt = 1 }, new Challenge { BoulderSpeed = 1, Speed = 6, TopSpeed = 14, TopAt = 50 },
+                new Challenge { BoulderSpeed = 9 }, new Challenge { BoulderSpeed = 1.5 }, new Challenge { RowTime = 1.2, ClimbRowTime = 0.8, LastRowTime = 0.7 },
+                new Challenge { Speed = 5, ClimbSpeed = 14, SteepSpeed = 14, LastSpeed = 14, ClimbAt = 400, FirstBoulder = 0 },
+                new Challenge { Speed = 5, ClimbSpeed = 14, SteepSpeed = 14, LastSpeed = 14, ClimbAt = 100, FirstBoulder = 0 },
+                new Challenge { BoulderSpeed = 1, Ahead = 5000 }, new Challenge { BoulderSpeed = 1, Speed = 6, ClimbSpeed = 14, SteepSpeed = 14, LastSpeed = 14, ClimbAt = 50 },
             })
                 for (uint seed = 1; seed <= 40; seed++)
                 {

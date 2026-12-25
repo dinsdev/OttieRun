@@ -65,7 +65,7 @@ namespace OttieRun.Tests
         public IEnumerator His_feet_stay_on_the_ramp_and_the_top()
         {
             yield return Open();
-            foreach (var speed in new[] { 8.0, 11 })
+            foreach (var speed in Drawn.Speeds)
             {
                 var lows = new Dictionary<string, List<float>> { ["trail"] = new List<float>(), ["ramp"] = new List<float>(), ["top"] = new List<float>() };
                 yield return Watch("ramp-and-end", speed, () =>
@@ -95,7 +95,7 @@ namespace OttieRun.Tests
         public IEnumerator Nobody_is_drawn_inside_the_wood([ValueSource(nameof(Ways))] string name)
         {
             yield return Open();
-            foreach (var speed in new[] { 8.0, 11 })
+            foreach (var speed in Drawn.Speeds)
             {
                 var worst = new Dictionary<string, (float deep, string when)> { ["Ottie"] = (0, "never"), ["Luna"] = (0, "never") };
                 yield return Watch(name, speed, () =>
@@ -156,7 +156,7 @@ namespace OttieRun.Tests
                 if (before is Vector4 had) plain = Mathf.Max(plain, Mathf.Abs(at.x - had.x));
                 before = at;
             }
-            foreach (var speed in new[] { 8.0, 11 })
+            foreach (var speed in Drawn.Speeds)
             {
                 var last = new Dictionary<string, Vector3>();
                 var most = new Dictionary<string, (Vector3 step, string when)>();
@@ -180,7 +180,9 @@ namespace OttieRun.Tests
                     }
                 });
                 foreach (var (who, (step, when)) in most) TestContext.WriteLine($"{name} at {speed} m/s: {who} moves at most {step.x * 100:F0} cm across, {step.y * 100:F0} up or down and {step.z * 100:F0} along in a frame, {when}");
-                Assert.That(most["Ottie"].step.y, Is.LessThan(0.18f), most["Ottie"].when);
+                // A slide swiped while he falls brings him down from a meter up in a tenth of a second. That takes the same
+                // time at every speed, but the frames catch another moment of it.
+                Assert.That(most["Ottie"].step.y, Is.LessThan(name.EndsWith("-then-slide") ? 0.31f : 0.18f), most["Ottie"].when);
                 Assert.That(most["Ottie"].step.x, Is.LessThan(plain + 0.05f), $"A plain lane change is {plain * 100:F0} cm");
                 if (most.TryGetValue("Luna", out var luna)) Assert.That(luna.step.y, Is.LessThan(0.2f), luna.when);
                 Assert.That(most["Camera"].step.y, Is.LessThan(0.04f));
@@ -242,7 +244,7 @@ namespace OttieRun.Tests
             yield return Open();
             var size = game.Settings.Move.BigLog;
             foreach (var kind in new[] { Hazard.Ramp, Hazard.Wall })
-            foreach (var length in new[] { 14.4, 16, 19.9, 24.2 })
+            foreach (var length in new[] { 14.4, 16, 19.9, 24.2, BigLogView.Piece * 7 - 0.1 })
             foreach (var away in new[] { 5, 45, 80 })
             {
                 var course = new Course(100000, new Row(100, kind, Hazard.None, Hazard.None) { Length = length });
@@ -276,6 +278,35 @@ namespace OttieRun.Tests
             }
         }
 
+        /// <summary>
+        /// A log lasts a set time, so it gets longer with the speed. A longer one than all pieces together would
+        /// end in the air under his feet.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Every_log_fits_into_its_pieces()
+        {
+            yield return Open();
+            var longest = 0.0;
+            var where = "";
+            foreach (var challenge in new[] { new Challenge(), Drawn.FlatOut })
+                for (uint seed = 1; seed <= 3000; seed++)
+                {
+                    var trail = new Trail(seed, challenge);
+                    _ = trail.Ground(game.Settings.Move, 0, 6000);
+                    for (var i = 0; i < trail.LogCount; i++)
+                    {
+                        var log = trail.Log(i);
+                        if (log.End - log.Start > longest) (longest, where) = (log.End - log.Start, $"seed {seed} at {log.Start:F0} m");
+                    }
+                }
+            game.Hazards.Begin(game.Settings, new Course(100000, new Row(100, Hazard.Ramp, Hazard.None, Hazard.None) { Length = longest }));
+            game.Hazards.Show(12, 95, 0, 0, 0, 1);
+            var view = game.Hazards.Logs.Single();
+            TestContext.WriteLine($"The longest on 6,000 trails is {longest:F2} m, {where}. The pieces reach {view.Shapes.Length * BigLogView.Piece:F0} m, and it uses {view.Pieces} of {view.Shapes.Length}");
+            Assert.That(longest, Is.GreaterThan(22), "One as long as the last step makes them");
+            Assert.That(longest, Is.LessThan(view.Shapes.Length * BigLogView.Piece - 1));
+        }
+
         /// <summary>The run needs no more of them than are made before it starts.</summary>
         [Test]
         public void There_are_always_enough_ready()
@@ -285,7 +316,7 @@ namespace OttieRun.Tests
                 for (uint seed = 1; seed <= 1500; seed++)
                 {
                     var trail = new Trail(seed, challenge);
-                    for (var row = 0; trail[row].Distance < 4000;) row++;
+                    for (var row = 0; trail[row].Distance < 6500;) row++;
                     for (int i = 0, first = 0; i < trail.LogCount; i++)
                     {
                         while (trail.Log(first).End < trail.Log(i).Start - HazardField.Ahead - 10) first++;

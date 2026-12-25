@@ -10,7 +10,7 @@ namespace OttieRun
     /// </summary>
     public sealed class Pilot
     {
-        const double DodgeAt = 1.0, BetweenSwipes = 0.15, MoveAt = 0.36, Ahead = 4;
+        const double DodgeAt = 1.0, BetweenSwipes = 0.15, MoveAt = 0.36, Ahead = 4, PastRow = 1;
 
         readonly Dice dice;
         readonly HashSet<int> mistakes;
@@ -49,7 +49,9 @@ namespace OttieRun
                 }).ToArray();
                 var to = lanes[dice.Roll(lanes.Length)];
                 var was = lane;
-                for (var at = contact - DodgeAt; lane != to; at += BetweenSwipes)
+                // Rows can be less than a second apart. He stays where he is until the last one is behind him.
+                var clear = row == 0 ? 0 : Contact(row - 1) + PastRow / course.Pace.Speed(Contact(row - 1));
+                for (var at = Math.Max(contact - DodgeAt, clear); lane != to; at += BetweenSwipes)
                 {
                     session.Add(lane < to ? Swipe.Right : Swipe.Left, at);
                     lane += Math.Sign(to - lane);

@@ -1517,16 +1517,32 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 
 ## 2026-12-24 | Phase 11, reviewed and filmed
 
-- **Both rules are fixed.** There are now 1.5 seconds after a big log, so a jump swiped while he falls off it still leaves time for the next row. The checker now tries the last three moments on a log, the ones that matter most. A row and the logs that start in it count once. 4,000 trails to 1,100 m have no trap left.
+- **Both rules are fixed.** There are now 1.5 seconds after a big log, so a jump swiped while he falls off it still leaves time for the next row. The checker now also tries the last moments on a log and the first ones of the fall. A row and the logs that start in it count once. 3,000 trails to 1,100 m have none of these left. The old spacing had them in at least 105 of 300.
 - **Rules stay at 11**, because no build with them has left this Mac. The fingerprint and the saved runs 4, 17 and 23 were made again, and now include a scramble and a bump.
 - **More open than Phase 9, fuller than Phase 10.** At full speed 32% of rows have an empty lane. Phase 9 had 25% and Phase 10 had 34%.
+- **One unfair case is open.** A swipe while he drops off the side of a log can leave no time for a small log or a branch beside it. The entry below closes it.
 - **Review page.** [Phase 11](reviews/phase-11.md) has the film of all 22 ways, the finish checks and eight questions for Din.
-- **Tests.** On the final code 167 of 168 rule tests pass in Unity and all 170 in .NET. The join check ran out of time in Unity while other work used the Mac, without finding a fault. It has to run again alone. The scene tests are running.
+- **Tests.** On the final code (f66ee7b) all 168 rule tests and 161 scene tests pass in one run on the real project. 15 more only save films and replays. Two earlier runs failed only because the join check ran out of time.
 - **Simulator.** 1,030 m without a hit, and a run with a hit on a blunt end that ended in a tag at 1,099 m.
 - **Not done.** Nothing ran on the iPhone. The shader list, a cold fresh install and ten minutes of frame times are open.
 - **A slip.** One of the session's own scripts emptied its scratch folder, `.work/p11`. Films, logs and helper scripts from the day are gone. Git, the other `.work` folders and the committed film were not touched.
 
-**Resume** on the iPhone, when the coordinating session gives the word. Follow the steps in the shared notes, `phase-10-first-launch`, with the run named in `phase-11-handoff.md` there. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
+**Resume** on the iPhone, when the coordinating session gives the word. Follow the steps in the shared notes, `phase-10-first-launch`, with the run named in `phase-11-handoff.md` there. Before that, settle the unfair case, because its fix changes the trails and the saved runs. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
+
+## 2026-12-24 | Phase 11, a swipe in the air works at once
+
+- **Sent back.** The coordinating session did not accept Phase 11 with the unfair case beside a log, and asked for a fix in how he moves. It also found a pattern that hid a small log beside a big one.
+- **The movement.** A swipe while he falls off a log no longer waits for the ground. Up is a jump from the air. Down drops him into the slide within 0.1 seconds. `BigLogSize.Late` in `MoveSettings.cs` holds that number, and from 0.13 on some trails are unfair again. Falls exist only beside big logs, so older rules are untouched.
+- **The checker** now tries a side step off a log with one jump or slide before, during or after it. With the old movement it failed on all 40 trails tried. With the new one it finds nothing.
+- **The pattern** "Over the top" has its branch and its small log the other way around. A check now also draws the rows on the way to top speed, where the old one was hidden.
+- **Saved runs.** Seeds 4, 17 and 110 for rules 11. Seed 23 no longer ends in a tag, so 110 took its place. It hits every kind of obstacle and is also the run for recording the shader list.
+- **Shader list check.** `ShaderListTests` is in, and it is red. It names the boulder, its faded version, the dust and the big log. Only the iPhone can record them.
+- **Simulator.** Seed 110 ended in a tag at 1,080 m with all eight hits, as planned. After loading, no frame took longer than 31 ms.
+- **The ten-minute run** of Phase 10 would end after 62 seconds on the new trails. Seed 4 with a hit on every eighth row lasts the whole time.
+- **Tests.** On `3356891`, 187 of 188 rule tests pass on the real project. The red one is the shader list. In a copy of the same files at the same time, all 167 scene tests pass and 15 more only save films and replays. An earlier run hit the time limit in two rule tests, so those are split and shared out better now. No limit went up, and the number of cases is exactly the same.
+- **Commits.** `70e5da8` has the movement, the checker and the pattern. `3356891` has the split checks.
+
+**Resume** on the iPhone, when the coordinating session gives the word. The scripts are in `.work/p11/phone`, and `phase-11-handoff.md` in the shared notes has the steps. They use a test app of their own, so the game on the phone and its saved data stay as they are. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
 
 ## 2026-12-24 | Music, sounds, vibration and settings
 
@@ -1544,3 +1560,43 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Not done.** Nothing ran on the iPhone, so no vibration has been felt. The terms for audio made by Codex are not checked.
 
 **Resume** when the coordinating session says so: bring `main` into the branch, build the run scene and the sound book again, run every test, then merge. After that come the [phone checks](reviews/sound.md#only-the-iphone-can-show) and Din's [two questions](reviews/sound.md#for-din-to-judge).
+
+## 2026-12-25 | Phase 11, the shader list from the iPhone
+
+- **Recorded** by the coordinating session on Din's iPhone, with Din's approval, in the test app and with seed 110. The run ended as planned, in a tag at 1,080 m. The new `iPhone.graphicsstate` names all 20 shaders of the game. The boulder, its faded version, the dust and the big log were missing before.
+- **Checked.** `ShaderListTests` passes outside Unity with the new list. The coordinating session runs the full tests on this commit.
+- **Reviewed.** Its code review of `7b43a7f` to `3356891` found no faults.
+- **Watch.** The graphics chip took 14.17 ms in half of the frames of the first minute and up to 16.05 ms in 95% of them. The limit is 16.67. That was the recording build with the old list.
+- **Still open: two early swipes in a row.** Two jumps or slides, both before he can react, can leave no way past a row. That is older than big logs but more common beside them. A second reviewer found it at 46 of 46 rows beside a big log and at 21 of 139 others, on seeds 1 to 40 from 300 to 400 m. The case on seed 4 at 366 m was played again and is real. The [review](reviews/phase-11.md#still-open) called it a trap on the trail only, and now says this.
+- **Din on the film.** "Looks good", through the coordinating session. That is about the new film only. Phase 11 is not accepted yet.
+- **Three fresh installs.** No freeze. Loaded in 5.31 to 5.45 seconds, against 5.0 to 5.1 in Phase 10. The longest frame in a run was 28.8 ms, the only late one of the three.
+- **Ten minutes.** No late frame, longest 21.3 ms. The graphics chip took at most 15.26 ms on average in a minute, against 15.29 in Phase 10, and 95% of its frames took up to 16.32 of 16.67 ms. Memory stayed flat. The heat went from Nominal to Fair, where Phase 10 stayed at Nominal. The [table](reviews/phase-11.md#on-the-iphone) has the rest.
+- **On the phone now.** The test app is off, and Ottie Run there is the Phase 11 build.
+- **Tests on `0419725`.** The coordinating session ran both sets in Unity on the final list. All 188 rule tests and all 167 scene tests pass, and 15 more only save films and replays.
+
+**Resume** when Din has played it. Din answers the [questions](reviews/phase-11.md#for-din-to-judge), and only Din accepts the phase. The harder pace up to 5,000 m comes next, before `Build Phase 12`. The graphics chip has little room left, so measure both on the iPhone again.
+
+## 2026-12-25 | Phase 11 approved
+
+- **Din approved Phase 11** after the film and with the build on the phone. The word came through the session that coordinates Phases 9 to 13.
+- **Not answered one by one.** The nine [questions](reviews/phase-11.md#for-din-to-judge) stay open for feedback, and the values stay as they are.
+- **The slow swipe was tried.** A side step in the air toward another log and then a swipe down, about 1.2 million cases at 172 rows on seeds 1 to 33. The only hits nobody could avoid were bumps into the log he steered at.
+- **Still open.** [Two early swipes in a row](reviews/phase-11.md#still-open) can leave no way past a row, more often beside big logs.
+
+**Resume** with the harder pace up to 5,000 m, then `Build Phase 12`. Measure both on the iPhone, because the graphics chip has little room left.
+
+## 2026-12-25 | Harder runs, a new step every 500 m
+
+- **Asked for by Din** on 24 December: harder every 500 m, and around 5,000 m "playable but hard to keep up". Din then chose to start at 500 m and leave the first 500 m as they are. The coordinating session gave the go to build the plan.
+- **Rules 12.** From 500 m on a run gets harder every 500 m up to 5,000 m, with ten new stretches, a breather, closer rows and 13 m/s at the end. The first 500 m are the same row for row. Rules 8 to 11 and their saved runs are unchanged. Rules 11 are on Din's iPhone, so they are frozen. Phase 12 will be rules 13.
+- **Early swipes.** A jump or slide swiped during another one now waits only in the last 0.2 seconds of it. An earlier one does nothing. The coordinating session asked for this after a measurement, in the build and behind one setting, so that Din can judge it by feel. It is a proposal. It goes against what Phase 3 promised about waiting swipes and touches check B, and neither document was changed.
+- **Why 0.2.** With every swipe waiting, 40.5% of all early pairs lose the next row late in a run. With 0.2 it is 0.15%. At 0.25 a slow double swipe still costs a hit in 5.3% of cases and at 0.15 someone who swipes ahead loses more.
+- **Limits.** Luna's steps, the tip of the tail and one fast drop go a little past old limits at 13 m/s. Each was filmed and looked at first. The [review](reviews/harder-runs.md#changed-limits) has the reasons.
+- **Two independent reviews** found no unfair row. They found gaps in the tests, and those are closed.
+- **Din on the film.** The coordinating session reports that Din watched `Steps.mp4` on 25 December and said "film looks good!". That is about the film only.
+- **No shader changed**, so the list recorded on the iPhone still fits.
+- **Commits.** `95adae3` has the harder runs. The early swipe, the test fixes and the review each have their own commit after it.
+- **Tests.** In Unity 182 scene tests pass, 17 more only save films and replays, and the ones that changed later pass again. The rule tests pass outside Unity, all 246. In Unity they have not finished on this version. A run on an earlier one was stopped after 1 hour and 47 minutes, because the tests had changed. A faster checker is being proven and gets its own commit.
+- **Not done.** Nothing ran on the iPhone.
+
+**Resume** on the iPhone, when the coordinating session gives the word. The [steps](reviews/harder-runs.md#on-the-iphone) take about 30 minutes. Then Din plays and answers the [questions](reviews/harder-runs.md#for-din-to-judge). `Build Phase 12` comes after that.

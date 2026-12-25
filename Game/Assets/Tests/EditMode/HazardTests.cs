@@ -132,7 +132,7 @@ namespace OttieRun.Tests
             foreach (var kind in new[] { Trunk, Log, Branch, Boulder })
             {
                 var size = set.Size(kind);
-                var closing = new Challenge().TopSpeed + (kind == Boulder ? new Challenge().BoulderSpeed : 0);
+                var closing = new Challenge().Pace().Top + (kind == Boulder ? new Challenge().BoulderSpeed : 0);
                 Assert.That(closing / RunSim.Rate * 4, Is.LessThan(size.SolidDepth + set.BodyDepth));
                 Assert.That(size.SolidWidth, Is.LessThanOrEqualTo(size.Width));
                 Assert.That(size.SolidDepth, Is.LessThanOrEqualTo(size.Depth));

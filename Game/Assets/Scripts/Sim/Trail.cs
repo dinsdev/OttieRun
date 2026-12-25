@@ -50,6 +50,8 @@ namespace OttieRun
         // Where the last boulder in each lane came into view.
         readonly double[] rolls = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
         bool taught, taughtLogs;
+        // The number of rows when the last two had the same lane free.
+        int rested;
         // Seconds into the run until which only the first boulder may be in view.
         double alone;
 
@@ -64,6 +66,7 @@ namespace OttieRun
             Challenge = challenge.Copy();
             Pace = Challenge.Pace();
             Roll = Challenge.BoulderSpeed;
+            if (Challenge.Rules >= 12) SwipeAhead = Challenge.SwipeAhead;
             dice = new Dice(seed);
         }
 
@@ -92,7 +95,14 @@ namespace OttieRun
             var choices = Pattern.All.Where(p => Challenge.Allows(p, here) && !(p.Rolls && Pace.Seconds(here) < alone) && (sections.Count == 0
                 || Pattern.MayFollow(sections[sections.Count - 1].Pattern, p)
                 && !sections.Skip(sections.Count - Rest).Any(s => s.Pattern.Name == p.Name))).ToArray();
-            return choices[dice.Roll(choices.Length)];
+            if (!Challenge.Weighs(here)) return choices[dice.Roll(choices.Length)];
+            if (Challenge.Tires(here, rows.Count - rested) && Pace.Seconds(here) >= alone)
+                return Pattern.MayFollow(sections[sections.Count - 1].Pattern, Pattern.Breather) ? Pattern.Breather : Pattern.OtherBreather;
+            var weights = choices.Select(p => Challenge.Weight(p, here)).ToArray();
+            var at = dice.Roll(1000000) / 1e6 * weights.Sum();
+            for (var i = 0; i < choices.Length; i++)
+                if ((at -= weights[i]) < 0) return choices[i];
+            return choices[choices.Length - 1];
         }
 
         void Extend()
@@ -126,6 +136,8 @@ namespace OttieRun
                 if (first && i == 0) alone = Pace.Seconds(row.Distance) + SeenAhead / (Challenge.Speed + Roll);
                 if (i == 0) sections.Add(new Section(sections.Count, rows.Count, row.Distance, pattern));
                 rows.Add(row);
+                for (var lane = -1; lane <= 1 && rows.Count > 1; lane++)
+                    if (row[lane] == Hazard.None && rows[rows.Count - 2][lane] == Hazard.None) rested = rows.Count;
                 if (!row.Has(Hazard.Along)) continue;
                 // It is as long as the way from the row it starts in to this one, and a little more.
                 var start = rows[rows.Count - 2];

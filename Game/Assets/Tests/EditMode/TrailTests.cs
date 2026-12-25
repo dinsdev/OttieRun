@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -41,22 +42,41 @@ namespace OttieRun.Tests
             for (var i = 0; i < placed.Length; i++) placed[i].Distance -= from;
             return new Course(100000, placed)
             {
-                Pace = from == 0 ? pace : new Pace(pace.Speed(pace.Seconds(from)), challenge.TopSpeed, Math.Max(0, challenge.TopAt - from)),
+                Pace = pace.After(from),
+                SwipeAhead = challenge.Rules < 12 ? double.PositiveInfinity : challenge.SwipeAhead,
             };
         }
 
-        // From the slowest to the fastest, with a stop wherever the patterns change and one far beyond.
+        // From the slowest to the fastest, with a stop wherever the patterns change and at every step.
         // The last of an early pattern can meet the first of a late one, so there is a stop just before that.
-        static readonly double[] Stretches = { 0, 100, 130, 160, 200, 300, 350, 480, 500, 650, 780, 800, 900, 1000, 3000 };
+        // Nothing changes after 5,000 m.
+        static readonly double[] Stretches =
+        {
+            0, 100, 130, 160, 200, 300, 350, 480, 500, 600, 700, 850, 980, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000,
+        };
 
-        /// <summary>The patterns that are picked, and the first boulder, which comes by itself.</summary>
-        static readonly Pattern[] Every = Pattern.All.Append(Pattern.First).Append(Pattern.FirstLog).ToArray();
+        /// <summary>The patterns that are picked, and the ones that the trail puts in by itself.</summary>
+        static readonly Pattern[] Every = Pattern.All.Concat(new[] { Pattern.First, Pattern.FirstLog, Pattern.Breather, Pattern.OtherBreather }).ToArray();
 
         /// <summary>Whether a trail may start a pattern when its last row was this far in.</summary>
         static bool May(Challenge challenge, Pattern pattern, double here) => pattern == Pattern.First
             ? challenge.Teaches(here) && here < challenge.FirstBoulder + 60
             : pattern == Pattern.FirstLog ? challenge.TeachesLogs(here) && here < challenge.FirstLog + 80
+            : pattern == Pattern.Breather || pattern == Pattern.OtherBreather ? challenge.Tires(here, 1000)
             : challenge.Allows(pattern, here);
+
+        /// <summary>
+        /// Whether one pattern can meet another when the first was chosen this far in, and the last row of the
+        /// first one if it does. It was chosen up to a gap earlier, and the next one is chosen on its last row.
+        /// </summary>
+        static bool Meet(Challenge challenge, Pattern before, Pattern next, double from, out Row last)
+        {
+            last = Join(challenge, from, Rows(before).Concat(Rows(next)).ToArray(), (_, times) => times.Min())[before.Count - 1];
+            last.Distance += from;
+            return (May(challenge, before, from) || May(challenge, before, from + Trail.ClearStart)) && May(challenge, next, last.Distance);
+        }
+
+        static double[] Stops(string kind) => kind == "steady" ? new[] { 0.0 } : Stretches;
 
         static Row[] Rows(Pattern p) => Enumerable.Range(0, p.Count).Select(i => p[i]).ToArray();
 
@@ -69,96 +89,250 @@ namespace OttieRun.Tests
             return $"{reach.Problem}. Saved to Game/{path}";
         }
 
-        // The rising one takes five to ten minutes in Unity, and longer beside other work.
-        [Timeout(1200000)]
-        [TestCase("steady")]
-        [TestCase("rising")]
-        public void Every_allowed_join_has_a_safe_route_from_all_three_lanes(string kind)
+        // Those with big logs and the longest ones take most of the time, so each part gets its share of them.
+        static Pattern[] Part(int part, int parts) => Every.OrderByDescending(p => Rows(p).Count(r => r.Has(Hazard.Along)))
+            .ThenByDescending(p => p.Count).Where((_, i) => i % parts == part).ToArray();
+
+        // How many joins begin with each part of the patterns. Together that is every allowed one.
+        static readonly int[] Joins = { 987, 990, 977, 950, 949, 982, 1027, 1007 };
+        // And how many of them are from before the steps.
+        static readonly int[] Old = { 667, 687, 676, 605, 543, 621, 628, 590 };
+
+        // In parts, because the rising ones are long in Unity.
+        [Timeout(600000)]
+        [TestCase("steady", 0)]
+        [TestCase("rising", 0)]
+        [TestCase("rising", 1)]
+        [TestCase("rising", 2)]
+        [TestCase("rising", 3)]
+        [TestCase("rising", 4)]
+        [TestCase("rising", 5)]
+        [TestCase("rising", 6)]
+        [TestCase("rising", 7)]
+        public void Every_allowed_join_has_a_safe_route_from_all_three_lanes(string kind, int part)
         {
+            var firsts = kind == "steady" ? Every : Part(part, Joins.Length);
             var challenge = Pick(kind);
             var least = 9.0;
             int joins = 0, old = 0, courses = 0, states = 0;
             var problems = new List<string>();
-            var tried = new HashSet<string>();
-            Parallel.ForEach(Every, before =>
+            // One by one, because a few of them take most of the time.
+            var pairs = firsts.SelectMany(b => Every.Where(p => Pattern.MayFollow(b, p)).Select(n => (b, n))).ToArray();
+            Parallel.ForEach(Partitioner.Create(pairs, true), pair =>
             {
-                foreach (var next in Every.Where(p => Pattern.MayFollow(before, p)))
+                var (before, next) = pair;
+                var met = false;
+                var rows = Rows(before).Concat(Rows(next)).ToArray();
+                foreach (var from in Stops(kind))
                 {
-                    var met = false;
-                    var rows = Rows(before).Concat(Rows(next)).ToArray();
-                    foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches)
+                    if (!Meet(challenge, before, next, from, out var last)) continue;
+                    met = true;
+                    // Every time the trail may leave at the join, with the shortest inside each pattern.
+                    for (var i = 0; i < challenge.TimesAfter(last, challenge.Pace(), next[0]).Count; i++)
                     {
-                        // The first was chosen up to a gap earlier, and the next one on its last row.
-                        var last = Join(challenge, from, rows, (_, times) => times.Min())[before.Count - 1];
-                        last.Distance += from;
-                        if (!May(challenge, before, from) && !May(challenge, before, from + Trail.ClearStart)
-                            || !May(challenge, next, last.Distance)) continue;
-                        met = true;
-                        // Every time the trail may leave at the join, with the shortest inside each pattern.
-                        for (var i = 0; i < challenge.TimesAfter(last, challenge.Pace(), next[0]).Count; i++)
+                        var course = Join(challenge, from, rows, (row, times) => row != before.Count - 1 ? times.Min()
+                            : next == Pattern.First ? challenge.FirstBoulderTime : next == Pattern.FirstLog ? challenge.FirstLogTime : times[i]);
+                        // Steps off a log are the same whatever the time between the patterns, so once is enough.
+                        var reach = new Reach(Set, course, rows.Length, i == 0, -1, 0, 1);
+                        lock (problems)
                         {
-                            var course = Join(challenge, from, rows, (row, times) => row != before.Count - 1 ? times.Min()
-                                : next == Pattern.First ? challenge.FirstBoulderTime : next == Pattern.FirstLog ? challenge.FirstLogTime : times[i]);
-                            var reach = new Reach(Set, course, rows.Length, -1, 0, 1);
-                            lock (problems)
-                            {
-                                if (reach.Problem != null) problems.Add($"{before} then {next} from {from} m, time {i}: {reach.Report()}");
-                                for (var row = 1; row < rows.Length; row++)
-                                    least = Math.Min(least, course.Pace.Seconds(course[row].Distance) - course.Pace.Seconds(course[row - 1].Distance));
-                            }
-                            Interlocked.Increment(ref courses);
-                            Interlocked.Add(ref states, reach.Checked);
+                            if (reach.Problem != null) problems.Add($"{before} then {next} from {from} m, time {i}: {reach.Report()}");
+                            for (var row = 1; row < rows.Length; row++)
+                                least = Math.Min(least, course.Pace.Seconds(course[row].Distance) - course.Pace.Seconds(course[row - 1].Distance));
                         }
+                        Interlocked.Increment(ref courses);
+                        Interlocked.Add(ref states, reach.Checked);
                     }
-                    if (!met) continue;
-                    Interlocked.Increment(ref joins);
-                    if (before.Since < 10 && next.Since < 10) Interlocked.Increment(ref old);
-                    lock (tried) tried.Add($"{before} then {next}");
                 }
+                if (!met) return;
+                Interlocked.Increment(ref joins);
+                if (before.Since < 12 && next.Since < 12) Interlocked.Increment(ref old);
             });
             Assert.That(problems, Is.Empty);
-            TestContext.WriteLine($"{Every.Length} patterns, {joins} joins, {old} of them from before the boulders, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
-            Assert.That(old, Is.EqualTo(kind == "steady" ? 508 : 1530));
-            Assert.That(joins, kind == "steady" ? Is.EqualTo(508) : Is.EqualTo(4913));
-            // Nothing that real trails do may be missing from that.
-            for (uint seed = 1; seed <= 3000; seed++)
+            TestContext.WriteLine($"{firsts.Length} of {Every.Length} patterns, {joins} joins, {old} of them from before the steps, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
+            if (kind == "steady") Assert.That((old, joins), Is.EqualTo((508, 508)));
+            else
             {
-                var trail = new Trail(seed, challenge);
-                for (var i = 0; trail[i].Distance < 1100; i++) { }
-                for (var i = 1; i < trail.Sections.Count; i++)
-                    Assert.That(tried, Does.Contain($"{trail.Sections[i - 1].Pattern} then {trail.Sections[i].Pattern}"));
-                // A boulder's lane can run on past the next pattern, so whole trails are looked at too.
-                for (var i = 0; trail[i].Distance < 1100; i++) Assert.That(trail.RollsInto(i, Set), Is.Null, $"Seed {seed}");
+                Assert.That((joins, old), Is.EqualTo((Joins[part], Old[part])));
+                Assert.That((Joins.Sum(), Old.Sum()), Is.EqualTo((7869, 5017)));
             }
             if (kind == "steady") Assert.That(courses, Is.EqualTo(1440), "Nothing changed for old runs");
         }
 
-        [Test]
-        public void Every_pattern_works_with_every_gap_inside_it()
+        /// <summary>The check above is only worth something if it tries every join that a run can have.</summary>
+        [TestCase("steady", 1000)]
+        [TestCase("rising", 1000)]
+        public void Real_trails_have_no_join_that_the_check_leaves_out(string kind, int seeds)
         {
-            foreach (var pattern in Every)
+            var challenge = Pick(kind);
+            var tried = new HashSet<string>(Every.SelectMany(b => Every.Where(n => Pattern.MayFollow(b, n)).Select(n => (b, n)))
+                .Where(p => Stops(kind).Any(from => Meet(challenge, p.b, p.n, from, out _))).Select(p => $"{p.b} then {p.n}"));
+            var met = new HashSet<string>();
+            var problems = new List<string>();
+            Parallel.For(1, seeds + 1, seed =>
             {
-                var rows = Rows(pattern);
-                IEnumerable<int[]> all = new[] { new int[0] };
-                foreach (var _ in rows.Skip(1)) all = all.SelectMany(g => new[] { 0, 1, 2 }.Select(n => g.Append(n).ToArray())).ToArray();
-                foreach (var kind in new[] { "steady", "rising" })
-                    foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches.Where(s => May(Pick(kind), pattern, s)))
-                        foreach (var picks in all)
-                            Assert.That(new Reach(Set, Join(Pick(kind), from, rows, (i, times) => times[Math.Min(picks[i], times.Count - 1)]),
-                                rows.Length, -1, 0, 1).Problem, Is.Null, $"{pattern}, {kind}, from {from} m");
-            }
+                var trail = new Trail((uint)seed, challenge);
+                var rows = 0;
+                while (trail[rows].Distance < 5700) rows++;
+                var joins = Enumerable.Range(1, trail.Sections.Count - 1).Select(i => $"{trail.Sections[i - 1].Pattern} then {trail.Sections[i].Pattern}").ToArray();
+                // A boulder's lane can run on past the next pattern, so whole trails are looked at too.
+                var rolls = Enumerable.Range(0, rows).Select(i => trail.RollsInto(i, Set)).FirstOrDefault(p => p != null);
+                lock (met)
+                {
+                    met.UnionWith(joins);
+                    if (rolls != null) problems.Add($"Seed {seed}: {rolls}");
+                }
+            });
+            TestContext.WriteLine($"{met.Count} joins on {seeds} trails, {tried.Count} tried");
+            Assert.That(met.Except(tried), Is.Empty);
+            Assert.That(problems, Is.Empty);
         }
 
-        [TestCase("steady")]
-        [TestCase("rising")]
-        public void A_hundred_seeded_runs_of_a_hundred_sections_have_a_safe_route(string kind)
+        // Every pattern with every gap inside it, in six parts, and how many courses each part tries.
+        static readonly int[] Gaps = { 3840, 2877, 2097, 1935, 1542, 2685 };
+
+        [Test]
+        public void Every_pattern_works_with_every_gap_inside_it([Range(0, 5)] int part)
         {
+            var problems = new List<string>();
+            var courses = 0;
+            var some = Part(part, Gaps.Length);
+            var all = new List<(Pattern pattern, string kind, double from, int[] picks)>();
+            foreach (var pattern in some)
+            {
+                IEnumerable<int[]> gaps = new[] { new int[0] };
+                for (var i = 1; i < pattern.Count; i++) gaps = gaps.SelectMany(g => new[] { 0, 1, 2 }.Select(n => g.Append(n).ToArray())).ToArray();
+                foreach (var kind in new[] { "steady", "rising" })
+                    foreach (var from in Stops(kind).Where(s => kind == "steady" || May(Pick(kind), pattern, s)))
+                        all.AddRange(gaps.Select(picks => (pattern, kind, from, picks)));
+            }
+            Parallel.ForEach(Partitioner.Create(all, true), one =>
+            {
+                var (pattern, kind, from, picks) = one;
+                var course = Join(Pick(kind), from, Rows(pattern), (i, times) => times[Math.Min(picks[i], times.Count - 1)]);
+                var reach = new Reach(Set, course, pattern.Count, -1, 0, 1);
+                Interlocked.Increment(ref courses);
+                if (reach.Problem == null) return;
+                lock (problems) problems.Add($"{pattern}, {kind}, from {from} m: {reach.Problem}");
+            });
+            Assert.That(problems, Is.Empty);
+            TestContext.WriteLine($"{some.Length} of {Every.Length} patterns, {courses} courses");
+            Assert.That(courses, Is.EqualTo(Gaps[part]));
+        }
+
+        /// <summary>
+        /// He steps off a big log by its side and jumps or slides before or after that, all of it before he can
+        /// react to what stands beside the log. That is the tightest thing on the trail, and the checker tries
+        /// only every sixth moment of it. This tries every tick and shares nothing with it. One of the two swipes
+        /// comes at the very last moment, since the earlier ones leave more time.
+        /// </summary>
+        [Test]
+        public void The_last_moment_to_drop_off_a_log_leaves_time()
+        {
+            const int Early = 84, Late = 3;
+            var least = (spare: 99, where: "");
+            var cases = 0;
+            var all = Pattern.All.Where(p => Rows(p).Any(r => r.Has(Hazard.Along)))
+                .SelectMany(p => Stretches.Where(from => May(Pick("rising"), p, from)).Select(from => (p, from))).ToArray();
+            Parallel.ForEach(Partitioner.Create(all, true), one =>
+            {
+                var (pattern, from) = one;
+                var course = Join(Pick("rising"), from, Rows(pattern), (_, times) => times.Min());
+                for (var row = 0; row < pattern.Count; row++)
+                    for (var log = -1; log <= 1; log++)
+                    {
+                        if (course[row][log] != Hazard.Along) continue;
+                        var react = (int)Math.Round((course.Pace.Seconds(course[row].Distance) - Reach.Sight + Reach.Reaction) * RunSim.Rate);
+                        // From the moment he is on the log.
+                        var up = new RunSim(Set, course);
+                        if (log != 0) up.Apply(log < 0 ? Swipe.Left : Swipe.Right);
+                        while (up.Tick < react - Early || up.Floor() < 0.99) up.Step();
+                        Assert.That(up.Tick, Is.LessThan(react - Late), "Some of it is before he can react");
+                        var spare = -1;
+                        while (spare < 12 && Gets_by_all(up, react + spare + 1, course[row].Distance, Late)) spare++;
+                        Interlocked.Increment(ref cases);
+                        lock (all) if (spare < least.spare) least = (spare, $"{pattern} from {from} m");
+                    }
+            });
+            TestContext.WriteLine($"{cases} rows beside a big log. He could react {least.spare / (double)RunSim.Rate:F3} s later and still get by, at least. {least.where}");
+            Assert.That(cases, Is.GreaterThan(150));
+            Assert.That(least.spare, Is.GreaterThanOrEqualTo(0), least.where);
+        }
+
+        /// <summary>Whether he gets by the row after every pair of swipes, when he may swipe again from this tick on.</summary>
+        static bool Gets_by_all(RunSim up, int react, double row, int late)
+        {
+            var tried = new HashSet<object>();
+            // What helped the last time nearly always helps again.
+            (int lane, Swipe? move, int wait) helped = (0, null, 0);
+            foreach (var side in new[] { Swipe.Left, Swipe.Right })
+            {
+                if (Math.Abs(up.TargetLane + (side == Swipe.Left ? -1 : 1)) > 1) continue;
+                foreach (var move in new[] { Swipe.Up, Swipe.Down })
+                    foreach (var (one, two) in new[] { (side, move), (move, side) })
+                        for (var first = up.Tick; first < react; first++)
+                            for (var second = Math.Max(first, react - late); second < react; second++)
+                            {
+                                var sim = up.Fork();
+                                while (sim.Tick < first) sim.Step();
+                                sim.Apply(one);
+                                while (sim.Tick < second) sim.Step();
+                                sim.Apply(two);
+                                while (sim.Tick < react) sim.Step();
+                                if (tried.Add(sim.State) && !Gets_by(sim, row, ref helped)) return false;
+                            }
+            }
+            return true;
+        }
+
+        static bool Gets_by(RunSim from, double row, ref (int lane, Swipe? move, int wait) helped)
+        {
+            if (Works(from, row, helped)) return true;
+            for (var lane = -1; lane <= 1; lane++)
+                foreach (var move in new Swipe?[] { null, Swipe.Up, Swipe.Down })
+                    for (var wait = 0; wait < (move == null ? 1 : RunSim.Rate); wait += 2)
+                        if (Works(from, row, (lane, move, wait)))
+                        {
+                            helped = (lane, move, wait);
+                            return true;
+                        }
+            return false;
+        }
+
+        static bool Works(RunSim from, double row, (int lane, Swipe? move, int wait) answer)
+        {
+            var sim = from.Fork();
+            var next = sim.Tick;
+            while (sim.Distance() < row + 1.5)
+            {
+                if (sim.TargetLane != answer.lane && sim.Tick >= next)
+                {
+                    sim.Apply(sim.TargetLane < answer.lane ? Swipe.Right : Swipe.Left);
+                    next = sim.Tick + 12;
+                }
+                if (answer.move is Swipe swipe && sim.Tick == from.Tick + answer.wait) sim.Apply(swipe);
+                sim.Step();
+                if (sim.Hits > from.Hits) return false;
+            }
+            return true;
+        }
+
+        // The rising ones take longer, so they come in four parts of 25. They go on until well after the last step.
+        [TestCase("steady", 1, 100)]
+        [TestCase("rising", 1, 25)]
+        [TestCase("rising", 26, 50)]
+        [TestCase("rising", 51, 75)]
+        [TestCase("rising", 76, 100)]
+        public void A_hundred_long_seeded_runs_have_a_safe_route(string kind, int first, int last)
+        {
+            var sections = kind == "steady" ? 100 : 120;
             int rows = 0, states = 0, played = 0;
             var problems = new List<string>();
-            Parallel.For(1, 101, seed =>
+            Parallel.For(first, last + 1, seed =>
             {
                 var trail = new Trail((uint)seed, Pick(kind));
-                var count = RowsIn(trail, 100);
+                var count = RowsIn(trail, sections);
+                if (kind == "rising") Assert.That(trail[count - 1].Distance, Is.GreaterThan(trail.Challenge.LastAt + 300));
                 var reach = new Reach(Set, trail, count);
                 if (reach.Problem != null)
                     lock (problems) problems.Add(Save(reach, $"seed-{seed}"));
@@ -178,8 +352,8 @@ namespace OttieRun.Tests
                 Interlocked.Add(ref states, reach.Checked);
             });
             Assert.That(problems, Is.Empty);
-            Assert.That(played, Is.EqualTo(100));
-            TestContext.WriteLine($"100 seeds, 10,000 sections, {rows} rows, {states} lanes and moves, all played with no hits");
+            Assert.That(played, Is.EqualTo(last - first + 1));
+            TestContext.WriteLine($"{played} seeds, {played * sections:N0} sections, {rows} rows, {states} lanes and moves, all played with no hits");
         }
 
         static int RowsIn(Trail trail, int sections)
@@ -367,6 +541,199 @@ namespace OttieRun.Tests
 
             public override string ToString() => $"mean gap {Gap:F2} m, lanes "
                 + string.Join(", ", Enumerable.Range(0, 4).Select(i => $"{(Hazard)i} {Share(i) * 100:F1}%"));
+        }
+
+        /// <summary>
+        /// Every 500 m has to be harder than the 500 m before in all four ways, and the first step is the
+        /// biggest. A lane that is empty only for a boulder does not count as empty.
+        /// </summary>
+        [Test]
+        public void Every_step_is_harder_than_the_one_before()
+        {
+            const int Seeds = 1000, Steps = 12;
+            const double Long = 500;
+            var challenge = new Challenge();
+            var all = Enumerable.Range(0, Steps).Select(_ => new Step()).ToArray();
+            Parallel.For(1, Seeds + 1, seed =>
+            {
+                var trail = new Trail((uint)seed, challenge);
+                var pace = trail.Pace;
+                var lately = new List<Rolling>();
+                var mine = Enumerable.Range(0, Steps).Select(_ => new Step()).ToArray();
+                var swipes = new Swipes();
+                for (var i = 0; trail[i].Distance < Steps * Long; i++)
+                {
+                    var row = trail[i];
+                    var step = mine[(int)(row.Distance / Long)];
+                    lately.AddRange(trail.Boulders(i));
+                    lately.RemoveAll(b => b.Far < row.Distance);
+                    if (Enumerable.Range(-1, 3).Any(lane => row[lane] == None && !lately.Any(b => b.Lane == lane))) step.Open++;
+                    step.Swipes += swipes.Cross(row);
+                    if (i == 0) continue;
+                    var gap = pace.Seconds(row.Distance) - pace.Seconds(trail[i - 1].Distance);
+                    step.Rows++;
+                    step.Time += gap;
+                    step.Least = Math.Min(step.Least, gap);
+                }
+                lock (all) for (var i = 0; i < Steps; i++) all[i].Add(mine[i]);
+            });
+            var paces = challenge.Pace();
+            double Speed(int i) => paces.Speed(paces.Seconds((i + 1) * Long));
+            for (var i = 0; i < Steps; i++)
+                TestContext.WriteLine($"{i * Long} to {(i + 1) * Long} m: {Speed(i):F2} m/s at the end, rows {all[i].Gap:F3} s apart and never under {all[i].Least:F2}, "
+                    + $"a lane that is really free in {100 * all[i].Free:F1}%, at least {all[i].PerMinute:F1} swipes a minute");
+            for (var i = 1; i <= 10; i++)
+            {
+                if (i < 10) Assert.That(Speed(i), Is.GreaterThan(Speed(i - 1)));
+                Assert.That(all[i].Gap, Is.LessThan(all[i - 1].Gap), $"Rows from {i * Long} m");
+                Assert.That(all[i].Free, Is.LessThan(all[i - 1].Free), $"Free lanes from {i * Long} m");
+                Assert.That(all[i].PerMinute, Is.GreaterThan(all[i - 1].PerMinute), $"Swipes from {i * Long} m");
+                if (i == 1) continue;
+                Assert.That(all[i - 1].Gap - all[i].Gap, Is.LessThan(all[0].Gap - all[1].Gap));
+                Assert.That(all[i - 1].Free - all[i].Free, Is.LessThan(all[0].Free - all[1].Free));
+                Assert.That(all[i].PerMinute - all[i - 1].PerMinute, Is.LessThan(all[1].PerMinute - all[0].PerMinute));
+            }
+            // Playable to the end. One jump straight after another needs about 0.88 s.
+            Assert.That(all.Min(s => s.Least), Is.GreaterThan(0.9));
+            // And then it stays.
+            Assert.That(all[11].Gap, Is.EqualTo(all[10].Gap).Within(0.01));
+            Assert.That(all[11].PerMinute, Is.EqualTo(all[10].PerMinute).Within(1));
+        }
+
+        sealed class Step
+        {
+            public int Rows, Open, Swipes;
+            public double Time, Least = 9;
+            public double Gap => Time / Rows;
+            public double Free => (double)Open / Rows;
+            public double PerMinute => 60 * Swipes / Time;
+
+            public void Add(Step other)
+            {
+                Rows += other.Rows;
+                Open += other.Open;
+                Swipes += other.Swipes;
+                Time += other.Time;
+                Least = Math.Min(Least, other.Least);
+            }
+        }
+
+        /// <summary>The fewest swipes that get through a trail, row by row, from whichever lane is best.</summary>
+        sealed class Swipes
+        {
+            const int Never = 1 << 20;
+            // By lane, on the ground and on a big log.
+            int[] ground = { 1, 0, 1 }, top = { Never, Never, Never };
+            int least;
+
+            /// <summary>How many more the best way through needs now.</summary>
+            public int Cross(Row row)
+            {
+                int[] nextGround = { Never, Never, Never }, nextTop = { Never, Never, Never };
+                for (var to = 0; to < 3; to++)
+                {
+                    var here = row[to - 1];
+                    if (here is Trunk or Boulder or Hazard.Wall) continue;
+                    if (here == Hazard.Along)
+                    {
+                        nextTop[to] = top[to];
+                        continue;
+                    }
+                    var cost = Never;
+                    for (var from = 0; from < 3; from++)
+                    {
+                        cost = Math.Min(cost, top[from] + Math.Abs(to - from));
+                        // From the ground a big log cuts off what is beyond it.
+                        if (!Enumerable.Range(Math.Min(from, to), Math.Abs(from - to) + 1).Any(lane => row[lane - 1] == Hazard.Along))
+                            cost = Math.Min(cost, ground[from] + Math.Abs(to - from));
+                    }
+                    if (here == Hazard.Ramp) nextTop[to] = cost;
+                    else nextGround[to] = cost + (here is Log or Branch ? 1 : 0);
+                }
+                (ground, top) = (nextGround, nextTop);
+                var before = least;
+                least = Math.Min(ground.Min(), top.Min());
+                return least - before;
+            }
+        }
+
+        /// <summary>Din chose to keep the first 500 m. The steps may not change a single row there.</summary>
+        [Test]
+        public void The_first_500_m_are_the_ones_of_rules_11()
+        {
+            Pace now = new Challenge().Pace(), then = new Challenge { Rules = 11 }.Pace();
+            for (var m = 0.0; m <= 500; m += 0.05) Assert.That(now.Seconds(m), Is.EqualTo(then.Seconds(m)));
+            var soonest = double.PositiveInfinity;
+            var longer = 0;
+            for (uint seed = 1; seed <= 3000; seed++)
+            {
+                Trail trail = new Trail(seed), old = new Trail(seed, new Challenge { Rules = 11 });
+                var i = 0;
+                for (; old[i].Distance < 500; i++)
+                {
+                    Row a = trail[i], b = old[i];
+                    Assert.That((a.Distance, a.Left, a.Center, a.Right), Is.EqualTo((b.Distance, b.Left, b.Center, b.Right)), $"Seed {seed}, row {i}");
+                    // One that begins just before 500 m can end a little later, because its far end is past it.
+                    if (a.Length == b.Length) continue;
+                    Assert.That(a.Length, Is.EqualTo(b.Length).Within(0.051), $"Seed {seed}, row {i}");
+                    longer++;
+                }
+                while (trail[i].Equals(old[i])) i++;
+                soonest = Math.Min(soonest, trail[i].Distance);
+            }
+            TestContext.WriteLine($"The first row that differs in 3,000 runs is at {soonest:F1} m, {longer} big logs from just before 500 m end 5 cm later");
+        }
+
+        /// <summary>From 500 m on, a row that hides the next one or asks for more swipes leaves more time.</summary>
+        [Test]
+        public void Rows_leave_time_for_what_they_ask()
+        {
+            static bool Shut(Hazard h) => h is Trunk or Boulder or Hazard.Wall;
+            // The swipes from this lane to the nearest way through the next row.
+            static int Asks(Row next, int lane) => Enumerable.Range(-1, 3).Where(to => !Shut(next[to]) && next[to] != Hazard.Along)
+                .Select(to => Math.Abs(to - lane) + (next[to] is Log or Branch ? 1 : 0)).DefaultIfEmpty(0).Min();
+            var least = new[] { 9.0, 9, 9, 9 };
+            var hidden = 9.0;
+            for (uint seed = 1; seed <= 1000; seed++)
+            {
+                var trail = new Trail(seed);
+                for (var i = 1; trail[i].Distance < 6500; i++)
+                {
+                    Row a = trail[i - 1], b = trail[i];
+                    if (a.Distance < 500) continue;
+                    var time = trail.Pace.Seconds(b.Distance) - trail.Pace.Seconds(a.Distance);
+                    if (a.Has(Trunk) || a.Has(Boulder)) hidden = Math.Min(hidden, time);
+                    var most = Enumerable.Range(-1, 3).Where(lane => !Shut(a[lane])).Max(lane => Asks(b, lane));
+                    least[most] = Math.Min(least[most], time);
+                }
+            }
+            TestContext.WriteLine($"At least {hidden:F3} s after a trunk or a boulder, {least[1]:F3} s for one swipe, {least[2]:F3} for two and {least[3]:F3} for three");
+            Assert.That(hidden, Is.GreaterThan(1.119));
+            Assert.That(least[1], Is.GreaterThan(0.899));
+            Assert.That(least[2], Is.GreaterThan(1.099));
+            Assert.That(least[3], Is.GreaterThan(1.299).And.LessThan(2));
+        }
+
+        /// <summary>He is never kept busy for too long. Whoever takes every free row gets one in time.</summary>
+        [Test]
+        public void After_a_long_time_without_a_rest_a_breather_comes()
+        {
+            int breathers = 0, most = 0;
+            for (uint seed = 1; seed <= 500; seed++)
+            {
+                var trail = new Trail(seed);
+                var rested = 0;
+                for (var i = 1; trail[i].Distance < 6000; i++)
+                {
+                    if (Enumerable.Range(-1, 3).Any(lane => trail[i][lane] == None && trail[i - 1][lane] == None)) rested = i;
+                    else if (trail[i].Distance > 500) most = Math.Max(most, i - rested);
+                }
+                breathers += trail.Sections.Count(s => s.Pattern == Pattern.Breather || s.Pattern == Pattern.OtherBreather);
+                Assert.That(trail.Sections.Where(s => s.Start < 500).All(s => s.Pattern.Since < 12));
+            }
+            TestContext.WriteLine($"{breathers} breathers on 500 runs of 6,000 m, at most {most} rows without the same lane free twice in a row");
+            Assert.That(breathers, Is.GreaterThan(500));
+            Assert.That(most, Is.LessThanOrEqualTo(40));
         }
 
         [Test]

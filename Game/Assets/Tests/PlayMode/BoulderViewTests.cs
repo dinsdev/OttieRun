@@ -163,7 +163,7 @@ namespace OttieRun.Tests
             var worst = (room: 9f, where: "");
             float quickest = 0;
             int looks = 0;
-            foreach (var speed in new[] { 8.0, 11 })
+            foreach (var speed in Drawn.Speeds)
             foreach (var lane in new[] { -1, 0, 1 })
             foreach (var to in new[] { lane - 1, lane + 1 }.Where(l => Math.Abs(l) <= 1))
             foreach (var (early, back) in new[] { (1.0, 0), (0.3, 0), (0.16, 0), (0.3, 1) })
@@ -210,7 +210,7 @@ namespace OttieRun.Tests
             var size = game.Settings.Move.Size(Trunk);
             float nearest = 9;
             int looks = 0;
-            foreach (var speed in new[] { 8.0, 11 })
+            foreach (var speed in Drawn.Speeds)
             foreach (var (left, center, right, lane, then) in new[]
             {
                 (Log, Boulder, Trunk, 0, 0), (Trunk, Boulder, Log, 0, 0), (Boulder, Trunk, None, -1, 0), (None, Trunk, Boulder, 1, 0),
@@ -250,10 +250,10 @@ namespace OttieRun.Tests
 
         /// <summary>The run is over, so the clock has stopped. The boulders should not stop dead.</summary>
         [UnityTest]
-        public IEnumerator They_roll_to_a_stop_at_the_tag()
+        public IEnumerator They_roll_to_a_stop_at_the_tag([ValueSource(typeof(Drawn), nameof(Drawn.Speeds))] double speed)
         {
             yield return Open();
-            var pace = new Pace(11, 11, 0);
+            var pace = new Pace(speed, speed, 0);
             // He runs into a trunk and then a boulder. One more is on its way.
             game.RunOn(new Course(100000, new Row(pace.Meters(3), None, Trunk, None), new Row(pace.Meters(5), None, Boulder, None),
                 new Row(pace.Meters(8), Boulder, None, None)) { Pace = pace });

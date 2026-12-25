@@ -6,8 +6,14 @@ namespace OttieRun.Tests
     /// <summary>Reads back the points the graphics chip just posed, so checks see what the player sees.</summary>
     static class Drawn
     {
-        /// <summary>A trail that is as fast and as hard from its first step as others are after 1,000 m.</summary>
-        public static Challenge FlatOut => new Challenge { Speed = new Challenge().TopSpeed, TopAt = 1 };
+        /// <summary>A trail that is as fast and as hard from its first step as others are after the last one.</summary>
+        public static Challenge FlatOut => Challenge.Hardest;
+
+        /// <summary>
+        /// The start, the end of the old climb and the fastest a run gets. What is drawn is looked at in all of
+        /// them, since a clip that fits at one speed can come apart at another.
+        /// </summary>
+        public static readonly double[] Speeds = { 8, 11, new Challenge().Pace().Top };
 
         static readonly Dictionary<GraphicsBuffer, Vector4[]> rows = new Dictionary<GraphicsBuffer, Vector4[]>();
 

@@ -84,6 +84,13 @@ namespace OttieRun
         public double ClimbTime = 0.20, ClimbEarly = 0.10;
         /// <summary>A hit on a log and one on a row beside it count once when they are this many seconds apart or less.</summary>
         public double OneMistake = 0.75;
+        /// <summary>
+        /// A swipe while he falls off works at once. That move, and a jump that ends lower than it began, is over at
+        /// most this many seconds later than the same swipe on the trail. He comes down faster for it, so leaving a
+        /// log never costs him the time for the next row. The exception is a second side step toward another log
+        /// before he lands. He keeps his height for that one, and then the move can take up to 0.45 seconds longer.
+        /// </summary>
+        public double Late = 0.10;
 
         /// <summary>Height of the top, this many meters past the near end of a log that starts with a ramp.</summary>
         public double Rise(double along)

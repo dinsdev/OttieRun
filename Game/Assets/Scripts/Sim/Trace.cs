@@ -19,9 +19,10 @@ namespace OttieRun
         {
             var c = trail.Challenge;
             return FormattableString.Invariant($"{SeedTag},{trail.Seed}\n")
-                + FormattableString.Invariant($"{ChallengeTag},{c.Speed},{c.TopSpeed},{c.TopAt},{c.RowTime},{c.LeastRowTime},{c.Rules}")
+                + FormattableString.Invariant($"{ChallengeTag},{c.Speed},{c.ClimbSpeed},{c.ClimbAt},{c.RowTime},{c.ClimbRowTime},{c.Rules}")
                 + (c.Rules < 10 ? "" : FormattableString.Invariant($",{c.BoulderSpeed},{c.FirstBoulder},{c.FirstBoulderTime}"))
-                + (c.Rules < 11 ? "" : FormattableString.Invariant($",{c.FirstLog},{c.FirstLogTime},{c.LogTime}"));
+                + (c.Rules < 11 ? "" : FormattableString.Invariant($",{c.FirstLog},{c.FirstLogTime},{c.LogTime}"))
+                + (c.Rules < 12 ? "" : FormattableString.Invariant($",{c.StepsFrom},{c.EasyUntil},{c.EasyRowTime},{c.SteepAt},{c.SteepSpeed},{c.SteepRowTime},{c.LastAt},{c.LastSpeed},{c.LastRowTime},{c.Ahead},{c.SwipeAhead}"));
         }
 
         public static string Write(TouchSample s) => FormattableString.Invariant(
@@ -59,8 +60,8 @@ namespace OttieRun
                 {
                     challenge = new Challenge
                     {
-                        Speed = Number(p[1]), TopSpeed = Number(p[2]), TopAt = Number(p[3]),
-                        RowTime = Number(p[4]), LeastRowTime = Number(p[5]),
+                        Speed = Number(p[1]), ClimbSpeed = Number(p[2]), ClimbAt = Number(p[3]),
+                        RowTime = Number(p[4]), ClimbRowTime = Number(p[5]),
                         Rules = int.Parse(p[6], CultureInfo.InvariantCulture),
                     };
                     // Before Phase 10 there were no boulders to write down.
@@ -68,6 +69,14 @@ namespace OttieRun
                         (challenge.BoulderSpeed, challenge.FirstBoulder, challenge.FirstBoulderTime) = (Number(p[7]), Number(p[8]), Number(p[9]));
                     // And before Phase 11 no big logs.
                     if (p.Length > 10) (challenge.FirstLog, challenge.FirstLogTime, challenge.LogTime) = (Number(p[10]), Number(p[11]), Number(p[12]));
+                    // And before the steps the climb was all there was.
+                    if (p.Length > 13)
+                    {
+                        (challenge.StepsFrom, challenge.EasyUntil, challenge.EasyRowTime) = (Number(p[13]), Number(p[14]), Number(p[15]));
+                        (challenge.SteepAt, challenge.SteepSpeed, challenge.SteepRowTime) = (Number(p[16]), Number(p[17]), Number(p[18]));
+                        (challenge.LastAt, challenge.LastSpeed, challenge.LastRowTime) = (Number(p[19]), Number(p[20]), Number(p[21]));
+                        (challenge.Ahead, challenge.SwipeAhead) = (Number(p[22]), Number(p[23]));
+                    }
                 }
                 if (p[0] == SwipeTag)
                     swipes.Add((int.Parse(p[1], CultureInfo.InvariantCulture), (Swipe)Enum.Parse(typeof(Swipe), p[2])));

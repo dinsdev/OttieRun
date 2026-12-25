@@ -19,8 +19,10 @@ namespace OttieRun
     /// to a share such as 0.6. OTTIE_FPS asks for another frame rate. At 120, in a build from
     /// IosBuild.Timing, the graphics chip stays at full speed and its time shows the true cost.
     /// OTTIE_SCREENS photographs every screen, from loading to a new best.
-    /// OTTIE_LAUNCH prints how long a launch takes. OTTIE_STATES records which shaders the phone needs, for the title
-    /// screen to prepare. Record them again after a change to a shader, material or mesh layout.
+    /// OTTIE_FIRST plays what a new player meets, from loading to a tag, a retry and a pause, and
+    /// names every slow frame. OTTIE_LAUNCH prints how long a launch takes. OTTIE_STATES records which
+    /// shaders the phone needs, for the title screen to prepare. Record them again after a change to a
+    /// shader, material or mesh layout.
     /// iOS gives Unity no launch arguments, so these are environment variables.
     /// </summary>
     public sealed class DeviceCheck : MonoBehaviour
@@ -41,6 +43,7 @@ namespace OttieRun
                 states = new GraphicsStateCollection();
                 states.BeginTrace();
             }
+            if (Environment.GetEnvironmentVariables().Keys.Cast<string>().Any(k => k.StartsWith("OTTIE_"))) Debug.Log($"POWER at the start, {Power()}");
             var opened = FindAnyObjectByType<RunGame>();
             if (Setting("OTTIE_LAUNCH") != null)
                 opened.Overlay.Revealed += () => Debug.Log(FormattableString.Invariant(
@@ -49,6 +52,11 @@ namespace OttieRun
             {
                 var check = new GameObject("Device check").AddComponent<DeviceCheck>();
                 check.StartCoroutine(check.Screens());
+            }
+            else if (Setting("OTTIE_FIRST") != null)
+            {
+                var check = new GameObject("Device check").AddComponent<DeviceCheck>();
+                check.StartCoroutine(check.First());
             }
             else if (int.TryParse(Setting("OTTIE_TRACE"), out var fps))
             {
@@ -105,6 +113,68 @@ namespace OttieRun
                 ScreenCapture.CaptureScreenshot($"screen-{name}.png");
                 yield return null;
                 yield return null;
+            }
+        }
+
+        IEnumerator First()
+        {
+            var game = FindAnyObjectByType<RunGame>();
+            game.FixedSeed = int.TryParse(Setting("OTTIE_SEED"), out var seed) ? seed : 1;
+            var lines = new List<string>();
+            var part = "loading";
+            var measuring = true;
+            StartCoroutine(Measure());
+            while (game.Session == null || game.Overlay.Loading) yield return null;
+            lines.Add(FormattableString.Invariant($"loaded {Time.realtimeSinceStartup:F2} s after Unity started"));
+            part = "opening";
+            yield return new WaitForSeconds(4);
+            part = "run";
+            game.Primary();
+            game.Autopilot(false, (Setting("OTTIE_TRIPS") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray());
+            while (game.Stage == Stage.Running) yield return null;
+            part = "tag";
+            while (!game.ResultShown) yield return null;
+            part = "result";
+            yield return new WaitForSeconds(2);
+            part = "new best";
+            game.Overlay.ShowCaught(game.Session.Meters, game.Session.Meters, true);
+            yield return new WaitForSeconds(2);
+            part = "retry";
+            game.Primary();
+            game.Autopilot(false);
+            yield return new WaitForSeconds(5);
+            part = "pause";
+            game.Pause();
+            yield return new WaitForSeconds(2);
+            part = "count";
+            game.Primary();
+            while (game.Stage == Stage.Counting) yield return null;
+            part = "run again";
+            yield return new WaitForSeconds(3);
+            measuring = false;
+            yield return null;
+            yield return Finish("FIRST RUN\n" + string.Join("\n", lines));
+
+            IEnumerator Measure()
+            {
+                var frames = new List<float>();
+                // The first frame covers starting Unity itself.
+                yield return null;
+                while (measuring)
+                {
+                    var now = part;
+                    var began = Time.unscaledTime;
+                    frames.Clear();
+                    while (measuring && part == now)
+                    {
+                        yield return null;
+                        var took = Time.unscaledDeltaTime * 1000;
+                        frames.Add(took);
+                        if (took > 20) lines.Add(FormattableString.Invariant(
+                            $"slow {took:F1} ms, {Time.unscaledTime - began:F2} s into {now}, at {game.Session?.Meters ?? 0} m"));
+                    }
+                    if (frames.Count > 0) lines.Add($"{now},{Summary(frames)}");
+                }
             }
         }
 
@@ -170,6 +240,8 @@ namespace OttieRun
                     + $"active {game.Hazards.Active.Count}+{game.Scenery.Active.Count},"
                     + $"made {game.Hazards.transform.childCount}+{game.Scenery.transform.childCount},"
                     + $"memory {Profiler.GetTotalAllocatedMemoryLong() >> 10} KB,scripts {Profiler.GetMonoUsedSizeLong() >> 10} KB");
+                // Said at once too, in case something ends a long run early.
+                Debug.Log(minutes[^1]);
                 frames.Clear();
                 chips.Clear();
                 near = 0;
@@ -198,6 +270,17 @@ namespace OttieRun
             }
         }
 
+        /// <summary>Low Power Mode slows the phone, so a time means little without it.</summary>
+        static string Power()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            var low = UnityEngine.iOS.Device.lowPowerModeEnabled ? "on" : "off";
+#else
+            const string low = "unknown";
+#endif
+            return FormattableString.Invariant($"Low Power Mode {low}, battery {SystemInfo.batteryLevel * 100:F0}%, {SystemInfo.batteryStatus}");
+        }
+
         static string Summary(List<float> frames)
         {
             var worst = frames.IndexOf(frames.Max());
@@ -212,6 +295,7 @@ namespace OttieRun
         {
             File.WriteAllText(Path.Combine(Application.persistentDataPath, "frames.txt"), result);
             Debug.Log(result);
+            Debug.Log($"POWER at the end, {Power()}");
             if (states != null)
             {
                 states.EndTrace();
