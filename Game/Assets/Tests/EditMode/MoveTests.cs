@@ -177,7 +177,7 @@ namespace OttieRun.Tests
         }
 
         [Test]
-        public void An_early_swipe_leaves_the_one_that_waits_and_a_dodge_alone()
+        public void A_dodge_works_at_any_time_and_the_newest_waiting_swipe_wins()
         {
             var sim = new RunSim(new MoveSettings(), new Trail(1));
             sim.Apply(Swipe.Up);

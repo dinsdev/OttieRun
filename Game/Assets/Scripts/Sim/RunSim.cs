@@ -75,7 +75,7 @@ namespace OttieRun
         // Where Ottie has just been, one entry a tick.
         (double x, double lift, double floor)[] path = new (double x, double lift, double floor)[128];
 
-        public readonly Course Course;
+        public Course Course { get; private set; }
         public List<RunEvent> Events { get; private set; } = new List<RunEvent>();
 
         public int Tick { get; private set; }
@@ -98,11 +98,13 @@ namespace OttieRun
 
         /// <summary>
         /// A copy that can be played on without changing this one. It starts with no events and keeps no
-        /// past, because the checker makes millions of them.
+        /// past, because the checker makes millions of them. It can go on along another course, if that is the
+        /// same up to here.
         /// </summary>
-        public RunSim Fork()
+        public RunSim Fork(Course course = null)
         {
             var copy = (RunSim)MemberwiseClone();
+            if (course != null) copy.Course = course;
             copy.Events = new List<RunEvent>();
             copy.path = null;
             return copy;
@@ -115,6 +117,9 @@ namespace OttieRun
                     level > 0 ? Math.Round(below, 6) : 0, level * 2 + (falling && Pose == Pose.Jump ? 1 : 0),
                     on, spentLogs, Recent ? LastHitTick * 2 + (hitLog ? 1 : 0) : -1,
                     Pose == Pose.Jump ? Math.Round(quick, 6) : 1, Pose == Pose.Jump && quick > 1 ? Math.Round(Passed(poseTick), 6) : 0));
+
+        /// <summary>Whether the row he is at has had its hit. In the middle of a row this counts as well.</summary>
+        internal bool Spent => spent;
 
         /// <summary>Whether another hit would still be part of the same mistake.</summary>
         bool Recent => LastHitTick >= 0 && Tick - LastHitTick <= set.BigLog.OneMistake * Rate;
@@ -263,8 +268,9 @@ namespace OttieRun
             }
             else
             {
-                // Too early to be meant for what comes after this move. Off a big log it works at once, below.
-                if (!(falling && Pose == Pose.Jump) && Remains > Course.SwipeAhead * Rate + Tiny)
+                // Too early to be meant for what comes after this move. Off a big log it works at once, below. When one
+                // waits already and he bumps into a log, there is more time left again, and the newer one still counts.
+                if (held == null && !(falling && Pose == Pose.Jump) && Remains > Course.SwipeAhead * Rate + Tiny)
                 {
                     Note(EventKind.Dropped);
                     return;

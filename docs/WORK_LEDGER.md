@@ -1600,8 +1600,9 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Two independent reviews** found no unfair row. They found gaps in the tests, and those are closed.
 - **Din on the film.** The coordinating session reports that Din watched `Steps.mp4` on 25 December and said "film looks good!". That is about the film only.
 - **No shader changed**, so the list recorded on the iPhone still fits.
-- **Commits.** `95adae3` has the harder runs. The early swipe, the test fixes and the review each have their own commit after it.
-- **Tests.** In Unity 182 scene tests pass, 17 more only save films and replays, and the ones that changed later pass again. The rule tests pass outside Unity, all 246. In Unity they have not finished on this version. A run on an earlier one was stopped after 1 hour and 47 minutes, because the tests had changed. A faster checker is being proven and gets its own commit.
+- **Commits.** `95adae3` has the harder runs. After it come `3d80763` with the early swipe, `d896c5b` with the test fixes, `7168096` with the review and `c16d5d5`, which lets the newest waiting swipe win after a bump into a big log. The faster checker has its own commit after that.
+- **Tests.** In Unity 182 scene tests pass, 17 more only save films and replays, and the ones that changed later pass again. The rule tests pass outside Unity, all 267 with the faster checker. In Unity they have not finished on this version. A run on an earlier one was stopped after 1 hour and 47 minutes, because the tests had changed.
+- **A faster checker.** The rule tests took too long in Unity. Courses that begin the same now share that part, and two ways that have become the same are played on only once. It tries the same cases. The old and the new checker gave the same answer on 181,546 joins and gaps, 80,277 of them refused, on 200 long runs and on 400 squeezed trails. The game's own movement is the same tick by tick in 200 runs each of rules 8 to 12.
 - **Not done.** Nothing ran on the iPhone.
 
 **Resume** on the iPhone, when the coordinating session gives the word. The [steps](reviews/harder-runs.md#on-the-iphone) take about 30 minutes. Then Din plays and answers the [questions](reviews/harder-runs.md#for-din-to-judge). `Build Phase 12` comes after that.

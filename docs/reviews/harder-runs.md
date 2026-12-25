@@ -79,7 +79,7 @@ The first three columns try every pair on 60 trails. The last two are simulated 
 | The last moment beside a big log | 0.025 seconds to spare in the tightest of 216 places. A new test tries every tick there |
 | Older saved runs end the same | Yes, under rules 8 to 11 |
 | Three new saved runs | Seeds 53, 2603 and 105, to 1,132, 3,538 and 5,558 m |
-| [Unity checks](../PHASES.md#unity-checks) | The scene tests pass in Unity: 182 pass and 17 more only save films and replays. Three of them changed after that run and pass again on their own. **The rule tests have not finished in Unity on this version.** Outside Unity, in .NET, all 246 pass. The run in Unity comes next |
+| [Unity checks](../PHASES.md#unity-checks) | The scene tests pass in Unity: 182 pass and 17 more only save films and replays. Three of them changed after that run and pass again on their own. **The rule tests have not finished in Unity on this version.** Outside Unity, in .NET, all 267 pass, with a faster checker that tries the same cases. The run in Unity comes next |
 | Shaders | None changed. The list from the iPhone still fits |
 | Simulator | The pilot ran seed 105 from start to tag on a simulated iPhone 17 Pro, 5,558 m in 477 seconds with six hits. The rows, the sign and the speed look right in seven pictures from 531 to 5,462 m. It says nothing about the speed of a real iPhone |
 | iPhone | Not done yet. See [below](#on-the-iphone) |
@@ -96,6 +96,7 @@ Filmed at 11, 12, 13 and 14 m/s first and looked at: run, slide, tail, tag and L
 | How often each foot is looked at | More than twice a step | At least twice | Faster steps are shorter |
 | Obstacles stand out, 2.5 s ahead in the haze | Not looked at | 70%, a boulder 60% | New. The least is 75%. A boulder comes toward him, so in that picture it is 49.5 m away, about 2.9 s, and shows 63%. Closer in, where he has to read them, the limit is still 75% |
 | How soon after a big log a branch is too soon, above 11 m/s | Not looked at | 1.02 s | New, for the check that the checker can say no. He is faster, so less time is enough. Up to 11 m/s it is still 1.05, and 1.10 for a log at every speed |
+| Trails searched for a join of two stretches that was never tried | 3,000 to 1,100 m | 1,000 to 5,700 m | The new stretches come later, so each trail has to be longer. That is 1.7 times as many meters |
 | Later boulders, 4,000 to 7,000 m | Not looked at | One in 13 s | New, measured 12.6. From 1,000 to 4,000 m the limit is still 12 |
 
 No limit on what counts as fair changed.
@@ -114,6 +115,10 @@ Two independent reviews read the change, one from this session and one from the 
 - **Three comments** called the rules number a phase. Rules 12 is this step, so Phase 12 has to use 13.
 
 One rare thing is still open, and it is mostly not new. With random swipes beside a big log he sometimes comes down more than 18 cm in one tick, the limit of that test. A reviewer counted 5 cases in 60,000 runs at 8 to 11 m/s, at most 18.7 cm, and 7 in 60,000 at 13 m/s, at most 21.3. None of them cost a second hit. The 3,000 runs of the test itself have no such case.
+
+**After that** the coordinating session read the finished step once more and found one mistake. When a jump or slide was already waiting and he then bumped into the side of a big log, a newer swipe could be dropped and the older one stayed. That was 40 of 100,255 random swipes. The newest wins now. A new test fails without the fix. Rules 8 to 11 and `Swipe Ahead` 1 play the same as before, compared tick by tick in 200 runs of each.
+
+Near big logs the game can also be wrong about when a move will end, because a bump or an edge changes how far he falls. That moves the 0.2 seconds for about 0.04% of random swipes.
 
 ## For Din to judge
 
