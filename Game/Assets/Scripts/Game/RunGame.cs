@@ -342,7 +342,7 @@ namespace OttieRun
             screen.ShowLuna(Session.Chase is { Close: true });
             Draw(seconds);
             // Last, and only from what has happened, so nothing heard can change the run.
-            sound.Follow(Session.Sim, Session.Ahead, ottie.Moves.Step(Session.Sim.Clock(Session.Ahead)), Session.Basket);
+            sound.Follow(Session.Sim, Session.Ahead, ottie.Moves.Step(Session.Sim.PlayTime(Session.Ahead)), Session.Basket);
             if (!Session.Over) return;
             Stage = Stage.Caught;
             clock = 0;
@@ -365,7 +365,7 @@ namespace OttieRun
             ottie.ShowReady(time, seconds);
             luna.ShowReady(time, seconds);
             if (screen.Loading) pickups.Warm();
-            else pickups.Show(Session.Sim, Session.Sim.Clock(), 0, Vector3.zero);
+            else pickups.Show(Session.Sim, Session.Sim.PlayTime(), 0, Vector3.zero);
         }
 
         /// <summary>Both characters change to their lighter model and the sun as the view swings away.</summary>
@@ -380,8 +380,8 @@ namespace OttieRun
             luna.ShowTag(Session.Sim, ottie.Moves.Spot, distance, clock, seconds);
             chase.ShowTag(ottie.transform.localPosition.x, ottie.Floor, seconds);
             trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
-            hazards.ShowTag(Session.Sim.Clock(), distance, clock, seconds);
-            pickups.Show(Session.Sim, Session.Sim.Clock(), distance, ottie.transform.localPosition, clock);
+            hazards.ShowTag(Session.Sim.TrailClock(), distance, clock, seconds);
+            pickups.Show(Session.Sim, Session.Sim.PlayTime(), distance, ottie.transform.localPosition, clock);
             if (resultShown || clock < ResultAfter) return;
             resultShown = true;
             var isBest = counts && Session.Meters > bestBefore;
@@ -401,8 +401,8 @@ namespace OttieRun
             chase.Follow(x, (float)sim.Floor(ahead), seconds);
             trail.Show(distance, chase.transform.position.z, chase.CloseUp > 0);
             sign.Place(distance);
-            hazards.Show(sim.Clock(ahead), distance, x, (float)sim.TargetX, chase.X, seconds);
-            pickups.Show(sim, sim.Clock(ahead), distance, new Vector3(x, (float)sim.Lift(ahead), 0));
+            hazards.Show(sim.TrailClock(ahead), distance, x, (float)sim.TargetX, chase.X, seconds);
+            pickups.Show(sim, sim.PlayTime(ahead), distance, new Vector3(x, (float)sim.Lift(ahead), 0));
         }
 
         // A call, a notification or the app switcher. Only a tap starts the run again.

@@ -53,7 +53,8 @@ namespace OttieRun
         Basket basket;
         Transform view;
         int first, firstPowerup;
-        double clock, distance;
+        // Seconds by RunSim.PlayTime, and meters.
+        double playTime, distance;
         // His chest, and seconds since the tag or 0.
         Vector3 chest;
         float since;
@@ -117,12 +118,12 @@ namespace OttieRun
         }
 
         /// <summary>Draw them for a moment of the run. After the tag the trail slides on for a while under him.</summary>
-        public void Show(RunSim sim, double clock, double distance, Vector3 ottie, float sinceTag = 0)
+        public void Show(RunSim sim, double playTime, double distance, Vector3 ottie, float sinceTag = 0)
         {
             Clear();
             if (basket != null)
             {
-                (this.clock, this.distance, since) = (clock, distance, sinceTag);
+                (this.playTime, this.distance, since) = (playTime, distance, sinceTag);
                 chest = ottie + Vector3.up * Mathf.Lerp(0.72f, 0.4f, (float)sim.Low()) + Vector3.forward * 0.2f;
                 basket.Pickups.Reveal(distance + Ahead);
                 basket.Pickups.Prepare();
@@ -170,8 +171,8 @@ namespace OttieRun
 
         float Lane(int lane) => (float)(lane * settings.Move.LaneWidth);
         // The clock goes on for hours and a float does not.
-        float Wave(double speed, double from) => (float)Math.Sin((clock * speed + from) % (2 * Math.PI));
-        float Angle(double speed, double from) => (float)((clock * speed + from) % (2 * Math.PI));
+        float Wave(double speed, double from) => (float)Math.Sin((playTime * speed + from) % (2 * Math.PI));
+        float Angle(double speed, double from) => (float)((playTime * speed + from) % (2 * Math.PI));
 
         /// <summary>The dark patch under something that floats, fainter the higher it is.</summary>
         void Shade(int lane, double place, float height, float size, float strength)
@@ -268,7 +269,7 @@ namespace OttieRun
             for (var i = 0; i < basket.Flying.Count && stays > 0; i++)
             {
                 var (index, tick) = basket.Flying[i];
-                var part = (float)(1 - (tick - clock * RunSim.Rate) / ticks);
+                var part = (float)(1 - (tick - playTime * RunSim.Rate) / ticks);
                 var from = new Vector3(Lane(berries[index].Lane), (float)berries[index].Height, (float)(berries[index].Distance - distance));
                 for (var k = 0; k <= Tail; k++) line[k] = Flight(from, part - k * 0.035f);
                 ShowTrail(Tail, 0.035f, 0.9f * stays);
@@ -279,7 +280,7 @@ namespace OttieRun
             for (var i = basket.Events.Count - 1; i >= 0; i--)
             {
                 var pick = basket.Events[i];
-                var ago = clock - pick.Tick / (double)RunSim.Rate;
+                var ago = playTime - pick.Tick / (double)RunSim.Rate;
                 // The clock stands still after the tag, but what he just got still finds its way into him.
                 var passed = (float)(ago + since);
                 if (pick.Kind == PickKind.Powerup)
@@ -346,8 +347,8 @@ namespace OttieRun
         Vector3 Round(int number, float ago, float gone, float earlier)
         {
             var speed = (number % 2 == 0 ? 1 : -1) * (2.1 + 0.17 * number);
-            var turn = (float)(((clock - earlier) * speed + number * 0.628 * 3) % (2 * Math.PI));
-            var bob = (float)Math.Sin(((clock - earlier) * (1.6 + 0.21 * number) + number * 1.3) % (2 * Math.PI));
+            var turn = (float)(((playTime - earlier) * speed + number * 0.628 * 3) % (2 * Math.PI));
+            var bob = (float)Math.Sin(((playTime - earlier) * (1.6 + 0.21 * number) + number * 1.3) % (2 * Math.PI));
             var open = Mathf.SmoothStep(0, 1, (ago - earlier) / Arrives);
             var wide = (0.72f + 0.05f * (number % 4)) * open;
             var high = (number % 5 - 2) * 0.27f * open;

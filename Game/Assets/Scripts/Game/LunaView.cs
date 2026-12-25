@@ -173,7 +173,7 @@ namespace OttieRun
         (float x, float lift) Past(RunSim sim, double ahead, float more)
         {
             var there = sim.Course.Pace.Seconds(sim.Distance(ahead) + z);
-            var ticks = Mathf.Max(0, (float)(sim.Tick - there * RunSim.Rate) + more);
+            var ticks = Mathf.Max(0, (float)(sim.Tick - sim.PlayTimeAt(there) * RunSim.Rate) + more);
             var whole = Mathf.FloorToInt(ticks);
             var (nearX, nearLift, nearFloor) = sim.Past(whole);
             var (farX, farLift, farFloor) = sim.Past(whole + 1);
@@ -189,7 +189,7 @@ namespace OttieRun
         /// </summary>
         float Clear(RunSim sim, double ahead, float at)
         {
-            var (course, clock, distance) = (sim.Course, sim.Clock(ahead), sim.Distance(ahead));
+            var (course, clock, distance) = (sim.Course, sim.TrailClock(ahead), sim.Distance(ahead));
             // The first row that may still have a boulder in front of her. One that has passed him is close by.
             var row = sim.NextRow;
             while (row > 0 && course[row - 1].Distance > distance - 8) row--;
@@ -203,7 +203,7 @@ namespace OttieRun
                     var middle = lane * (float)sim.LaneWidth;
                     if (Mathf.Abs(at - middle) >= Berth) continue;
                     // Before they meet his next lane says which side. After that it is where he was when they did.
-                    var since = clock - course.Pace.Seconds(course[row].Distance);
+                    var since = sim.PlayTime(ahead) - sim.PlayTimeAt(course.Pace.Seconds(course[row].Distance));
                     if (since < 0 && sim.TargetLane == lane) continue;
                     var his = since < 0 ? (float)sim.TargetX : (float)sim.Past((int)(since * RunSim.Rate)).x;
                     // One that rolled right into him has faded away, and there may be a trunk beside it.

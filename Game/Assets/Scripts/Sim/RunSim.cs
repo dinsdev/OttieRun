@@ -131,14 +131,34 @@ namespace OttieRun
         static int Ticks(double seconds) => (int)Math.Round(seconds * Rate);
 
         // A drawn frame can fall between two ticks. These take the leftover time in seconds.
+
+        // There are two clocks. Ask yourself whether something belongs to a place on the trail or to the player's time.
+        //
+        // TrailClock says where things are. Course.Pace turns it into meters, and back:
+        //   - Ottie's distance, his speed, the score and how hard the run is
+        //   - boulders, when a row or a pickup is reached, how close a boulder sounds and how loud the light drums are
+        //   - the pilot, which plans by rows
+        // PlayTime says how long something lasts. It is the ticks, so a pause stops it and nothing else does:
+        //   - jumps, slides, lane changes, scrambles and every pose
+        //   - how long Luna stays close and how long fireflies stay, berries in flight, sparks and flashes
+        //   - swipes and touches, and everything in the run log
+        // Luna needs both. She runs over a place on the trail, and does what Ottie did there some ticks ago. PlayTimeAt
+        // goes from one clock to the other. The checker and the hidden runs behind the berries never slide on their
+        // belly, so for them both clocks show the same.
+
         /// <summary>
-        /// Seconds into the run. Ottie's distance and every boulder come from this one clock, so they
-        /// always meet where the trail says.
+        /// Seconds of trail behind him, at the pace of the course. Ottie's distance and every boulder come from
+        /// this one clock, so they always meet where the trail says.
         /// </summary>
-        public double Clock(double ahead = 0) => Tick * Dt + ahead;
-        public double Distance(double ahead = 0) => Course.Pace.Meters(Clock(ahead));
+        public double TrailClock(double ahead = 0) => Tick * Dt + ahead;
+        /// <summary>Seconds he has been running. For everything that lasts a set time.</summary>
+        public double PlayTime(double ahead = 0) => Tick * Dt + ahead;
+        /// <summary>The play time at which the trail clock shows this.</summary>
+        public double PlayTimeAt(double trailClock) => trailClock;
+
+        public double Distance(double ahead = 0) => Course.Pace.Meters(TrailClock(ahead));
         /// <summary>Meters a second along the trail.</summary>
-        public double Speed(double ahead = 0) => Course.Pace.Speed(Clock(ahead));
+        public double Speed(double ahead = 0) => Course.Pace.Speed(TrailClock(ahead));
         public double DrawnX(double ahead) => X + step * ahead * Rate;
         public double SideSpeed => step * Rate;
         public double TargetX => TargetLane * set.LaneWidth;
@@ -488,7 +508,7 @@ namespace OttieRun
         void Touch()
         {
             var row = Course[nextRow];
-            var (clock, distance) = (Clock(), Distance());
+            var (clock, distance) = (TrailClock(), Distance());
             var passed = true;
             for (var lane = -1; lane <= 1; lane++)
             {

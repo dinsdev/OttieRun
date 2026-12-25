@@ -503,11 +503,11 @@ namespace OttieRun.Tests
                 To(run, tick + 3 * RunSim.Rate);
                 Assert.That(run.Over, $"Seed {trail.Seed}, rows {before.Last()} and {after[0]}");
                 var basket = run.Basket;
-                var (count, events, left, way) = (basket.Berries, basket.Events.Count, basket.SwarmLeft(run.Sim.Clock()), basket.Flying.Count);
+                var (count, events, left, way) = (basket.Berries, basket.Events.Count, basket.SwarmLeft(run.Sim.PlayTime()), basket.Flying.Count);
                 Assert.That(left, Is.EqualTo(8 - (run.Sim.Tick - tick) / 120.0).Within(1e-9), "They are still there on the last picture");
                 Assert.That(count, Is.EqualTo(Got(basket).Length));
                 for (var i = 0; i < 1200; i++) run.Advance(1 / 60.0);
-                Assert.That((basket.Berries, basket.Events.Count, basket.SwarmLeft(run.Sim.Clock()), basket.Flying.Count), Is.EqualTo((count, events, left, way)));
+                Assert.That((basket.Berries, basket.Events.Count, basket.SwarmLeft(run.Sim.PlayTime()), basket.Flying.Count), Is.EqualTo((count, events, left, way)));
                 tags++;
                 if (way > 0) flying++;
                 soonest = Math.Min(soonest, run.Sim.Tick - tick);
@@ -543,7 +543,7 @@ namespace OttieRun.Tests
                             else if (high && basket.Events[seen].Kind == PickKind.Powerup)
                                 Assert.That(sim.TargetLane, Is.EqualTo(pickups.Powerups[basket.Events[seen].Index].Lane), $"Seed {seed} at {sim.Distance()}");
                         if (high && pickups.Powerups.Any(p => p.Lane != sim.TargetLane && Math.Abs(p.Distance - sim.Distance()) < 0.05)) beside++;
-                        if (!high || basket.SwarmLeft(sim.Clock()) <= 0) return;
+                        if (!high || basket.SwarmLeft(sim.PlayTime()) <= 0) return;
                         up++;
                         for (; called < basket.Flying.Count; called++)
                             if (basket.Flying[called].tick == sim.Tick + 54) calls++;
@@ -565,7 +565,7 @@ namespace OttieRun.Tests
             {
                 var fresh = Follow(trail, pickups);
                 To(fresh, tick + 2 * RunSim.Rate);
-                Assert.That(fresh.Basket.SwarmLeft(fresh.Sim.Clock()), Is.EqualTo(6).Within(1e-9));
+                Assert.That(fresh.Basket.SwarmLeft(fresh.Sim.PlayTime()), Is.EqualTo(6).Within(1e-9));
                 Assert.That(fresh.Basket.Berries, Is.GreaterThan(0));
                 foreach (var next in new[] { trail, new Trail(trail.Seed + 100) })
                 {
@@ -590,10 +590,10 @@ namespace OttieRun.Tests
                 {
                     var run = Follow(trail, pickups);
                     To(run, tick + at);
-                    var (left, count, way) = (run.Basket.SwarmLeft(run.Sim.Clock()), run.Basket.Berries, run.Basket.Flying.ToArray());
+                    var (left, count, way) = (run.Basket.SwarmLeft(run.Sim.PlayTime()), run.Basket.Berries, run.Basket.Flying.ToArray());
                     // Paused, the game goes on drawing and no time passes.
                     for (var i = 0; i < 500; i++) run.Advance(0);
-                    Assert.That(run.Basket.SwarmLeft(run.Sim.Clock()), Is.EqualTo(left));
+                    Assert.That(run.Basket.SwarmLeft(run.Sim.PlayTime()), Is.EqualTo(left));
                     Assert.That(left, Is.EqualTo(Math.Max(0, 8 - at / 120.0)).Within(1e-9));
                     Assert.That((run.Basket.Berries, run.Sim.Tick), Is.EqualTo((count, tick + at)));
                     Assert.That(run.Basket.Flying, Is.EqualTo(way));
@@ -611,9 +611,9 @@ namespace OttieRun.Tests
             foreach (var (trail, pickups, marks, tick, _, _) in Jars(40, 0, 0))
             {
                 var (sim, basket) = Replay(trail, pickups, marks, tick, tick + 8 * RunSim.Rate - 1);
-                Assert.That(basket.SwarmLeft(sim.Clock()), Is.EqualTo(1 / 120.0).Within(1e-9));
+                Assert.That(basket.SwarmLeft(sim.PlayTime()), Is.EqualTo(1 / 120.0).Within(1e-9));
                 Tick(sim, basket);
-                Assert.That(basket.SwarmLeft(sim.Clock()), Is.Zero);
+                Assert.That(basket.SwarmLeft(sim.PlayTime()), Is.Zero);
                 Assert.That(basket.Events.Last(e => e.Kind == PickKind.SwarmGone).Tick, Is.EqualTo(sim.Tick));
                 var way = basket.Flying.ToArray();
                 var count = basket.Events.Count;

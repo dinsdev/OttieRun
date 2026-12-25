@@ -93,7 +93,7 @@ namespace OttieRun
 
         public void Show(RunSim sim, double ahead, float seconds)
         {
-            var time = (double)sim.Tick / RunSim.Rate + ahead;
+            var time = sim.PlayTime(ahead);
             moves.Follow(sim, time);
             moves.Pose(time, pose);
             if (waiting && time < FromReady)
@@ -141,7 +141,7 @@ namespace OttieRun
         /// <summary>The second hit has landed. He runs on until the pat, brakes and turns to Luna.</summary>
         public void ShowTag(RunSim sim, float sinceHit, float seconds)
         {
-            var time = (double)sim.Tick / RunSim.Rate + sinceHit;
+            var time = sim.PlayTime(sinceHit);
             var before = moves.Braking(Mathf.Max(0, sinceHit - seconds));
             moves.Follow(sim, time);
             moves.Pose(time, pose);

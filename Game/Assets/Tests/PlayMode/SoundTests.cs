@@ -170,11 +170,11 @@ namespace OttieRun.Tests
             var on = new List<Cue>();
             var off = new List<Cue>();
             var time = 0.0;
-            while (sim.Clock() < way.Course.Pace.Seconds(LogWays.Start) + 1.7)
+            while (sim.TrailClock() < way.Course.Pace.Seconds(LogWays.Start) + 1.7)
             {
                 sim.Step();
                 if (sim.Tick % 2 != 0) continue;
-                cues.Follow(sim, 0, (float)(sim.Clock() * 36 % 24), sim.Floor() > 0.2 ? on : off);
+                cues.Follow(sim, 0, (float)(sim.PlayTime() * 36 % 24), sim.Floor() > 0.2 ? on : off);
                 if (sim.Floor() > 0.2) time += 1 / 60.0;
             }
             Assert.That(off, Is.Empty);
@@ -199,7 +199,7 @@ namespace OttieRun.Tests
             {
                 sim.Step();
                 var (row, lane, seconds) = cues.Boulder(sim, 0);
-                var left = met - sim.Clock();
+                var left = met - sim.TrailClock();
                 var near = left <= RunCues.Coming && left >= -RunCues.Gone;
                 Assert.That(row, Is.EqualTo(near ? 1 : -1), $"{left:F2} s before");
                 if (near) Assert.That((lane, seconds), Is.EqualTo((1, left)));
@@ -216,7 +216,7 @@ namespace OttieRun.Tests
             cues.Begin();
             var all = new List<Cue>();
             var last = 0f;
-            while (sim.Clock() < course.Pace.Seconds(122))
+            while (sim.TrailClock() < course.Pace.Seconds(122))
             {
                 sim.Step();
                 cues.Follow(sim, 0, -1, all);
@@ -224,7 +224,7 @@ namespace OttieRun.Tests
                 var loud = row < 0 ? 0 : RunCues.Loud(seconds);
                 Assert.That(loud, Is.EqualTo(last).Within(0.04f), "It never jumps");
                 last = loud;
-                if (course.Pace.Seconds(122) - sim.Clock() < 0.85) Assert.That(row, Is.EqualTo(1));
+                if (course.Pace.Seconds(122) - sim.TrailClock() < 0.85) Assert.That(row, Is.EqualTo(1));
             }
             Assert.That(all.Count(cue => cue.Shake == Shake.Pass), Is.EqualTo(2));
         }
@@ -544,7 +544,7 @@ namespace OttieRun.Tests
             Assert.That(loop.isPlaying, Is.False, "Behind the switch");
             Switches.Set(Switch.Sounds, true);
             var last = 1f;
-            double Left() => game.Session.Basket.SwarmLeft(game.Session.Sim.Clock(game.Session.Ahead));
+            double Left() => game.Session.Basket.SwarmLeft(game.Session.Sim.PlayTime(game.Session.Ahead));
             yield return Until(() => Left() < 2.9);
             for (; Left() > 0; last = loop.volume)
             {

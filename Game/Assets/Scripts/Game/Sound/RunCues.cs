@@ -180,6 +180,6 @@ namespace OttieRun
         }
 
         static double Left(RunSim sim, int row, double ahead) =>
-            sim.Course.Pace.Seconds(sim.Course[row].Distance) - sim.Clock(ahead);
+            sim.Course.Pace.Seconds(sim.Course[row].Distance) - sim.TrailClock(ahead);
     }
 }

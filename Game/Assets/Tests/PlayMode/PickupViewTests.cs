@@ -164,7 +164,7 @@ namespace OttieRun.Tests
             while (game.Session.Sim.Tick < came + 9.5 * RunSim.Rate)
             {
                 yield return null;
-                var left = 8 - (game.Session.Sim.Clock(game.Session.Ahead) - came / (double)RunSim.Rate);
+                var left = 8 - (game.Session.Sim.PlayTime(game.Session.Ahead) - came / (double)RunSim.Rate);
                 // One more flies with each berry on its way.
                 swarm[(int)System.Math.Floor(left * 10)] = game.Pickups.Flies - game.Session.Basket.Flying.Count - (game.Pickups.Jars > 0 ? 5 : 0);
             }
@@ -188,11 +188,11 @@ namespace OttieRun.Tests
             var before = Picture();
             for (var i = 0; i < 90; i++) yield return null;
             Assert.That(Picture(), Is.EqualTo(before));
-            var left = game.Session.Basket.SwarmLeft(game.Session.Sim.Clock());
+            var left = game.Session.Basket.SwarmLeft(game.Session.Sim.PlayTime());
             Click("tap");
             Assert.That(game.Stage, Is.EqualTo(Stage.Counting));
             yield return Until(() => game.Stage == Stage.Running);
-            Assert.That(game.Session.Basket.SwarmLeft(game.Session.Sim.Clock()), Is.EqualTo(left).Within(0.03), "The pause cost the fireflies nothing");
+            Assert.That(game.Session.Basket.SwarmLeft(game.Session.Sim.PlayTime()), Is.EqualTo(left).Within(0.03), "The pause cost the fireflies nothing");
             yield return Until(() => game.ResultShown);
             var got = game.Session.Basket.Berries;
             Assert.That(got, Is.GreaterThan(20));
@@ -393,7 +393,7 @@ namespace OttieRun.Tests
                 if (Change(berry, 3) > 5) Assert.That(red, Is.GreaterThan(20), $"A red berry at {berry}");
             }
             Assert.That(reds.Count(red => red > 60), Is.GreaterThan(3));
-            yield return Until(() => game.Session.Basket.SwarmLeft(game.Session.Sim.Clock()) is > 0 and < 6.5);
+            yield return Until(() => game.Session.Basket.SwarmLeft(game.Session.Sim.PlayTime()) is > 0 and < 6.5);
             yield return Both();
             var spots = game.Pickups.Places.Where(p => p.y < 0.8f && p.z is > 3 and < 20)
                 .Select(p => On(new Vector3(p.x, 0.01f, p.z))).Select(p => (a: with[p.y * 720 + p.x], b: without[p.y * 720 + p.x]))
@@ -502,7 +502,7 @@ namespace OttieRun.Tests
                 moments.Sort();
                 foreach (var (at, row, ahead) in moments)
                 {
-                    yield return Until(() => game.Session.Time >= at);
+                    yield return Until(() => game.Session.Sim.TrailClock(game.Session.Ahead) >= at);
                     Assert.That(game.Stage, Is.EqualTo(Stage.Running));
                     // Only what stands in this row, against black.
                     game.enabled = false;

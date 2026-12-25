@@ -148,7 +148,7 @@ namespace OttieRun
             cues.Follow(sim, ahead, stride, fresh);
             if (basket != null) cues.Pick(basket, fresh);
             // They get softer as they leave one by one, so he also hears that it is about to end.
-            var left = basket == null ? 0 : (float)basket.SwarmLeft(sim.Clock(ahead));
+            var left = basket == null ? 0 : (float)basket.SwarmLeft(sim.PlayTime(ahead));
             swarm = Mathf.Clamp01(left / PickupField.Warning);
             foreach (var cue in fresh)
                 if (cue.After > 0) waiting.Add((cue.After, cue));

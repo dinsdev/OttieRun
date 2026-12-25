@@ -48,8 +48,8 @@ namespace OttieRun
             flight = (int)Math.Round(settings.Pickup.Flight * RunSim.Rate);
         }
 
-        /// <summary>Seconds until the fireflies leave, or 0 without them.</summary>
-        public double SwarmLeft(double clock) => ends < 0 ? 0 : Math.Max(0, ends / (double)RunSim.Rate - clock);
+        /// <summary>Seconds until the fireflies leave, or 0 without them. Goes by RunSim.PlayTime.</summary>
+        public double SwarmLeft(double playTime) => ends < 0 ? 0 : Math.Max(0, ends / (double)RunSim.Rate - playTime);
 
         /// <summary>Call once after each tick.</summary>
         public void Step(RunSim sim)

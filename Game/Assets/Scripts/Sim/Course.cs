@@ -205,7 +205,7 @@ namespace OttieRun
         /// <summary>
         /// Where the middle of a hazard is, this many seconds into the run. Only a boulder moves. It gets
         /// to its row just when Ottie does at the pace of the course, so the clock is all it needs. Pass
-        /// the same clock that Ottie's distance comes from, RunSim.Clock.
+        /// the same clock that Ottie's distance comes from, RunSim.TrailClock.
         /// </summary>
         public double Place(Row row, int lane, double clock) => row[lane] == Hazard.Boulder
             ? row.Distance + Roll * (Pace.Seconds(row.Distance) - clock)
