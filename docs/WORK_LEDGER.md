@@ -1550,6 +1550,11 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Checked.** `ShaderListTests` passes outside Unity with the new list. The coordinating session runs the full tests on this commit.
 - **Reviewed.** Its code review of `7b43a7f` to `3356891` found no faults.
 - **Watch.** The graphics chip took 14.17 ms in half of the frames of the first minute and up to 16.05 ms in 95% of them. The limit is 16.67. That was the recording build with the old list.
-- **Still to do.** Fresh installs measured cold, with the loading time, and ten minutes of frame times. Din has approved both. The test app is still on the phone and has to come off at the end.
+- **Still open: two early swipes in a row.** Two jumps or slides, both before he can react, can leave no way past a row. That is older than big logs but more common beside them. A second reviewer found it at 46 of 46 rows beside a big log and at 21 of 139 others, on seeds 1 to 40 from 300 to 400 m. The case on seed 4 at 366 m was played again and is real. The [review](reviews/phase-11.md#still-open) called it a trap on the trail only, and now says this.
+- **Din on the film.** "Looks good", through the coordinating session. That is about the new film only. Phase 11 is not accepted yet.
+- **Three fresh installs.** No freeze. Loaded in 5.31 to 5.45 seconds, against 5.0 to 5.1 in Phase 10. The longest frame in a run was 28.8 ms, the only late one of the three.
+- **Ten minutes.** No late frame, longest 21.3 ms. The graphics chip took at most 15.26 ms on average in a minute, against 15.29 in Phase 10, and 95% of its frames took up to 16.32 of 16.67 ms. Memory stayed flat. The heat went from Nominal to Fair, where Phase 10 stayed at Nominal. The [table](reviews/phase-11.md#on-the-iphone) has the rest.
+- **The test app** was being removed when this was written.
+- **Tests on `0419725`.** All 167 scene tests pass. The coordinating session was still running the rule tests in Unity.
 
-**Resume** with those two on the iPhone, then write the numbers into the [review](reviews/phase-11.md#still-open). Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge).
+**Resume** when Din has played it. Din answers the [questions](reviews/phase-11.md#for-din-to-judge), and only Din accepts the phase. The harder pace up to 5,000 m comes next, before `Build Phase 12`. The graphics chip has little room left, so measure both on the iPhone again.

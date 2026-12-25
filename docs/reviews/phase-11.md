@@ -1,6 +1,6 @@
 # Phase 11 | Big logs to run on
 
-**Waiting for Din.** Ottie can now run on top of big mossy logs. A green ramp is the way up. A pale face with rings is a wall. The shader list is recorded on the iPhone. [Fresh installs and ten minutes of frame times](#still-open) there are still to do.
+**Waiting for Din.** He has watched the film below and said "Looks good". That is his word on the film only. Ottie can now run on top of big mossy logs. A green ramp is the way up. A pale face with rings is a wall. It runs [on the iPhone](#on-the-iphone) without a freeze, from a fresh install and for ten minutes.
 
 [**Watch every way on and off a log, in sun and in shade**](../../Art/Review/BigLog/Big-logs.mp4). The film takes 90 seconds and shows 25 ways, in the sun at 8 m/s on the left and in the shade at 11 m/s on the right. [The plain shapes](../../Art/Review/BigLog/Plain.mp4) that the rules were built with are there too.
 
@@ -54,7 +54,7 @@ Most numbers are in `Assets/Settings/RunSettings`, under **Move**, **Big Log** a
 
 | Check | Result |
 | --- | --- |
-| Every route on both heights is fair | Yes. All 4,913 joins of two patterns were tried from every lane, on the logs and beside them. 100 long runs passed as well, and the pilot played them without a hit. The checker found no trap in 1,000 trails up to 1,100 m or in 200 up to 3,000 m. That includes a side step and one swipe, tried every 0.05 seconds up to the moment he can react. A reviewer's own search of 2.9 million such pairs found none either |
+| Every route on both heights is fair | Yes, for everything the checker tries. [Two early swipes in a row](#still-open) are not part of that and are open. All 4,913 joins of two patterns were tried from every lane, on the logs and beside them. 100 long runs passed as well, and the pilot played them without a hit. The checker found no trap in 1,000 trails up to 1,100 m or in 200 up to 3,000 m. That includes a side step and one swipe, tried every 0.05 seconds up to the moment he can react. A reviewer's own search of 2.9 million such pairs found none either |
 | Feet stay on the ramp and the top | Yes, as closely as on the trail, within 6 cm |
 | No holes in the grove from up there | None in 1,932 pictures, half from the trail and half from a log |
 | The two ends look different at speed | Measured, not yet judged by Din. At 11 to 44 m, at least 55% of the near end differs in every part of the forest |
@@ -62,10 +62,10 @@ Most numbers are in `Assets/Settings/RunSettings`, under **Move**, **Big Log** a
 | Nobody stands in the wood | Yes, on all 25 ways at two speeds, never deeper than 10 cm |
 | Older saved runs end the same | Yes, all of them. A reviewer also compared 431,865 rows of older trails and 61 million moments of play under older rules and found no difference |
 | Three new saved runs | Yes, seeds 4, 17 and 110. The last one hits every kind of obstacle, both ends of a big log and its side, and ends in a tag |
-| [Unity checks](../PHASES.md#unity-checks) | All but one on the final code (3356891). 187 of 188 rule tests pass on the real project, and all 167 scene tests in a copy of the same files at the same time. 15 more only save films and replays. The red one was the shader list. With the list from the iPhone it passes outside Unity. The full run in Unity has not been repeated with it yet |
+| [Unity checks](../PHASES.md#unity-checks) | All but one on the final code (3356891). 187 of 188 rule tests pass on the real project, and all 167 scene tests in a copy of the same files at the same time. 15 more only save films and replays. The red one was the shader list. With the list from the iPhone it passes outside Unity, and all 167 scene tests pass again (0419725). The coordinating session is repeating the rule tests in Unity |
 | Blender checks | Pass. The three log pieces are new and nothing else in the file changed |
 | Simulator | The run on seed 110 hits everything and ends in a tag at 1,080 m, as planned. Then the result, a retry, a pause and the count back in. The pictures at the top are from an earlier build |
-| iPhone timings within Phase 10 | **Not done.** See [below](#still-open) |
+| iPhone timings within Phase 10 | Yes. No late frame in ten minutes, and the graphics chip takes at most 15.26 ms a frame on average, against 15.29 in Phase 10. The phone got a little warmer than then. See [On the iPhone](#on-the-iphone) |
 
 ### Rows with an empty lane
 
@@ -88,7 +88,7 @@ Counted the Phase 10 way, without lanes that a boulder needs, full speed goes fr
 - **Joins.** The exact count goes from 3,097 to 4,913 with the new patterns. The check runs in eight parts now, because in one piece it ran out of time in Unity. The check on gaps inside a pattern has six parts and the 100 long runs have four, for the same reason. Each part has its own exact count, they add up to the old totals, and no time limit went up.
 - **Rows on the way to top speed.** The check that every row shows past the one before looked only at top speed. It missed the hidden log [below](#what-the-reviews-found), and now looks at the climb as well. The limit of 95% is the same. It failed at 87% before the fix, and now the worst shows 97%.
 - **How fast he may come down.** The limit was 7.5 cm in a tick and 18 cm in a drawn frame. For a slide swiped while he falls it is 18 and 30 cm.
-- **The shader list** has a check of its own. It failed until the list was [recorded on the iPhone](#the-shader-list).
+- **The shader list** has a check of its own. It failed until the list was [recorded on the iPhone](#on-the-iphone).
 - **The checker tries more.** It used to try a jump or slide on a log at every sixth moment. It now also tries the last six before he leaves the log and three more as he starts to fall. And it tries a side step off a log with one jump or slide before, during or after it.
 
 No limit on what counts as fair or visible was changed.
@@ -119,22 +119,40 @@ These are starting values. None of them is settled.
 8. **The fast drop.** A swipe down in the air brings him to the ground in 0.1 seconds. Is that too sudden?
 9. **The height** of 1 m. He can not jump up onto the top from the trail.
 
-## The shader list
+## On the iPhone
 
-The coordinating session recorded it on Din's iPhone on 25 December, with Din's approval, in a test app beside the game. Seed 110 ended in a tag after 112.6 seconds at 1,080 m with all eight hits, the same as in the simulator.
+The coordinating session did all of this on Din's iPhone 17 Pro with iOS 27.2.1 on 25 December, with Din's approval. It used a test app beside the game, with Low Power Mode off.
 
-- **What is in it.** All 20 shaders of the game, in 43 variants. New are the boulder, its faded version, the dust and `Grove Big Log`. Two that Unity's own old screens use are gone. The game does not need them.
-- **Frame times in that run** do not count, because the recording build still had the old list. One frame took 283 ms, and six in the first minute were late.
-- **The graphics chip is close to its limit.** It took 14.17 ms in half of the frames and up to 16.05 ms in 95% of them, with 16.67 ms to spend. The ten minutes have to show whether that holds in the normal build.
+**The shader list.** All 20 shaders of the game are in it, in 43 variants. New are the boulder, its faded version, the dust and `Grove Big Log`. Two that only Unity's own old screens use are gone. It was recorded on seed 110, which hits every kind of obstacle and ends in a tag at 1,080 m.
+
+**Three fresh installs**, each with the whole first run on seed 110, up to the tag and through a retry and a pause:
+
+| Install | Loaded after | Longest frame in the run | Late frames |
+| --- | --- | --- | --- |
+| 1 | 5.45 s | 28.8 ms, at 616 m | 1 |
+| 2 | 5.31 s | 20.9 ms, at 73 m | 0 |
+| 3 | 5.37 s | 17.8 ms | 0 |
+
+The freeze is gone. With the old list it took 100 to 200 ms. Loading takes about 0.3 seconds longer than the 5.0 to 5.1 of Phase 10.
+
+**Ten minutes** on seed 4, with a hit on every eighth row, 45 hits and 6,442 m:
+
+| | Phase 11 |
+| --- | --- |
+| Late frames | 0 |
+| Longest frame | 21.3 ms |
+| 95% of frames, each minute | Within 17.05 to 17.12 ms |
+| Graphics chip, average | 13.84 ms in the first minute, then 14.96 to 15.26. Phase 10 had 15.29 |
+| Graphics chip, 95% of frames | Within 16.19 to 16.32 ms, of 16.67 |
+| Memory | 141 MB, flat |
+| Heat | From Nominal to Fair in the first half, and no further. Phase 10 stayed at Nominal |
+
+It holds, with little to spare. Anything that puts more on the screen, like the berries of Phase 12 or a harder pace, should be measured again.
 
 ## Still open
 
-The iPhone has only recorded the shader list so far. The last two of these need it.
-
 - **One slow swipe.** Someone who steps off a log and swipes sideways again in the air, toward another log, keeps his height for it. A swipe down after that can take 0.45 seconds longer than on the trail. It needs three swipes in about a tenth of a second. Neither the checker nor the reviewer tried whether that can take away the way past the next row.
-- **An older trap on the trail.** Two jumps or slides in a row, both before he can react, can still leave no time for a row. It was already in the Phase 10 that Din approved.
-- **A fresh install**, measured cold with the new list.
-- **Ten minutes of frame times.** Phase 10 left the graphics chip about 1.4 ms of room in each frame, and the [recording](#the-shader-list) left 0.6 ms or more in 95% of them. A log is drawn in 4 m pieces, up to seven of them. A near piece has 5,700 to 7,800 triangles, where a trunk has 10,200, and there can be three or four of those at once. From 14 m on a piece has 2,000 to 3,300, and from 45 m on 300 to 900. Whether the phone keeps up has to be measured.
+- **Two early swipes in a row.** Two jumps or slides, both before he can react to a row, can still leave no way past it. The checker does not try that. It was already so on the open trail in Phase 10, but beside big logs it is more common. A reviewer looked at 300 to 400 m on seeds 1 to 40 and found such a case at all 46 rows beside a big log, the first log included, and at 21 of the 139 other rows. In one of them, seed 4 at 366 m, he steps left 1.6 seconds before the small log, swipes down 0.2 seconds later and up 0.1 seconds after that. Then nothing helps. Nearly all the cases at the first log need an early step to the side and two quick swipes, so it should be rare in play.
 
 ## Reproduce
 
