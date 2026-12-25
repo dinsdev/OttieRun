@@ -1522,7 +1522,7 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **More open than Phase 9, fuller than Phase 10.** At full speed 32% of rows have an empty lane. Phase 9 had 25% and Phase 10 had 34%.
 - **One unfair case is open.** A swipe while he drops off the side of a log can leave no time for a small log or a branch beside it. The [review page](reviews/phase-11.md#one-unfair-case) has the numbers and the choice.
 - **Review page.** [Phase 11](reviews/phase-11.md) has the film of all 22 ways, the finish checks and eight questions for Din.
-- **Tests.** On the final code 167 of 168 rule tests pass in Unity and all 170 in .NET. The join check ran out of time in Unity while other work used the Mac, without finding a fault. It has to run again alone. The scene tests are running.
+- **Tests.** On the final code (f66ee7b) all 168 rule tests and 161 scene tests pass in one run on the real project. 15 more only save films and replays. Two earlier runs failed only because the join check ran out of time.
 - **Simulator.** 1,030 m without a hit, and a run with a hit on a blunt end that ended in a tag at 1,099 m.
 - **Not done.** Nothing ran on the iPhone. The shader list, a cold fresh install and ten minutes of frame times are open.
 - **A slip.** One of the session's own scripts emptied its scratch folder, `.work/p11`. Films, logs and helper scripts from the day are gone. Git, the other `.work` folders and the committed film were not touched.

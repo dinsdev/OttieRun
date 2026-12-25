@@ -60,7 +60,7 @@ Most numbers are in `Assets/Settings/RunSettings`, under **Move**, **Big Log** a
 | Nobody stands in the wood | Yes, on all 22 ways at two speeds, never deeper than 10 cm |
 | Older saved runs end the same | Yes, all of them. A reviewer also compared 420,445 rows of older trails and found no difference |
 | Three new saved runs | Yes, seeds 4, 17 and 23, with a scramble, a bump and tags |
-| [Unity checks](../PHASES.md#unity-checks) | **Being finished.** On the final code 167 of 168 rule tests pass in Unity. The join check ran out of its 20 minutes while other work used the Mac, without finding a fault. In .NET all 170 pass, that one included. The scene tests are running |
+| [Unity checks](../PHASES.md#unity-checks) | Pass on the final code (f66ee7b), in one run on the real project: 168 rule tests and 161 scene tests. 15 more only save films and replays |
 | Blender checks | Pass. The three log pieces are new and nothing else in the file changed |
 | Simulator | 1,030 m without a hit, and a second run with a hit on a blunt end and a tag at 1,099 m. Pause was not tried there. The scene tests cover it |
 | iPhone timings within Phase 10 | **Not done.** See [below](#still-open) |
