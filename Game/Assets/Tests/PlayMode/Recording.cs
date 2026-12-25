@@ -2,7 +2,9 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
+using System.Text;
 using NUnit.Framework;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -233,8 +235,10 @@ namespace OttieRun.Tests
             Assert.That(folder, Is.Not.Null);
             int Number(string name, int other) => int.Parse(Environment.GetEnvironmentVariable(name) ?? $"{other}");
             var best = Best.Key;
-            Best.Key = "recording-best";
+            var switches = Switches.Key;
+            (Best.Key, Switches.Key) = ("recording-best", "recording-");
             PlayerPrefs.DeleteKey(Best.Key);
+            Switches.Forget();
             Best.Offer(240);
             Time.captureDeltaTime = 1 / 60f;
             yield return SceneManager.LoadSceneAsync("Run");
@@ -254,6 +258,15 @@ namespace OttieRun.Tests
                 while (UnityEngine.UIElements.UQueryExtensions.Q(game.Overlay.Document.rootVisualElement, "words")
                     .resolvedStyle.opacity > 0.751f) yield return null;
                 Save("opening-dim");
+                game.Choose();
+                yield return Wait(1);
+                Save("settings-opening");
+                Switches.Set(Switch.Sounds, false);
+                yield return Wait(0.5f);
+                Save("settings-off");
+                Switches.Set(Switch.Sounds, true);
+                game.Primary();
+                yield return Wait(0.8f);
                 game.Primary();
                 game.Autopilot(true, EscapeRow, TagRow, TagRow + 1);
                 while (!game.Session.Chase.Close)
@@ -266,6 +279,11 @@ namespace OttieRun.Tests
                 game.Pause();
                 yield return Wait(1);
                 Save("paused");
+                game.Choose();
+                yield return Wait(1);
+                Save("settings-paused");
+                game.Primary();
+                yield return Wait(1);
                 game.Primary();
                 yield return Wait(0.5f);
                 Save("count");
@@ -292,7 +310,8 @@ namespace OttieRun.Tests
             {
                 Time.captureDeltaTime = 0;
                 PlayerPrefs.DeleteKey(Best.Key);
-                Best.Key = best;
+                Switches.Forget();
+                (Best.Key, Switches.Key) = (best, switches);
             }
 
             void Save(string name) => phone.Save(Path.Combine(folder, $"{name}.png"));
@@ -300,6 +319,195 @@ namespace OttieRun.Tests
             IEnumerator Wait(float seconds)
             {
                 for (var end = Time.time + seconds; Time.time < end;) yield return null;
+            }
+        }
+
+        /// <summary>
+        /// Look for one run that lets everything be heard once: a hit in the leaves, an escape, a boulder that
+        /// rolls past, a big log, a hit on wood and a tag. It prints the seeds and rows for Save_the_sound.
+        /// </summary>
+        [Test, Timeout(900000)]
+        public void Find_a_run_for_the_sound()
+        {
+            var found = 0;
+            for (var seed = 1; seed < 4000 && found < 12; seed++)
+            {
+                var trail = new Trail((uint)seed);
+                int At(double time)
+                {
+                    var row = 0;
+                    while (trail.Pace.Seconds(trail[row].Distance) < time) row++;
+                    return row;
+                }
+                var second = At(43);
+                while (second < At(50) && !(trail[second + 1].Has(Hazard.Boulder) && !trail[second].Has(Hazard.Boulder))) second++;
+                if (second == At(50)) continue;
+                foreach (var first in Enumerable.Range(3, 4).Where(row => trail[row].Has(Hazard.Branch)))
+                {
+                    var session = new RunSession(new MoveSettings(), trail, 0.1, true);
+                    var pilot = new Pilot((uint)seed, first, second, second + 1);
+                    var onTop = 0;
+                    while (!session.Over && session.Time < 58)
+                    {
+                        pilot.Drive(session);
+                        session.Advance(1 / 60.0);
+                        if (session.Sim.Floor() > 0.9) onTop++;
+                    }
+                    var events = session.Sim.Events;
+                    var hits = events.Where(e => e.Kind == EventKind.Hit).Select(e => e.Hazard).ToArray();
+                    int Count(EventKind kind) => events.Count(e => e.Kind == kind);
+                    if (!session.Over || onTop < 60 || hits.Length != 3 || hits[0] != Hazard.Branch) continue;
+                    if (hits[1] is not (Hazard.Trunk or Hazard.Log) || hits[2] != Hazard.Boulder) continue;
+                    found++;
+                    TestContext.WriteLine($"{seed}:{first},{second},{second + 1} ends at {session.Time:F0} s, {session.Meters} m, " +
+                        $"{onTop / 60f:F1} s on logs, {Count(EventKind.Jump)} jumps, {Count(EventKind.Slide)} slides, {Count(EventKind.Climb)} scrambles");
+                }
+            }
+            Assert.That(found, Is.Positive);
+        }
+
+        /// <summary>
+        /// The opening, the settings and one whole run, as pictures and with what the player hears. The sound is
+        /// what Unity plays, one picture's worth at a time. OTTIE_RUN is a line from Find_a_run_for_the_sound.
+        /// At the end come the sounds of boulders and big logs alone. OTTIE_STEP keeps only every so many pictures.
+        /// </summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator Save_the_sound()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            var step = int.Parse(Environment.GetEnvironmentVariable("OTTIE_STEP") ?? "2");
+            var run = Environment.GetEnvironmentVariable("OTTIE_RUN").Split(':', ',').Select(int.Parse).ToArray();
+            var (best, switches) = (Best.Key, Switches.Key);
+            (Best.Key, Switches.Key) = ("recording-best", "recording-");
+            PlayerPrefs.DeleteKey(Best.Key);
+            Switches.Forget();
+            Best.Offer(240);
+            Time.captureDeltaTime = 1 / 60f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            using var phone = new Phone(game, 720, 1564);
+            using var wave = new BinaryWriter(File.Create(Path.Combine(folder, "sound.f32")));
+            var notes = new StringBuilder();
+            var frame = 0;
+            game.Sound.Heard += noise => notes.AppendLine($"{frame / 60f:F2},{noise}");
+            Action<Shake> feel = shake => notes.AppendLine($"{frame / 60f:F2},[{shake}]");
+            Buzz.Felt += feel;
+            game.FixedSeed = run[0];
+            game.Open();
+            AudioRenderer.Start();
+            try
+            {
+                yield return Film(() => !game.Overlay.Loading);
+                yield return Wait(3.2f);
+                game.Choose();
+                yield return Wait(1.6f);
+                foreach (var name in new[] { "music", "music", "vibration", "vibration" })
+                {
+                    Press(name);
+                    yield return Wait(1.1f);
+                }
+                game.Primary();
+                yield return Wait(1.6f);
+                game.Primary();
+                game.Autopilot(true, run[1], run[2], run[3]);
+                yield return Film(() => game.Session.Time > 6);
+                game.Pause();
+                yield return Wait(1.8f);
+                game.Primary();
+                yield return Film(() => game.Stage == Stage.Caught);
+                yield return Wait(5);
+                game.Primary();
+                // Not into the first row, or its hit is cut off.
+                yield return Wait(2.4f);
+                notes.AppendLine($"{frame / 60f:F2},end");
+                yield return Alone();
+                notes.AppendLine($"{frame / 60f:F2},end");
+                File.WriteAllText(Path.Combine(folder, "heard.csv"), notes.ToString());
+            }
+            finally
+            {
+                AudioRenderer.Stop();
+                Buzz.Felt -= feel;
+                Time.captureDeltaTime = 0;
+                PlayerPrefs.DeleteKey(Best.Key);
+                Switches.Forget();
+                (Best.Key, Switches.Key) = (best, switches);
+            }
+
+            // What Din has not heard yet: boulders and big logs, with no music and no forest around them.
+            IEnumerator Alone()
+            {
+                Switches.Set(Switch.Music, false);
+                Switches.Set(Switch.Vibration, false);
+                game.Sound.GetComponentsInChildren<AudioSource>().Single(source => source.name == "Forest").mute = true;
+                foreach (var (name, course, from, until) in new[]
+                {
+                    ("A boulder rolls past", new Course(100000, new Row(45, Hazard.None, Hazard.None, Hazard.Boulder)) { Pace = new Pace(10, 10, 0) }, 1.2, 5.4),
+                    ("On a big log and off its end", LogWays.Get("ramp-and-end", 10).Course, 10.9, 14.4),
+                })
+                {
+                    game.RunOn(course);
+                    // Not filmed, so the film goes straight to it.
+                    while (game.Session.Time < from) yield return Skip();
+                    notes.AppendLine($"{frame / 60f:F2},#{name}");
+                    yield return Film(() => game.Session.Time > until);
+                }
+                game.enabled = false;
+                var play = typeof(RunSound).GetMethod("Play", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                foreach (var (name, noise, times, apart) in new[]
+                {
+                    ("Hits a boulder", Noise.HitBoulder, 2, 1.3f), ("Hits a big log", Noise.HitLog, 3, 0.9f),
+                    ("Scrambles up", Noise.Scramble, 3, 0.9f), ("Lands on moss", Noise.MossLand, 3, 0.7f),
+                    ("Steps on moss", Noise.MossStep, 8, 0.33f), ("Drops off the end", Noise.Drop, 2, 0.9f),
+                })
+                {
+                    notes.AppendLine($"{frame / 60f:F2},#{name}");
+                    yield return Wait(0.5f);
+                    for (var i = 0; i < times; i++)
+                    {
+                        play.Invoke(game.Sound, new object[] { new Cue(noise) });
+                        yield return Wait(apart);
+                    }
+                }
+            }
+
+            IEnumerator Skip()
+            {
+                yield return null;
+                var sound = new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame() * 2, Allocator.Temp);
+                AudioRenderer.Render(sound);
+                sound.Dispose();
+            }
+
+            void Press(string name)
+            {
+                var button = UnityEngine.UIElements.UQueryExtensions.Q(game.Overlay.Document.rootVisualElement, name);
+                var tree = button.panel.visualTree;
+                var at = new Event { type = EventType.MouseDown, mousePosition = button.worldBound.center };
+                using (var down = UnityEngine.UIElements.PointerDownEvent.GetPooled(at)) tree.SendEvent(down);
+                at.type = EventType.MouseUp;
+                using (var up = UnityEngine.UIElements.PointerUpEvent.GetPooled(at)) tree.SendEvent(up);
+            }
+
+            IEnumerator Wait(float seconds)
+            {
+                var end = frame + Mathf.RoundToInt(seconds * 60);
+                yield return Film(() => frame >= end);
+            }
+
+            IEnumerator Film(Func<bool> done)
+            {
+                while (!done())
+                {
+                    yield return null;
+                    var sound = new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame() * 2, Allocator.Temp);
+                    Assert.That(AudioRenderer.Render(sound), Is.True);
+                    foreach (var sample in sound) wave.Write(sample);
+                    sound.Dispose();
+                    if (frame++ % step == 0) phone.Save(Path.Combine(folder, $"{frame / step:D4}.jpg"));
+                }
             }
         }
 

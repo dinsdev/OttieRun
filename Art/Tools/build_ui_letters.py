@@ -69,6 +69,9 @@ STYLES = [
     Style("run", 43, DIGITS, 0.6, 0.85, 3.1, 0.5, NUMBER_SPACE),
     Style("line", 40, "".join(sorted(set("TagLunagotyouNewbestB!" + DIGITS))), 0.58, 0.8, 2.7, 0.5),
     Style("small", 22, "Best" + DIGITS, 0.52, 0.55, 1.5, 0.3),
+    # New sizes go last. The grain of a letter follows from its place in this list.
+    Style("settings", 56, "".join(dict.fromkeys("Settings")), 0.66, 0.95, 3.8, 0.55),
+    Style("row", 32, "".join(sorted(set("MusicSoundsVibration"))), 0.55, 0.68, 2.1, 0.4),
 ]
 
 # Read from the approved signs.

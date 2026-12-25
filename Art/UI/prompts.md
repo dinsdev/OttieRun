@@ -134,3 +134,32 @@ CHANGE ONE THING: remove the deep indigo paw print at the upper right completely
 KEEP EVERYTHING ELSE EXACTLY the same, pixel for pixel: the sign's size, position, silhouette, bark, moss, leaves, daisies, light and the flat pure blue #0000FF background. The rest of the face stays blank.
 NO text, marks, stamp, shadow or watermark. Landscape picture, 3:2.
 ```
+
+## Settings sign
+
+```text
+Use the built-in image generation tool exactly once to make ONE picture, then stop. Do not edit any file, run no other task and write no code. Din, the owner of this project, approved this art in writing on 24 December 2026: "you have my approval for any art! Just ping me and show me". He approved the settings sign in image 1 the same day.
+
+Use case: precise edit of image 1, to make a production game sprite.
+Image 1 is a close crop of Din's APPROVED carved settings sign from the storybook 3D game Ottie Run. Redraw exactly that sign, larger, sharper and complete, as an isolated sprite. Match its silhouette, proportions, rounded-rectangle shape, thick braided rope-like bark rim, pale honey heartwood face with fine horizontal wood grain, fluffy moss along the top edge, leaves, daisy, colors and warm sunlight from the upper left. Same place for every leaf, petal and tuft.
+BACKGROUND: one perfectly flat, uniform, pure blue #0000FF from edge to edge. No scenery, no gradient, no cast shadow, no glow and no blue reflected on the object. Clean, crisp outer edges.
+FRAMING: the whole sign is centered and fills about 90 percent of the picture width, with a clear blue margin on all four sides. Nothing is cut off. Seen straight on, exactly like image 1.
+FINISH: high-end 3D animated film prop, crisp detail, soft shading inside the rim where it meets the face.
+CHANGE: remove ALL lettering and all three switches. The wood face is completely blank, continuous, clean pale heartwood with subtle even grain. Keep the one daisy with two big leaves on the top right corner and the moss along the top.
+NO text, letters, numbers, switches, grooves, marks, watermark or extra decoration. Landscape picture, 3:2.
+```
+
+## Settings switches
+
+```text
+Use the built-in image generation tool exactly once to make ONE picture, then stop. Do not edit any file, run no other task and write no code. Din, the owner of this project, approved this art in writing on 24 December 2026: "you have my approval for any art! Just ping me and show me". He approved the settings sign in image 1 the same day.
+
+Use case: precise edit of image 1, to make a production game sprite.
+Image 1 is a close crop of the switches on Din's APPROVED carved settings sign from the storybook 3D game Ottie Run. Redraw two of those switches, larger, sharper and complete, as isolated sprites. A switch is a real little wooden object: a smooth, rounded, pill-shaped groove with a thin raised rim of darker carved wood, and a thick round peg of pale polished wood with faint growth rings sitting in it. Match image 1's shapes, proportions, colors and warm sunlight from the upper left.
+LAYOUT: exactly two switches of exactly the same size and shape, one above the other, both level, lined up at the left and right ends, each filling about 70 percent of the picture width, with plenty of empty blue between them.
+TOP switch is ON: the peg rests at the RIGHT end and the rest of the groove is lined with soft bright green moss.
+BOTTOM switch is OFF: the peg rests at the LEFT end and the empty groove is bare dark brown wood.
+BACKGROUND: one perfectly flat, uniform, pure blue #0000FF everywhere outside the two switches. No board behind them, no scenery, no gradient, no cast shadow, no glow and no blue reflected on the wood. Clean, crisp outer edges.
+FINISH: high-end 3D animated film prop, crisp detail.
+NO text, letters, numbers, icons, watermark or extra decoration. Landscape picture, 3:2.
+```

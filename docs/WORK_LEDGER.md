@@ -1544,6 +1544,28 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 
 **Resume** on the iPhone, when the coordinating session gives the word. The scripts are in `.work/p11/phone`, and `phase-11-handoff.md` in the shared notes has the steps. They use a test app of their own, so the game on the phone and its saved data stay as they are. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
 
+## 2026-12-24 | Music, sounds, vibration and settings
+
+- **Din said** "Could you take a look at the sound and vibrations. We need to wire those in as well. whenever you decide". The words came through the session that coordinates Phases 9 to 13. They chose the style and take B earlier, and left the other clips to Claude.
+- **Made** on the branch `sound-and-settings`, from `2dcda4e`: everything in [sound.md](reviews/sound.md), the approved [settings button and sign](reviews/phase-8.md#settings), and new sounds and vibration for boulders and big logs. [The film](../Art/Review/Sound/Sound-and-settings.mp4) has the game's own sound.
+- **Din approved the music and sounds** of the 44-second preview on 24 December 2026: "Love it", "I keep every sound as it is and only add the missing ones". It covers the tunes, the three short pieces, the first ten sounds and their balance.
+- **Din watched the film** as it is in `a11c404` and wrote on 24 December 2026: "I watched the sound film and everything seems good". So the balance and the new boulder and big log sounds stay as they are. Open is what a film cannot show: vibration, the sound on the iPhone, a real call, and the light drums above 11 m/s, which are not in it.
+- **The balance was wrong at first.** In commit `b588733` the small sounds were 3 dB too soft against the music, because Unity plays clips with one channel softer, and the tune when Luna gives up was 4 dB too loud. The opening was louder and clearer than the preview, and light drums played at today's speeds. All now match the [preview](reviews/sound.md#music), and a test measures it.
+- **Runs are unchanged.** Sound only reads the simulation's events. The rules stay at 11 and every saved run ends the same.
+- **A fresh reviewer** found seven faults, all fixed. The largest: leaving the app did not hold the sound and vibration at once, half a growl came back after Sounds was turned off, and the second of two close boulders was hardly heard.
+- **A second review** found nothing that blocks a merge. Fixed from it: a call in a small banner now pauses the run, small sounds never cut the growl or a hit, and the switch rows are 44 points tall on the smallest iPhones too. The call is only tested with a pretend one.
+- **A recheck of `a11c404`** passed. Five small things came from it: the settings sign is 17 points taller, so there is clear wood under the last switch as in the approved picture. The level test also covers the forest, the big log sounds and the hit on a boulder, but not the rolling boulder, which swells and fades. Another one checks the volumes the rules ask for. The other two are notes and film labels.
+- **Found on the way.** `ActorPose.compute` does not compile while Unity targets the Mac, because `real` is a word of Unity's own shader library. The main folder targets iOS, so it never showed. A fresh copy needs `-buildTarget iOS`. Not changed here.
+- **Tests.** On 24 December 2026, all 133 sound, screen, touch and loop tests pass. The rule tests were not run again, because the simulation is unchanged since they last passed. One clean run of everything comes when `main` is in this branch.
+- **Not done.** Nothing ran on the iPhone, so no vibration has been felt. The terms for audio made by Codex are not checked.
+
+- **With the harder runs, on 25 December 2026.** `main` with rules 12 is in the branch as `eba632b`. The light drums start at about 900 m and are all there at 5,000 m, and stay a proposal. An early swipe that does nothing is silent. His steps keep time at 13 m/s. All 150 sound, screen, touch and loop tests pass.
+- **The film still fits.** Its run, seed 32, has the same rows and events under rules 12, because it ends at 428 m. It was not made again.
+- **An independent review** of the branch found no fault in the code or the tests, only in the notes. The film shows the settings sign before its last change, so the [present one](reviews/sound.md#the-settings-sign-now) has its own picture, for Din to see.
+- **The iPhone's shader list still fits.** No shader, material, mesh or prefab changed on either side. The scene was built again and has the same content, so it was not committed. The settings sign has not been opened on the phone.
+
+**Resume** when the coordinating session has run every test and brought the branch into `main`. After that come the [phone checks](reviews/sound.md#only-the-iphone-can-show) and Din's [three questions](reviews/sound.md#for-din-to-judge).
+
 ## 2026-12-25 | Phase 11, the shader list from the iPhone
 
 - **Recorded** by the coordinating session on Din's iPhone, with Din's approval, in the test app and with seed 110. The run ended as planned, in a tag at 1,080 m. The new `iPhone.graphicsstate` names all 20 shaders of the game. The boulder, its faded version, the dust and the big log were missing before.

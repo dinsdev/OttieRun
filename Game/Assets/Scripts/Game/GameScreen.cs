@@ -17,25 +17,35 @@ namespace OttieRun
         const float Slip = 24;
         const float Bright = 0.9f, Dim = 0.75f, Breath = 3.5f;
         const float Gone = 0.15f;
-        const string Opening = "Tap to run";
+        const string Opening = "Tap to run", Back = "Tap to go back";
         const float StampAfter = 0.3f, StampTime = 0.13f;
+        // One row for each switch, in the order of Switch. The peg slides this far, in points and in seconds.
+        static readonly string[] Rows = { "music", "sounds", "vibration" };
+        const float Travel = 68.44f, SlideTime = 0.12f;
 
         VisualElement root, tap, line, lunaHead, lunaPaws, bestTag, paw, bestPaw;
         VisualElement resultPlain, resultBest;
         Label words;
         Engraved meters, best, pausedMeters, resultMeters, resultHoney, resultNote, count;
-        Hung run, button, paused, result, log;
+        Hung run, button, paused, result, log, settings;
+        VisualElement gear;
+        // The peg of each switch, its moss, and how far along it is from 0 to 1.
+        (VisualElement peg, VisualElement moss, float at)[] switches;
         Loading loading;
         Rect area;
         float tall;
         Vector2 pressed;
-        int shown, finger = -1, counted, droppedAt = -1;
+        int shown, finger = -1, counted, droppedAt = -1, downAt;
         float breath, appear, appearTime, peek, peekSpeed, stamp;
-        bool lunaClose, silent;
+        bool lunaClose, silent, greeting;
 
         /// <summary>The one large action on whichever screen is up.</summary>
         public event Action Primary;
         public event Action Pause;
+        /// <summary>The button with the gear.</summary>
+        public event Action Settings;
+        /// <summary>A tap on the row of one switch.</summary>
+        public event Action<Switch> Flip;
         /// <summary>The loading picture is about to let the grove show through.</summary>
         public event Action Revealed;
 
@@ -80,6 +90,14 @@ namespace OttieRun
             paused = new Hung(root.Q("pausedSign"), 340);
             result = new Hung(root.Q("resultSign"), 340);
             log = new Hung(root.Q("countSign"), 280);
+            settings = new Hung(root.Q("settingsSign"), 420);
+            gear = root.Q("gear");
+            switches = Array.ConvertAll(Rows, name =>
+            {
+                var peg = root.Q(name).Q("peg");
+                peg.usageHints = UsageHints.DynamicTransform;
+                return (peg, root.Q(name).Q("moss"), 1f);
+            });
             loading = new Loading(root.Q("loading"));
 
             tap.RegisterCallback<PointerDownEvent>(e =>
@@ -95,6 +113,12 @@ namespace OttieRun
             });
             tap.RegisterCallback<PointerCancelEvent>(_ => DropTouch());
             root.Q<Button>("pause").clicked += () => Pause?.Invoke();
+            // iOS takes a touch back when the player leaves. Its end must not flip a switch, even some frames later.
+            root.RegisterCallback<PointerDownEvent>(_ => downAt = Time.frameCount, TrickleDown.TrickleDown);
+            foreach (var name in new[] { "gear", "pausedGear" })
+                root.Q<Button>(name).clicked += () => { if (droppedAt < downAt) Settings?.Invoke(); };
+            foreach (Switch which in Enum.GetValues(typeof(Switch)))
+                root.Q<Button>(Rows[(int)which]).clicked += () => { if (droppedAt < downAt) Flip?.Invoke(which); };
             root.RegisterCallback<GeometryChangedEvent>(_ => Place());
             area = default;
             shown = -1;
@@ -106,6 +130,40 @@ namespace OttieRun
         {
             Swap(null);
             Say(Opening, 0.5f);
+        }
+
+        /// <summary>The settings sign, in place of whatever sign was up.</summary>
+        public void ShowSettings()
+        {
+            var over = greeting;
+            Swap(settings);
+            Say(Back);
+            // The line stays where it was on the screen underneath.
+            line.EnableInClassList("bare", over);
+            greeting = over;
+            for (var i = 0; i < switches.Length; i++) switches[i].at = -1;
+            Slide(100);
+        }
+
+        /// <summary>The pegs move to where the switches are now.</summary>
+        public void ShowSwitches()
+        {
+            if (Calm.Motion) Slide(100);
+        }
+
+        void Slide(float seconds)
+        {
+            for (var i = 0; i < switches.Length; i++)
+            {
+                var (peg, moss, at) = switches[i];
+                var goal = Switches.On((Switch)i) ? 1 : 0;
+                if (at == goal) continue;
+                at = Mathf.MoveTowards(at, goal, seconds / SlideTime);
+                switches[i].at = at;
+                var eased = Mathf.SmoothStep(0, 1, at);
+                peg.style.translate = new Translate(Travel * eased, 0);
+                moss.style.opacity = eased;
+            }
         }
 
         public void ShowPaused(int distance)
@@ -192,7 +250,7 @@ namespace OttieRun
         void Swap(Hung up, float after = 0)
         {
             counted = 0;
-            foreach (var sign in new[] { run, button, paused, result, log })
+            foreach (var sign in new[] { run, button, paused, result, log, settings })
                 if (sign != up) sign.Lift();
             up?.Drop(after);
         }
@@ -208,6 +266,7 @@ namespace OttieRun
             tap.EnableInClassList("hidden", silent);
             if (silent) return;
             (words.text, breath, appear, appearTime) = (text, 0, 0, fade);
+            greeting = text == Opening;
             line.RemoveFromClassList("hidden");
             // The opening has leaf shade on the trail itself.
             line.EnableInClassList("bare", text == Opening);
@@ -230,6 +289,8 @@ namespace OttieRun
             paused.Move(seconds);
             result.Move(seconds);
             log.Move(seconds);
+            settings.Move(seconds);
+            Slide(seconds);
             Breathe(seconds);
             Peek(seconds);
             if (stamp >= StampAfter + StampTime) return;
@@ -240,6 +301,11 @@ namespace OttieRun
 
         void Breathe(float seconds)
         {
+            // The button comes and goes with "Tap to run".
+            var greets = words.text == Opening && (!silent || appear > 0);
+            gear.EnableInClassList("hidden", !greets);
+            gear.pickingMode = silent ? PickingMode.Ignore : PickingMode.Position;
+            if (greets) gear.style.opacity = loading.Up ? 0 : appear;
             if (loading.Up) return;
             appear = Mathf.Clamp01(appear + (silent ? -seconds / Gone : seconds / appearTime));
             line.EnableInClassList("hidden", silent && appear <= 0);
@@ -292,10 +358,14 @@ namespace OttieRun
             Top("pausedSign", Mathf.Max(12, top + 27));
             Top("countSign", Mathf.Max(12, top + 27));
             Top("resultSign", Mathf.Max(12, top + 8));
+            Top("settingsSign", Mathf.Max(8, top + 1));
+            root.Q("gear").style.bottom = bottom + 81 - 34;
             // To the middle of the line. The paused one keeps its place on the path ahead of Ottie.
             line.style.bottom = words.text switch
             {
                 Opening => bottom + 81,
+                Back when greeting => bottom + 81,
+                Back => tall * 0.363f,
                 "Tap to keep running" => tall * 0.363f,
                 _ => Mathf.Max(28, bottom + 10),
             };

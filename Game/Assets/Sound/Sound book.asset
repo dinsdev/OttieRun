@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f87f4eb4350cd4c198e5851d76a1e9e7, type: 3}
+  m_Name: Sound book
+  m_EditorClassIdentifier: OttieRun::OttieRun.SoundBook
+  calm: {fileID: 8300000, guid: 0dae1d73f4c234115b4debe6836b6a84, type: 3}
+  chase: {fileID: 8300000, guid: a16f5cec95f8941f2a27e419dba361be, type: 3}
+  pace: {fileID: 8300000, guid: 9484047fc8f3141c58a17d7dc4f967a7, type: 3}
+  forest: {fileID: 8300000, guid: f313c8a8667114dda94cae475a2a8378, type: 3}
+  boulder: {fileID: 8300000, guid: ddcaf09c8a0f94e7a8c21504c443c9aa, type: 3}
+  pages:
+  - noise: Tap
+    clips:
+    - {fileID: 8300000, guid: 6b136d6d1c38d437cacf2ce680e36312, type: 3}
+  - noise: Switch
+    clips:
+    - {fileID: 8300000, guid: 65e3f49796e504972986c9984721846a, type: 3}
+  - noise: Jump
+    clips:
+    - {fileID: 8300000, guid: 2ef7bd65608ed49e8a35dd30acd6372d, type: 3}
+    - {fileID: 8300000, guid: 08dcc2e46cc534d0aa9cc3a83fddfd96, type: 3}
+    - {fileID: 8300000, guid: 317cd72848bf348769da5403a29d3283, type: 3}
+  - noise: Land
+    clips:
+    - {fileID: 8300000, guid: 9fc90a1cd88864dcabdaf80a3aebc383, type: 3}
+    - {fileID: 8300000, guid: ddda9b3eacfda4daa97bd3523a799e42, type: 3}
+    - {fileID: 8300000, guid: 3db5e37d5ed5142c999d9e92f7fe8333, type: 3}
+    - {fileID: 8300000, guid: 06343284b331647c7a975c9d1c925361, type: 3}
+  - noise: Slide
+    clips:
+    - {fileID: 8300000, guid: 6f340ff3d7f6747c8a418c0ab94fd471, type: 3}
+    - {fileID: 8300000, guid: fba4213b34e1146c0b5adb1714ebdf12, type: 3}
+    - {fileID: 8300000, guid: 0d93aebfda8d64166836ffe9671cfe0f, type: 3}
+  - noise: Dodge
+    clips:
+    - {fileID: 8300000, guid: bfa08bc6c97a54781afc546c80e2790b, type: 3}
+    - {fileID: 8300000, guid: ac7609f607e7a4e41b160c0408eee8fd, type: 3}
+    - {fileID: 8300000, guid: e761fb9b85ff14a9ea8eb753135181b3, type: 3}
+  - noise: HitWood
+    clips:
+    - {fileID: 8300000, guid: bf03169e10b9d455c8a7ba9bc9a9fb87, type: 3}
+    - {fileID: 8300000, guid: 3b2dc1795589243108de4bcb0b2154a6, type: 3}
+    - {fileID: 8300000, guid: d3aaaf44f755a4c6ea05e25499845dc1, type: 3}
+  - noise: HitLeaves
+    clips:
+    - {fileID: 8300000, guid: 17601d079e25a4220856fc44bea20754, type: 3}
+    - {fileID: 8300000, guid: caf612debd6484febb9cd209aaaad978, type: 3}
+    - {fileID: 8300000, guid: fff4456aee3134a3abc8ef95d075fdf7, type: 3}
+  - noise: HitBoulder
+    clips:
+    - {fileID: 8300000, guid: a3d445402749144a4963f396a7e9430e, type: 3}
+    - {fileID: 8300000, guid: 0bb399c4e673c42dfbf7b6c1a461fc95, type: 3}
+  - noise: HitLog
+    clips:
+    - {fileID: 8300000, guid: e2b913fe9e8ad4de89efc199c87d2698, type: 3}
+    - {fileID: 8300000, guid: b8f6960960fc044bb90f639ae924beee, type: 3}
+    - {fileID: 8300000, guid: bb92cab85950c428e9b7da648779d375, type: 3}
+  - noise: Scramble
+    clips:
+    - {fileID: 8300000, guid: cbaaea3f17c334a9cab44ffd2225edb0, type: 3}
+    - {fileID: 8300000, guid: 40d807a3eb09b498cb1d4e08e1489a1a, type: 3}
+    - {fileID: 8300000, guid: d21eb54e611694d58909993419609cbc, type: 3}
+  - noise: Drop
+    clips:
+    - {fileID: 8300000, guid: 1d2bdaef18ff341d0ab6ae80d935f179, type: 3}
+    - {fileID: 8300000, guid: 7e173de269297404c9dc47eb25aa7a73, type: 3}
+  - noise: MossLand
+    clips:
+    - {fileID: 8300000, guid: 512f87e938bec4088ae9d3b7c899d339, type: 3}
+    - {fileID: 8300000, guid: 590051d902848462c931590325f972b4, type: 3}
+    - {fileID: 8300000, guid: f2e0daea03be04b67a56f6d81b9bce1f, type: 3}
+  - noise: MossStep
+    clips:
+    - {fileID: 8300000, guid: 4153f335bd541448784279587cd1dd41, type: 3}
+    - {fileID: 8300000, guid: 32bb9e259340c44c680b6f7c489fedf4, type: 3}
+    - {fileID: 8300000, guid: 35f3596529f2848a5a7f06532f1e7dfe, type: 3}
+    - {fileID: 8300000, guid: d0c3a1245cf91424786abce898d87609, type: 3}
+  - noise: Luna
+    clips:
+    - {fileID: 8300000, guid: 4887074bc7ead40feace51e8b2bf49bb, type: 3}
+  - noise: Pat
+    clips:
+    - {fileID: 8300000, guid: 51e3e4ac7b3ec48b6ae9eba03c84a43e, type: 3}
+  - noise: GivesUp
+    clips:
+    - {fileID: 8300000, guid: 74fdcda15e20d4e388b225ff86c9c637, type: 3}
+  - noise: Tag
+    clips:
+    - {fileID: 8300000, guid: b3ae06cd3915949cfafbd8951f6c63b4, type: 3}
+  - noise: NewBest
+    clips:
+    - {fileID: 8300000, guid: 129dbc8c2a0de45fa871968637ef785b, type: 3}

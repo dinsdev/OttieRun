@@ -604,6 +604,79 @@ def opening():
         save(name, color, a, (border, border, border, under), **more)
 
 
+def cog(shape, middle, size):
+    """A chunky gear with six soft teeth and a round hole, `size` points across. 1 is inside."""
+    y, x = np.mgrid[: shape[0], : shape[1]] / SCALE
+    x, y = x - middle[0], y - middle[1]
+    away = np.hypot(x, y)
+    out = away - 0.335 * size
+    for turn in np.radians(np.arange(6) * 60 + 30):
+        along, side = x * np.cos(turn) + y * np.sin(turn), np.abs(x * -np.sin(turn) + y * np.cos(turn))
+        # Each tooth is a short bar with round corners, a little narrower at its end.
+        dx = np.maximum(along - 0.44 * size, 0)
+        dy = np.maximum(side - (0.075 - 0.12 * np.clip(along / size - 0.3, 0, 1)) * size, 0)
+        out = np.minimum(out, np.where(along > 0, np.hypot(dx, dy) - 0.05 * size, 99))
+    out = np.maximum(ndi.gaussian_filter(out, 0.35 * SCALE), 0.15 * size - away)
+    return np.clip(0.5 - out * SCALE, 0, 1)
+
+
+def settings():
+    """The board, the round button with its gear and short vines, and a switch in three parts.
+
+    A switch is the dark groove, the same groove full of moss, and the peg that slides between its ends.
+    """
+    sign("sign-settings", "settings", 339, ((3, 4.5), 3.2, 0.5), tall=275)
+
+    rgb, alpha = cut(read("log"))
+    rgb = calm(rgb, 0.12)
+    x0, y0, x1, y1 = bounds(alpha)
+    pad = round(PAD * SCALE)
+    color, a, _, _ = object_sprite(rgb, alpha, 44 * SCALE / max(x1 - x0, y1 - y0), pad)
+    h, w = a.shape
+    mask = cog(a.shape, (w / 2 / SCALE, h / 2 / SCALE), 24)
+    save("log-gear", *shadow(engrave(color, mask), a, (1.6, 2.8), 2.2, 0.5), pad=(pad,) * 4)
+
+    # The loops that hold the little "Best" plank also hold the button.
+    rgb, alpha = cut(read("tag"))
+    x0, y0, x1, y1 = bounds(alpha)
+    zoom = 124 * SCALE / (x1 - x0)
+    color, a, _, _ = object_sprite(calm(rgb, 0.1), alpha, zoom, 6)
+    wide = (a > 0.5).sum(1)
+    top = int(np.flatnonzero(wide > 0.6 * wide.max())[0])
+    loops = a[:top] * np.clip((top - 2 - np.arange(top)) / 2, 0, 1)[:, None]
+    half = a.shape[1] // 2
+    x0, y0, x1, y1 = bounds(loops[:, :half])
+    piece = (slice(y0, y1), slice(x0 - 3, x1 + 3))
+    one, cover = color[piece], loops[piece]
+    apart, room = round(15 * SCALE), one.shape[1]
+    both = np.zeros((one.shape[0], apart + room, 3)), np.zeros((one.shape[0], apart + room))
+    for at, flip in ((0, 1), (apart, -1)):
+        both[0][:, at : at + room] = one[:, ::flip]
+        both[1][:, at : at + room] = cover[:, ::flip]
+    save("vines-gear", *both)
+
+    rgb, alpha = cut(read("switches"))
+    zoom, tall, long = 104 * SCALE / 1123, 366, 1140
+    pegs = {}
+    for name, (cx, cy), peg in (("switch-on", (766.5, 300.5), 1134.5), ("switch-off", (766.5, 724.5), 395.5)):
+        left, over = round(cx - long / 2), round(cy - tall / 2)
+        box = (slice(over, over + tall), slice(left, left + long))
+        paint, a = rgb[box], alpha[box]
+        y, x = np.mgrid[:tall, :long] + 0.5
+        round_peg = np.hypot((x - (peg - left)) / 155, (y - tall / 2) / 150.5)
+        pegs[name] = paint, np.clip((1 - round_peg) * 150 + 0.2, 0, 1), peg - left
+        # The empty end is a mirror of the other one, and hides under the peg at rest.
+        gone = np.clip((1.42 - round_peg) / 0.12, 0, 1)[..., None]
+        full = paint * (1 - gone) + paint[:, ::-1] * gone
+        size = (round(long * zoom), round(tall * zoom))
+        color, a = place(full, a, zoom, (0, 0), size)
+        save(name, color, a)
+    paint, a, middle = pegs["switch-on"]
+    size = round(38 * SCALE)
+    color, a = place(paint, a, zoom, (middle - size / 2 / zoom, tall / 2 - size / 2 / zoom), (size, size))
+    save("switch-peg", *shadow(color, a, (0.8, 1.6), 1.4, 0.55), travel=points((1134.5 - 395.5) * zoom)[0])
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     signs()
@@ -614,4 +687,5 @@ if __name__ == "__main__":
     bar()
     shade()
     opening()
+    settings()
     PARTS.write_text(json.dumps({"pixels": SCALE, "sprites": parts}, indent=1) + "\n")

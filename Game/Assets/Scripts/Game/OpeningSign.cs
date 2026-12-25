@@ -37,6 +37,8 @@ namespace OttieRun
             Deep = new Color(0.085f, 0.135f, 0.06f, 0);
         // Meters run once even the shade is behind the camera.
         const double Passed = 14;
+        // Meters it goes down into the leaves to make room for the settings, and the seconds that takes.
+        const float Down = 5.5f, SinkTime = 0.28f;
 
         /// <summary>What the grove's leaf shader reads. How far the breeze moves a point is in place.w.</summary>
         struct Tip
@@ -52,12 +54,15 @@ namespace OttieRun
         readonly List<Tip> tips = new List<Tip>();
         readonly List<int> faces = new List<int>();
         Vector3 eye, ahead, across, down, face;
+        float sunk;
 
         /// <param name="best">The arrow stays away until there is one.</param>
         public void Begin(bool shown, int best)
         {
             gameObject.SetActive(shown);
             if (!shown) return;
+            sunk = 0;
+            Lower();
             Look();
             Fill(sign, Boards);
             Fill(plants, Grow);
@@ -77,6 +82,27 @@ namespace OttieRun
             if (!gameObject.activeSelf) return;
             transform.localPosition = new Vector3(0, 0, -(float)distance);
             if (distance > Passed) gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Down into the leaves while the settings are up, and back again. The shade under the tap line stays.
+        /// </summary>
+        public void Sink(bool away, float seconds)
+        {
+            var goal = away ? 1 : 0;
+            if (sunk == goal) return;
+            sunk = Calm.Motion ? goal : Mathf.MoveTowards(sunk, goal, seconds / SinkTime);
+            Lower();
+        }
+
+        void Lower()
+        {
+            var at = new Vector3(0, -Down * sunk * sunk, 0);
+            foreach (var part in new[] { sign, shadow, arrow, words, plants })
+            {
+                part.transform.localPosition = at;
+                part.GetComponent<Renderer>().enabled = sunk < 1;
+            }
         }
 
         void OnDestroy()

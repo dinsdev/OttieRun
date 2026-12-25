@@ -198,6 +198,130 @@
     height: 36px;
 }
 
+/* The round button for the settings. As large as the pause button, with the same touch around it. */
+.gear {
+    position: absolute;
+    width: 68px;
+    height: 68px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.gear-log {
+    position: absolute;
+    left: -1.94px;
+    top: -1.94px;
+    width: 70.91px;
+    height: 71.82px;
+    background-image: url("project://database/Assets/UI/Art/log-gear.png");
+}
+
+.gear:active .gear-log {
+    scale: 0.92;
+}
+
+.opening-gear {
+    right: 14px;
+}
+
+/* It hangs from the lower right of the paused sign, and swings with it. */
+.paused-gear {
+    left: 212px;
+    top: 199px;
+}
+
+.gear-vines {
+    position: absolute;
+    left: 233.9px;
+    top: 200px;
+    width: 24.24px;
+    height: 13.33px;
+    background-image: url("project://database/Assets/UI/Art/vines-gear.png");
+}
+
+.settings-sign {
+    position: absolute;
+    left: 31px;
+    width: 339px;
+    height: 275px;
+    transform-origin: 50% -120px;
+}
+
+.settings-board {
+    position: absolute;
+    left: -13.94px;
+    top: -13.94px;
+    width: 366.97px;
+    height: 303.03px;
+    background-image: url("project://database/Assets/UI/Art/sign-settings.png");
+}
+
+.settings-title {
+    position: absolute;
+    left: 40px;
+    top: 56px;
+    width: 260px;
+    height: 50px;
+}
+
+/* The whole row answers, from bark to bark. */
+.row {
+    position: absolute;
+    left: 20px;
+    top: 107px;
+    width: 299px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.row-2 {
+    top: 155px;
+}
+
+.row-3 {
+    top: 203px;
+}
+
+.row-words {
+    position: absolute;
+    left: 14px;
+    top: 0;
+    width: 160px;
+    height: 48px;
+}
+
+.switch {
+    position: absolute;
+    left: 179px;
+    top: 7.03px;
+    width: 105.45px;
+    height: 33.94px;
+    background-image: url("project://database/Assets/UI/Art/switch-off.png");
+}
+
+.switch-moss {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 105.45px;
+    height: 33.94px;
+    background-image: url("project://database/Assets/UI/Art/switch-on.png");
+}
+
+.switch-peg {
+    position: absolute;
+    left: -0.43px;
+    top: -1.97px;
+    width: 37.88px;
+    height: 37.88px;
+    background-image: url("project://database/Assets/UI/Art/switch-peg.png");
+}
+
 .count-sign {
     position: absolute;
     left: 136.5px;

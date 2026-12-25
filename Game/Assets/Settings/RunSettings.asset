@@ -70,6 +70,7 @@ MonoBehaviour:
       ClimbTime: 0.2
       ClimbEarly: 0.1
       OneMistake: 0.75
+      Late: 0.1
   Challenge:
     Speed: 8
     ClimbSpeed: 11

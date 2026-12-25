@@ -242,14 +242,14 @@ namespace OttieRun.Tests
         }
 
         /// <summary>Pixels and the clear part of the screen, from Apple's published sizes.</summary>
-        static readonly (string name, int wide, int tall, float top, float bottom)[] Phones =
+        static readonly (string name, int wide, int tall, float top, float bottom, int points)[] Phones =
         {
-            ("SE", 750, 1334, 40, 0), ("13 mini", 1080, 2340, 150, 102), ("16e", 1170, 2532, 141, 102),
-            ("17 Pro", 1206, 2622, 186, 102), ("Air", 1260, 2736, 204, 102), ("17 Pro Max", 1320, 2868, 186, 102),
+            ("SE", 750, 1334, 40, 0, 375), ("13 mini", 1080, 2340, 150, 102, 375), ("16e", 1170, 2532, 141, 102, 390),
+            ("17 Pro", 1206, 2622, 186, 102, 402), ("Air", 1260, 2736, 204, 102, 420), ("17 Pro Max", 1320, 2868, 186, 102, 440),
         };
 
         [UnityTest]
-        public IEnumerator Everything_fits_on([ValueSource(nameof(Phones))] (string name, int wide, int tall, float top, float bottom) phone)
+        public IEnumerator Everything_fits_on([ValueSource(nameof(Phones))] (string name, int wide, int tall, float top, float bottom, int points) phone)
         {
             yield return Launch();
             glass = new RenderTexture(phone.wide, phone.tall, 24);
@@ -267,16 +267,34 @@ namespace OttieRun.Tests
             yield return null;
             Check("meters", "best");
             var pause = Root.Q("pause").worldBound;
-            Assert.That(Mathf.Min(pause.width, pause.height), Is.GreaterThanOrEqualTo(44));
+            Large("pause", 44);
             Assert.That(pause.xMax, Is.LessThanOrEqualTo(402));
             game.Pause();
             yield return null;
             yield return null;
             Check("pausedMeters", "words");
+            Check("pausedGear");
+            Large("pausedGear", 44);
+            game.Choose();
+            yield return null;
+            yield return null;
+            Settings();
+            game.Primary();
+            yield return null;
             game.Primary();
             yield return null;
             yield return null;
             Check("count");
+            game.Open();
+            yield return Seconds(4);
+            Check("gear", "words");
+            Large("gear", 44);
+            Assert.That(Root.Q("gear").worldBound.xMin, Is.GreaterThan(Root.Q("words").worldBound.xMax), "Beside the tap line");
+            game.Choose();
+            yield return null;
+            yield return null;
+            Settings();
+            game.Primary();
             // The count would go on under a result that only this check asked for.
             game.enabled = false;
             foreach (var (other, best) in new[] { (12345, true), (12345, false), (0, false) })
@@ -285,6 +303,33 @@ namespace OttieRun.Tests
                 yield return null;
                 yield return null;
                 Check(best ? "resultHoney" : "resultMeters", "resultNote", "words");
+            }
+
+            void Settings()
+            {
+                Check("settingsSign", "words");
+                var last = 0f;
+                foreach (var name in new[] { "music", "sounds", "vibration" })
+                {
+                    Check(name);
+                    Large(name, 44);
+                    var row = Root.Q(name);
+                    Assert.That(row.worldBound.yMin, Is.GreaterThanOrEqualTo(last - 0.5f), "One under the other");
+                    last = row.worldBound.yMax;
+                    var word = row.Q<Engraved>();
+                    Assert.That(word.worldBound.xMin + word.Wide, Is.LessThan(row.Q(className: "switch").worldBound.xMin), name);
+                }
+                // The bark is about 16 of these. The rest is clear wood under the last switch.
+                var switched = Root.Q("vibration").Q(className: "switch").worldBound.yMax;
+                Assert.That(Root.Q("settingsSign").worldBound.yMax - switched, Is.GreaterThanOrEqualTo(30));
+                Assert.That(Root.Q("words").worldBound.yMin, Is.GreaterThan(Root.Q("settingsSign").worldBound.yMax), "The line is under the sign");
+            }
+
+            void Large(string name, float least)
+            {
+                // The panel is always 402 units wide. A finger needs real points, and small iPhones have fewer.
+                var box = Root.Q(name).worldBound;
+                Assert.That(Mathf.Min(box.width, box.height) * phone.points / 402, Is.GreaterThanOrEqualTo(least), name);
             }
 
             void Check(params string[] names)

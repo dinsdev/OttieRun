@@ -1,6 +1,6 @@
 # Phase 8 | A harder run
 
-**In progress.** Din started the review on 24 December 2026. The graphics and the 60 fps are right, he said, but the game is too easy. Nothing in the game has changed yet.
+**In progress.** Din started the review on 24 December 2026. The graphics and the 60 fps are right, he said, but the game was too easy. Since then the rising pace, the boulders, the big logs and the [harder runs](harder-runs.md) are in the game, and so are the [settings, music, sounds and vibration](sound.md). The strawberries and powerups are still to come.
 
 ## The chosen boulder
 
@@ -25,12 +25,12 @@ From left to right: before and now in the sun, then before and now in the shade.
 
 | Idea | Decision | State |
 | --- | --- | --- |
-| Rising pace | Yes. This replaces the brief's steady speed and challenge | Planned as [Phase 9](../PHASES.md#phase-9) |
-| Rolling boulders | Yes. They never touch another obstacle | Picture approved. [In the game](phase-10.md), waiting for Din |
-| Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
+| Rising pace | Yes. This replaces the brief's steady speed and challenge | [In the game](phase-9.md), waiting for Din. The [harder runs](harder-runs.md) build on it |
+| Rolling boulders | Yes. They never touch another obstacle | Picture approved. [In the game](phase-10.md) and approved |
+| Big logs to run on | Yes, with ramps | Pictures approved. [In the game](phase-11.md) and approved |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. Planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13) |
-| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Style chosen, prompts ready |
-| [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Pictures approved. To build with the [music and sounds](sound.md) |
+| Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Music and sounds approved in the preview and the film. [Built](sound.md), waiting for the iPhone |
+| [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Built with the [music and sounds](sound.md) |
 
 ## Starting values
 
@@ -65,9 +65,7 @@ A tap on a switch changes it at once, and the phone remembers it. Turning Vibrat
 
 **Left out.** Volume, because the iPhone has buttons for it. Reduce Motion, because the game already follows the iPhone. Resetting the best, because Din chose no reset.
 
-**To fix when building.** The rows in the picture are about 42 points apart. Give each at least 44, and let the whole row answer the tap. The gear button is drawn larger than the pause button. Make both 44 points.
-
-Build it together with the [music and sounds](sound.md), since the switches do nothing without them.
+**Built** with the [music and sounds](sound.md). Two things differ from the pictures, as planned: the rows are 48 points apart and answer along their whole width, and the gear is 44 points across like the pause button. While the settings are open, the trail sign sinks into the leaves.
 
 ## The four boulders
 
@@ -91,6 +89,6 @@ These are still pictures. Whether the moss is enough to show it rolling at speed
 2. [Phase 10](../PHASES.md#phase-10): boulders.
 3. [Phase 11](../PHASES.md#phase-11): big logs. They change movement, landing, the fairness check, the camera and Luna. The grove was [trimmed](../../Art/Tools/see_grove_game.swift) to what the camera sees from its present height, so that has to be redone for the view from on top.
 
-The [sound design](sound.md) is in progress in a conversation of its own.
+The [music, sounds, vibration and settings](sound.md) are built on the branch `sound-and-settings`.
 
 The [boulder](../../Art/Concept/Boulder/prompts.md) and [log](../../Art/Concept/BigLog/prompts.md) prompts are saved.
