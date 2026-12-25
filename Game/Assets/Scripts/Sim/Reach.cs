@@ -23,8 +23,8 @@ namespace OttieRun
         // The camera is this high and this far behind him while he runs on the ground. RunSettings has the same.
         public const double Eye = 2.89, EyeBack = 5.30;
 
-        // Ticks between the two swipes of a two-lane dodge, and between the timings tried.
-        const int BetweenSwipes = 12, Try = 6;
+        // Ticks between the two swipes of a two-lane dodge, and between the timings tried. The last few are all tried.
+        const int BetweenSwipes = 12, Try = 6, Last = 3;
 
         sealed class Path
         {
@@ -150,8 +150,9 @@ namespace OttieRun
                         if (clear > from.Sim.Tick && clear < contact) yield return Answer(from, row, contact, lane, null, 0, clear);
                     }
                     if (course[row][lane] == Hazard.Along)
-                        // The last moments count most. A swipe as he runs off the end waits until he has landed.
-                        for (var tick = from.Sim.Tick; tick < End(row); tick += tick < End(row) - 2 * Try ? Try : 1)
+                        // A swipe as he runs off the end waits until he has landed, so the last moments are the
+                        // worst ones. None of them is left out.
+                        for (var tick = from.Sim.Tick; tick < End(row); tick += Math.Max(1, Math.Min(Try, End(row) - Last - tick)))
                         {
                             yield return Answer(from, row, contact, lane, Swipe.Up, tick);
                             yield return Answer(from, row, contact, lane, Swipe.Down, tick);

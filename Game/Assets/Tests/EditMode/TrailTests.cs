@@ -69,8 +69,8 @@ namespace OttieRun.Tests
             return $"{reach.Problem}. Saved to Game/{path}";
         }
 
-        // The rising one takes a minute or two, and longer beside other work.
-        [Timeout(600000)]
+        // The rising one takes five to ten minutes in Unity, and longer beside other work.
+        [Timeout(1200000)]
         [TestCase("steady")]
         [TestCase("rising")]
         public void Every_allowed_join_has_a_safe_route_from_all_three_lanes(string kind)
