@@ -23,6 +23,8 @@ namespace OttieRun.Tests
             yield return SceneManager.LoadSceneAsync("Run");
             game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
             Application.targetFrameRate = -1;
+            // These look at the forest and the obstacles. PickupViewTests looks at how much berries hide.
+            game.Pickups.enabled = false;
             yield return null;
         }
 

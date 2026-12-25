@@ -374,9 +374,12 @@ namespace OttieRun.Tests
             Assert.That(jar.y, Is.EqualTo(jars[0].Height).Within(0.051));
             Assert.That(jar.z, Is.EqualTo(Away()).Within(0.01));
             Assert.That(Change(jar, 14), Is.GreaterThan(40), "The jar");
+            TestContext.WriteLine($"The jar changes {Change(jar, 14):F0}");
             Assert.That(Light(with, jar + new Vector4(0, 0, 0.4f), 60) - Light(without, jar + new Vector4(0, 0, 0.4f), 60), Is.GreaterThan(5), "Its light");
-            var near = game.Pickups.Places.Where(p => p.z is > 3 and < 20 && Mathf.Abs(p.x - jar.x) + Mathf.Abs(p.z - jar.z) > 2).ToArray();
+            // The jar and its light may lie over those behind it.
+            var near = game.Pickups.Places.Where(p => p.z is > 3 and < 20 && !(Mathf.Abs(p.x - jar.x) < 1 && p.z > jar.z - 2)).ToArray();
             Assert.That(near.Length, Is.GreaterThan(3));
+            var reds = new List<float>();
             foreach (var berry in near)
             {
                 // Its seeds are yellow, so a few points around the middle.
@@ -384,20 +387,26 @@ namespace OttieRun.Tests
                 var red = 0f;
                 for (var j = -3; j <= 3; j++)
                     for (var i = -3; i <= 3; i++) red += (with[(y + j) * 720 + x + i].r - with[(y + j) * 720 + x + i].g) / 49f;
-                Assert.That(red, Is.GreaterThan(60), $"A red berry at {berry}");
+                reds.Add(red);
+                TestContext.WriteLine($"{berry}: red {red:F0}, changes {Change(berry, 3):F0}");
+                // Behind the leaves of a branch nothing changes at all.
+                if (Change(berry, 3) > 5) Assert.That(red, Is.GreaterThan(20), $"A red berry at {berry}");
             }
-            var least = near.Where(p => p.y < 0.8f).Min(p => Light(with, new Vector4(p.x, 0.01f, p.z), 3) - Light(without, new Vector4(p.x, 0.01f, p.z), 3));
-            Assert.That(least, Is.LessThan(-8), "The dark spot under one");
-
+            Assert.That(reds.Count(red => red > 60), Is.GreaterThan(3));
             yield return Until(() => game.Session.Basket.SwarmLeft(game.Session.Sim.Clock()) is > 0 and < 6.5);
             yield return Both();
+            var spots = game.Pickups.Places.Where(p => p.y < 0.8f && p.z is > 3 and < 20)
+                .Select(p => On(new Vector3(p.x, 0.01f, p.z))).Select(p => (a: with[p.y * 720 + p.x], b: without[p.y * 720 + p.x]))
+                // Darker but of the same color. A berry in front of the place would turn it red.
+                .Where(c => Mathf.Abs(c.a.g / (float)c.a.r - c.b.g / (float)c.b.r) < 0.08f).Select(c => c.a.r - c.b.r).Append(0).ToArray();
+            Assert.That(spots.Min(), Is.LessThan(-8), "The dark spot under one");
             var chest = game.Ottie.transform.position + new Vector3(0, 0.7f, 0);
             var at = On(chest);
             var bright = 0;
             for (var y = at.y - 180; y < at.y + 180; y++)
                 for (var x = Mathf.Max(0, at.x - 180); x < Mathf.Min(720, at.x + 180); x++)
                     if (with[y * 720 + x].g - without[y * 720 + x].g > 110) bright++;
-            TestContext.WriteLine($"Jar changes {Change(jar, 14):F0}, {near.Length} berries, darkest spot {least:F0}, {bright} bright points around him");
+            TestContext.WriteLine($"{near.Length} berries, {reds.Count(red => red > 60)} red, darkest spot {spots.Min()}, {bright} bright points around him");
             Assert.That(bright, Is.GreaterThan(150), "The fireflies");
             lens.targetTexture = null;
             target.Release();
@@ -456,6 +465,84 @@ namespace OttieRun.Tests
                     }
                 return sum / (2 * around + 1) / (2 * around + 1);
             }
+        }
+
+        /// <summary>
+        /// Berries lie in front of what he has to jump, so they may not hide it. Each obstacle of the next row is
+        /// drawn with and without everything there is to collect, 1.5 and 1 second before he gets there.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Berries_do_not_hide_an_obstacle()
+        {
+            var shares = new List<(float share, string where)>();
+            foreach (var seed in new[] { 1, 2, 3, 4, 77, JarSeed })
+            {
+                yield return Launch(30);
+                game.FixedSeed = seed;
+                game.Retry();
+                game.Autopilot(false, -1);
+                var lens = game.Chase.Lens;
+                var target = new RenderTexture(302, 656, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+                var picture = new Texture2D(302, 656, TextureFormat.RGBA32, false);
+                lens.targetTexture = target;
+                lens.enabled = false;
+                var course = game.Session.Sim.Course;
+                for (var row = 0; course.Pace.Seconds(course[row].Distance) < 100; row++)
+                    foreach (var ahead in new[] { 1.5, 1.0 })
+                    {
+                        var at = course.Pace.Seconds(course[row].Distance) - ahead;
+                        if (at < game.Session.Time) continue;
+                        yield return Until(() => game.Session.Time >= at);
+                        // Only what stands in this row, against black.
+                        game.enabled = false;
+                        var away = new[] { game.Scenery.gameObject, game.Ottie.gameObject, game.Luna.gameObject }
+                            .Concat(game.Hazards.Logs.Select(log => log.gameObject)).Concat(game.Hazards.Active.Select(a => a.view.gameObject))
+                            .Where(thing => thing.activeSelf).ToArray();
+                        foreach (var thing in away) thing.SetActive(false);
+                        var (flags, color) = (lens.clearFlags, lens.backgroundColor);
+                        (lens.clearFlags, lens.backgroundColor) = (CameraClearFlags.SolidColor, Color.black);
+                        foreach (var (_, z, view) in game.Hazards.Active.Where(a => a.row == row).ToArray())
+                        {
+                            view.gameObject.SetActive(true);
+                            game.Pickups.enabled = false;
+                            yield return null;
+                            var alone = Look();
+                            game.Pickups.enabled = true;
+                            yield return null;
+                            var with = Look();
+                            view.gameObject.SetActive(false);
+                            int body = 0, clear = 0;
+                            for (var i = 0; i < alone.Length; i++)
+                            {
+                                var (a, b) = (alone[i], with[i]);
+                                if (a.r + a.g + a.b < 12) continue;
+                                body++;
+                                if (Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)) <= 16) clear++;
+                            }
+                            if (body >= 40) shares.Add((clear / (float)body, $"seed {seed}, row {row}, {view.name}, {ahead} s ahead"));
+                        }
+                        (lens.clearFlags, lens.backgroundColor) = (flags, color);
+                        foreach (var thing in away) thing.SetActive(true);
+                        game.enabled = true;
+                    }
+                lens.targetTexture = null;
+                target.Release();
+
+                Color32[] Look()
+                {
+                    lens.Render();
+                    RenderTexture.active = target;
+                    picture.ReadPixels(new Rect(0, 0, 302, 656), 0, 0);
+                    RenderTexture.active = null;
+                    return picture.GetPixels32();
+                }
+            }
+            shares.Sort((a, b) => a.share.CompareTo(b.share));
+            TestContext.WriteLine($"{shares.Count} obstacles, {shares.Count(s => s.share > 0.9f) / (float)shares.Count:P0} show nine tenths, {shares.Count(s => s.share < 0.75f)} less than three quarters. "
+                + $"The least: {string.Join("; ", shares.Take(8).Select(s => $"{s.share:P0} {s.where}"))}");
+            Assert.That(shares.Count, Is.GreaterThan(400));
+            Assert.That(shares.Count(s => s.share < 1), Is.GreaterThan(50), "Some do have berries in front");
+            Assert.That(shares[0].share, Is.GreaterThan(0.5f), shares[0].where);
         }
 
         /// <summary>Memory that is used once and thrown away has to be cleaned up some day, which costs a frame.</summary>

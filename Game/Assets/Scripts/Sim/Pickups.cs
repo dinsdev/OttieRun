@@ -43,8 +43,9 @@ namespace OttieRun
         const int Least = 3;
         // The last berry before he has to leave a lane is behind him this many seconds before he has to decide.
         const double Early = 0.1;
-        // Ticks a powerup keeps from a row that asks for something in its lane.
-        const int Clear = 45;
+        // Ticks a powerup keeps from a row that asks for something in its lane, after it and before it. It is large
+        // and it glows, so it has to be gone when he looks at what comes next.
+        const int Clear = 45, Ready = RunSim.Rate;
         // How many sections out of ten have berries, and how many of those reward a harder way.
         const int Lined = 7, Harder = 6;
 
@@ -211,7 +212,7 @@ namespace OttieRun
             {
                 if (tick < due * RunSim.Rate || !Open(main, tick)) continue;
                 var step = main[tick];
-                if (step.Moves || step.Floor > 0 || tick - start < Clear && Asks(row - 1, step.Lane) || end - tick < Clear && Asks(row, step.Lane)) continue;
+                if (step.Moves || step.Floor > 0 || tick - start < Clear && Asks(row - 1, step.Lane) || end - tick < Ready && Asks(row, step.Lane)) continue;
                 powerups.Add(new Powerup(Power.Fireflies, step.Lane, trail.Pace.Meters(tick / (double)RunSim.Rate), step.Height));
                 // Counted from when it was due, so one that had to wait does not push back all the others.
                 var c = trail.Challenge;
