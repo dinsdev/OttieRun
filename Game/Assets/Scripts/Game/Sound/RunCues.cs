@@ -124,6 +124,11 @@ namespace OttieRun
                     Relieved = true;
                     into.Add(new Cue(Noise.GivesUp));
                     break;
+                case EventKind.Fooled:
+                    // She plays with the ball. Whether she was close or not, she is not after him now.
+                    if (Chased) Relieved = true;
+                    Chased = false;
+                    break;
                 case EventKind.Tagged:
                     into.Add(new Cue(Noise.Tag, (float)OttieMoves.TagDelay));
                     into.Add(new Cue(Noise.Pat, (float)OttieMoves.TagDelay));

@@ -52,7 +52,7 @@ namespace OttieRun
                 Use((double)Sim.Tick / RunSim.Rate);
                 Sim.Step();
                 Basket?.Step(Sim);
-                Chase?.Step(Sim);
+                Chase?.Step(Sim, Basket);
                 if (!Over) continue;
                 // Later touches and the rest of this frame no longer count.
                 Time = (double)Sim.Tick / RunSim.Rate;

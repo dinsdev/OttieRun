@@ -6,7 +6,7 @@ namespace OttieRun
     public enum Swipe { Left, Right, Up, Down }
     /// <summary>In a jump or a fall he is in Jump. Climb is the scramble up the blunt end of a big log.</summary>
     public enum Pose { Run, Jump, Slide, Climb }
-    public enum EventKind { Dodge, Edge, Jump, Slide, Held, Dropped, Land, Hit, Clear, Chased, Safe, Tagged, Fall, Climb, Bump }
+    public enum EventKind { Dodge, Edge, Jump, Slide, Held, Dropped, Land, Hit, Clear, Chased, Safe, Tagged, Fall, Climb, Bump, Fooled }
 
     /// <summary>Something the simulation decided, stamped with the tick it happened on.</summary>
     public readonly struct RunEvent : IEquatable<RunEvent>

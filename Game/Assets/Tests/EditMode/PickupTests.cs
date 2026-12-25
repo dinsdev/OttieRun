@@ -13,6 +13,9 @@ namespace OttieRun.Tests
         static MoveSettings Alone => new MoveSettings { Pickup = new PickupSize { Flight = 0 } };
         const int Ready = (int)((Reach.Sight - Reach.Reaction) * RunSim.Rate);
 
+        /// <summary>Whether he got fireflies there. There are other powerups too.</summary>
+        static bool Jar(Pickups pickups, PickEvent e) => e.Kind == PickKind.Powerup && pickups.Powerups[e.Index].Kind == Power.Fireflies;
+
         static int At(Course course, int row) => (int)Math.Round(course.Pace.Seconds(course[row].Distance) * RunSim.Rate);
 
         /// <summary>When the deepest thing in a row, or the big log that goes on past it, is behind him.</summary>
@@ -61,7 +64,10 @@ namespace OttieRun.Tests
                 }
                 var all = pickups.Berries.Count(b => b.Distance < 5500);
                 Assert.That(Enumerable.Range(0, all).Where(i => !got.Contains(i)).Select(i => pickups.Berries[i].ToString()), Is.Empty, $"Seed {seed}");
-                Assert.That(Enumerable.Range(0, pickups.Powerups.Count(b => b.Distance < 5500)), Is.SubsetOf(jars), $"Seed {seed}");
+                // Nobody hits anything here, so he keeps his first ball of yarn and leaves the others.
+                var ball = pickups.Powerups.ToList().FindIndex(p => p.Kind == Power.Yarn);
+                Assert.That(Enumerable.Range(0, pickups.Powerups.Count(b => b.Distance < 5500)).Where(i => pickups.Powerups[i].Kind != Power.Yarn || i == ball),
+                    Is.SubsetOf(jars), $"Seed {seed}");
                 berries += all;
             }
             TestContext.WriteLine($"{berries:N0} berries, each picked up by a run with no hit");
@@ -241,7 +247,7 @@ namespace OttieRun.Tests
             Assert.That(new RunSession(Set, Course.Practice(), 0.07).Basket, Is.Null);
             foreach (var rules in new[] { 8, 9, 10, 11, 12 })
                 Assert.That(new RunSession(Set, new Trail(1, new Challenge { Rules = rules }), 0.07).Basket, Is.Null);
-            Assert.That(new Challenge().Rules, Is.EqualTo(13));
+            Assert.That(new Challenge().Rules, Is.EqualTo(14));
         }
 
         /// <summary>The count follows from the seed and the swipes, whatever the frame rate and whatever a log rounds.</summary>
@@ -376,7 +382,7 @@ namespace OttieRun.Tests
                 var sim = new RunSim(Set, trail);
                 var basket = new Basket(Set, trail, pickups);
                 Play(sim, pickups.Ways.First(), 1400, () => basket.Step(sim));
-                var start = basket.Events.First(e => e.Kind == PickKind.Powerup);
+                var start = basket.Events.First(e => Jar(pickups, e));
                 var gone = basket.Events.First(e => e.Kind == PickKind.SwarmGone);
                 Assert.That(gone.Tick - start.Tick, Is.EqualTo(8 * RunSim.Rate));
                 double from = trail.Pace.Meters(start.Tick / 120.0) + 1, to = trail.Pace.Meters(gone.Tick / 120.0);
@@ -398,14 +404,7 @@ namespace OttieRun.Tests
         }
 
         /// <summary>A run along the way of the berries, without the jumps and slides of the rows that he gets wrong.</summary>
-        static RunSession Follow(Trail trail, Pickups pickups, params int[] wrong)
-        {
-            var session = new RunSession(Set, trail, 0.07, true);
-            foreach (var (tick, swipe) in pickups.Ways.First())
-                if (swipe is Swipe.Left or Swipe.Right || !wrong.Any(row => tick < At(trail, row) && tick > At(trail, row) - 60))
-                    session.Add(swipe, tick / (double)RunSim.Rate);
-            return session;
-        }
+        static Guided Follow(Trail trail, Pickups pickups, params int[] wrong) => new Guided(trail, pickups.Ways.First(), wrong.Contains);
 
         /// <summary>The same from one second or two before a tick, with an empty basket and no chase. That is much quicker.</summary>
         static (RunSim sim, Basket basket) Replay(Trail trail, Pickups pickups, List<RunSim> marks, int start, int until, params int[] wrong)
@@ -428,9 +427,11 @@ namespace OttieRun.Tests
             basket.Step(sim);
         }
 
-        static void To(RunSession session, int tick)
+        /// <summary>Play it until the trail clock shows this many ticks. After a slide that is sooner than the ticks he has played.</summary>
+        static RunSession To(Guided run, int tick)
         {
-            while (session.Sim.Tick < tick && !session.Over) session.Advance(1.0 / RunSim.Rate);
+            while (Math.Round(run.Session.Sim.TrailClock() * RunSim.Rate) < tick && !run.Session.Over) run.Tick();
+            return run.Session;
         }
 
         /// <summary>
@@ -456,7 +457,7 @@ namespace OttieRun.Tests
                     if (trail[row][sim.TargetLane] is Hazard.Log or Hazard.Branch) asks.Add(row);
                     row++;
                 });
-                foreach (var jar in basket.Events.Where(e => e.Kind == PickKind.Powerup && pickups.Powerups[e.Index].Distance < 2900))
+                foreach (var jar in basket.Events.Where(e => Jar(pickups, e) && pickups.Powerups[e.Index].Distance < 2900))
                     yield return (trail, pickups, marks, jar.Tick,
                         asks.Where(r => At(trail, r) < jar.Tick && At(trail, r) > jar.Tick - before * RunSim.Rate).ToArray(),
                         asks.Where(r => At(trail, r) > jar.Tick && At(trail, r) < jar.Tick + after * RunSim.Rate).ToArray());
@@ -475,7 +476,7 @@ namespace OttieRun.Tests
                 {
                     var (sim, basket) = Replay(trail, pickups, marks, Math.Min(tick, At(trail, row)), tick + 9 * RunSim.Rate, row);
                     Assert.That(sim.Hits, Is.EqualTo(1), $"Seed {trail.Seed}, row {row}");
-                    var jar = basket.Events.Last(e => e.Kind == PickKind.Powerup);
+                    var jar = basket.Events.Last(e => Jar(pickups, e));
                     Assert.That(jar.Tick, Is.EqualTo(tick));
                     Assert.That(basket.Events.Last(e => e.Kind == PickKind.SwarmGone).Tick, Is.EqualTo(tick + 8 * RunSim.Rate));
                     // Everything they pass comes, also what lay over the log that he ran into.
@@ -495,24 +496,34 @@ namespace OttieRun.Tests
         [Test]
         public void A_tag_ends_the_fireflies_and_the_count()
         {
-            var (tags, flying, soonest) = (0, 0, 1000);
-            foreach (var (trail, pickups, _, tick, before, after) in Jars(60, 4, 1.5))
+            var (tags, flying, later, soonest) = (0, 0, 0, 1000);
+            foreach (var (trail, pickups, _, tick, before, after) in Jars(60, 300, 1.5))
             {
-                if (before.Length == 0 || after.Length == 0) continue;
-                var run = Follow(trail, pickups, before.Last(), after[0]);
-                To(run, tick + 3 * RunSim.Rate);
-                Assert.That(run.Over, $"Seed {trail.Seed}, rows {before.Last()} and {after[0]}");
+                if (before.Length == 0 || after.Length == 0 || At(trail, before.Last()) < tick - 4 * RunSim.Rate) continue;
+                var wrong = new List<int> { before.Last(), after[0] };
+                // A ball of yarn would take the first hit. So he loses it on something else right after the last one.
+                var ball = pickups.Powerups.LastOrDefault(p => p.Kind == Power.Yarn && p.Distance < trail[before.Last()].Distance);
+                if (ball.Kind == Power.Yarn)
+                {
+                    var spend = before.First(row => trail[row].Distance > ball.Distance);
+                    if (spend == before.Last()) continue;
+                    wrong.Add(spend);
+                    later++;
+                }
+                var run = To(Follow(trail, pickups, wrong.ToArray()), tick + 3 * RunSim.Rate);
+                Assert.That(run.Over, $"Seed {trail.Seed}, rows {string.Join(", ", wrong)}");
                 var basket = run.Basket;
+                var taken = basket.Events.Last(e => Jar(basket.Pickups, e)).Tick;
                 var (count, events, left, way) = (basket.Berries, basket.Events.Count, basket.SwarmLeft(run.Sim.PlayTime()), basket.Flying.Count);
-                Assert.That(left, Is.EqualTo(8 - (run.Sim.Tick - tick) / 120.0).Within(1e-9), "They are still there on the last picture");
+                Assert.That(left, Is.EqualTo(8 - (run.Sim.Tick - taken) / 120.0).Within(1e-9), "They are still there on the last picture");
                 Assert.That(count, Is.EqualTo(Got(basket).Length));
                 for (var i = 0; i < 1200; i++) run.Advance(1 / 60.0);
                 Assert.That((basket.Berries, basket.Events.Count, basket.SwarmLeft(run.Sim.PlayTime()), basket.Flying.Count), Is.EqualTo((count, events, left, way)));
                 tags++;
                 if (way > 0) flying++;
-                soonest = Math.Min(soonest, run.Sim.Tick - tick);
+                soonest = Math.Min(soonest, run.Sim.Tick - taken);
             }
-            TestContext.WriteLine($"{tags} tags with fireflies, the soonest {soonest / 120.0:F2} s after the jar, {flying} of them with berries on their way");
+            TestContext.WriteLine($"{tags} tags with fireflies, {later} of them after a ball of yarn, the soonest {soonest / 120.0:F2} s after the jar, {flying} of them with berries on their way");
             Assert.That(tags, Is.GreaterThan(10));
             Assert.That(flying, Is.GreaterThan(3));
         }
@@ -525,7 +536,7 @@ namespace OttieRun.Tests
         public void Fireflies_work_on_top_of_a_big_log()
         {
             int up = 0, calls = 0, ends = 0, beside = 0;
-            for (uint seed = 1; seed <= 60; seed++)
+            for (uint seed = 1; seed <= 180; seed++)
             {
                 var trail = new Trail(seed);
                 var pickups = Lie(trail, 5100);
@@ -563,8 +574,7 @@ namespace OttieRun.Tests
         {
             foreach (var (trail, pickups, _, tick, _, _) in Jars(5, 0, 0))
             {
-                var fresh = Follow(trail, pickups);
-                To(fresh, tick + 2 * RunSim.Rate);
+                var fresh = To(Follow(trail, pickups), tick + 2 * RunSim.Rate);
                 Assert.That(fresh.Basket.SwarmLeft(fresh.Sim.PlayTime()), Is.EqualTo(6).Within(1e-9));
                 Assert.That(fresh.Basket.Berries, Is.GreaterThan(0));
                 foreach (var next in new[] { trail, new Trail(trail.Seed + 100) })
@@ -572,8 +582,7 @@ namespace OttieRun.Tests
                     var retry = new RunSession(Set, next, 0.07, true);
                     Assert.That((retry.Basket.Berries, retry.Basket.Events.Count, retry.Basket.Flying.Count, retry.Basket.SwarmLeft(0)), Is.EqualTo((0, 0, 0, 0.0)));
                 }
-                var again = Follow(trail, pickups);
-                To(again, fresh.Sim.Tick);
+                var again = To(Follow(trail, pickups), tick + 2 * RunSim.Rate);
                 Assert.That(again.Basket.Events, Is.EqualTo(fresh.Basket.Events));
             }
         }
@@ -584,20 +593,19 @@ namespace OttieRun.Tests
         {
             foreach (var (trail, pickups, _, tick, _, _) in Jars(5, 0, 0))
             {
-                var whole = Follow(trail, pickups);
-                To(whole, tick + 10 * RunSim.Rate);
+                var whole = To(Follow(trail, pickups), tick + 10 * RunSim.Rate);
                 foreach (var at in new[] { 0, 1, 300, 8 * RunSim.Rate - 1, 8 * RunSim.Rate, 8 * RunSim.Rate + 20 })
                 {
-                    var run = Follow(trail, pickups);
-                    To(run, tick + at);
-                    var (left, count, way) = (run.Basket.SwarmLeft(run.Sim.PlayTime()), run.Basket.Berries, run.Basket.Flying.ToArray());
+                    var guided = Follow(trail, pickups);
+                    var run = To(guided, tick + at);
+                    var (now, left, count, way) = (run.Sim.Tick, run.Basket.SwarmLeft(run.Sim.PlayTime()), run.Basket.Berries, run.Basket.Flying.ToArray());
                     // Paused, the game goes on drawing and no time passes.
                     for (var i = 0; i < 500; i++) run.Advance(0);
                     Assert.That(run.Basket.SwarmLeft(run.Sim.PlayTime()), Is.EqualTo(left));
                     Assert.That(left, Is.EqualTo(Math.Max(0, 8 - at / 120.0)).Within(1e-9));
-                    Assert.That((run.Basket.Berries, run.Sim.Tick), Is.EqualTo((count, tick + at)));
+                    Assert.That((run.Basket.Berries, run.Sim.Tick), Is.EqualTo((count, now)));
                     Assert.That(run.Basket.Flying, Is.EqualTo(way));
-                    To(run, whole.Sim.Tick);
+                    To(guided, tick + 10 * RunSim.Rate);
                     Assert.That(run.Basket.Events, Is.EqualTo(whole.Basket.Events), $"Seed {trail.Seed}, paused {at} ticks after the jar");
                 }
             }

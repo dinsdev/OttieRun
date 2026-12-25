@@ -13,8 +13,8 @@ namespace OttieRun
         public override string ToString() => FormattableString.Invariant($"{Lane},{Distance:F3},{Height:F3}");
     }
 
-    /// <summary>What a powerup does. Phase 13 adds two at the end.</summary>
-    public enum Power { Fireflies }
+    /// <summary>What a powerup does. A saved run counts on this order, so new ones go at the end.</summary>
+    public enum Power { Fireflies, Yarn }
 
     /// <summary>One powerup that floats over the trail.</summary>
     public readonly struct Powerup
@@ -51,7 +51,9 @@ namespace OttieRun
 
         readonly Trail trail;
         readonly MoveSettings set;
-        readonly Dice dice, slots;
+        readonly Dice dice, slots, kinds;
+        // The next kinds, in the order they come.
+        readonly List<Power> bag = new List<Power>();
         readonly Walk main;
         readonly Walk[] others;
         // Room for a long run, so nothing has to be made anew on the way.
@@ -66,12 +68,14 @@ namespace OttieRun
         // Ticks between which berries lie in more than one lane, for the fireflies.
         int from = int.MaxValue, until = int.MinValue;
         double known;
+        Power last;
 
         public Pickups(MoveSettings settings, Trail trail)
         {
             (set, this.trail) = (settings, trail);
             dice = new Dice(trail.Seed ^ 0xBE44135);
             slots = new Dice(trail.Seed ^ 0x7A1C0DE5);
+            kinds = new Dice(trail.Seed ^ 0x51DE5EED);
             main = new Walk(settings, trail, new Guide(trail, trail.Seed ^ 0x601DB00C));
             others = new[] { new Walk(settings, trail, new Pilot(trail.Seed ^ 0x2B1D5EED)), new Walk(settings, trail, new Pilot(trail.Seed ^ 0x3C6EF372)) };
             due = trail.Challenge.FirstPowerup;
@@ -213,14 +217,45 @@ namespace OttieRun
                 if (tick < due * RunSim.Rate || !Open(main, tick)) continue;
                 var step = main[tick];
                 if (step.Moves || step.Floor > 0 || tick - start < Clear && Asks(row - 1, step.Lane) || end - tick < Ready && Asks(row, step.Lane)) continue;
-                powerups.Add(new Powerup(Power.Fireflies, step.Lane, trail.Pace.Meters(tick / (double)RunSim.Rate), step.Height));
+                var kind = Kind();
+                powerups.Add(new Powerup(kind, step.Lane, trail.Pace.Meters(tick / (double)RunSim.Rate), step.Height));
                 // Counted from when it was due, so one that had to wait does not push back all the others.
                 var c = trail.Challenge;
                 due = Math.Max(due + c.PowerupEvery + (slots.Roll(2001) - 1000) / 1000.0 * c.PowerupSpread, tick / (double)RunSim.Rate + c.PowerupEvery - c.PowerupSpread);
-                (from, until) = (tick, tick + (int)Math.Round(c.SwarmTime * RunSim.Rate));
+                if (kind == Power.Fireflies) (from, until) = (tick, tick + (int)Math.Round(c.SwarmTime * RunSim.Rate));
                 return tick;
             }
             return -1;
+        }
+
+        /// <summary>
+        /// What the next powerup is. Up to rules 13 there are only fireflies. From then on each kind comes alone once, in
+        /// the order of Power, and after that in rounds of one of each, shuffled. The dice for it are its own, so the
+        /// powerups lie where they would without the other kinds.
+        /// </summary>
+        Power Kind()
+        {
+            if (trail.Challenge.Rules < 14) return Power.Fireflies;
+            if (bag.Count == 0) Fill();
+            var next = bag[0];
+            bag.RemoveAt(0);
+            return last = next;
+        }
+
+        void Fill()
+        {
+            var fresh = new List<Power>((Power[])Enum.GetValues(typeof(Power)));
+            if (powerups.Count > 0)
+            {
+                for (var i = fresh.Count - 1; i > 0; i--)
+                {
+                    var other = kinds.Roll(i + 1);
+                    (fresh[i], fresh[other]) = (fresh[other], fresh[i]);
+                }
+                // Never the same twice in a row.
+                if (fresh[0] == last) (fresh[0], fresh[1]) = (fresh[1], fresh[0]);
+            }
+            bag.AddRange(fresh);
         }
 
         readonly struct Step

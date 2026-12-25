@@ -65,7 +65,7 @@ namespace OttieRun
         /// seed another trail, and keep the old way for lower numbers. Then saved runs stay the same.
         /// It belongs to the code, so the settings do not hold it.
         /// </summary>
-        [NonSerialized] public int Rules = 13;
+        [NonSerialized] public int Rules = 14;
 
         /// <summary>
         /// The first build. It never gets harder. Runs saved back then name only a seed and still

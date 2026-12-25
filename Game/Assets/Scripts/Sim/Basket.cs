@@ -15,8 +15,8 @@ namespace OttieRun
     }
 
     /// <summary>
-    /// What Ottie picked up. It reads where he is after each tick and changes nothing about the run, so
-    /// a run is the same with and without it. It keeps its events apart from those of the simulation.
+    /// What Ottie picked up. It reads where he is after each tick, and keeps its events apart from those of the simulation.
+    /// Berries and fireflies change nothing about a run. The other powerups do, and RunSession and Chase see to that.
     /// </summary>
     public sealed class Basket
     {
@@ -33,6 +33,8 @@ namespace OttieRun
         public List<PickEvent> Events { get; } = new List<PickEvent>(4096);
         /// <summary>Berries that a firefly is bringing, and the tick each one arrives on.</summary>
         public IReadOnlyList<(int index, int tick)> Flying => flying;
+        /// <summary>Whether he carries a ball of yarn. Never more than one.</summary>
+        public bool Yarn { get; private set; }
         /// <summary>Whether a berry is gone from its place. For all that the camera can still see.</summary>
         public bool Taken(int index) => taken.Contains(index);
         /// <summary>The same for a powerup.</summary>
@@ -50,6 +52,14 @@ namespace OttieRun
 
         /// <summary>Seconds until the fireflies leave, or 0 without them. Goes by RunSim.PlayTime.</summary>
         public double SwarmLeft(double playTime) => ends < 0 ? 0 : Math.Max(0, ends / (double)RunSim.Rate - playTime);
+
+        /// <summary>Lets go of the yarn. Says whether he had any.</summary>
+        internal bool Throw()
+        {
+            var had = Yarn;
+            Yarn = false;
+            return had;
+        }
 
         /// <summary>Call once after each tick.</summary>
         public void Step(RunSim sim)
@@ -98,9 +108,12 @@ namespace OttieRun
             for (var i = firstPowerup; i < powerups.Count && powerups[i].Distance < distance + reach; i++)
             {
                 if (taken.Contains(~i) || !Touches(sim, powerups[i].Lane, powerups[i].Height, set.Pickup.Jar)) continue;
+                // A second ball stays where it floats.
+                if (powerups[i].Kind == Power.Yarn && Yarn) continue;
                 taken.Add(~i);
                 Events.Add(new PickEvent(sim.Tick, PickKind.Powerup, i));
-                ends = sim.Tick + swarm;
+                if (powerups[i].Kind == Power.Yarn) Yarn = true;
+                else ends = sim.Tick + swarm;
             }
         }
 

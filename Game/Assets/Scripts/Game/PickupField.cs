@@ -285,7 +285,7 @@ namespace OttieRun
                 var passed = (float)(ago + since);
                 if (pick.Kind == PickKind.Powerup)
                 {
-                    called = ago;
+                    if (basket.Pickups.Powerups[pick.Index].Kind == Power.Fireflies) called = ago;
                     if (passed < 0.4f) Sparks++;
                     // Small and faint, because the next small log can be right behind it.
                     if (passed < 0.4f) glints.Dot(chest + Vector3.up * 0.1f, 0.4f + 0.4f * passed, Amber, 0.4f * (1 - passed / 0.4f), 0, 2);

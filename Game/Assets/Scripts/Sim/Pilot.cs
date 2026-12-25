@@ -30,6 +30,9 @@ namespace OttieRun
         /// <summary>One of the lanes that are open at a row, coming from another one.</summary>
         protected virtual int Choose(int row, int from, int[] lanes) => lanes[dice.Roll(lanes.Length)];
 
+        /// <summary>Whether he gets this row wrong. Asked once for each row, about four seconds before it.</summary>
+        protected virtual bool Wrong(int row) => mistakes.Contains(row);
+
         /// <summary>Queue the swipes for every row that is coming up. Call before each Advance.</summary>
         public void Drive(RunSession session)
         {
@@ -55,7 +58,7 @@ namespace OttieRun
             {
                 var hazards = course[row];
                 var contact = Contact(row);
-                var wrong = mistakes.Contains(row);
+                var wrong = Wrong(row);
                 // From the ground a big log is a wall, and it cuts off the lane beyond it.
                 bool Open(int l) => up || !Enumerable.Range(Math.Min(l, lane), Math.Abs(l - lane) + 1).Any(k => hazards[k] == Hazard.Along);
                 var lanes = new[] { -1, 0, 1 }.Where(l => hazards[l] switch
