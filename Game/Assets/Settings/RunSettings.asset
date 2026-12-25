@@ -71,6 +71,13 @@ MonoBehaviour:
       ClimbEarly: 0.1
       OneMistake: 0.75
       Late: 0.1
+    Pickup:
+      Berry: 0.35
+      Jar: 0.65
+      Middle: 0.65
+      LowMiddle: 0.45
+      Reach: 0.15
+      Flight: 0.45
   Challenge:
     Speed: 8
     ClimbSpeed: 11
@@ -94,6 +101,10 @@ MonoBehaviour:
     FirstLog: 300
     FirstLogTime: 3
     LogTime: 1.8
+    FirstPowerup: 25
+    PowerupEvery: 30
+    PowerupSpread: 4
+    SwarmTime: 8
   SwipeReach: 0.07
   CameraHeight: 2.89
   CameraBack: 5.3

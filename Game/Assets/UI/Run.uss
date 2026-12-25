@@ -139,6 +139,40 @@
     height: 26px;
 }
 
+/* The strawberries of this run. It hangs from "Best", or from the board as long as there is none. */
+.berry-tag {
+    position: absolute;
+    left: 9.07px;
+    top: 90.06px;
+    width: 145px;
+    height: 71.2px;
+    background-image: url("project://database/Assets/UI/Art/tag-run.png");
+}
+
+.berry-tag.alone {
+    top: 51.36px;
+}
+
+.berry {
+    position: absolute;
+    top: 25.2px;
+    width: 26.36px;
+    height: 33.64px;
+    background-image: url("project://database/Assets/UI/Art/berry.png");
+}
+
+.berry-icon {
+    left: 41.8px;
+}
+
+.run-berries {
+    position: absolute;
+    left: 62px;
+    top: 29px;
+    width: 52px;
+    height: 26px;
+}
+
 /* The log is 44 points across and the touch around it is 68. */
 .pause {
     position: absolute;
@@ -421,6 +455,26 @@
     top: 159px;
     width: 240px;
     height: 36px;
+}
+
+/* The berries of the run and the most there ever were. GameScreen sets how far along each part stands. */
+.result-tag {
+    position: absolute;
+    left: 66px;
+    top: 208px;
+    width: 229.7px;
+    height: 74.55px;
+    background-image: url("project://database/Assets/UI/Art/tag-result.png");
+}
+
+.result-tag .berry {
+    top: 27.4px;
+}
+
+.result-berries {
+    position: absolute;
+    top: 31px;
+    height: 26px;
 }
 
 /* The first picture. The splash fills the glass the same way, so nothing jumps. */

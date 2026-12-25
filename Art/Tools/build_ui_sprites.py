@@ -2,7 +2,7 @@
 
 uv run --no-project --python 3.12 --with-requirements Art/Tools/ui-requirements.txt Art/Tools/build_ui_sprites.py
 
-Reads Art/UI/Source. Writes Game/Assets/UI/Art/*.png with straight alpha at 3.3 pixels
+Reads Art/UI/Source, and the strawberry from Art/Concept/Powerups. Writes Game/Assets/UI/Art/*.png with straight alpha at 3.3 pixels
 per point, and Art/UI/parts.json, which says where each picture's board, bare wood and
 hanging points are. Measures in parts.json are points from the sprite's top left corner.
 """
@@ -350,6 +350,36 @@ def tag():
     )
 
 
+def berries():
+    """The strawberry from its approved picture, and the wider plank under the result sign."""
+    picture = Image.open(ROOT / "Art/Concept/Powerups/01-strawberry.png").convert("RGB")
+    rgb = np.asarray(picture).astype(float)[100:840, 80:645]
+    # The ground is grey, and nothing on the berry is but the shine well inside it.
+    fresh = np.clip((rgb.max(2) - rgb.min(2) - 34) / 40, 0, 1)
+    solid = ndi.binary_fill_holes(fresh > 0.5)
+    alpha = np.where(ndi.binary_erosion(solid, iterations=3), 1.0, fresh * ndi.binary_dilation(solid, iterations=2))
+    paint = spread(rgb, alpha > 0.97)
+    x0, y0, x1, y1 = bounds(alpha)
+    pad = 10
+    color, a, _, _ = object_sprite(paint, alpha, 27.5 * SCALE / (y1 - y0), pad)
+    save("berry", *shadow(color, a, (0.7, 1.2), 0.9, 0.45), pad=(pad,) * 4)
+
+    # The wood between the loops is stretched. Its grain runs that way, so it does not show.
+    rgb, alpha = cut(read("tag"))
+    rgb = calm(rgb, 0.1)
+    x0, _, x1, _ = bounds(alpha)
+    zoom = 124 * SCALE / (x1 - x0)
+    pad = round(PAD * SCALE)
+    color, a, _, _ = object_sprite(rgb, alpha, zoom, pad)
+    left, right, more = round(48 * SCALE), round(104 * SCALE), round(78 * SCALE)
+    solid = np.dstack([color * a[..., None], a * 255]).astype(np.float32)
+    middle = cv2.resize(solid[:, left:right], (right - left + more, solid.shape[0]), interpolation=cv2.INTER_CUBIC)
+    wide = np.hstack([solid[:, :left], middle, solid[:, right:]])
+    a = np.clip(wide[..., 3] / 255, 0, 1)
+    color = np.clip(wide[..., :3] / np.maximum(a, 0.02)[..., None], 0, 255)
+    save("tag-result", *shadow(color, a, (1.5, 2.6), 2.0, 0.5), pad=(pad,) * 4, face=points(*largest(heartwood(color, a))))
+
+
 def engrave(color, mask):
     """Sink a shape into the wood: dark upper left wall, lit lower right rim, grain on the floor."""
     grain = color.mean(2)
@@ -681,6 +711,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     signs()
     tag()
+    berries()
     log()
     vines()
     luna()

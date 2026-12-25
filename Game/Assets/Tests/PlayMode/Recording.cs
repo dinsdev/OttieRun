@@ -64,7 +64,7 @@ namespace OttieRun.Tests
             var step = int.Parse(Environment.GetEnvironmentVariable("OTTIE_STEP") ?? "1");
             var best = Best.Key;
             Best.Key = "recording-best";
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Best.Offer(96);
             Time.captureDeltaTime = 1 / 60f;
             yield return SceneManager.LoadSceneAsync("Run");
@@ -96,7 +96,7 @@ namespace OttieRun.Tests
             finally
             {
                 Time.captureDeltaTime = 0;
-                PlayerPrefs.DeleteKey(Best.Key);
+                Best.Forget();
                 Best.Key = best;
             }
 
@@ -114,7 +114,7 @@ namespace OttieRun.Tests
         /// <summary>
         /// From OTTIE_FROM to OTTIE_TO seconds of one run on OTTIE_SEED, as the pilot plays it. OTTIE_WRONG are
         /// the rows it gets wrong, so that Luna shows up. The way there is played quickly. With OTTIE_SPEED the
-        /// rows are the hardest there are and the speed stays the same all the way.
+        /// rows are the hardest there are and the speed stays the same all the way. OTTIE_STEP as above.
         /// </summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator Save_a_stretch()
@@ -126,6 +126,7 @@ namespace OttieRun.Tests
             var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
             Application.targetFrameRate = -1;
             using var phone = new Phone(game, 720, 1564);
+            var step = int.Parse(Environment.GetEnvironmentVariable("OTTIE_STEP") ?? "1");
             var challenge = new Challenge();
             if (Environment.GetEnvironmentVariable("OTTIE_SPEED") is string held)
             {
@@ -142,7 +143,7 @@ namespace OttieRun.Tests
             {
                 yield return null;
                 if (game.Stage == Stage.Caught) after++;
-                phone.Save(Path.Combine(folder, $"{frame:D4}.jpg"));
+                if (frame % step == 0) phone.Save(Path.Combine(folder, $"{frame / step:D4}.jpg"));
             }
             TestContext.WriteLine($"Ends at {game.Session.Meters} m, {game.Session.Sim.Speed():F1} m/s, {game.Session.Sim.Hits} hits");
             Time.captureDeltaTime = 0;
@@ -237,7 +238,7 @@ namespace OttieRun.Tests
             var best = Best.Key;
             var switches = Switches.Key;
             (Best.Key, Switches.Key) = ("recording-best", "recording-");
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Switches.Forget();
             Best.Offer(240);
             Time.captureDeltaTime = 1 / 60f;
@@ -290,26 +291,26 @@ namespace OttieRun.Tests
                 while (!game.ResultShown) yield return null;
                 yield return Wait(1);
                 Save("caught");
-                game.Overlay.ShowCaught(252, 252, true);
+                game.Overlay.ShowCaught(252, 252, true, 64, 64);
                 yield return Wait(1);
                 Save("best");
-                game.Overlay.ShowCaught(8888, 8888, true);
+                game.Overlay.ShowCaught(8888, 8888, true, 2888, 2888);
                 yield return Wait(1);
                 Save("best-long");
-                game.Overlay.ShowCaught(2888, 8888, false);
+                game.Overlay.ShowCaught(2888, 8888, false, 888, 2888);
                 yield return Wait(1);
                 Save("caught-long");
-                game.Overlay.ShowCaught(157, 0, false);
+                game.Overlay.ShowCaught(157, 0, false, 31, 31);
                 yield return Wait(1);
                 Save("caught-no-best");
-                game.Overlay.ShowCaught(2888, 0, false);
+                game.Overlay.ShowCaught(2888, 0, false, 888, 888);
                 yield return Wait(1);
                 Save("caught-no-best-long");
             }
             finally
             {
                 Time.captureDeltaTime = 0;
-                PlayerPrefs.DeleteKey(Best.Key);
+                Best.Forget();
                 Switches.Forget();
                 (Best.Key, Switches.Key) = (best, switches);
             }
@@ -380,7 +381,7 @@ namespace OttieRun.Tests
             var run = Environment.GetEnvironmentVariable("OTTIE_RUN").Split(':', ',').Select(int.Parse).ToArray();
             var (best, switches) = (Best.Key, Switches.Key);
             (Best.Key, Switches.Key) = ("recording-best", "recording-");
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Switches.Forget();
             Best.Offer(240);
             Time.captureDeltaTime = 1 / 60f;
@@ -431,7 +432,7 @@ namespace OttieRun.Tests
                 AudioRenderer.Stop();
                 Buzz.Felt -= feel;
                 Time.captureDeltaTime = 0;
-                PlayerPrefs.DeleteKey(Best.Key);
+                Best.Forget();
                 Switches.Forget();
                 (Best.Key, Switches.Key) = (best, switches);
             }

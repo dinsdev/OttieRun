@@ -311,6 +311,26 @@ namespace OttieRun.Tests
             Assert.That(Math.Min(over, Math.Min(under, on)), Is.GreaterThan(500));
         }
 
+        /// <summary>The game works them out bit by bit. That may not move one of them.</summary>
+        [Test]
+        public void Berries_lie_the_same_however_they_are_found()
+        {
+            for (uint seed = 1; seed <= 12; seed++)
+            {
+                Pickups once = new Pickups(Set, new Trail(seed)), slowly = new Pickups(Set, new Trail(seed));
+                once.Reveal(1500);
+                for (var at = 0.0; at < 1500; at += 0.2)
+                {
+                    slowly.Reveal(at);
+                    slowly.Prepare();
+                }
+                var count = slowly.Berries.Count;
+                Assert.That(count, Is.GreaterThan(200));
+                Assert.That(slowly.Berries.Select(b => b.ToString()), Is.EqualTo(once.Berries.Take(count).Select(b => b.ToString())));
+                Assert.That(slowly.Powerups.Select(p => p.ToString()), Is.EqualTo(once.Powerups.Take(slowly.Powerups.Count).Select(p => p.ToString())));
+            }
+        }
+
         [Test]
         public void Jars_keep_their_distance()
         {

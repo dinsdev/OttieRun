@@ -29,7 +29,7 @@ namespace OttieRun.Tests
         {
             (realBest, realSwitches) = (Best.Key, Switches.Key);
             (Best.Key, Switches.Key) = ("test-best", "test-");
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Switches.Forget();
             heard.Clear();
             felt.Clear();
@@ -42,7 +42,7 @@ namespace OttieRun.Tests
             Buzz.Felt -= felt.Add;
             Buzz.Pretend = null;
             Calm.Pretend = null;
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Switches.Forget();
             (Best.Key, Switches.Key) = (realBest, realSwitches);
             Time.captureDeltaTime = 0;

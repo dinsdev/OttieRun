@@ -100,6 +100,8 @@ Sizes and positions are points on a 402 by 874 point iPhone, including moss and 
 | Paused sign | 321 by 203 | Centered, starts 89 from the top |
 | Result sign | 334 by 241 | Centered. The moss starts 57 from the top, the wood below the Dynamic Island |
 | Distance sign | 155 by 76, with a 124 by 33 tag | 33 from the left, starts 103 from the top |
+| Strawberries during a run | A second tag, 117 by 33 | 39 below the first tag. Without a best, it hangs in the first tag's place |
+| Strawberries on the result sign | A tag of 201 by 32 | Centered under the sign, on two vines |
 | Pause button | 44 by 44 | 36 from the right, starts 121 from the top |
 | Honey bar | 310 wide | Centered, near the bottom. "Loading" sits just above |
 | Tap to run | One line | 115 from the bottom |
@@ -169,4 +171,5 @@ Short, warm and plain. Sentence case. No full stops on signs. Say "Tag! Luna got
 
 - The 3, 2, 1 count was built without an approved picture: a slice of log with the number carved in, where the paused sign was. It is in the [Phase 7 review](reviews/phase-7.md#every-size), which Din approved.
 - The layout table and the picture disagree about the [result sign](reviews/phase-7.md#where-it-differs). The game follows the picture, and Din approved Phase 7 that way.
+- The two strawberry tags came with [Phase 12](PHASES.md#phase-12). The one during a run follows [this picture](../Art/Concept/Powerups/07-game-fireflies.png). The one on the result sign has no approved picture, so it is a proposal for Din.
 - [Sound](reviews/sound.md) has a design of its own, still open.

@@ -1,0 +1,337 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace OttieRun
+{
+    /// <summary>
+    /// Draws the strawberries, the jars and the fireflies. All of it follows from the clock of the run and from
+    /// what the basket says, so it stops with a pause and never feeds back.
+    /// </summary>
+    public sealed class PickupField : MonoBehaviour
+    {
+        [Tooltip("The berry near, further off and far away. The jar near and further off.")]
+        [SerializeField] Mesh[] berry, jar;
+        [SerializeField] Material solid, glint;
+
+        /// <summary>One more than there can ever be in view. GrovePickup.shader has the same number.</summary>
+        public const int Most = 160;
+        /// <summary>Meters ahead at which the first berries grow out of the haze.</summary>
+        public const float Ahead = 72;
+        const float Grows = 8, Shades = 40, ShadesEnd = 32;
+        // Meters from the camera at which a simpler shape takes over.
+        const float Middle = 11, Far = 26;
+        const float Behind = 5.2f;
+        const int Swarm = 10, Tail = 7;
+        // Seconds a picked berry takes to vanish into him, the fireflies to come out of the jar and one of them to leave.
+        const float Gets = 0.16f, Arrives = 0.6f, Leaves = 0.75f;
+        /// <summary>The fireflies leave one by one over the last seconds, so he can see that it is about to end.</summary>
+        public const float Warning = 3;
+        const float Between = Warning / Swarm;
+
+        static readonly int At = Shader.PropertyToID("_At"), Turn = Shader.PropertyToID("_Turn");
+        static readonly Color Amber = new Color(1, 0.62f, 0.10f), Gold = new Color(1, 0.80f, 0.26f), Lemon = new Color(1, 0.95f, 0.42f);
+        static readonly Color Wing = new Color(1, 0.96f, 0.74f), Dark = Color.black;
+
+        /// <summary>Copies of one mesh in one draw.</summary>
+        sealed class Copies
+        {
+            public readonly Vector4[] Place = new Vector4[Most], Turned = new Vector4[Most];
+            public MaterialPropertyBlock Block;
+            public Mesh Mesh;
+            public int Count;
+        }
+
+        readonly Copies[] draws = { new Copies(), new Copies(), new Copies(), new Copies(), new Copies() };
+        readonly Vector3[] line = new Vector3[Tail + 1];
+        Glints glints;
+        RunSettings settings;
+        Course course;
+        Basket basket;
+        Transform view;
+        int first, firstPowerup;
+        double clock, distance;
+        // His chest, and seconds since the tag or 0.
+        Vector3 chest;
+        float since;
+
+        /// <summary>What is drawn right now, for the checks.</summary>
+        public int Berries => draws[0].Count + draws[1].Count + draws[2].Count;
+        public int Jars => draws[3].Count + draws[4].Count;
+        public int Flies { get; private set; }
+        public Glints Glints => glints;
+        /// <summary>The place of each berry in view, with its size in w.</summary>
+        public IEnumerable<Vector4> Places
+        {
+            get
+            {
+                for (var k = 0; k < 3; k++)
+                    for (var i = 0; i < draws[k].Count; i++) yield return draws[k].Place[i];
+            }
+        }
+
+        public void Begin(RunSettings settings, RunSession session, Transform view)
+        {
+            glints ??= new Glints(512);
+            for (var i = 0; i < draws.Length; i++)
+                (draws[i].Mesh, draws[i].Block) = (i < 3 ? berry[i] : jar[i - 3], draws[i].Block ?? new MaterialPropertyBlock());
+            (this.settings, this.view, course, basket) = (settings, view, session.Sim.Course, session.Basket);
+            (first, firstPowerup) = (0, 0);
+            Clear();
+        }
+
+        void OnDestroy() => glints?.Dispose();
+
+        void Clear()
+        {
+            foreach (var each in draws) each.Count = 0;
+            Flies = 0;
+            glints.Begin(view);
+        }
+
+        /// <summary>
+        /// One of each, too small to see, while the loading picture covers the grove. So everything is compiled
+        /// before the first berry comes into view.
+        /// </summary>
+        public void Warm()
+        {
+            Clear();
+            var at = view.position + view.forward * 3;
+            foreach (var each in draws) Put(each, at, 0.001f, 0, 0);
+            glints.Dot(at, 0.001f, Amber, 0.01f, 0, 1);
+            Send();
+        }
+
+        /// <summary>Draw them for a moment of the run. After the tag the trail slides on for a while under him.</summary>
+        public void Show(RunSim sim, double clock, double distance, Vector3 ottie, float sinceTag = 0)
+        {
+            Clear();
+            if (basket != null)
+            {
+                (this.clock, this.distance, since) = (clock, distance, sinceTag);
+                chest = ottie + Vector3.up * Mathf.Lerp(0.72f, 0.4f, (float)sim.Low()) + Vector3.forward * 0.2f;
+                basket.Pickups.Reveal(distance + Ahead);
+                basket.Pickups.Prepare();
+                ShowJars();
+                ShowBerries(ottie);
+                ShowPicked(ottie);
+            }
+            Send();
+        }
+
+        void Send() => glints.End();
+
+        // After the game has moved everything, and also while something else has stopped the game.
+        void Update()
+        {
+            if (glints == null) return;
+            foreach (var each in draws)
+            {
+                if (each.Count == 0) continue;
+                each.Block.SetVectorArray(At, each.Place);
+                each.Block.SetVectorArray(Turn, each.Turned);
+                Graphics.RenderMeshPrimitives(Look(solid, each.Block), each.Mesh, 0, each.Count);
+            }
+            if (glints.Count > 0) Graphics.RenderMesh(Look(glint, null), glints.Mesh, 0, Matrix4x4.identity);
+        }
+
+        static RenderParams Look(Material material, MaterialPropertyBlock block) => new RenderParams(material)
+        {
+            matProps = block, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false,
+            worldBounds = new Bounds(new Vector3(0, 0, 40), Vector3.one * 200),
+        };
+
+        static void Put(Copies into, Vector3 at, float size, float turn, float lean)
+        {
+            if (into.Count == Most) return;
+            into.Place[into.Count] = new Vector4(at.x, at.y, at.z, size);
+            into.Turned[into.Count++] = new Vector4(Mathf.Sin(turn), Mathf.Cos(turn), Mathf.Sin(lean), Mathf.Cos(lean));
+        }
+
+        void PutBerry(Vector3 at, float size, float turn, float lean)
+        {
+            var away = at.z - view.position.z;
+            Put(draws[away < Middle ? 0 : away < Far ? 1 : 2], at, size, turn, lean);
+        }
+
+        float Lane(int lane) => (float)(lane * settings.Move.LaneWidth);
+        // The clock goes on for hours and a float does not.
+        float Wave(double speed, double from) => (float)Math.Sin((clock * speed + from) % (2 * Math.PI));
+        float Angle(double speed, double from) => (float)((clock * speed + from) % (2 * Math.PI));
+
+        /// <summary>The dark patch under something that floats, fainter the higher it is.</summary>
+        void Shade(int lane, double place, float height, float size, float strength)
+        {
+            var z = (float)(place - distance);
+            if (z > Shades) return;
+            var near = Mathf.Clamp01((Shades - z) / (Shades - ShadesEnd));
+            var ground = (float)course.LaneGround(settings.Move, lane, place);
+            var rise = ground > 0 ? (float)course.Slope(settings.Move, Lane(lane), place, 0.3) * size : 0;
+            var up = Mathf.Max(0, height - ground);
+            glints.Patch(new Vector3(Lane(lane), ground + 0.01f, z), size * (0.85f + 0.2f * up), rise, Dark, strength * near / (0.75f + 0.4f * up), 1, 1.1f);
+        }
+
+        void ShowBerries(Vector3 ottie)
+        {
+            var berries = basket.Pickups.Berries;
+            for (; first < berries.Count && berries[first].Distance < distance - Behind; first++) { }
+            for (var i = first; i < berries.Count && berries[i].Distance < distance + Ahead; i++)
+            {
+                if (basket.Taken(i)) continue;
+                var (lane, z, height) = (berries[i].Lane, (float)(berries[i].Distance - distance), (float)berries[i].Height);
+                var size = Mathf.SmoothStep(0, 1, (Ahead - z) / Grows);
+                // The trail slides on under him after the tag, and nothing may go through him.
+                if (since > 0 && Mathf.Abs(Lane(lane) - ottie.x) < 1) size *= Mathf.Clamp01((z - 0.4f) / 0.6f);
+                if (size <= 0) continue;
+                Shade(lane, berries[i].Distance, height, 0.24f * size, 0.5f);
+                PutBerry(new Vector3(Lane(lane), height + 0.03f * Wave(3, -berries[i].Distance * 0.8), z), size,
+                    0.55f * Wave(1.7, -berries[i].Distance * 0.5), 0.10f * Wave(1.3, berries[i].Distance));
+            }
+        }
+
+        void ShowJars()
+        {
+            var jars = basket.Pickups.Powerups;
+            for (; firstPowerup < jars.Count && jars[firstPowerup].Distance < distance - Behind; firstPowerup++) { }
+            for (var i = firstPowerup; i < jars.Count && jars[i].Distance < distance + Ahead; i++)
+            {
+                if (basket.Used(i)) continue;
+                var (lane, z) = (jars[i].Lane, (float)(jars[i].Distance - distance));
+                var size = Mathf.SmoothStep(0, 1, (Ahead - z) / Grows);
+                if (since > 0 && Mathf.Abs(Lane(lane) - chest.x) < 1) size *= Mathf.Clamp01((z - 0.5f) / 0.6f);
+                if (size <= 0) continue;
+                var at = new Vector3(Lane(lane), (float)jars[i].Height + 0.05f * Wave(2.4, 0), z);
+                glints.Patch(new Vector3(at.x, 0.012f, z), 1.15f * size, 0, Amber, 0.55f, 0, 1.6f);
+                Shade(lane, jars[i].Distance, at.y, 0.42f * size, 0.45f);
+                // Behind the jar, so its outline stays dark against the glow.
+                glints.Dot(at + Vector3.forward * 0.4f, 0.85f * size, Amber, 0.5f + 0.08f * Wave(4, 1), 0, 2.2f);
+                var turn = 0.35f * Wave(1.1, 0);
+                Put(draws[z - view.position.z < Middle ? 3 : 4], at, size, turn, 0.07f * Wave(1.6, 1));
+                if (z < 30) ShowInside(at, size);
+            }
+        }
+
+        /// <summary>Five fireflies behind the glass. They are drawn just in front of it, on the side the camera sees.</summary>
+        void ShowInside(Vector3 at, float size)
+        {
+            var toward = (view.position - at).normalized;
+            for (var k = 0; k < 5; k++)
+            {
+                var around = Angle(0.9 + 0.13 * k, k * 1.257);
+                var inside = new Vector3(0.15f * Mathf.Cos(around), 0.10f * Wave(1.3 + 0.2 * k, k * 2.1) - 0.09f, 0);
+                ShowFly(at + (inside + toward * 0.27f) * size, 0.62f * size, k, 1);
+            }
+        }
+
+        void ShowFly(Vector3 at, float size, int number, float bright)
+        {
+            glints.Dot(at, 0.17f * size, Amber, 0.75f * bright, 0, 2);
+            var flap = 0.75f + 0.25f * Wave(38, number * 1.7);
+            for (var side = -1; side <= 1; side += 2)
+                glints.Petal(at + (view.right * (side * 0.045f * flap) + view.up * 0.062f) * size, 0.024f * size, 0.045f * size, side * 0.75f * flap, Wing, 0.8f * bright, 0.7f, 0.5f);
+            glints.Dot(at, 0.042f * size, Lemon, bright, 1, 0.35f);
+            Flies++;
+        }
+
+        void ShowTrail(int points, float wide, float bright)
+        {
+            for (var k = 0; k < points; k++)
+            {
+                float near = 1 - k / (float)points, far = 1 - (k + 1) / (float)points;
+                glints.Streak(line[k], line[k + 1], wide * near, wide * far, Gold, bright * near * near, bright * far * far, 0.25f);
+            }
+        }
+
+        /// <summary>Berries on their way to him, and the swarm.</summary>
+        void ShowPicked(Vector3 ottie)
+        {
+            var ticks = settings.Move.Pickup.Flight * RunSim.Rate;
+            var berries = basket.Pickups.Berries;
+            for (var i = 0; i < basket.Flying.Count; i++)
+            {
+                var (index, tick) = basket.Flying[i];
+                var part = (float)(1 - (tick - clock * RunSim.Rate) / ticks);
+                var from = new Vector3(Lane(berries[index].Lane), (float)berries[index].Height, (float)(berries[index].Distance - distance));
+                for (var k = 0; k <= Tail; k++) line[k] = Flight(from, part - k * 0.035f);
+                ShowTrail(Tail, 0.035f, 0.9f);
+                PutBerry(line[0], 1 - 0.45f * Mathf.Clamp01(part * part * part), Angle(5, index), 0.25f);
+                ShowFly(line[0] + Vector3.up * 0.24f, 0.9f, index, 1);
+            }
+            var called = -1.0;
+            for (var i = basket.Events.Count - 1; i >= 0; i--)
+            {
+                var pick = basket.Events[i];
+                var ago = clock - pick.Tick / (double)RunSim.Rate;
+                if (pick.Kind == PickKind.Powerup)
+                {
+                    called = ago;
+                    if (ago < 0.4) glints.Dot(chest + Vector3.up * 0.15f, 0.4f + 1.2f * (float)ago, Amber, 0.8f * (1 - (float)ago / 0.4f), 0, 2);
+                    break;
+                }
+                if (ago < 0.3 && pick.Kind is (PickKind.Berry or PickKind.Fetched)) ShowGot(pick, berries[pick.Index], (float)ago);
+            }
+            if (called >= 0) ShowSwarm(ottie, (float)called, (float)(((Trail)course).Challenge.SwarmTime - called));
+        }
+
+        Vector3 Flight(Vector3 from, float part)
+        {
+            part = Mathf.Clamp01(part);
+            var eased = part * part * (3 - 2 * part);
+            return Vector3.Lerp(from, chest, eased) + Vector3.up * (0.55f * Mathf.Sin(Mathf.PI * eased));
+        }
+
+        /// <summary>It goes into him with a few sparks. One that a firefly brought is there already.</summary>
+        void ShowGot(PickEvent pick, Berry was, float ago)
+        {
+            if (pick.Kind == PickKind.Berry && ago < Gets)
+            {
+                var part = ago / Gets;
+                // It keeps up with him from where he met it.
+                var met = new Vector3(Lane(was.Lane), (float)was.Height, chest.z);
+                PutBerry(Vector3.Lerp(met, chest, part), Mathf.Lerp(1.1f, 0.2f, part * part), 6 * part, 0);
+            }
+            var spread = ago / 0.3f;
+            for (var k = 0; k < 5; k++)
+            {
+                var turn = k * 1.257f + pick.Index;
+                var way = view.right * Mathf.Sin(turn) + view.up * Mathf.Cos(turn);
+                glints.Dot(chest + way * (0.25f + 0.45f * Mathf.Sqrt(spread)) - Vector3.forward * 0.3f, 0.05f * (1 - spread), k % 2 == 0 ? Gold : Lemon, 1 - spread, 0.3f, 0.8f);
+            }
+        }
+
+        void ShowSwarm(Vector3 ottie, float ago, float left)
+        {
+            if (left < -Leaves) return;
+            // How much of the light is still there.
+            var bright = Mathf.Clamp01(ago / 0.3f) * Mathf.Clamp01((left + 0.3f) / Warning + 0.12f) * Mathf.Clamp01(1 - since / 0.8f);
+            glints.Patch(new Vector3(ottie.x, ottie.y > 0.05f ? (float)course.Ground(settings.Move, ottie.x, distance) + 0.012f : 0.012f, 0), 1.5f, 0, Amber, 0.42f * bright, 0, 1.6f);
+            glints.Dot(chest + Vector3.forward * 0.5f, 1.05f, Amber, 0.42f * bright, 0, 1.8f);
+            for (var k = 0; k < Swarm; k++)
+            {
+                // The first one goes three seconds before the end and the last one just before it.
+                var gone = (Warning - k * Between - left) / Leaves;
+                if (since > 0) gone = Mathf.Max(gone, (since - 0.03f * k) / Leaves);
+                if (gone >= 1) continue;
+                for (var j = 0; j <= Tail; j++) line[j] = Round(k, ago, gone, j * 0.05f);
+                var fades = 1 - Mathf.Clamp01(gone);
+                ShowTrail(Tail, 0.028f, 0.8f * fades * Mathf.Clamp01(ago / 0.3f));
+                ShowFly(line[0], 1, k, Mathf.Sqrt(fades));
+            }
+        }
+
+        /// <summary>Where one of them is on its way around him, or was a moment earlier.</summary>
+        Vector3 Round(int number, float ago, float gone, float earlier)
+        {
+            var speed = (number % 2 == 0 ? 1 : -1) * (2.1 + 0.17 * number);
+            var turn = (float)(((clock - earlier) * speed + number * 0.628 * 3) % (2 * Math.PI));
+            var bob = (float)Math.Sin(((clock - earlier) * (1.6 + 0.21 * number) + number * 1.3) % (2 * Math.PI));
+            var open = Mathf.SmoothStep(0, 1, (ago - earlier) / Arrives);
+            var wide = (0.72f + 0.05f * (number % 4)) * open;
+            var high = (number % 5 - 2) * 0.27f * open;
+            var at = chest + new Vector3(Mathf.Cos(turn) * wide, high + 0.09f * bob, Mathf.Sin(turn) * wide * 0.75f - 0.1f);
+            var away = Mathf.Max(0, gone - earlier / Leaves);
+            return at + new Vector3(Mathf.Cos(turn) * 1.3f, 2.4f * away, 0.6f) * (away * 1.1f);
+        }
+    }
+}

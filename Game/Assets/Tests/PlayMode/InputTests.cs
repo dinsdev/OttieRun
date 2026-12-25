@@ -225,7 +225,7 @@ namespace OttieRun.Tests
             Assert.That(game.Stage, Is.EqualTo(Stage.Caught), "A swipe is not a tap");
             yield return Tap(low);
             Assert.That(game.Stage, Is.EqualTo(Stage.Running));
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Best.Key = key;
         }
 
@@ -352,7 +352,7 @@ namespace OttieRun.Tests
             yield return Tap(0.5f, 0.6f);
             Assert.That(game.Stage, Is.EqualTo(Stage.Running));
             Assert.That(game.Session.Meters, Is.LessThan(2));
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Best.Key = key;
         }
 

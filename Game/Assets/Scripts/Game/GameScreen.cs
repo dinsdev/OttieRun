@@ -19,14 +19,16 @@ namespace OttieRun
         const float Gone = 0.15f;
         const string Opening = "Tap to run", Back = "Tap to go back";
         const float StampAfter = 0.3f, StampTime = 0.13f;
+        // The strawberry on the sign grows a little with each one, and is back at its size after this many seconds.
+        const float HopTime = 0.18f, Hop = 0.16f;
         // One row for each switch, in the order of Switch. The peg slides this far, in points and in seconds.
         static readonly string[] Rows = { "music", "sounds", "vibration" };
         const float Travel = 68.44f, SlideTime = 0.12f;
 
         VisualElement root, tap, line, lunaHead, lunaPaws, bestTag, paw, bestPaw;
-        VisualElement resultPlain, resultBest;
+        VisualElement resultPlain, resultBest, berryTag, berryIcon, resultTag, resultIcon;
         Label words;
-        Engraved meters, best, pausedMeters, resultMeters, resultHoney, resultNote, count;
+        Engraved meters, best, berries, pausedMeters, resultMeters, resultHoney, resultNote, resultBerries, resultMost, count;
         Hung run, button, paused, result, log, settings;
         VisualElement gear;
         // The peg of each switch, its moss, and how far along it is from 0 to 1.
@@ -35,8 +37,8 @@ namespace OttieRun
         Rect area;
         float tall;
         Vector2 pressed;
-        int shown, finger = -1, counted, droppedAt = -1, downAt;
-        float breath, appear, appearTime, peek, peekSpeed, stamp;
+        int shown, picked, finger = -1, counted, droppedAt = -1, downAt;
+        float breath, appear, appearTime, peek, peekSpeed, stamp, hop;
         bool lunaClose, silent, greeting;
 
         /// <summary>The one large action on whichever screen is up.</summary>
@@ -72,6 +74,13 @@ namespace OttieRun
             meters = root.Q<Engraved>("meters");
             best = root.Q<Engraved>("best");
             bestTag = root.Q("tag");
+            berries = root.Q<Engraved>("berries");
+            berryTag = root.Q("berryTag");
+            berryIcon = root.Q("berryIcon");
+            resultTag = root.Q("resultTag");
+            resultIcon = root.Q("resultIcon");
+            resultBerries = root.Q<Engraved>("resultBerries");
+            resultMost = root.Q<Engraved>("resultMost");
             pausedMeters = root.Q<Engraved>("pausedMeters");
             resultMeters = root.Q<Engraved>("resultMeters");
             resultHoney = root.Q<Engraved>("resultHoney");
@@ -83,12 +92,12 @@ namespace OttieRun
             count = root.Q<Engraved>("count");
             lunaHead = root.Q("lunaHead");
             lunaPaws = root.Q("lunaPaws");
-            foreach (var moving in new[] { lunaHead, lunaPaws, paw, bestPaw })
+            foreach (var moving in new[] { lunaHead, lunaPaws, paw, bestPaw, berryIcon })
                 moving.usageHints = UsageHints.DynamicTransform;
-            run = new Hung(root.Q("runSign"), 260);
+            run = new Hung(root.Q("runSign"), 280);
             button = new Hung(root.Q("pause"), 220);
             paused = new Hung(root.Q("pausedSign"), 340);
-            result = new Hung(root.Q("resultSign"), 340);
+            result = new Hung(root.Q("resultSign"), 380);
             log = new Hung(root.Q("countSign"), 280);
             settings = new Hung(root.Q("settingsSign"), 420);
             gear = root.Q("gear");
@@ -121,7 +130,7 @@ namespace OttieRun
                 root.Q<Button>(Rows[(int)which]).clicked += () => { if (droppedAt < downAt) Flip?.Invoke(which); };
             root.RegisterCallback<GeometryChangedEvent>(_ => Place());
             area = default;
-            shown = -1;
+            (shown, picked) = (-1, -1);
             Say(null);
         }
 
@@ -183,8 +192,12 @@ namespace OttieRun
             count.Words = number.ToString();
         }
 
-        public void ShowCaught(int distance, int bestDistance, bool isBest)
+        /// <param name="got">The berries of this run, or -1 where there are none to get.</param>
+        /// <param name="most">The most in one run.</param>
+        public void ShowCaught(int distance, int bestDistance, bool isBest, int got = -1, int most = 0)
         {
+            resultTag.EnableInClassList("hidden", got < 0);
+            if (got >= 0) LayBerries(got, most);
             var (now, other) = isBest ? (resultHoney, resultMeters) : (resultMeters, resultHoney);
             (now.Words, other.Words) = ($"{distance} m", "");
             now.Size = Fit(distance, 92, 82);
@@ -208,14 +221,33 @@ namespace OttieRun
         /// </summary>
         public void DropTouch() => (finger, droppedAt) = (-1, Time.frameCount);
 
+        /// <summary>Strawberry, count and best side by side, in the middle of the plank.</summary>
+        void LayBerries(int got, int most)
+        {
+            const float icon = 26.36f, gap = 1, between = 13, plank = 229.7f;
+            resultBerries.Words = $"{got}";
+            resultMost.Words = most > 0 ? $"Best {most}" : "";
+            float now = resultBerries.Wide, best = most > 0 ? between + resultMost.Wide : 0;
+            var at = (plank - icon - gap - now - best) / 2;
+            resultIcon.style.left = at;
+            Box(resultBerries, at + icon + gap, now);
+            Box(resultMost, at + icon + gap + now + between, best - between);
+
+            static void Box(Engraved each, float left, float wide) =>
+                (each.style.left, each.style.width) = (left, Mathf.Max(0, wide));
+        }
+
         /// <param name="bestDistance">Hidden until there is one.</param>
+        /// <param name="collects">Whether there are berries to get.</param>
         /// <param name="after">Seconds to wait, so the trail sign has left before this one drops in.</param>
-        public void ShowRun(int bestDistance, float after = 0)
+        public void ShowRun(int bestDistance, bool collects = true, float after = 0)
         {
             loading.Skip();
             best.Words = $"Best {bestDistance} m";
             best.Size = Fit(bestDistance, 19, 19);
             bestTag.EnableInClassList("hidden", bestDistance == 0);
+            berryTag.EnableInClassList("hidden", !collects);
+            berryTag.EnableInClassList("alone", bestDistance == 0);
             Swap(run, after);
             button.Drop(after);
             Say(null);
@@ -233,6 +265,22 @@ namespace OttieRun
             shown = distance;
             meters.Size = Fit(distance, 43, 36);
             meters.Words = $"{distance} m";
+        }
+
+        public void ShowBerries(int count)
+        {
+            if (count == picked) return;
+            hop = count > picked && count > 0 && !Calm.Motion ? 1 : 0;
+            picked = count;
+            berries.Size = count < 1000 ? 23 : 19;
+            berries.Words = $"{count}";
+            Jump(0);
+        }
+
+        void Jump(float seconds)
+        {
+            hop = Mathf.Max(0, hop - seconds / HopTime);
+            berryIcon.style.scale = new Scale(Vector2.one * (1 + Hop * hop * hop));
         }
 
         /// <summary>Luna peeks over the distance sign for as long as she is close behind.</summary>
@@ -293,6 +341,7 @@ namespace OttieRun
             Slide(seconds);
             Breathe(seconds);
             Peek(seconds);
+            if (hop > 0) Jump(seconds);
             if (stamp >= StampAfter + StampTime) return;
             stamp += seconds;
             Stamp();

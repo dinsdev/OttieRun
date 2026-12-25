@@ -22,13 +22,13 @@ namespace OttieRun.Tests
         {
             realBest = Best.Key;
             Best.Key = "test-best";
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
         }
 
         [TearDown]
         public void End()
         {
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Best.Key = realBest;
             Calm.Pretend = null;
             Time.captureDeltaTime = 0;
@@ -265,7 +265,10 @@ namespace OttieRun.Tests
             game.Overlay.ShowMeters(12345);
             yield return null;
             yield return null;
-            Check("meters", "best");
+            game.Overlay.ShowBerries(1234);
+            Check("meters", "best", "berries", "berryIcon");
+            game.Overlay.ShowBerries(888);
+            Check("berries");
             var pause = Root.Q("pause").worldBound;
             Large("pause", 44);
             Assert.That(pause.xMax, Is.LessThanOrEqualTo(402));
@@ -299,10 +302,15 @@ namespace OttieRun.Tests
             game.enabled = false;
             foreach (var (other, best) in new[] { (12345, true), (12345, false), (0, false) })
             {
-                game.Overlay.ShowCaught(12345, other, best);
+                game.Overlay.ShowCaught(12345, other, best, 1234, 8888);
                 yield return null;
                 yield return null;
-                Check(best ? "resultHoney" : "resultMeters", "resultNote", "words");
+                Check(best ? "resultHoney" : "resultMeters", "resultNote", "words", "resultIcon", "resultBerries", "resultMost");
+                var (plank, icon, now, most) = (Root.Q("resultTag").worldBound, Root.Q("resultIcon").worldBound, Root.Q("resultBerries").worldBound, Root.Q("resultMost").worldBound);
+                Assert.That(icon.xMin - plank.xMin, Is.EqualTo(plank.xMax - most.xMax).Within(0.6f), "In the middle of its plank");
+                Assert.That(icon.xMin - plank.xMin, Is.GreaterThan(14 + 8), "Clear of the rim");
+                Assert.That(icon.xMax <= now.xMin && now.xMax < most.xMin, Is.True, "Side by side");
+                Assert.That(Root.Q("words").worldBound.yMin, Is.GreaterThan(plank.yMax), "The line is under the sign");
             }
 
             void Settings()

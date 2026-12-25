@@ -87,6 +87,17 @@ namespace OttieRun
             while (known < distance) Extend();
         }
 
+        /// <summary>
+        /// Let the hidden runs go on a little, for a game that reveals more all the time. So the next stretch is
+        /// spread over many frames and none takes long. It changes nothing about where the berries lie.
+        /// </summary>
+        public void Prepare()
+        {
+            var ahead = At(row) + (int)(Reach.Sight * RunSim.Rate);
+            main.To(Math.Min(ahead, main.Last + 6));
+            foreach (var other in others) other.To(Math.Min(ahead, other.Last + 6));
+        }
+
         int At(int row) => (int)Math.Round(trail.Pace.Seconds(trail[row].Distance) * RunSim.Rate);
 
         /// <summary>The way from one row to the next.</summary>
@@ -227,6 +238,7 @@ namespace OttieRun
             }
 
             public Step this[int tick] => steps[tick - first];
+            public int Last => first + steps.Count - 1;
 
             public void Break()
             {

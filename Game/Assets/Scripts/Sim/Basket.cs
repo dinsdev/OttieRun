@@ -25,7 +25,7 @@ namespace OttieRun
         readonly int swarm, flight;
         readonly HashSet<int> taken = new HashSet<int>();
         readonly List<(int index, int tick)> flying = new List<(int index, int tick)>();
-        int first, firstPowerup, ends = -1;
+        int first, firstPowerup, seen, seenPowerup, ends = -1;
 
         public Pickups Pickups => pickups;
         /// <summary>Strawberries so far.</summary>
@@ -33,7 +33,7 @@ namespace OttieRun
         public List<PickEvent> Events { get; } = new List<PickEvent>();
         /// <summary>Berries that a firefly is bringing, and the tick each one arrives on.</summary>
         public IReadOnlyList<(int index, int tick)> Flying => flying;
-        /// <summary>Whether a berry is gone from its place. Only for those that are not far behind him.</summary>
+        /// <summary>Whether a berry is gone from its place. For all that the camera can still see.</summary>
         public bool Taken(int index) => taken.Contains(index);
         /// <summary>The same for a powerup.</summary>
         public bool Used(int index) => taken.Contains(~index);
@@ -75,7 +75,8 @@ namespace OttieRun
             var reach = set.Pickup.Berry / 2 + set.Pickup.Reach + set.BodyDepth / 2;
             pickups.Reveal(Math.Max(called, distance + reach) + 1);
             var berries = pickups.Berries;
-            for (; first < berries.Count && berries[first].Distance < distance - reach; first++) taken.Remove(first);
+            for (; first < berries.Count && berries[first].Distance < distance - reach; first++) { }
+            for (; seen < first && berries[seen].Distance < distance - Course.SeenBehind; seen++) taken.Remove(seen);
             for (var i = first; i < berries.Count && berries[i].Distance < Math.Max(called, distance + reach); i++)
             {
                 if (taken.Contains(i)) continue;
@@ -92,7 +93,8 @@ namespace OttieRun
             }
             reach = set.Pickup.Jar / 2 + set.Pickup.Reach + set.BodyDepth / 2;
             var powerups = pickups.Powerups;
-            for (; firstPowerup < powerups.Count && powerups[firstPowerup].Distance < distance - reach; firstPowerup++) taken.Remove(~firstPowerup);
+            for (; firstPowerup < powerups.Count && powerups[firstPowerup].Distance < distance - reach; firstPowerup++) { }
+            for (; seenPowerup < firstPowerup && powerups[seenPowerup].Distance < distance - Course.SeenBehind; seenPowerup++) taken.Remove(~seenPowerup);
             for (var i = firstPowerup; i < powerups.Count && powerups[i].Distance < distance + reach; i++)
             {
                 if (taken.Contains(~i) || !Touches(sim, powerups[i].Lane, powerups[i].Height, set.Pickup.Jar)) continue;

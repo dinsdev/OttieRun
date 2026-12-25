@@ -20,13 +20,13 @@ namespace OttieRun.Tests
         {
             realBest = Best.Key;
             Best.Key = "test-best";
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
         }
 
         [TearDown]
         public void End()
         {
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             Best.Key = realBest;
             Time.captureDeltaTime = 0;
         }
@@ -186,14 +186,17 @@ namespace OttieRun.Tests
             yield return Until(() => game.Stage == Stage.Caught);
             var log = System.IO.File.ReadAllText(RunRecorder.FilePath);
             var events = game.Session.Sim.Events.ToArray();
+            var picks = game.Session.Basket.Events.ToArray();
+            Assert.That(picks, Is.Not.Empty);
             foreach (var fps in new[] { 30, 60 })
             {
                 yield return Launch(fps);
                 game.ReplayLog(log);
                 yield return Until(() => game.Stage == Stage.Caught);
                 Assert.That(game.Session.Sim.Events, Is.EqualTo(events), $"{fps} fps");
+                Assert.That(game.Session.Basket.Events, Is.EqualTo(picks), $"{fps} fps");
             }
-            Assert.That(log, Does.Contain("seed,7").And.Contain("challenge,8,11,1000,2,1.3,12,4,150,3,300,3,1.8,500,700,1.5,1000,11.3,1.28,5000,13,1.04,0,0.2").And.Contain("section,3,"));
+            Assert.That(log, Does.Contain("seed,7").And.Contain("challenge,8,11,1000,2,1.3,13,4,150,3,300,3,1.8,500,700,1.5,1000,11.3,1.28,5000,13,1.04,0,0.2,25,30,4,8").And.Contain("section,3,"));
         }
 
         /// <summary>Checks the whole picture the player gets while Luna is near.</summary>

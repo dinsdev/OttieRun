@@ -99,13 +99,13 @@ namespace OttieRun
             while (!game.ResultShown) yield return null;
             yield return new WaitForSeconds(1);
             yield return Save("caught");
-            game.Overlay.ShowCaught(game.Session.Meters, Best.Meters, true);
+            game.Overlay.ShowCaught(game.Session.Meters, Best.Meters, true, 888, 888);
             yield return new WaitForSeconds(1);
             yield return Save("best");
-            game.Overlay.ShowCaught(game.Session.Meters, 0, false);
+            game.Overlay.ShowCaught(game.Session.Meters, 0, false, 888, 888);
             yield return new WaitForSeconds(1);
             yield return Save("no-best");
-            PlayerPrefs.DeleteKey(Best.Key);
+            Best.Forget();
             yield return Finish("SCREENS DONE");
 
             IEnumerator Save(string name)
@@ -137,7 +137,7 @@ namespace OttieRun
             part = "result";
             yield return new WaitForSeconds(2);
             part = "new best";
-            game.Overlay.ShowCaught(game.Session.Meters, game.Session.Meters, true);
+            game.Overlay.ShowCaught(game.Session.Meters, game.Session.Meters, true, 888, 888);
             yield return new WaitForSeconds(2);
             part = "retry";
             game.Primary();
