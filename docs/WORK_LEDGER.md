@@ -1555,7 +1555,7 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Three fresh installs.** No freeze. Loaded in 5.31 to 5.45 seconds, against 5.0 to 5.1 in Phase 10. The longest frame in a run was 28.8 ms, the only late one of the three.
 - **Ten minutes.** No late frame, longest 21.3 ms. The graphics chip took at most 15.26 ms on average in a minute, against 15.29 in Phase 10, and 95% of its frames took up to 16.32 of 16.67 ms. Memory stayed flat. The heat went from Nominal to Fair, where Phase 10 stayed at Nominal. The [table](reviews/phase-11.md#on-the-iphone) has the rest.
 - **On the phone now.** The test app is off, and Ottie Run there is the Phase 11 build.
-- **Tests on `0419725`.** All 167 scene tests pass. The coordinating session was still running the rule tests in Unity.
+- **Tests on `0419725`.** The coordinating session ran both sets in Unity on the final list. All 188 rule tests and all 167 scene tests pass, and 15 more only save films and replays.
 
 **Resume** when Din has played it. Din answers the [questions](reviews/phase-11.md#for-din-to-judge), and only Din accepts the phase. The harder pace up to 5,000 m comes next, before `Build Phase 12`. The graphics chip has little room left, so measure both on the iPhone again.
 
@@ -1567,3 +1567,19 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Still open.** [Two early swipes in a row](reviews/phase-11.md#still-open) can leave no way past a row, more often beside big logs.
 
 **Resume** with the harder pace up to 5,000 m, then `Build Phase 12`. Measure both on the iPhone, because the graphics chip has little room left.
+
+## 2026-12-25 | Harder runs, a new step every 500 m
+
+- **Asked for by Din** on 24 December: harder every 500 m, and around 5,000 m "playable but hard to keep up". Din then chose to start at 500 m and leave the first 500 m as they are. The coordinating session gave the go to build the plan.
+- **Rules 12.** From 500 m on a run gets harder every 500 m up to 5,000 m, with ten new stretches, a breather, closer rows and 13 m/s at the end. The first 500 m are the same row for row. Rules 8 to 11 and their saved runs are unchanged. Rules 11 are on Din's iPhone, so they are frozen. Phase 12 will be rules 13.
+- **Early swipes.** A jump or slide swiped during another one now waits only in the last 0.2 seconds of it. An earlier one does nothing. The coordinating session asked for this after a measurement, in the build and behind one setting, so that Din can judge it by feel. It is a proposal. It goes against what Phase 3 promised about waiting swipes and touches check B, and neither document was changed.
+- **Why 0.2.** With every swipe waiting, 40.5% of all early pairs lose the next row late in a run. With 0.2 it is 0.15%. At 0.25 a slow double swipe still costs a hit in 5.3% of cases and at 0.15 someone who swipes ahead loses more.
+- **Limits.** Luna's steps, the tip of the tail and one fast drop go a little past old limits at 13 m/s. Each was filmed and looked at first. The [review](reviews/harder-runs.md#changed-limits) has the reasons.
+- **Two independent reviews** found no unfair row. They found gaps in the tests, and those are closed.
+- **Din on the film.** The coordinating session reports that Din watched `Steps.mp4` on 25 December and said "film looks good!". That is about the film only.
+- **No shader changed**, so the list recorded on the iPhone still fits.
+- **Commits.** `95adae3` has the harder runs. The early swipe, the test fixes and the review each have their own commit after it.
+- **Tests.** In Unity 182 scene tests pass, 17 more only save films and replays, and the ones that changed later pass again. The rule tests pass outside Unity, all 246. In Unity they have not finished on this version. A run on an earlier one was stopped after 1 hour and 47 minutes, because the tests had changed. A faster checker is being proven and gets its own commit.
+- **Not done.** Nothing ran on the iPhone.
+
+**Resume** on the iPhone, when the coordinating session gives the word. The [steps](reviews/harder-runs.md#on-the-iphone) take about 30 minutes. Then Din plays and answers the [questions](reviews/harder-runs.md#for-din-to-judge). `Build Phase 12` comes after that.
