@@ -126,8 +126,8 @@ namespace OttieRun.Tests
         /// that may stand before it. Someone still in the lane of a trunk then sees less, but has to be out of
         /// it when he gets there. So it looks again at that moment, which leaves him more than a second.
         /// </summary>
-        [UnityTest, Timeout(300000)]
-        public IEnumerator Every_row_shows_past_the_one_before()
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Every_row_shows_past_the_one_before([Values(0, 500, 1000, 2000, 3500, 5000)] int step)
         {
             yield return Open();
             game.Retry();
@@ -137,48 +137,45 @@ namespace OttieRun.Tests
             game.Scenery.gameObject.SetActive(false);
             var lens = game.Chase.Lens;
             (lens.clearFlags, lens.backgroundColor) = (CameraClearFlags.SolidColor, Color.black);
-            // Every two rows that follow each other, as close as they come.
-            var pairs = new Dictionary<string, (Row before, Row next, Row[] logs, Pace pace)>();
-            // From the start of five steps, where the patterns, the speed and the gaps are their own.
-            var steps = new[] { 500, 1000, 2000, 3500, new Challenge().LastAt };
-            var counts = new int[steps.Length];
-            // Some patterns stop on the way to the first step, so what only comes there is added at its own speed.
-            var flat = new HashSet<string>();
-            for (uint run = 0; run < 60 * (steps.Length + 1); run++)
+            // Every two rows that can follow each other here, as close as they come. Every step has its own patterns,
+            // speed and gaps. Four times as many trails bring at most one pair in thirty more.
+            const int Trails = 20000;
+            // The first 1,000 m are those of a real run. After that a run may as well begin at the step.
+            var challenge = new Challenge { Ahead = step < 1000 ? 0 : step };
+            var start = step - challenge.Ahead;
+            var end = start + (step < 1000 ? 500 : 2500);
+            var pairs = new Dictionary<string, (Row before, Row next, Row[] logs, double apart)>();
+            var pace = challenge.Pace();
+            System.Threading.Tasks.Parallel.For(1, Trails + 1, () => new Dictionary<string, (Row before, Row next, Row[] logs, double apart)>(), (run, _, mine) =>
             {
-                var part = (int)run / 60;
-                var climb = part == steps.Length;
-                var trail = new Trail(run % 60 + 1, climb ? new Challenge() : new Challenge { Ahead = steps[part] });
-                // The first one is short, so that the steps after it do not count for it.
-                for (var i = 1; trail[i].Distance < (climb ? 1100 : part == 0 ? 800 : 2500); i++)
+                var trail = new Trail((uint)run, challenge);
+                for (var i = 1; trail[i].Distance < end; i++)
                 {
                     Row a = trail[i - 1], b = trail[i];
+                    if (a.Distance < start) continue;
                     // A big log can begin a few rows before and still be there. What lies beyond the next row hides nothing.
-                    var logs = Enumerable.Range(Math.Max(0, i - 8), Math.Min(i, 8)).Select(k => trail[k])
-                        .Where(r => r.Length > 0 && r.Distance + r.Length > b.Distance - 25).Select(r => new Row(r.Distance, r.Left, r.Center, r.Right)
-                            { Length = Math.Min(r.Length, b.Distance - r.Distance) }).ToArray();
+                    var logs = new List<Row>();
+                    for (var k = Math.Max(0, i - 8); k < i - 1; k++)
+                        if (trail[k] is var r && r.Length > 0 && r.Distance + r.Length > b.Distance - 25)
+                            logs.Add(new Row(r.Distance, r.Left, r.Center, r.Right) { Length = Math.Min(r.Length, b.Distance - r.Distance) });
                     if (a.Length > 0) a = new Row(a.Distance, a.Left, a.Center, a.Right) { Length = Math.Min(a.Length, b.Distance - a.Distance) };
-                    var name = string.Concat(logs.Where(r => r.Distance < a.Distance).Select(r => $"{r.Left} {r.Center} {r.Right}, "))
-                        + $"{a.Left} {a.Center} {a.Right}, then {b.Left} {b.Center} {b.Right}";
-                    double Apart(Row x, Row y) => trail.Pace.Seconds(y.Distance) - trail.Pace.Seconds(x.Distance);
-                    if (climb && flat.Contains(name)) continue;
-                    if (!climb) flat.Add(name);
-                    name += climb ? ", on the way" : $", from {steps[part]} m";
-                    if (!pairs.ContainsKey(name) && !climb) counts[part]++;
-                    if (!pairs.TryGetValue(name, out var had) || Apart(a, b) < Apart(had.before, had.next))
-                        pairs[name] = (a, b, logs.Where(r => r.Distance < a.Distance).ToArray(), trail.Pace);
+                    var name = string.Concat(logs.Select(r => $"{r.Left} {r.Center} {r.Right}, ")) + $"{a.Left} {a.Center} {a.Right}, then {b.Left} {b.Center} {b.Right}";
+                    var apart = pace.Seconds(b.Distance) - pace.Seconds(a.Distance);
+                    if (!mine.TryGetValue(name, out var had) || apart < had.apart) mine[name] = (a, b, logs.ToArray(), apart);
                 }
-            }
-            TestContext.WriteLine(string.Join(", ", counts.Select((c, i) => $"{c} from {steps[i]} m")));
-            Assert.That(counts.Min(), Is.GreaterThan(200), "Every step has its own");
+                return mine;
+            }, mine =>
+            {
+                lock (pairs)
+                    foreach (var (name, pair) in mine)
+                        if (!pairs.TryGetValue(name, out var had) || pair.apart < had.apart) pairs[name] = pair;
+            });
             using var eye = new Eye(lens, 302, 656);
-            Pace pace = null;
             List<(float share, string where)> early = new List<(float, string)>(), late = new List<(float, string)>();
             var least = 9.0;
-            foreach (var (name, (before, next, logs, own)) in pairs)
+            var drawn = 0;
+            foreach (var (name, (before, next, logs, contact)) in pairs)
             {
-                pace = own;
-                var contact = pace.Seconds(next.Distance) - pace.Seconds(before.Distance);
                 var trunk = Enumerable.Range(-1, 3).Any(l => before[l] == Hazard.Trunk);
                 Look(before, next, Reach.Sight, name, early, false, logs);
                 if (trunk && contact < Reach.Sight)
@@ -186,7 +183,7 @@ namespace OttieRun.Tests
                     least = Math.Min(least, contact);
                     Look(before, next, contact, name, late, false, logs);
                 }
-                yield return null;
+                if (++drawn % 20 == 0) yield return null;
             }
             foreach (var seen in new[] { early, late })
             {
@@ -200,8 +197,8 @@ namespace OttieRun.Tests
             Assert.That(late.Count, Is.GreaterThan(200));
             Assert.That(least, Is.GreaterThan(1.1));
 
-            // Every pattern has to be among them, also the ones that stop before top speed.
-            foreach (var pattern in Pattern.All.Where(p => p.Since >= 11 && p.Count > 1))
+            // Every pattern that may come here has to be among them.
+            foreach (var pattern in Pattern.All.Where(p => p.Count > 1 && new Challenge().Allows(p, step)))
                 Assert.That(pairs.Keys.Any(k => k.Contains($"{pattern[0].Left} {pattern[0].Center} {pattern[0].Right}, then {pattern[1].Left} {pattern[1].Center} {pattern[1].Right}")
                     || k.Contains($"{pattern[0].Right} {pattern[0].Center} {pattern[0].Left}, then {pattern[1].Right} {pattern[1].Center} {pattern[1].Left}")), $"{pattern} was drawn");
 
@@ -260,8 +257,8 @@ namespace OttieRun.Tests
             game.enabled = false;
             game.Ottie.gameObject.SetActive(false);
             var lens = game.Chase.Lens;
-            // 1.5 and 2.5 seconds before contact at the start. At top speed 1.5 seconds are 20 m, and 26 m for a
-            // boulder, which comes toward him. 33 m is 2.5 seconds.
+            // From 1.5 seconds before contact at the start. At top speed 20 m are 1.5 seconds and 33 m are 2.5. A
+            // boulder comes toward him, so it is drawn half as far again, up to 49.5 m away. That is 2.9 seconds.
             const int Far = 33;
             var distances = new[] { 12, 20, 26, Far };
             var worst = new Dictionary<(Hazard kind, bool far), (float share, float contrast, string where)>();
@@ -334,8 +331,8 @@ namespace OttieRun.Tests
             foreach (var kind in kinds)
             {
                 Assert.That(worst[(kind, false)].share, Is.GreaterThan(0.75f), $"{kind}, {worst[(kind, false)].where}");
-                // Further away than he has to read it, in the haze.
-                Assert.That(worst[(kind, true)].share, Is.GreaterThan(0.6f), $"{kind}, {worst[(kind, true)].where}");
+                // Further away than he has to read it, in the haze. The boulder is the furthest.
+                Assert.That(worst[(kind, true)].share, Is.GreaterThan(kind == Hazard.Boulder ? 0.6f : 0.7f), $"{kind}, {worst[(kind, true)].where}");
                 Assert.That(edges[kind].step, Is.GreaterThan(20), $"{kind}, {edges[kind].where}");
             }
         }

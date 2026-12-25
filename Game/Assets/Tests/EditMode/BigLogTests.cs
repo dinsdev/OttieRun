@@ -357,7 +357,7 @@ namespace OttieRun.Tests
             Parallel.For(0, 3000, seed =>
             {
                 var random = new Random(seed);
-                var speed = 8 + 3 * random.NextDouble();
+                var speed = 8 + 5 * random.NextDouble();
                 var kinds = new[] { None, Ramp, Wall };
                 Row first;
                 do first = new Row(Start, kinds[random.Next(3)], kinds[random.Next(3)], kinds[random.Next(3)]);
@@ -571,8 +571,8 @@ namespace OttieRun.Tests
             var along = new Row(Start + 1.8 * speed, Log, Along, Log);
             Row After(double time) => kind == Log ? new Row(along.Distance + time * speed, Trunk, Log, Trunk) : new Row(along.Distance + time * speed, Trunk, Branch, Trunk);
             string With(double time) => Problem(speed, new Row(Start, None, Ramp, None) { Length = 1.8 * speed + Trail.Tail }, along, After(time));
-            // The faster he runs, the sooner he may meet it. These are too soon at any speed.
-            Assert.That(With(kind == Log ? 1.09 : 1.01), Does.StartWith("Row 2 has no safe answer"));
+            // The faster he runs, the sooner he may meet it. These are only just too soon at the fastest it stands for.
+            Assert.That(With(kind == Log ? 1.10 : speed <= 11 ? 1.05 : 1.02), Does.StartWith("Row 2 has no safe answer"));
             var challenge = new Challenge { Speed = speed, ClimbSpeed = speed, SteepSpeed = speed, LastSpeed = speed };
             Assert.That(With(challenge.TimesAfter(along, challenge.Pace()).Min()), Is.Null);
         }

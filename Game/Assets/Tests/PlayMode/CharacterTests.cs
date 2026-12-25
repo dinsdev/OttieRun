@@ -371,7 +371,9 @@ namespace OttieRun.Tests
         {
             yield return Launch();
             Time.captureDeltaTime = 1 / 60f;
-            var moves = new Dictionary<string, (float step, float time, string joint)>();
+            // The tip of his tail counts by itself, so that it can not hide what another joint does.
+            const string Tip = "DEF-Tail 06";
+            var moves = new Dictionary<(string clip, bool tip), (float step, float time, string joint)>();
             foreach (var seed in new[] { 1, 3, 7, 9, 12, 22, 28, 29 })
             {
                 game.RunOn(new Trail((uint)seed, flatOut ? Drawn.FlatOut : new Challenge()));
@@ -389,26 +391,24 @@ namespace OttieRun.Tests
                         // How sharply any joint changes speed, in meters a frame, frame to frame. A foot
                         // has to catch the ground, so only a foot is judged against the speed that has.
                         var ground = 8 / (float)game.Session.Sim.Speed();
-                        var jolt = 0f;
-                        var joint = "";
+                        var clip = game.Ottie.Moves.Now;
                         for (var i = 0; i < now.Length; i++)
                         {
                             var name = game.Ottie.Body.Info.bones[i];
                             var change = (now[i] - 2 * one[i] + two[i]).magnitude;
                             if (name.Contains("Foot") || name.Contains("Toes")) change *= ground;
-                            if (change > jolt) (jolt, joint) = (change, name);
+                            if (!moves.TryGetValue((clip, name == Tip), out var most) || change > most.step)
+                                moves[(clip, name == Tip)] = (change, (float)game.Session.Time, name);
                         }
-                        var clip = game.Ottie.Moves.Now;
-                        if (!moves.TryGetValue(clip, out var most) || jolt > most.step) moves[clip] = (jolt, (float)game.Session.Time, joint);
                     }
                     (two, one) = (one, now);
                 }
             }
-            foreach (var (clip, most) in moves.OrderBy(m => m.Key))
+            foreach (var ((clip, _), most) in moves.OrderBy(m => m.Key))
                 TestContext.WriteLine($"{clip}: sharpest change {most.step * 1000:F0} mm a frame at {most.time:F2} s, {most.joint}");
-            Assert.That(moves.Keys, Is.SupersetOf(new[] { "Run", "Dodge left", "Dodge right", "Jump", "Landing", "Slide", "Trip" }));
-            // His tail swings with his steps, and those are quickest at 13 m/s. The tip may do a little more than the rest.
-            foreach (var (clip, most) in moves) Assert.That(most.step, Is.LessThan(most.joint.Contains("Tail") ? 0.21f : 0.2f), clip);
+            Assert.That(moves.Keys.Where(k => k.tip).Select(k => k.clip), Is.SupersetOf(new[] { "Run", "Dodge left", "Dodge right", "Jump", "Landing", "Slide", "Trip" }));
+            // His tail swings with his steps, and those are quickest at 13 m/s. In one dodge its tip does a little more.
+            foreach (var ((clip, tip), most) in moves) Assert.That(most.step, Is.LessThan(tip && clip == "Dodge left" ? 0.21f : 0.2f), $"{most.joint}, {clip}");
         }
 
         static IEnumerator Until(Func<bool> done)

@@ -684,6 +684,36 @@ namespace OttieRun.Tests
             TestContext.WriteLine($"The first row that differs in 3,000 runs is at {soonest:F1} m, {longer} big logs from just before 500 m end 5 cm later");
         }
 
+        /// <summary>From 500 m on, a row that hides the next one or asks for more swipes leaves more time.</summary>
+        [Test]
+        public void Rows_leave_time_for_what_they_ask()
+        {
+            static bool Shut(Hazard h) => h is Trunk or Boulder or Hazard.Wall;
+            // The swipes from this lane to the nearest way through the next row.
+            static int Asks(Row next, int lane) => Enumerable.Range(-1, 3).Where(to => !Shut(next[to]) && next[to] != Hazard.Along)
+                .Select(to => Math.Abs(to - lane) + (next[to] is Log or Branch ? 1 : 0)).DefaultIfEmpty(0).Min();
+            var least = new[] { 9.0, 9, 9, 9 };
+            var hidden = 9.0;
+            for (uint seed = 1; seed <= 1000; seed++)
+            {
+                var trail = new Trail(seed);
+                for (var i = 1; trail[i].Distance < 6500; i++)
+                {
+                    Row a = trail[i - 1], b = trail[i];
+                    if (a.Distance < 500) continue;
+                    var time = trail.Pace.Seconds(b.Distance) - trail.Pace.Seconds(a.Distance);
+                    if (a.Has(Trunk) || a.Has(Boulder)) hidden = Math.Min(hidden, time);
+                    var most = Enumerable.Range(-1, 3).Where(lane => !Shut(a[lane])).Max(lane => Asks(b, lane));
+                    least[most] = Math.Min(least[most], time);
+                }
+            }
+            TestContext.WriteLine($"At least {hidden:F3} s after a trunk or a boulder, {least[1]:F3} s for one swipe, {least[2]:F3} for two and {least[3]:F3} for three");
+            Assert.That(hidden, Is.GreaterThan(1.119));
+            Assert.That(least[1], Is.GreaterThan(0.899));
+            Assert.That(least[2], Is.GreaterThan(1.099));
+            Assert.That(least[3], Is.GreaterThan(1.299).And.LessThan(2));
+        }
+
         /// <summary>He is never kept busy for too long. Whoever takes every free row gets one in time.</summary>
         [Test]
         public void After_a_long_time_without_a_rest_a_breather_comes()

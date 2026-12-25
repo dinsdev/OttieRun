@@ -282,7 +282,7 @@ namespace OttieRun.Tests
             {
                 var trail = new Trail(seed);
                 var seen = new Dictionary<Hazard, int> { [Hazard.Trunk] = 0, [Hazard.Log] = 0, [Hazard.Branch] = 0, [Hazard.Boulder] = 0 };
-                // Ten minutes of rows, with everything that can be out at the same moment.
+                // Nine minutes of rows, with everything that can be out at the same moment.
                 for (int first = 0, last = 0; trail[first].Distance < 6500; last++)
                 {
                     for (; trail[last].Distance - trail[first].Distance > HazardField.Ahead + HazardField.Behind; first++)
