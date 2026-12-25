@@ -261,7 +261,7 @@
 .settings-title {
     position: absolute;
     left: 40px;
-    top: 53px;
+    top: 55px;
     width: 260px;
     height: 50px;
 }

@@ -89,6 +89,23 @@ Every sound is levelled for a small speaker, since a phone hardly plays anything
 
 The paw pat first sounded like two knocks, so its high notes are filtered out.
 
+## Boulders and big logs
+
+Codex made none of these. [build_trail_sounds.py](../Tools/build_trail_sounds.py) cuts and layers the finished clips above, so they cost nothing and sound like one family.
+
+| Sound | Made from |
+| --- | --- |
+| Boulder rolling | Hundreds of slowed landings and bits of leaf sounds, laid over each other into a loop of 5 seconds |
+| Boulder hit | A slowed hit on wood and a landing, with slowed leaves as rubble |
+| Big log hit | A slowed hit on wood that rings through three low notes, like a hollow log |
+| Scramble | Four uneven grabs at bark |
+| Steps and landings on moss | Softened landings with a little of the slide |
+| Drop | A slowed jump |
+| Switch | The tap, higher |
+| Light drums | Only the struck sounds of take A, with the deep ones taken out |
+
+In a first blind check Codex heard the rolling boulder as footsteps, the scramble as a toy machine gun and one step as a click. Those three were made again.
+
 ## Make them again
 
 Run these from the repository root. The first one uses Codex, and new clips will differ. The raw clips stay in `.work/sound/raw`, which Git ignores.
@@ -99,6 +116,6 @@ uv run Art/Tools/finish_sound.py
 uv run Art/Tools/sound_demo.py
 ```
 
-`uv run Art/Tools/mix_tune.py` makes the two loops from the raw takes in `.work/sound/a` and `.work/sound/b`.
+`uv run Art/Tools/build_trail_sounds.py` makes the boulder and big log sounds and the light drums. `uv run Art/Tools/mix_tune.py` makes the two loops from the raw takes in `.work/sound/a` and `.work/sound/b`.
 
-Boulders, big logs, strawberries, the yarn ball, fireflies and the belly slide get prompts when they exist in the game.
+Strawberries, the yarn ball, fireflies and the belly slide get sounds when they exist in the game.

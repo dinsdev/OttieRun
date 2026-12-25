@@ -72,6 +72,6 @@ The [brief](PRD.md) records the interview. The [build guide](PHASES.md) has the 
 
 **Din approved the pictures of the [mossy boulder](reviews/phase-8.md#the-chosen-boulder) and the [big log](reviews/phase-8.md#the-big-log) on 24 December 2026.**
 
-**Din approved the [settings button and sign](reviews/phase-8.md#settings) on 24 December 2026.** They are built with the music and sounds.
+**Din approved the [settings button and sign](reviews/phase-8.md#settings) on 24 December 2026.** They are [built](reviews/sound.md) with the music, sounds and vibration on the branch `sound-and-settings`. That branch waits for its merge, the iPhone and Din.
 
-**Next** is the [sound design](reviews/sound.md), the last open part of Phase 8. [Phase 9](reviews/phase-9.md) is on the iPhone and waits for Din. The [Phase 9 handoff](WORK_LEDGER.md#2026-12-24--phase-9-in-the-simulator) has the details.
+[Phase 9](reviews/phase-9.md) is on the iPhone and waits for Din. The [Phase 9 handoff](WORK_LEDGER.md#2026-12-24--phase-9-in-the-simulator) has the details.

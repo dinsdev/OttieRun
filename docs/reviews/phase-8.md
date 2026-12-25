@@ -30,7 +30,7 @@ From left to right: before and now in the sun, then before and now in the shade.
 | Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. Planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13) |
 | Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Style chosen, prompts ready |
-| [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Pictures approved. To build with the [music and sounds](sound.md) |
+| [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Built with the [music and sounds](sound.md) |
 
 ## Starting values
 
@@ -65,9 +65,7 @@ A tap on a switch changes it at once, and the phone remembers it. Turning Vibrat
 
 **Left out.** Volume, because the iPhone has buttons for it. Reduce Motion, because the game already follows the iPhone. Resetting the best, because Din chose no reset.
 
-**To fix when building.** The rows in the picture are about 42 points apart. Give each at least 44, and let the whole row answer the tap. The gear button is drawn larger than the pause button. Make both 44 points.
-
-Build it together with the [music and sounds](sound.md), since the switches do nothing without them.
+**Built** with the [music and sounds](sound.md). Two things differ from the pictures, as planned: the rows are 46 points apart and answer along their whole width, and the gear is 44 points across like the pause button. While the settings are open, the trail sign sinks into the leaves.
 
 ## The four boulders
 

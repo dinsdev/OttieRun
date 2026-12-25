@@ -1527,3 +1527,15 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **A slip.** One of the session's own scripts emptied its scratch folder, `.work/p11`. Films, logs and helper scripts from the day are gone. Git, the other `.work` folders and the committed film were not touched.
 
 **Resume** on the iPhone, when the coordinating session gives the word. Follow the steps in the shared notes, `phase-10-first-launch`, with the run named in `phase-11-handoff.md` there. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
+
+## 2026-12-24 | Music, sounds, vibration and settings
+
+- **Din said** "Could you take a look at the sound and vibrations. We need to wire those in as well. whenever you decide". The words came through the session that coordinates Phases 9 to 13. He chose the style and take B earlier, and left the other clips to Claude.
+- **Made** on the branch `sound-and-settings`, from `2dcda4e`: everything in [sound.md](reviews/sound.md), the approved [settings button and sign](reviews/phase-8.md#settings), and new sounds and vibration for boulders and big logs. [The film](../Art/Review/Sound/Sound-and-settings.mp4) has the game's own sound.
+- **Runs are unchanged.** Sound only reads the simulation's events. The rules stay at 11 and every saved run ends the same.
+- **A fresh reviewer** found seven faults, all fixed. The largest: leaving the app did not hold the sound and vibration at once, half a growl came back after Sounds was turned off, and the second of two close boulders was hardly heard.
+- **Found on the way.** `ActorPose.compute` does not compile while Unity targets the Mac, because `real` is a word of Unity's own shader library. The main folder targets iOS, so it never showed. A fresh copy needs `-buildTarget iOS`. Not changed here.
+- **Tests.** On 24 December 2026, 250 of 250 scene tests and 168 of 168 rule tests pass on this branch, over three rounds. The full scene round had one failure: a tap in an older test landed on the new gear in the small test window, so the test now taps beside it. The long join check ran out of time while the Mac was busy, and passed alone in 18 minutes. In the iPhone 17 Pro simulator the gear, a switch and its memory work, and the run of the film ends at the same 428 m. The code builds for the simulator with Apple's vibration framework.
+- **Not done.** Nothing ran on the iPhone, so no vibration has been felt. The terms for audio made by Codex are not checked.
+
+**Resume** when the coordinating session says so: bring `main` into the branch, build the run scene and the sound book again, run every test, then merge. After that come the [phone checks](reviews/sound.md#only-the-iphone-can-show) and Din's [three questions](reviews/sound.md#for-din-to-judge).

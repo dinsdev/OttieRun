@@ -42,7 +42,7 @@
     <!-- A near miss between two rows stays on the board, so it does not close the sign. -->
     <ui:VisualElement name="settingsSign" class="settings-sign">
       <ui:VisualElement class="settings-board" picking-mode="Ignore" />
-      <run:Engraved class="settings-title" cut="settings" size="60" words="Settings" />
+      <run:Engraved class="settings-title" cut="settings" size="58" words="Settings" />
       <ui:Button name="music" class="row" focusable="false">
         <run:Engraved class="row-words" cut="row" size="32" words="Music" start="true" />
         <ui:VisualElement class="switch" picking-mode="Ignore">

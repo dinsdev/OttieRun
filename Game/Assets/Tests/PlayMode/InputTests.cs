@@ -237,7 +237,8 @@ namespace OttieRun.Tests
             game.Open();
             yield return null;
             var glass = game.Overlay.Document.rootVisualElement.worldBound.size;
-            Vector2 low = glass * 0.7f, high = low + Vector2.down * 60;
+            // Beside the paused sign. In this short, wide window the two gears cover the middle and the right.
+            Vector2 low = Vector2.Scale(glass, new Vector2(0.05f, 0.7f)), high = low + Vector2.down * 60;
             foreach (var stage in new[] { Stage.Ready, Stage.Paused })
             {
                 if (stage == Stage.Paused)
