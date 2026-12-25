@@ -24,6 +24,12 @@ namespace OttieRun
         {
             if (report.summary.platform != BuildTarget.iOS) return;
             var export = report.summary.outputPath;
+            var plistPath = Path.Combine(export, "Info.plist");
+            var plist = new PlistDocument();
+            plist.ReadFromFile(plistPath);
+            plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+            plist.WriteToFile(plistPath);
+
             var path = PBXProject.GetPBXProjectPath(export);
             var project = new PBXProject();
             project.ReadFromFile(path);

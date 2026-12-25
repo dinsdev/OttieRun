@@ -1689,3 +1689,24 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Open, for a next version:** the four differences from the slide picture, whether the MIT license should also cover the art and the music, and the terms for the sounds made with Codex before any release.
 
 **Resume** only with a new request by Din.
+
+## 2026-12-25 | Local TestFlight preparation for 0.1.0 (1)
+
+- Din requested this outside the numbered phases. The game's C# sources and native iOS plugins showed no networking or custom encryption. Changed only the iPhone build number in ProjectSettings and used `PlistDocument` in `IosLaunch` to write a boolean false for `ITSAppUsesNonExemptEncryption`. Icon and splash processing stayed intact.
+- With Unity closed, the device export succeeded. The keychain held a valid Apple Development identity for WWDLQL8W8W and a current matching provisioning profile included its certificate. Din approved omitting `-allowProvisioningUpdates` because Xcode can create credentials with that option. The local signed Release build succeeded.
+- In `.work/ios-testflight/Build/Products/Release-iphoneos/OttieRun.app`, the processed plist had bundle ID `com.dind.ottierun`, version `0.1.0`, build `1`, non-exempt encryption boolean `false` and primary icon name `Ottie`. Deep strict signature verification passed for team WWDLQL8W8W. The embedded `Frameworks/UnityFramework.framework/PrivacyInfo.xcprivacy` passed `plutil -lint`.
+- Unity warned about the .work directory name and logged a licensing token refresh error and an empty usbmuxd listener error. No sign-in prompt appeared. Xcode warnings included libc++ platform support, deprecated APIs and a script without declared outputs.
+
+Reproduce from the repository root with Unity closed and existing local signing assets available.
+
+```sh
+mkdir -p .work
+editor=/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity
+"$editor" -batchmode -quit -buildTarget iOS -projectPath "$PWD/Game" -executeMethod OttieRun.IosBuild.Device -logFile .work/ios-testflight.log
+xcodebuild -project Game/Builds/Device/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release -destination 'generic/platform=iOS' -derivedDataPath .work/ios-testflight DEVELOPMENT_TEAM=WWDLQL8W8W CODE_SIGN_STYLE=Automatic build > .work/ios-testflight-xcode.log 2>&1
+"$editor" -batchmode -projectPath "$PWD/Game" -runTests -testPlatform EditMode -testResults "$PWD/.work/ios-testflight-editmode.xml" -logFile "$PWD/.work/ios-testflight-editmode.log"
+```
+
+**EditMode** passed 327 of 327 in 34 minutes 33 seconds, with zero failures, skips or inconclusive results. Report at `.work/ios-testflight-editmode.xml`. Git showed no unrelated Unity changes.
+
+**Resume** with Din's next request. No archive, upload, submission, invitations, tag or push.
