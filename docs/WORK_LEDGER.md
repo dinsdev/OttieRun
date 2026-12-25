@@ -1710,3 +1710,22 @@ xcodebuild -project Game/Builds/Device/Unity-iPhone.xcodeproj -scheme Unity-iPho
 **EditMode** passed 327 of 327 in 34 minutes 33 seconds, with zero failures, skips or inconclusive results. Report at `.work/ios-testflight-editmode.xml`. Git showed no unrelated Unity changes.
 
 **Resume** with Din's next request. No archive, upload, submission, invitations, tag or push.
+
+## 2026-12-25 | 0.1.0 (1) uploaded to App Store Connect
+
+- Din asked for the archive and upload. The archive was made from the export of `fba65d6`, the entry above. App Store Connect took it at 16:00 and reported "Upload succeeded" and "Uploaded package is processing".
+- **Profile.** The first export failed because this Mac had no App Store profile for `com.dind.ottierun`. Din then approved `-allowProvisioningUpdates` for the export and upload. Xcode made "iOS Team Store Provisioning Profile: com.dind.ottierun", valid until 25 September 2027. It used the Apple Distribution certificate already on this Mac and added none to the keychain.
+- **Checked** in the App Store export made just before the upload: bundle ID, version 0.1.0, build 1, encryption answer `false`, distribution signature, `get-task-allow` false and `beta-reports-active` true. The upload signed the same archive again with the same settings.
+- **Kept** in `.work/testflight`, which Git ignores: the archive with its debug symbols, the signed `.ipa` and the logs. Keep the archive to read crash reports for this build.
+- **Not done.** Nobody has seen the build finish processing or installed it from TestFlight. No testers were invited, nothing was submitted for review and nothing was pushed. The terms for the sounds made with Codex are still not checked.
+
+To repeat it, run the Unity export of the entry above first. Every new upload of 0.1.0 needs a higher iPhone build number. `export.plist` has method `app-store-connect`, team `WWDLQL8W8W`, automatic signing, `manageAppVersionAndBuildNumber` false and `uploadSymbols` true. Its destination is `export`, and `upload.plist` differs only in having `upload`.
+
+```sh
+mkdir -p .work/testflight
+xcodebuild -project Game/Builds/Device/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release -destination 'generic/platform=iOS' -derivedDataPath .work/ios-testflight -archivePath .work/testflight/OttieRun-0.1.0-1.xcarchive DEVELOPMENT_TEAM=WWDLQL8W8W CODE_SIGN_STYLE=Automatic archive
+xcodebuild -exportArchive -archivePath .work/testflight/OttieRun-0.1.0-1.xcarchive -exportOptionsPlist .work/testflight/export.plist -exportPath .work/testflight/export -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath .work/testflight/OttieRun-0.1.0-1.xcarchive -exportOptionsPlist .work/testflight/upload.plist -exportPath .work/testflight/upload -allowProvisioningUpdates
+```
+
+**Resume** with Din: when processing is done, install 0.1.0 (1) from TestFlight and play a run.
