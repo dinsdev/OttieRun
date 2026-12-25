@@ -1,6 +1,6 @@
 # Phase 8 | A harder run
 
-**In progress.** Din started the review on 24 December 2026. The graphics and the 60 fps are right, he said, but the game is too easy. Nothing in the game has changed yet.
+**In progress.** Din started the review on 24 December 2026. The graphics and the 60 fps are right, he said, but the game was too easy. Since then the rising pace, the boulders, the big logs and the [harder runs](harder-runs.md) are in the game, and so are the [settings, music, sounds and vibration](sound.md). The strawberries and powerups are still to come.
 
 ## The chosen boulder
 
@@ -25,9 +25,9 @@ From left to right: before and now in the sun, then before and now in the shade.
 
 | Idea | Decision | State |
 | --- | --- | --- |
-| Rising pace | Yes. This replaces the brief's steady speed and challenge | Planned as [Phase 9](../PHASES.md#phase-9) |
-| Rolling boulders | Yes. They never touch another obstacle | Picture approved. [In the game](phase-10.md), waiting for Din |
-| Big logs to run on | Yes, with ramps | Pictures approved. Planned as [Phase 11](../PHASES.md#phase-11) |
+| Rising pace | Yes. This replaces the brief's steady speed and challenge | [In the game](phase-9.md), waiting for Din. The [harder runs](harder-runs.md) build on it |
+| Rolling boulders | Yes. They never touch another obstacle | Picture approved. [In the game](phase-10.md) and approved |
+| Big logs to run on | Yes, with ramps | Pictures approved. [In the game](phase-11.md) and approved |
 | [Strawberries and three powerups](powerups.md) | Yes: yarn ball, fireflies and belly slide. A bouncy mushroom waits | Pictures approved. Planned as [Phase 12](../PHASES.md#phase-12) and [Phase 13](../PHASES.md#phase-13) |
 | Music, sound and vibration | [Woodland caper](sound.md): plucked strings, marimba and clarinet | Music and sounds approved in the preview and the film. [Built](sound.md), waiting for the iPhone |
 | [Settings](#settings) | Three switches: Music, Sounds and Vibration. Opened from the opening and paused screens. No reset | Built with the [music and sounds](sound.md) |

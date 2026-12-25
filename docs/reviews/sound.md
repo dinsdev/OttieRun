@@ -4,11 +4,11 @@
 
 **Din then watched the film with sound**, as it is in commit `a11c404`, and wrote on 24 December 2026: "I watched the sound film and everything seems good". That covers the balance in the game and the new boulder and big log sounds, as heard in the film.
 
-**Still for Din to judge:** what a film cannot show. That is the vibration, the sound on the iPhone, a real call and the light drums above 11 m/s, which are not in the film.
+**Still for Din to judge:** what a film cannot show. That is the vibration, the sound on the iPhone, a real call and the light drums above 11 m/s, which are not in the film. The [settings sign](#the-settings-sign-now) also changed a little after the film.
 
 Din had said the game is "just running and boring" without music. They asked for music that follows the chase, vibration for the tap to run and for hits, and small sounds for jumps and slides. All of it is in the game on the branch `sound-and-settings`, with the [settings sign](phase-8.md#settings).
 
-**[Watch the film with sound](../../Art/Review/Sound/Sound-and-settings.mp4)** (99 seconds). It has the sound that Unity plays. A small label names each vibration, because a film cannot shake.
+**[Watch the film with sound](../../Art/Review/Sound/Sound-and-settings.mp4)** (99 seconds). It has the sound that Unity plays. A small label names each vibration, because a film cannot shake. It shows the settings sign as it was before a small change, see [below](#the-settings-sign-now).
 
 | Seconds | What to listen for |
 | --- | --- |
@@ -19,6 +19,12 @@ Din had said the game is "just running and boring" without music. They asked for
 | 57 to 60 | Paws on the moss of a big log, and the drop at its end |
 | 64 to 70 | A hit on wood, a boulder, the tag and a new best |
 | **74 to 99** | **Every boulder and big log sound alone**, with its name and without music or forest |
+
+### The settings sign now
+
+![The settings sign on the opening screen, with clear wood under the Vibration switch](../../Art/Review/Sound/Settings-sign.jpg)
+
+In the film the sign is 258 points tall, and the Vibration switch sits against the rope at the bottom. Since `05015f6` it is 275 points tall, with clear wood under that switch as in the [approved picture](phase-8.md#settings). Din's words about the film came before this change, so they do not cover it. Din has the picture and has not said anything about it yet.
 
 ## What Din decided
 
@@ -137,7 +143,7 @@ Ten sounds can play at once. When all ten are busy, the oldest small one makes r
 
 ## Checks
 
-[SoundTests](../../Game/Assets/Tests/PlayMode/SoundTests.cs) covers every event, all 22 ways on and off a big log at three speeds, landing on moss, the switches, a pause, a retry, leaving the app before and in the middle of a growl, a pretend call, a full set of voices, the balance of the preview and the player's own music. One run gives the same events and distance with everything on and everything off. [ScreenTests](../../Game/Assets/Tests/PlayMode/ScreenTests.cs) checks the gear and the sign on six iPhone sizes. Everything to tap is at least 44 real points, also on the smallest iPhones.
+[SoundTests](../../Game/Assets/Tests/PlayMode/SoundTests.cs) covers every event, all 25 ways on and off a big log at three speeds, landing on moss, the switches, a pause, a retry, leaving the app before and in the middle of a growl, a pretend call, a full set of voices, the balance of the preview and the player's own music. One run gives the same events and distance with everything on and everything off. [ScreenTests](../../Game/Assets/Tests/PlayMode/ScreenTests.cs) checks the gear and the sign on six iPhone sizes. Everything to tap is at least 44 real points, also on the smallest iPhones.
 
 On 25 December 2026, with the harder runs in the branch, all 150 sound, screen, touch and loop tests pass. His steps on a big log come 0.20 seconds apart at 8 m/s, 0.18 at 11 and 0.17 at 13, and none is missed. A swipe that comes too early makes no sound and no vibration. Both checks fail when that is broken on purpose. The coordinating session runs every test before this goes into `main`. At `a11c404` the app also built, opened and started a run in the iPhone 17 Pro simulator.
 
@@ -177,5 +183,6 @@ About ten minutes in one go, with sound up and the silent switch off. Nothing he
 
 1. On the phone: does it all sound right, and is any vibration too strong, too weak or too much?
 2. With the harder runs: do the light drums above 11 m/s help, or should they go?
+3. Does the [settings sign](#the-settings-sign-now) look right at its new height?
 
 Before release, check the terms for using audio made by Codex.

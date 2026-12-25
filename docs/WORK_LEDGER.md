@@ -1554,16 +1554,17 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Runs are unchanged.** Sound only reads the simulation's events. The rules stay at 11 and every saved run ends the same.
 - **A fresh reviewer** found seven faults, all fixed. The largest: leaving the app did not hold the sound and vibration at once, half a growl came back after Sounds was turned off, and the second of two close boulders was hardly heard.
 - **A second review** found nothing that blocks a merge. Fixed from it: a call in a small banner now pauses the run, small sounds never cut the growl or a hit, and the switch rows are 44 points tall on the smallest iPhones too. The call is only tested with a pretend one.
-- **A recheck of `a11c404`** passed. Five small things came from it: the settings sign is 17 points taller, so there is clear wood under the last switch as in the approved picture. The level test also covers the forest and the boulder and big log sounds, and another one checks the volumes the rules ask for. The other two are notes and film labels.
+- **A recheck of `a11c404`** passed. Five small things came from it: the settings sign is 17 points taller, so there is clear wood under the last switch as in the approved picture. The level test also covers the forest, the big log sounds and the hit on a boulder, but not the rolling boulder, which swells and fades. Another one checks the volumes the rules ask for. The other two are notes and film labels.
 - **Found on the way.** `ActorPose.compute` does not compile while Unity targets the Mac, because `real` is a word of Unity's own shader library. The main folder targets iOS, so it never showed. A fresh copy needs `-buildTarget iOS`. Not changed here.
 - **Tests.** On 24 December 2026, all 133 sound, screen, touch and loop tests pass. The rule tests were not run again, because the simulation is unchanged since they last passed. One clean run of everything comes when `main` is in this branch.
 - **Not done.** Nothing ran on the iPhone, so no vibration has been felt. The terms for audio made by Codex are not checked.
 
 - **With the harder runs, on 25 December 2026.** `main` with rules 12 is in the branch as `eba632b`. The light drums start at about 900 m and are all there at 5,000 m, and stay a proposal. An early swipe that does nothing is silent. His steps keep time at 13 m/s. All 150 sound, screen, touch and loop tests pass.
 - **The film still fits.** Its run, seed 32, has the same rows and events under rules 12, because it ends at 428 m. It was not made again.
+- **An independent review** of the branch found no fault in the code or the tests, only in the notes. The film shows the settings sign before its last change, so the [present one](reviews/sound.md#the-settings-sign-now) has its own picture, for Din to see.
 - **The iPhone's shader list still fits.** No shader, material, mesh or prefab changed on either side. The scene was built again and has the same content, so it was not committed. The settings sign has not been opened on the phone.
 
-**Resume** when the coordinating session has run every test and brought the branch into `main`. After that come the [phone checks](reviews/sound.md#only-the-iphone-can-show) and Din's [two questions](reviews/sound.md#for-din-to-judge).
+**Resume** when the coordinating session has run every test and brought the branch into `main`. After that come the [phone checks](reviews/sound.md#only-the-iphone-can-show) and Din's [three questions](reviews/sound.md#for-din-to-judge).
 
 ## 2026-12-25 | Phase 11, the shader list from the iPhone
 
