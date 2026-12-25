@@ -24,7 +24,8 @@ namespace OttieRun
         public const double Eye = 2.89, EyeBack = 5.30;
 
         // Ticks between the two swipes of a two-lane dodge, and between the timings tried. The last few are all tried.
-        const int BetweenSwipes = 12, Try = 6, Last = 3;
+        // They go on this long after the end of a big log, so one of them comes while he falls.
+        const int BetweenSwipes = 12, Try = 6, Last = 6, Falling = 3;
 
         sealed class Path
         {
@@ -168,7 +169,8 @@ namespace OttieRun
 
         /// <summary>When every solid in the row is behind him, and the big log that ends there. The next row is further off than this.</summary>
         int End(int row) => At(course[row].Distance + (course[row].Has(Hazard.Along)
-            ? Math.Max(Trail.Tail, (Deepest() + set.BodyDepth) / 2) : (Deepest() + set.BodyDepth) / 2)) + 1;
+            ? Math.Max(Trail.Tail, (Deepest() + set.BodyDepth) / 2) : (Deepest() + set.BodyDepth) / 2)) + 1
+            + (course[row].Has(Hazard.Along) ? Falling : 0);
 
         Path Answer(Path from, int row, int contact, int lane, Swipe? move, int moveTick, int wait = 0)
         {

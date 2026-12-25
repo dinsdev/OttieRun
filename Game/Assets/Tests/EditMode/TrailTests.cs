@@ -69,7 +69,7 @@ namespace OttieRun.Tests
             return $"{reach.Problem}. Saved to Game/{path}";
         }
 
-        // The rising one takes five to ten minutes in Unity, and longer beside other work.
+        // The rising one takes up to twenty minutes in Unity when other work uses the Mac, and three in .NET.
         [Timeout(1200000)]
         [TestCase("steady")]
         [TestCase("rising")]
@@ -136,7 +136,8 @@ namespace OttieRun.Tests
         [Test]
         public void Every_pattern_works_with_every_gap_inside_it()
         {
-            foreach (var pattern in Every)
+            var problems = new List<string>();
+            Parallel.ForEach(Every, pattern =>
             {
                 var rows = Rows(pattern);
                 IEnumerable<int[]> all = new[] { new int[0] };
@@ -144,9 +145,14 @@ namespace OttieRun.Tests
                 foreach (var kind in new[] { "steady", "rising" })
                     foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches.Where(s => May(Pick(kind), pattern, s)))
                         foreach (var picks in all)
-                            Assert.That(new Reach(Set, Join(Pick(kind), from, rows, (i, times) => times[Math.Min(picks[i], times.Count - 1)]),
-                                rows.Length, -1, 0, 1).Problem, Is.Null, $"{pattern}, {kind}, from {from} m");
-            }
+                        {
+                            var reach = new Reach(Set, Join(Pick(kind), from, rows, (i, times) => times[Math.Min(picks[i], times.Count - 1)]),
+                                rows.Length, -1, 0, 1);
+                            if (reach.Problem == null) continue;
+                            lock (problems) problems.Add($"{pattern}, {kind}, from {from} m: {reach.Problem}");
+                        }
+            });
+            Assert.That(problems, Is.Empty);
         }
 
         [TestCase("steady")]
