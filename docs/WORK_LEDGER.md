@@ -1554,7 +1554,16 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Din on the film.** "Looks good", through the coordinating session. That is about the new film only. Phase 11 is not accepted yet.
 - **Three fresh installs.** No freeze. Loaded in 5.31 to 5.45 seconds, against 5.0 to 5.1 in Phase 10. The longest frame in a run was 28.8 ms, the only late one of the three.
 - **Ten minutes.** No late frame, longest 21.3 ms. The graphics chip took at most 15.26 ms on average in a minute, against 15.29 in Phase 10, and 95% of its frames took up to 16.32 of 16.67 ms. Memory stayed flat. The heat went from Nominal to Fair, where Phase 10 stayed at Nominal. The [table](reviews/phase-11.md#on-the-iphone) has the rest.
-- **The test app** was being removed when this was written.
+- **On the phone now.** The test app is off, and Ottie Run there is the Phase 11 build.
 - **Tests on `0419725`.** All 167 scene tests pass. The coordinating session was still running the rule tests in Unity.
 
 **Resume** when Din has played it. Din answers the [questions](reviews/phase-11.md#for-din-to-judge), and only Din accepts the phase. The harder pace up to 5,000 m comes next, before `Build Phase 12`. The graphics chip has little room left, so measure both on the iPhone again.
+
+## 2026-12-25 | Phase 11 approved
+
+- **Din approved Phase 11** after the film and with the build on the phone. The word came through the session that coordinates Phases 9 to 13.
+- **Not answered one by one.** The nine [questions](reviews/phase-11.md#for-din-to-judge) stay open for feedback, and the values stay as they are.
+- **The slow swipe was tried.** A side step in the air toward another log and then a swipe down, about 1.2 million cases at 172 rows on seeds 1 to 33. The only hits nobody could avoid were bumps into the log he steered at.
+- **Still open.** [Two early swipes in a row](reviews/phase-11.md#still-open) can leave no way past a row, more often beside big logs.
+
+**Resume** with the harder pace up to 5,000 m, then `Build Phase 12`. Measure both on the iPhone, because the graphics chip has little room left.

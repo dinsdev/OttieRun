@@ -1,6 +1,6 @@
 # Phase 11 | Big logs to run on
 
-**Waiting for Din.** He has watched the film below and said "Looks good". That is his word on the film only. Ottie can now run on top of big mossy logs. A green ramp is the way up. A pale face with rings is a wall. It runs [on the iPhone](#on-the-iphone) without a freeze, from a fresh install and for ten minutes.
+**Approved by Din on 25 December 2026**, after the film and with the build on the phone. Din said "Looks good" about the film. The [questions](#for-din-to-judge) are not answered one by one and stay open for feedback. Ottie can now run on top of big mossy logs. A green ramp is the way up. A pale face with rings is a wall. It runs [on the iPhone](#on-the-iphone) without a freeze, from a fresh install and for ten minutes.
 
 [**Watch every way on and off a log, in sun and in shade**](../../Art/Review/BigLog/Big-logs.mp4). The film takes 90 seconds and shows 25 ways, in the sun at 8 m/s on the left and in the shade at 11 m/s on the right. [The plain shapes](../../Art/Review/BigLog/Plain.mp4) that the rules were built with are there too.
 
@@ -57,7 +57,7 @@ Most numbers are in `Assets/Settings/RunSettings`, under **Move**, **Big Log** a
 | Every route on both heights is fair | Yes, for everything the checker tries. [Two early swipes in a row](#still-open) are not part of that and are open. All 4,913 joins of two patterns were tried from every lane, on the logs and beside them. 100 long runs passed as well, and the pilot played them without a hit. The checker found no trap in 1,000 trails up to 1,100 m or in 200 up to 3,000 m. That includes a side step and one swipe, tried every 0.05 seconds up to the moment he can react. A reviewer's own search of 2.9 million such pairs found none either |
 | Feet stay on the ramp and the top | Yes, as closely as on the trail, within 6 cm |
 | No holes in the grove from up there | None in 1,932 pictures, half from the trail and half from a log |
-| The two ends look different at speed | Measured, not yet judged by Din. At 11 to 44 m, at least 55% of the near end differs in every part of the forest |
+| The two ends look different at speed | Measured. Din approved the phase but did not comment on this one. At 11 to 44 m, at least 55% of the near end differs in every part of the forest |
 | Every log stands out | Yes. At worst 84% of a ramp and 76% of a blunt end is clearly different from what is behind it, against a limit of 75%. The blunt end only just passes, in the tile before the first arch |
 | Nobody stands in the wood | Yes, on all 25 ways at two speeds, never deeper than 10 cm |
 | Older saved runs end the same | Yes, all of them. A reviewer also compared 431,865 rows of older trails and 61 million moments of play under older rules and found no difference |
@@ -107,7 +107,7 @@ Four reviewers read the work and four others tried to prove them wrong. The coor
 
 ## For Din to judge
 
-These are starting values. None of them is settled.
+Din approved the phase without going through these one by one, so they stay open for feedback.
 
 1. **Is the wall clear at speed?** The film shows both ends. This is the one finish check only Din can answer.
 2. **How often.** One every 29 seconds after 1,000 m. Din finds the game too easy, so the harder pace may want more of them.
@@ -151,7 +151,7 @@ It holds, with little to spare. Anything that puts more on the screen, like the 
 
 ## Still open
 
-- **One slow swipe.** Someone who steps off a log and swipes sideways again in the air, toward another log, keeps his height for it. A swipe down after that can take 0.45 seconds longer than on the trail. It needs three swipes in about a tenth of a second. Neither the checker nor the reviewer tried whether that can take away the way past the next row.
+- **One slow swipe.** Someone who steps off a log and swipes sideways again in the air, toward another log, keeps his height for it. A swipe down after that can take 0.45 seconds longer than on the trail. It needs three swipes in about a tenth of a second. The checker does not try that. A reviewer tried about 1.2 million cases at 172 rows on seeds 1 to 33. The only hits nobody could avoid were bumps into the log he steered at.
 - **Two early swipes in a row.** Two jumps or slides, both before he can react to a row, can still leave no way past it. The checker does not try that. It was already so on the open trail in Phase 10, but beside big logs it is more common. A reviewer looked at 300 to 400 m on seeds 1 to 40 and found such a case at all 46 rows beside a big log, the first log included, and at 21 of the 139 other rows. In one of them, seed 4 at 366 m, he steps left 1.6 seconds before the small log, swipes down 0.2 seconds later and up 0.1 seconds after that. Then nothing helps. Nearly all the cases at the first log need an early step to the side and two quick swipes, so it should be rare in play.
 
 ## Reproduce
