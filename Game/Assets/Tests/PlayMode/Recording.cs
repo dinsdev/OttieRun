@@ -110,8 +110,9 @@ namespace OttieRun.Tests
         }
 
         /// <summary>
-        /// From OTTIE_FROM to OTTIE_TO seconds of one run on OTTIE_SEED, as the pilot plays it. OTTIE_WRONG is
-        /// a row it gets wrong, so that Luna shows up. The way there is played quickly.
+        /// From OTTIE_FROM to OTTIE_TO seconds of one run on OTTIE_SEED, as the pilot plays it. OTTIE_WRONG are
+        /// the rows it gets wrong, so that Luna shows up. The way there is played quickly. With OTTIE_SPEED the
+        /// rows are the hardest there are and the speed stays the same all the way.
         /// </summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator Save_a_stretch()
@@ -123,17 +124,59 @@ namespace OttieRun.Tests
             var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
             Application.targetFrameRate = -1;
             using var phone = new Phone(game, 720, 1564);
-            game.RunOn(new Trail(uint.Parse(Environment.GetEnvironmentVariable("OTTIE_SEED") ?? "1")));
-            game.Autopilot(false, int.Parse(Environment.GetEnvironmentVariable("OTTIE_WRONG") ?? "-1"));
+            var challenge = new Challenge();
+            if (Environment.GetEnvironmentVariable("OTTIE_SPEED") is string held)
+            {
+                challenge.Speed = challenge.ClimbSpeed = challenge.SteepSpeed = challenge.LastSpeed = double.Parse(held);
+                challenge.Ahead = challenge.LastAt;
+            }
+            game.RunOn(new Trail(uint.Parse(Environment.GetEnvironmentVariable("OTTIE_SEED") ?? "1"), challenge));
+            game.Autopilot(false, (Environment.GetEnvironmentVariable("OTTIE_WRONG") ?? "-1").Split(',').Select(int.Parse).ToArray());
             while (game.Session.Time < From - 1) yield return null;
             Time.captureDeltaTime = 1 / 60f;
             while (game.Session.Time < From) yield return null;
-            for (var frame = 0; game.Session.Time < To; frame++)
+            // The clock stops at the tag. Two and a half seconds more show all of it.
+            for (int frame = 0, after = 0; game.Session.Time < To && after < 150; frame++)
             {
                 yield return null;
+                if (game.Stage == Stage.Caught) after++;
                 phone.Save(Path.Combine(folder, $"{frame:D4}.jpg"));
             }
             TestContext.WriteLine($"Ends at {game.Session.Meters} m, {game.Session.Sim.Speed():F1} m/s, {game.Session.Sim.Hits} hits");
+            Time.captureDeltaTime = 0;
+        }
+
+        /// <summary>
+        /// Eight seconds after the start and after every 500 m of one run on OTTIE_SEED, as the pilot plays it,
+        /// up to where a run stops getting harder. The way from one to the next is played quickly.
+        /// </summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator Save_the_steps()
+        {
+            var folder = Environment.GetEnvironmentVariable("OTTIE_OUT");
+            Assert.That(folder, Is.Not.Null);
+            yield return SceneManager.LoadSceneAsync("Run");
+            var game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            using var phone = new Phone(game, 720, 1564);
+            game.RunOn(new Trail(uint.Parse(Environment.GetEnvironmentVariable("OTTIE_SEED") ?? "1")));
+            game.Autopilot(false, -1);
+            var pace = game.Session.Sim.Course.Pace;
+            for (var step = 0; step <= new Challenge().LastAt; step += 500)
+            {
+                // The first tree is 60 m in.
+                var from = step == 0 ? 4 : pace.Seconds(step);
+                Time.captureDeltaTime = 1 / 20f;
+                while (game.Session.Time < from - 1) yield return null;
+                Time.captureDeltaTime = 1 / 60f;
+                while (game.Session.Time < from) yield return null;
+                for (var frame = 0; frame < 480; frame++)
+                {
+                    yield return null;
+                    phone.Save(Path.Combine(folder, $"{step:D4}-{frame:D3}.jpg"));
+                }
+                TestContext.WriteLine($"{step} m: {game.Session.Sim.Speed():F1} m/s at the end, {game.Session.Sim.Hits} hits");
+            }
             Time.captureDeltaTime = 0;
         }
 

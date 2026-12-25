@@ -30,7 +30,7 @@ namespace OttieRun
         public IReadOnlyList<BigLogView> Logs => logs;
 
         /// <summary>The same for big logs.</summary>
-        public const int EnoughLogs = 6;
+        public const int EnoughLogs = 7;
 
         /// <summary>One more than 12,000 trails ever showed of a kind at once, so a run does not have to make any.</summary>
         public static int Enough(Hazard kind) => kind switch

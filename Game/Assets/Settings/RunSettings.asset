@@ -72,10 +72,20 @@ MonoBehaviour:
       OneMistake: 0.75
   Challenge:
     Speed: 8
-    TopSpeed: 11
-    TopAt: 1000
+    ClimbSpeed: 11
+    ClimbAt: 1000
     RowTime: 2
-    LeastRowTime: 1.3
+    ClimbRowTime: 1.3
+    StepsFrom: 500
+    EasyUntil: 700
+    EasyRowTime: 1.5
+    SteepAt: 1000
+    SteepSpeed: 11.3
+    SteepRowTime: 1.28
+    LastAt: 5000
+    LastSpeed: 13
+    LastRowTime: 1.04
+    Ahead: 0
     BoulderSpeed: 4
     FirstBoulder: 150
     FirstBoulderTime: 3

@@ -9,6 +9,9 @@ namespace OttieRun.Tests
         public const Hazard None = Hazard.None, Trunk = Hazard.Trunk, Log = Hazard.Log, Branch = Hazard.Branch,
             Boulder = Hazard.Boulder;
 
+        /// <summary>The start, the end of the old climb, two speeds between and the fastest a run gets.</summary>
+        public static readonly double[] Speeds = { 8, 9.5, 11, 12.5, new Challenge().Pace().Top };
+
         /// <summary>A trail with one row at 24 m and nothing else for a long way.</summary>
         public static RunSim Row(Hazard left, Hazard center, Hazard right) =>
             new RunSim(new MoveSettings(), new Course(100000, new Row(24, left, center, right)));

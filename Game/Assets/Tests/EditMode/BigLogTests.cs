@@ -13,7 +13,7 @@ namespace OttieRun.Tests
         const Hazard None = Hazard.None, Trunk = Hazard.Trunk, Log = Hazard.Log, Branch = Hazard.Branch,
             Boulder = Hazard.Boulder, Ramp = Hazard.Ramp, Wall = Hazard.Wall, Along = Hazard.Along;
         static readonly MoveSettings Set = new MoveSettings();
-        static readonly double[] Speeds = { 8, 9.5, 11 };
+        static readonly double[] Speeds = Runs.Speeds;
 
         // The big log starts here and is this long unless a test says otherwise.
         const double Start = 60, Long = 20;
@@ -569,8 +569,9 @@ namespace OttieRun.Tests
             var along = new Row(Start + 1.8 * speed, Log, Along, Log);
             Row After(double time) => kind == Log ? new Row(along.Distance + time * speed, Trunk, Log, Trunk) : new Row(along.Distance + time * speed, Trunk, Branch, Trunk);
             string With(double time) => Problem(speed, new Row(Start, None, Ramp, None) { Length = 1.8 * speed + Trail.Tail }, along, After(time));
-            Assert.That(With(kind == Log ? 1.10 : 1.05), Does.StartWith("Row 2 has no safe answer"));
-            var challenge = new Challenge { Speed = speed, TopSpeed = speed };
+            // The faster he runs, the sooner he may meet it. These are too soon at any speed.
+            Assert.That(With(kind == Log ? 1.09 : 1.01), Does.StartWith("Row 2 has no safe answer"));
+            var challenge = new Challenge { Speed = speed, ClimbSpeed = speed, SteepSpeed = speed, LastSpeed = speed };
             Assert.That(With(challenge.TimesAfter(along, challenge.Pace()).Min()), Is.Null);
         }
 

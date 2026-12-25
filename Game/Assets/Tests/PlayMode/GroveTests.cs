@@ -139,13 +139,18 @@ namespace OttieRun.Tests
             (lens.clearFlags, lens.backgroundColor) = (CameraClearFlags.SolidColor, Color.black);
             // Every two rows that follow each other, as close as they come.
             var pairs = new Dictionary<string, (Row before, Row next, Row[] logs, Pace pace)>();
-            // Some patterns stop before top speed, so what only comes on the way there is added at its own speed.
+            // From the start of five steps, where the patterns, the speed and the gaps are their own.
+            var steps = new[] { 500, 1000, 2000, 3500, new Challenge().LastAt };
+            var counts = new int[steps.Length];
+            // Some patterns stop on the way to the first step, so what only comes there is added at its own speed.
             var flat = new HashSet<string>();
-            for (uint run = 0; run < 120; run++)
+            for (uint run = 0; run < 60 * (steps.Length + 1); run++)
             {
-                var climb = run >= 60;
-                var trail = new Trail(run % 60 + 1, climb ? new Challenge() : Drawn.FlatOut);
-                for (var i = 1; climb ? trail[i].Distance < 1100 : i < 250; i++)
+                var part = (int)run / 60;
+                var climb = part == steps.Length;
+                var trail = new Trail(run % 60 + 1, climb ? new Challenge() : new Challenge { Ahead = steps[part] });
+                // The first one is short, so that the steps after it do not count for it.
+                for (var i = 1; trail[i].Distance < (climb ? 1100 : part == 0 ? 800 : 2500); i++)
                 {
                     Row a = trail[i - 1], b = trail[i];
                     // A big log can begin a few rows before and still be there. What lies beyond the next row hides nothing.
@@ -158,10 +163,14 @@ namespace OttieRun.Tests
                     double Apart(Row x, Row y) => trail.Pace.Seconds(y.Distance) - trail.Pace.Seconds(x.Distance);
                     if (climb && flat.Contains(name)) continue;
                     if (!climb) flat.Add(name);
+                    name += climb ? ", on the way" : $", from {steps[part]} m";
+                    if (!pairs.ContainsKey(name) && !climb) counts[part]++;
                     if (!pairs.TryGetValue(name, out var had) || Apart(a, b) < Apart(had.before, had.next))
                         pairs[name] = (a, b, logs.Where(r => r.Distance < a.Distance).ToArray(), trail.Pace);
                 }
             }
+            TestContext.WriteLine(string.Join(", ", counts.Select((c, i) => $"{c} from {steps[i]} m")));
+            Assert.That(counts.Min(), Is.GreaterThan(200), "Every step has its own");
             using var eye = new Eye(lens, 302, 656);
             Pace pace = null;
             List<(float share, string where)> early = new List<(float, string)>(), late = new List<(float, string)>();
@@ -192,7 +201,7 @@ namespace OttieRun.Tests
             Assert.That(least, Is.GreaterThan(1.1));
 
             // Every pattern has to be among them, also the ones that stop before top speed.
-            foreach (var pattern in Pattern.All.Where(p => p.Since == 11 && p.Count > 1))
+            foreach (var pattern in Pattern.All.Where(p => p.Since >= 11 && p.Count > 1))
                 Assert.That(pairs.Keys.Any(k => k.Contains($"{pattern[0].Left} {pattern[0].Center} {pattern[0].Right}, then {pattern[1].Left} {pattern[1].Center} {pattern[1].Right}")
                     || k.Contains($"{pattern[0].Right} {pattern[0].Center} {pattern[0].Left}, then {pattern[1].Right} {pattern[1].Center} {pattern[1].Left}")), $"{pattern} was drawn");
 
@@ -251,9 +260,11 @@ namespace OttieRun.Tests
             game.enabled = false;
             game.Ottie.gameObject.SetActive(false);
             var lens = game.Chase.Lens;
-            // 1.5 and 2.5 seconds before contact.
-            var distances = new[] { 12, 20 };
-            var worst = new Dictionary<Hazard, (float share, float contrast, string where)>();
+            // 1.5 and 2.5 seconds before contact at the start. At top speed 1.5 seconds are 20 m, and 26 m for a
+            // boulder, which comes toward him. 33 m is 2.5 seconds.
+            const int Far = 33;
+            var distances = new[] { 12, 20, 26, Far };
+            var worst = new Dictionary<(Hazard kind, bool far), (float share, float contrast, string where)>();
             var edges = new Dictionary<Hazard, (float step, string where)>();
             var pictures = 0;
             // The two ends of a big log are not obstacles of the same kind, so each counts by itself.
@@ -308,21 +319,23 @@ namespace OttieRun.Tests
                             var step = Outline(full, alone, wide, tall);
                             if (!edges.TryGetValue(kind, out var soft) || step < soft.step)
                                 edges[kind] = (step, $"{tile} {into} m in, {ahead} m ahead, lane {lane} from lane {from}, {screen}");
-                            if (!worst.TryGetValue(kind, out var least) || share < least.share)
-                                worst[kind] = (share, contrast / body, $"{tile} {into} m in, {ahead} m ahead, lane {lane} from lane {from}, {screen}");
+                            if (!worst.TryGetValue((kind, ahead == Far), out var least) || share < least.share)
+                                worst[(kind, ahead == Far)] = (share, contrast / body, $"{tile} {into} m in, {ahead} m ahead, lane {lane} from lane {from}, {screen}");
                         }
                     }
                     yield return null;
                 }
             }
-            foreach (var kind in kinds)
-                TestContext.WriteLine($"{kind}: at worst {worst[kind].share:P0} of it stands out, by {worst[kind].contrast:F0} of 255 on average. {worst[kind].where}");
+            foreach (var ((kind, _), (share, contrast, where)) in worst.OrderBy(w => w.Key.far))
+                TestContext.WriteLine($"{kind}: at worst {share:P0} of it stands out, by {contrast:F0} of 255 on average. {where}");
             foreach (var kind in kinds)
                 TestContext.WriteLine($"{kind}: the faintest outline steps by {edges[kind].step:F0} of 255. {edges[kind].where}");
             TestContext.WriteLine($"{pictures} pictures");
             foreach (var kind in kinds)
             {
-                Assert.That(worst[kind].share, Is.GreaterThan(0.75f), $"{kind}, {worst[kind].where}");
+                Assert.That(worst[(kind, false)].share, Is.GreaterThan(0.75f), $"{kind}, {worst[(kind, false)].where}");
+                // Further away than he has to read it, in the haze.
+                Assert.That(worst[(kind, true)].share, Is.GreaterThan(0.6f), $"{kind}, {worst[(kind, true)].where}");
                 Assert.That(edges[kind].step, Is.GreaterThan(20), $"{kind}, {edges[kind].where}");
             }
         }
@@ -347,8 +360,8 @@ namespace OttieRun.Tests
             {
                 var (plan, index) = Find(tile);
                 game.Scenery.Begin(plan);
-                // At top speed these are 1, 1.5, 2.5 and 4 seconds.
-                foreach (var ahead in new[] { 11, 16, 27, 44 })
+                // 1, 1.5, 2.5 and 4 seconds, at the end of the old climb and at top speed.
+                foreach (var ahead in new[] { 11, 13, 16, 20, 27, 33, 44, 52 })
                 foreach (var into in new[] { 3, 11 })
                 for (var lane = -1; lane <= 1; lane++)
                 {
