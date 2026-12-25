@@ -102,17 +102,23 @@ namespace OttieRun
             Square(at, Vector3.right * size, new Vector3(0, rise, size), Tint(color, strength, cover), fades);
 
         /// <summary>One stretch of a trail, as wide and as bright at each end as it says.</summary>
-        public void Streak(Vector3 from, Vector3 to, float wideFrom, float wideTo, Color color, float strengthFrom, float strengthTo, float cover)
+        public void Streak(Vector3 from, Vector3 to, float wideFrom, float wideTo, Color color, float strengthFrom, float strengthTo, float cover) =>
+            Stretch(from, to, Vector3.Cross(to - from, from - eye).normalized, wideFrom, wideTo, color, strengthFrom, strengthTo, cover, 1.2f);
+
+        /// <summary>The same, but it lies flat on the ground instead of facing the camera.</summary>
+        public void Flow(Vector3 from, Vector3 to, float wideFrom, float wideTo, Color color, float strengthFrom, float strengthTo, float cover, float fades) =>
+            Stretch(from, to, new Vector3(from.z - to.z, 0, to.x - from.x).normalized, wideFrom, wideTo, color, strengthFrom, strengthTo, cover, fades);
+
+        void Stretch(Vector3 from, Vector3 to, Vector3 side, float wideFrom, float wideTo, Color color, float strengthFrom, float strengthTo, float cover, float fades)
         {
             if (used + 4 > corners.Length) return;
-            var side = Vector3.Cross(to - from, from - eye).normalized;
             var (first, last) = (Tint(color, strengthFrom, cover), Tint(color, strengthTo, cover));
             for (var k = 0; k < 4; k++)
             {
                 float a = k % 2 * 2 - 1;
                 open[used++] = k < 2
-                    ? new Corner { At = from + side * (a * wideFrom), Color = first, Shape = new Vector4(a, 0, 1.2f, 0) }
-                    : new Corner { At = to + side * (a * wideTo), Color = last, Shape = new Vector4(a, 0, 1.2f, 0) };
+                    ? new Corner { At = from + side * (a * wideFrom), Color = first, Shape = new Vector4(a, 0, fades, 0) }
+                    : new Corner { At = to + side * (a * wideTo), Color = last, Shape = new Vector4(a, 0, fades, 0) };
             }
         }
     }

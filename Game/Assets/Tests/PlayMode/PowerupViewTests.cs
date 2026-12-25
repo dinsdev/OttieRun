@@ -1,0 +1,301 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace OttieRun.Tests
+{
+    /// <summary>
+    /// The ball of yarn and the slide on his belly as they are drawn. The runs are the saved ones of rules 14, so the
+    /// moments are known. On seed 204 the yarn saves him while Luna is close, and seed 405 meets a boulder in a slide.
+    /// </summary>
+    public class PowerupViewTests
+    {
+        RunGame game;
+        string realBest;
+
+        [SetUp]
+        public void Begin()
+        {
+            realBest = Best.Key;
+            Best.Key = "test-best";
+            Best.Forget();
+        }
+
+        [TearDown]
+        public void End()
+        {
+            Best.Forget();
+            Best.Key = realBest;
+            Time.captureDeltaTime = 0;
+        }
+
+        IEnumerator Launch()
+        {
+            Time.captureDeltaTime = 1 / 60f;
+            yield return SceneManager.LoadSceneAsync("Run");
+            game = UnityEngine.Object.FindAnyObjectByType<RunGame>();
+            Application.targetFrameRate = -1;
+            yield return null;
+        }
+
+        /// <summary>A saved run, played quickly up to this second and then at 60 frames a second.</summary>
+        IEnumerator Play(int seed, double from)
+        {
+            yield return Launch();
+            game.ReplayLog(File.ReadAllText(Path.Combine(Application.dataPath, $"Tests/PlayMode/Replays/Seed-{seed}-log.csv")));
+            Time.captureDeltaTime = 1 / 20f;
+            while (game.Session.Time < from) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            yield return null;
+        }
+
+        double Now => game.Session.Sim.PlayTime(game.Session.Ahead);
+        double Since(int tick) => Now - tick / (double)RunSim.Rate;
+        bool InView(Vector3 at) => game.Chase.Lens.WorldToViewportPoint(at) is { z: > 0, x: > 0 and < 1, y: > 0 and < 1 };
+
+        /// <summary>As tall as the rules say, and facing the camera from every side.</summary>
+        [UnityTest]
+        public IEnumerator The_stand_ins_fit_the_rules()
+        {
+            yield return Launch();
+            foreach (var name in new[] { "plainYarn", "plainDrop" })
+            {
+                var mesh = (Mesh)typeof(PickupField).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(game.Pickups);
+                var (points, faces, space, box) = (mesh.vertices, mesh.triangles, 0f, mesh.bounds.size);
+                Assert.That(points.All(p => !float.IsNaN(p.x + p.y + p.z)), name);
+                Assert.That((float)game.Settings.Move.Pickup.Jar, Is.InRange(0.94f * box.x, box.y + 0.001f), $"{name} is {box}");
+                for (var k = 0; k < faces.Length; k += 3)
+                    space += Vector3.Dot(points[faces[k]], Vector3.Cross(points[faces[k + 1]], points[faces[k + 2]])) / 6;
+                Assert.That(space, Is.GreaterThan(0.2f * box.x * box.x * box.x), name);
+                Assert.That(faces.Length / 3, Is.LessThan(1200), name);
+            }
+        }
+
+        /// <summary>The trail shows each kind where the rules have it, and never the one that he already used.</summary>
+        [UnityTest]
+        public IEnumerator Every_powerup_looks_like_what_it_is()
+        {
+            yield return Play(204, 24);
+            var seen = new HashSet<Power>();
+            Time.captureDeltaTime = 1 / 20f;
+            while (game.Session.Time < 84)
+            {
+                yield return null;
+                var (basket, distance) = (game.Session.Basket, game.Session.Sim.Distance(game.Session.Ahead));
+                var ahead = basket.Pickups.Powerups.Where((p, i) => !basket.Used(i) && p.Distance > distance - 4 && p.Distance < distance + 60).ToArray();
+                var own = game.Pickups.Ball.w > 0 ? 1 : 0;
+                Assert.That(game.Pickups.Jars, Is.InRange(ahead.Count(p => p.Kind == Power.Fireflies), 1), $"{game.Session.Time:F1} s");
+                Assert.That(game.Pickups.Yarns - own, Is.InRange(ahead.Count(p => p.Kind == Power.Yarn), 1), $"{game.Session.Time:F1} s");
+                Assert.That(game.Pickups.Dewdrops, Is.InRange(ahead.Count(p => p.Kind == Power.Dewdrop), 1), $"{game.Session.Time:F1} s");
+                foreach (var each in ahead) seen.Add(each.Kind);
+            }
+            Assert.That(seen, Is.EquivalentTo(new[] { Power.Fireflies, Power.Yarn, Power.Dewdrop }));
+        }
+
+        /// <summary>
+        /// The ball hangs on his back for as long as he has it. The hit sends it to Luna, who was already close. She
+        /// plays where the camera sees both, and then she and the ball stay behind.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_ball_is_on_his_back_and_then_with_Luna()
+        {
+            yield return Play(204, 54.5);
+            var (basket, chase) = (game.Session.Basket, game.Session.Chase);
+            Assert.That(game.Pickups.Ball.w, Is.Zero);
+            while (!basket.Yarn) yield return null;
+            var got = Now;
+            float far = 0, low = 9, step = 0;
+            var before = (Vector3)game.Pickups.Ball;
+            var hidden = 0;
+            while (basket.Yarn)
+            {
+                Vector3 ball = game.Pickups.Ball;
+                Assert.That(game.Pickups.Ball.w, Is.GreaterThan(0));
+                step = Mathf.Max(step, (ball - before).magnitude);
+                if (Now - got > 0.35) far = Mathf.Max(far, (ball - game.Ottie.Back).magnitude);
+                low = Mathf.Min(low, ball.y - game.Pickups.Ball.w * (float)game.Settings.Move.Pickup.Jar / 2);
+                if (!InView(ball)) hidden++;
+                before = ball;
+                yield return null;
+            }
+            Assert.That(chase.Fooled, Is.GreaterThan(0));
+            Assert.That(chase.Close, Is.False);
+            Assert.That(game.Luna.Shown, "She was close already");
+            var (apart, unseen, forward, frames) = (0f, 0, -9f, 0);
+            for (; Since(chase.Fooled) < LunaView.Plays; frames++)
+            {
+                Vector3 ball = game.Pickups.Ball;
+                step = Mathf.Max(step, (ball - before).magnitude);
+                Assert.That(ball.y, Is.GreaterThan(0.1f), "Over the ground");
+                if (Since(chase.Fooled) > 0.6)
+                {
+                    apart = Mathf.Max(apart, (ball - game.Luna.At).magnitude);
+                    forward = Mathf.Max(forward, game.Luna.At.z);
+                    if (!InView(ball)) unseen++;
+                    Assert.That((ball - game.Ottie.transform.position).magnitude, Is.GreaterThan(0.7f), "Not in Ottie");
+                }
+                before = ball;
+                yield return null;
+            }
+            TestContext.WriteLine($"On his back it stays {far * 1000:F0} mm from its place and {low * 1000:F0} mm over the ground, {hidden} frames out of view. "
+                + $"Luna plays {apart:F2} m from it, up to {-forward:F2} m behind him, {unseen} of {frames} frames out of view. At most {step * 1000:F0} mm a frame");
+            Assert.That(far, Is.LessThan(0.06f));
+            Assert.That(low, Is.GreaterThan(-0.005f));
+            Assert.That(hidden, Is.Zero);
+            Assert.That(apart, Is.LessThan(1.3f));
+            Assert.That(forward, Is.InRange(-1.9f, -1.5f), "Up close, but not at his heels");
+            Assert.That(unseen, Is.Zero);
+            Assert.That(step, Is.LessThan(0.35f), "It never jumps");
+            while (Since(chase.Fooled) < LunaView.Plays + 1.4) yield return null;
+            Assert.That(game.Luna.Shown, Is.False, "She has lost him");
+            Assert.That(game.Pickups.Ball.w, Is.Zero);
+        }
+
+        /// <summary>
+        /// He lies on the ground for as long as nothing can hurt him, with water under him. What is drawn agrees with
+        /// what the rules count, and all of it is over before the next row can hurt him.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator He_lies_in_the_water_and_all_of_it_ends_in_time([Values(204, 405)] int seed)
+        {
+            yield return Play(seed, seed == 204 ? 82 : 83);
+            var sim = game.Session.Sim;
+            Assert.That(game.Pickups.Water + game.Pickups.Drops, Is.Zero);
+            while (!sim.OnBelly) yield return null;
+            var from = Now;
+            float sunk = 9, floats = -9, top = 0;
+            var (dry, most) = (0, 0);
+            while (sim.OnBelly)
+            {
+                yield return null;
+                most = Mathf.Max(most, game.Pickups.Glints.Count);
+                if (Now - from < 0.25 || !sim.OnBelly) continue;
+                Assert.That(game.Ottie.Moves.Lies);
+                if (game.Pickups.Water == 0 || game.Pickups.Drops == 0) dry++;
+                var ground = (float)sim.Course.Ground(game.Settings.Move, sim.DrawnX(game.Session.Ahead), sim.Distance(game.Session.Ahead));
+                if (ground > 0) continue;
+                var ys = Drawn.Points(game.Ottie.Body, 4).Select(p => p.y).ToArray();
+                (sunk, floats, top) = (Mathf.Min(sunk, ys.Min()), Mathf.Max(floats, ys.Min()), Mathf.Max(top, ys.Max()));
+            }
+            var over = Now;
+            while (Now - over < SlideWater.Falls + 0.1) yield return null;
+            Assert.That(game.Pickups.Water + game.Pickups.Drops, Is.Zero, "Nothing of the water is left");
+            Assert.That(game.Ottie.Moves.Lies, Is.False);
+            while (Now - over < HazardField.Flight) yield return null;
+            Assert.That(game.Hazards.Active.All(a => a.view.Knocked < 0), "And nothing flies");
+            foreach (var (_, z, view) in game.Hazards.Active.Where(a => a.view.gameObject.activeSelf))
+                Assert.That((view.transform.localRotation == Quaternion.identity, view.transform.localPosition.y, z > 0 ? view.Alpha : 1), Is.EqualTo((true, 0f, 1f)), $"{view.Kind} stands");
+            TestContext.WriteLine($"{over - from:F2} s. His lowest point is {sunk * 1000:F0} to {floats * 1000:F0} mm over the ground and his highest {top:F2} m. "
+                + $"{dry} frames without water or drops, {most} soft shapes at most");
+            Assert.That(sunk, Is.GreaterThan(-0.04f));
+            Assert.That(floats, Is.LessThan(0.06f));
+            Assert.That(top, Is.LessThan((float)game.Settings.Move.SlideHeight));
+            Assert.That(dry, Is.Zero);
+            Assert.That(most, Is.LessThan(game.Pickups.Glints.Room), "There is room for more");
+        }
+
+        /// <summary>Everything that the rules knock aside flies, and nothing stands in his way while it can not hurt him.</summary>
+        [UnityTest]
+        public IEnumerator What_he_meets_flies_aside([Values(204, 405)] int seed)
+        {
+            yield return Play(seed, seed == 204 ? 82 : 83);
+            var (sim, move) = (game.Session.Sim, game.Settings.Move);
+            while (!sim.OnBelly) yield return null;
+            var (flown, inside, highest) = (new Dictionary<HazardView, (int row, int lane, Hazard kind)>(), -9f, 0f);
+            while (sim.OnBelly || Since(sim.BellySince + sim.Belly.Ticks) < 0.4)
+            {
+                yield return null;
+                var x = (float)sim.DrawnX(game.Session.Ahead);
+                foreach (var (row, z, view) in game.Hazards.Active)
+                {
+                    var size = move.Size(view.Kind);
+                    if (view.Knocked >= 0)
+                    {
+                        flown[view] = (row, view.Lane, view.Kind);
+                        highest = Mathf.Max(highest, view.transform.localPosition.y);
+                        Assert.That(z, Is.GreaterThan(0), "It stays ahead of him");
+                        continue;
+                    }
+                    // How deep his middle is in one that still stands.
+                    if (Mathf.Abs(x - view.Lane * 2) < size.SolidWidth / 2 && z > 0) inside = Mathf.Max(inside, (float)size.Depth / 2 - z);
+                }
+            }
+            var knocked = sim.Events.Where(e => e.Kind == EventKind.Knock && e.Tick >= sim.BellySince).Select(e => (e.Row, e.Lane, e.Hazard)).ToArray();
+            TestContext.WriteLine($"Knocked by the rules: {string.Join(", ", knocked)}. Flown: {string.Join(", ", flown.Values)}. Up to {highest:F1} m, his middle {inside:F2} m inside one that stood");
+            Assert.That(knocked.Length, Is.GreaterThan(2));
+            foreach (var each in knocked) Assert.That(flown.Values, Does.Contain((each.Row, each.Lane, each.Hazard)));
+            // One that he only brushed may fly too.
+            Assert.That(flown.Count, Is.InRange(knocked.Length, knocked.Length + 1));
+            Assert.That(inside, Is.LessThan(0));
+        }
+
+        /// <summary>No joint may change speed at once when he goes down, while he slides and when he gets up.</summary>
+        [UnityTest]
+        public IEnumerator He_goes_down_and_up_without_a_snap([Values(46, 204, 405)] int seed)
+        {
+            yield return Play(seed, seed == 46 ? 83.5 : seed == 204 ? 82 : 83);
+            var (sim, body) = (game.Session.Sim, game.Ottie.Body);
+            while (!sim.OnBelly) yield return null;
+            Vector3[] one = null, two = null;
+            var (most, tip, where) = (0f, 0f, "");
+            while (sim.OnBelly || Since(sim.BellySince + sim.Belly.Ticks) < 0.7)
+            {
+                yield return null;
+                var side = Vector3.right * game.Ottie.transform.position.x;
+                var now = Enumerable.Range(0, body.Info.bones.Length).Select(i => body.Place.MultiplyPoint3x4(body.Carry(i, body.Motion.Head(i))) - side).ToArray();
+                for (var i = 0; two != null && i < now.Length; i++)
+                {
+                    var name = body.Info.bones[i];
+                    var change = (now[i] - 2 * one[i] + two[i]).magnitude;
+                    // A foot has to catch the ground, so it is judged against the speed that has.
+                    if (name.Contains("Foot") || name.Contains("Toes")) change *= 8 / (float)sim.Speed();
+                    if (name == "DEF-Tail 06") tip = Mathf.Max(tip, change);
+                    else if (change > most) (most, where) = (change, $"{name} at {game.Session.Time:F2} s in {game.Ottie.Moves.Now}");
+                }
+                (two, one) = (one, now);
+            }
+            TestContext.WriteLine($"Sharpest change {most * 1000:F0} mm a frame, {where}. The tip of his tail {tip * 1000:F0} mm");
+            Assert.That(most, Is.LessThan(0.2f), where);
+            Assert.That(tip, Is.LessThan(0.25f), "The tip of his tail");
+        }
+
+        [UnityTest]
+        public IEnumerator A_pause_stops_the_slide_and_the_ball()
+        {
+            foreach (var (from, name) in new[] { (57.2, "the ball"), (85.05, "the slide") })
+            {
+                yield return Play(204, from);
+                game.Pause();
+                yield return null;
+                var held = (game.Pickups.Ball, game.Pickups.Water, game.Pickups.Drops, game.Pickups.Glints.Count, game.Luna.At);
+                var flying = game.Hazards.Active.Where(a => a.view.Knocked >= 0).Select(a => a.view.transform.position).ToArray();
+                Assert.That(name == "the ball" ? held.Ball.w > 0 : held.Water > 0 && held.Drops > 0 && flying.Length > 0, name);
+                for (var i = 0; i < 60; i++) yield return null;
+                Assert.That((game.Pickups.Ball, game.Pickups.Water, game.Pickups.Drops, game.Pickups.Glints.Count, game.Luna.At), Is.EqualTo(held), name);
+                Assert.That(game.Hazards.Active.Where(a => a.view.Knocked >= 0).Select(a => a.view.transform.position), Is.EqualTo(flying), name);
+            }
+        }
+
+        /// <summary>The clock of the run stops at the tag, and nothing of a powerup may hang in the air with it.</summary>
+        [UnityTest]
+        public IEnumerator Nothing_of_them_is_left_after_the_tag([Values(46, 204, 405)] int seed)
+        {
+            yield return Play(seed, 80);
+            Time.captureDeltaTime = 1 / 20f;
+            while (game.Stage != Stage.Caught) yield return null;
+            while (game.SinceCaught < 1) yield return null;
+            Assert.That((game.Pickups.Water, game.Pickups.Drops, game.Pickups.Ball.w), Is.EqualTo((0, 0, 0f)));
+            Assert.That(game.Hazards.Active.All(a => a.view.Knocked < 0 || a.view.Alpha <= 0));
+            game.Retry();
+            yield return null;
+            Assert.That((game.Pickups.Water, game.Pickups.Drops, game.Pickups.Ball.w), Is.EqualTo((0, 0, 0f)), "A new run starts clean");
+            Assert.That(game.Hazards.Active.All(a => a.view.Knocked < 0));
+        }
+    }
+}

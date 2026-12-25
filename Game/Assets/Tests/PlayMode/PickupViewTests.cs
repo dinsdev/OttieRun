@@ -339,6 +339,7 @@ namespace OttieRun.Tests
             yield return null;
             Assert.That(game.Overlay.Loading, Is.True);
             Assert.That((game.Pickups.Berries, game.Pickups.Jars, game.Pickups.Glints.Count), Is.EqualTo((3, 2, 1)));
+            Assert.That((game.Pickups.Yarns, game.Pickups.Dewdrops), Is.EqualTo((1, 1)));
             var lens = game.Chase.Lens;
             foreach (var at in game.Pickups.Places)
             {

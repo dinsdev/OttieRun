@@ -25,6 +25,10 @@ namespace OttieRun
         public Hazard Kind { get; set; }
         public int Lane { get; set; }
         public float Alpha { get; private set; } = 1;
+        /// <summary>When it was knocked away by RunSim.PlayTime, or below zero. Then how far ahead of him it was, and which way it goes.</summary>
+        public double Knocked { get; private set; } = -1;
+        public float KnockedAt { get; private set; }
+        public int Way { get; private set; }
 
         /// <summary>Pick the shape for a camera this many meters back.</summary>
         public void Show(float away)
@@ -55,6 +59,27 @@ namespace OttieRun
             block.SetFloat(Clear, strength * Alpha * Mathf.Clamp01((DustFrom - away) / 10));
             block.SetFloat(Rolled, (float)(rolled % DustRepeats));
             dust.SetPropertyBlock(block);
+        }
+
+        /// <summary>It is an obstacle again, with its feet on the ground.</summary>
+        public void Stand()
+        {
+            Knocked = -1;
+            transform.localRotation = Quaternion.identity;
+            Fade(1);
+            under.enabled = true;
+        }
+
+        public void Knock(double time, float ahead, int way) => (Knocked, KnockedAt, Way) = (time, ahead, way);
+
+        /// <summary>In the air. It turns about its middle, which is this high when it stands. The patch under it stays behind.</summary>
+        public void Fly(Vector3 at, Quaternion turn, float high, float alpha)
+        {
+            var middle = Vector3.up * high;
+            transform.SetLocalPositionAndRotation(at + middle - turn * middle, turn);
+            Fade(alpha);
+            under.enabled = false;
+            if (dust != null) dust.enabled = false;
         }
 
         public void Fade(float alpha)

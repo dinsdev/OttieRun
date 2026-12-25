@@ -581,6 +581,9 @@ namespace OttieRun.Tests
             Assert.That(times.Count, Is.InRange(got * 0.6, got));
 
             // Leaving in the middle of a swarm says nothing, and neither does the next run.
+            // The next jar can be minutes away, behind yarn and dewdrops. The first one is not.
+            game.Retry();
+            game.Autopilot(false, -1);
             yield return Until(() => Left() > 6);
             yield return Seconds(0.5f);
             game.SendMessage("OnApplicationFocus", false);
@@ -935,7 +938,8 @@ namespace OttieRun.Tests
                 UnityEngine.Random.InitState(3);
                 game.FixedSeed = 23;
                 game.Retry();
-                game.Autopilot(false, 12, 39, 40);
+                // A ball of yarn may take some of them for him, so he keeps running into things.
+                game.Autopilot(false, Enumerable.Range(39, 40).Prepend(12).ToArray());
                 yield return Until(() => game.Stage == Stage.Caught, 200);
                 runs.Add(string.Join("\n", game.Session.Sim.Events) + game.Session.Meters + UnityEngine.Random.value);
             }

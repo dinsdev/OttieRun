@@ -16,6 +16,8 @@ namespace OttieRun
         const float ReadyFrom = 132, Shift = 30, Fps = 60;
 
         const float TurnLess = 0.85f;
+        // In Blender's space, a little behind his shoulders.
+        static readonly Vector3 BackAt = new Vector3(0, 0.27f, 0.53f);
         static readonly string[] Turning = { "DEF-Spine", "DEF-Chest", "DEF-Neck", "DEF-Head" };
 
         OttieMoves moves;
@@ -24,9 +26,12 @@ namespace OttieRun
         float readyAt, roll;
         float held, heldAt, letGo;      // Meters he is behind his place while he scrambles, and since when he catches up
         bool waiting;
+        int back;
 
         public ActorBody Body => body;
         public OttieMoves Moves => moves;
+        /// <summary>Where a small ball hangs on his back, as last drawn.</summary>
+        public Vector3 Back => body.Place.MultiplyPoint3x4(body.Carry(back, BackAt));
         /// <summary>Height of the ground under him, as last drawn.</summary>
         public float Floor { get; private set; }
 
@@ -34,6 +39,7 @@ namespace OttieRun
         {
             body.Load();
             moves = new OttieMoves(body.Motion, settings);
+            back = body.Info.Bone("DEF-Chest");
             pose ??= new ActorPose(body.Info);
             ready ??= new ActorPose(body.Info);
             other ??= new ActorPose(body.Info);
@@ -116,8 +122,9 @@ namespace OttieRun
             Place((float)x, (float)floor, slope, roll, seconds, (float)sim.Speed(ahead));
         }
 
-        // How far the middle of his body stays from the middle of a log he bumps into, and his toes from his middle.
-        const float Berth = 1.25f, Toes = 0.30f;
+        // How far the middle of his body stays from the middle of a log he bumps into, and his toes from his middle. On
+        // his belly his paws are in front.
+        const float Berth = 1.25f, Toes = 0.30f, Paws = 0.75f;
         const float Catch = 0.4f;           // Seconds until he is back in his place after a scramble
 
         /// <summary>
@@ -130,7 +137,7 @@ namespace OttieRun
             {
                 if (lift < 0.9 * set.BigLog.Height)
                 {
-                    held = heldAt = Mathf.Max(0, (float)(distance - face) + Toes);
+                    held = heldAt = Mathf.Max(0, (float)(distance - face) + (moves.Lies ? Paws : Toes));
                     letGo = time;
                     return;
                 }

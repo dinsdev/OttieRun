@@ -196,7 +196,7 @@ namespace OttieRun.Tests
                 Assert.That(game.Session.Sim.Events, Is.EqualTo(events), $"{fps} fps");
                 Assert.That(game.Session.Basket.Events, Is.EqualTo(picks), $"{fps} fps");
             }
-            Assert.That(log, Does.Contain("seed,7").And.Contain("challenge,8,11,1000,2,1.3,13,4,150,3,300,3,1.8,500,700,1.5,1000,11.3,1.28,5000,13,1.04,0,0.2,25,30,4,8").And.Contain("section,3,"));
+            Assert.That(log, Does.Contain("seed,7").And.Contain("challenge,8,11,1000,2,1.3,14,4,150,3,300,3,1.8,500,700,1.5,1000,11.3,1.28,5000,13,1.04,0,0.2,25,30,4,8,4,1.25,6").And.Contain("section,3,"));
         }
 
         /// <summary>Checks the whole picture the player gets while Luna is near.</summary>

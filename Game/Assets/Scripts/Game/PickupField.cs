@@ -6,8 +6,9 @@ using UnityEngine.Rendering;
 namespace OttieRun
 {
     /// <summary>
-    /// Draws the strawberries, the jars and the fireflies. All of it follows from the clock of the run and from
-    /// what the basket says, so it stops with a pause and never feeds back.
+    /// Draws the strawberries, the powerups and what they bring: fireflies, the ball of yarn on his back and the water
+    /// he slides on. All of it follows from the clock of the run and from what the basket says, so it stops with a
+    /// pause and never feeds back.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class PickupField : MonoBehaviour
@@ -30,10 +31,13 @@ namespace OttieRun
         /// <summary>The fireflies leave one by one over the last seconds, so he can see that it is about to end.</summary>
         public const float Warning = 3;
         const float Between = Warning / Swarm;
+        // The ball on his back against one on the trail, the seconds until it hangs there and the seconds from his back to Luna.
+        const float Carried = 0.42f, Hangs = 0.3f, Rolls = 0.4f;
         static readonly Vector2[] InJar = { new Vector2(0, 0), new Vector2(-0.12f, -0.06f), new Vector2(0.12f, -0.07f), new Vector2(-0.12f, -0.18f), new Vector2(0.05f, -0.2f) };
 
         static readonly int At = Shader.PropertyToID("_At"), Turn = Shader.PropertyToID("_Turn");
         static readonly Color Amber = new Color(1, 0.62f, 0.10f), Gold = new Color(1, 0.80f, 0.26f), Lemon = new Color(1, 0.90f, 0.22f);
+        static readonly Color Pink = new Color(0.93f, 0.22f, 0.52f), Blue = new Color(0.30f, 0.72f, 1);
         static readonly Color Wing = new Color(1, 0.96f, 0.74f), Dark = Color.black;
 
         /// <summary>Copies of one mesh in one draw.</summary>
@@ -45,13 +49,19 @@ namespace OttieRun
             public int Count;
         }
 
-        readonly Copies[] draws = { new Copies(), new Copies(), new Copies(), new Copies(), new Copies() };
+        // Three for the berry, two for the jar, the yarn and the dewdrop.
+        const int Jar = 3, Yarn = 5, Drop = 6;
+        readonly Copies[] draws = { new Copies(), new Copies(), new Copies(), new Copies(), new Copies(), new Copies(), new Copies() };
         readonly Vector3[] line = new Vector3[Tail + 1];
         Glints glints;
         RunSettings settings;
         Course course;
         Basket basket;
         Transform view;
+        OttieView ottie;
+        LunaView luna;
+        Chase chase;
+        Mesh plainYarn, plainDrop;
         int first, firstPowerup;
         // Seconds by RunSim.PlayTime, and meters.
         double playTime, distance;
@@ -62,6 +72,14 @@ namespace OttieRun
         /// <summary>What is drawn right now, for the checks.</summary>
         public int Berries => draws[0].Count + draws[1].Count + draws[2].Count;
         public int Jars => draws[3].Count + draws[4].Count;
+        /// <summary>Balls of yarn, with the one he carries or has thrown.</summary>
+        public int Yarns => draws[Yarn].Count;
+        public int Dewdrops => draws[Drop].Count;
+        /// <summary>Stretches of water under and behind him, and drops in the air.</summary>
+        public int Water => SlideWater.Stretches;
+        public int Drops => SlideWater.Drops;
+        /// <summary>Where his own ball is, on his back or with Luna, with its size in w. No size when he has none.</summary>
+        public Vector4 Ball { get; private set; }
         public int Flies { get; private set; }
         /// <summary>Berries that just went into him, and the light of a jar he just took.</summary>
         public int Sparks { get; private set; }
@@ -85,22 +103,31 @@ namespace OttieRun
             }
         }
 
-        public void Begin(RunSettings settings, RunSession session, Transform view)
+        public void Begin(RunSettings settings, RunSession session, Transform view, OttieView ottie, LunaView luna)
         {
             glints ??= new Glints(512);
+            if (plainYarn == null)
+                (plainYarn, plainDrop) = (PlainShapes.Yarn((float)settings.Move.Pickup.Jar), PlainShapes.Dewdrop((float)settings.Move.Pickup.Jar));
             for (var i = 0; i < draws.Length; i++)
-                (draws[i].Mesh, draws[i].Block) = (i < 3 ? berry[i] : jar[i - 3], draws[i].Block ?? new MaterialPropertyBlock());
+                (draws[i].Mesh, draws[i].Block) = (i < Jar ? berry[i] : i < Yarn ? jar[i - Jar] : i == Yarn ? plainYarn : plainDrop, draws[i].Block ?? new MaterialPropertyBlock());
             (this.settings, this.view, course, basket) = (settings, view, session.Sim.Course, session.Basket);
+            (this.ottie, this.luna, chase) = (ottie, luna, session.Chase);
             (first, firstPowerup) = (0, 0);
             Clear();
         }
 
-        void OnDestroy() => glints?.Dispose();
+        void OnDestroy()
+        {
+            glints?.Dispose();
+            Destroy(plainYarn);
+            Destroy(plainDrop);
+        }
 
         void Clear()
         {
             foreach (var each in draws) each.Count = 0;
             Flies = Sparks = 0;
+            Ball = Vector4.zero;
             glints.Begin(view);
         }
 
@@ -118,18 +145,22 @@ namespace OttieRun
         }
 
         /// <summary>Draw them for a moment of the run. After the tag the trail slides on for a while under him.</summary>
-        public void Show(RunSim sim, double playTime, double distance, Vector3 ottie, float sinceTag = 0)
+        public void Show(RunSession session, double ahead, double distance, Vector3 ottie, float sinceTag = 0)
         {
             Clear();
             if (basket != null)
             {
-                (this.playTime, this.distance, since) = (playTime, distance, sinceTag);
+                var sim = session.Sim;
+                (playTime, this.distance, since) = (sim.PlayTime(ahead), distance, sinceTag);
                 chest = ottie + Vector3.up * Mathf.Lerp(0.72f, 0.4f, (float)sim.Low()) + Vector3.forward * 0.2f;
                 basket.Pickups.Reveal(distance + Ahead);
                 basket.Pickups.Prepare();
-                ShowJars();
+                // What lies on the ground comes first.
+                SlideWater.Show(glints, sim, settings.Move, ahead + since);
+                ShowPowerups();
                 ShowBerries(ottie);
                 ShowPicked(ottie);
+                ShowBall(sim);
             }
             Send();
         }
@@ -204,7 +235,7 @@ namespace OttieRun
             }
         }
 
-        void ShowJars()
+        void ShowPowerups()
         {
             var jars = basket.Pickups.Powerups;
             for (; firstPowerup < jars.Count && jars[firstPowerup].Distance < distance - Behind; firstPowerup++) { }
@@ -216,14 +247,88 @@ namespace OttieRun
                 if (since > 0 && Mathf.Abs(Lane(lane) - chest.x) < 1) size *= Mathf.Clamp01((z - 0.5f) / 0.6f);
                 if (size <= 0) continue;
                 var at = new Vector3(Lane(lane), (float)jars[i].Height + 0.05f * Wave(2.4, 0), z);
-                glints.Patch(new Vector3(at.x, 0.012f, z), 1.15f * size, 0, Amber, 0.55f, 0, 1.6f);
+                var kind = jars[i].Kind;
+                // A second ball stays where it is, so it does not call him.
+                var calls = kind == Power.Yarn && basket.Yarn ? 0 : kind == Power.Fireflies ? 1 : 0.6f;
+                glints.Patch(new Vector3(at.x, 0.012f, z), 1.15f * size, 0, Glow(kind), 0.55f * calls, 0, 1.6f);
                 Shade(lane, jars[i].Distance, at.y, 0.42f * size, 0.45f);
-                // Behind the jar, so its outline stays dark against the glow.
-                glints.Dot(at + Vector3.forward * 0.4f, 0.85f * size, Amber, 0.5f + 0.08f * Wave(4, 1), 0, 2.2f);
-                var turn = 0.35f * Wave(1.1, 0);
-                Put(draws[z - view.position.z < Middle ? 3 : 4], at, size, turn, 0.07f * Wave(1.6, 1));
-                if (z < 30) ShowInside(at, size);
+                // Behind it, so its outline stays dark against the glow.
+                glints.Dot(at + Vector3.forward * 0.4f, 0.85f * size, Glow(kind), (0.5f + 0.08f * Wave(4, 1)) * calls, 0, 2.2f);
+                var turn = kind == Power.Yarn ? Angle(1.2, 0) : 0.35f * Wave(1.1, 0);
+                var into = kind == Power.Yarn ? Yarn : kind == Power.Dewdrop ? Drop : z - view.position.z < Middle ? Jar : Jar + 1;
+                Put(draws[into], at, size, turn, 0.07f * Wave(1.6, 1));
+                if (kind == Power.Yarn) ShowStrand(at + Vector3.down * 0.27f * size, Vector3.down * 0.3f * size, size);
+                if (kind == Power.Fireflies && z < 30) ShowInside(at, size);
             }
+        }
+
+        static Color Glow(Power kind) => kind switch { Power.Yarn => Pink, Power.Dewdrop => Blue, _ => Amber };
+
+        /// <summary>The loose end of the yarn, from the ball to this far away. It waves a little.</summary>
+        void ShowStrand(Vector3 from, Vector3 reach, float size)
+        {
+            const int Parts = 5;
+            var before = from;
+            for (var k = 1; k <= Parts; k++)
+            {
+                var part = k / (float)Parts;
+                var at = from + reach * part + view.right * (0.09f * size * part * Wave(5, -3.5 * part));
+                glints.Streak(before, at, 0.022f * size, 0.022f * size, Pink, 1, 1, 1);
+                before = at;
+            }
+        }
+
+        /// <summary>
+        /// The ball he carries hangs small on his back, so one look says whether he has one. The hit that it takes for
+        /// him sends it to Luna. She bats it along beside him for a moment, and then it stays behind.
+        /// </summary>
+        void ShowBall(RunSim sim)
+        {
+            var full = (float)settings.Move.Pickup.Jar / 2;
+            var back = ottie.Back;
+            if (basket.Yarn)
+            {
+                var hung = 1f;
+                var from = back;
+                for (var i = basket.Events.Count - 1; i >= 0; i--)
+                {
+                    if (basket.Events[i].Kind != PickKind.Powerup) continue;
+                    var was = basket.Pickups.Powerups[basket.Events[i].Index];
+                    if (was.Kind != Power.Yarn) continue;
+                    hung = Mathf.SmoothStep(0, 1, (float)(playTime - basket.Events[i].Tick / (double)RunSim.Rate) / Hangs);
+                    from = new Vector3(Lane(was.Lane), (float)was.Height, back.z + 0.4f);
+                    break;
+                }
+                var size = Mathf.Lerp(1, Carried, hung);
+                var at = Vector3.Lerp(from, back, hung) + Vector3.up * (0.5f * Mathf.Sin(Mathf.PI * hung));
+                // He leans far back in a slide under a branch, and the ball must not go into the ground.
+                at.y = Mathf.Max(at.y, (float)course.Ground(settings.Move, at.x, distance + at.z) + full * size);
+                PutBall(at, size, 0.4f * Wave(2.2, 0), 0.25f * Wave(9, 0));
+                ShowStrand(at + Vector3.down * (0.8f * full * size), new Vector3(0, -0.24f, -0.05f), 0.8f);
+                return;
+            }
+            if (chase == null || chase.Fooled < 0) return;
+            var ago = (float)(playTime - chase.Fooled / (double)RunSim.Rate) + since;
+            if (ago >= LunaView.Plays + 1) return;
+            // In front of her paws. It goes ahead with every pat, and she catches up.
+            var (her, side) = (luna.At, luna.Side);
+            var bat = Mathf.Abs(Mathf.Sin(ago * 7));
+            var paws = new Vector3(her.x + side * 0.08f * bat, her.y + full * 0.75f + 0.08f * bat, Mathf.Max(her.z, -3) + 0.75f + 0.25f * bat);
+            // When she has had enough it lies still, and the trail takes it away.
+            paws.z -= Mathf.Max(0, ago - LunaView.Plays) * (float)sim.Speed();
+            if (paws.z < -Behind) return;
+            var rolled = Mathf.Clamp01(ago / Rolls);
+            var place = Vector3.Lerp(back, paws, Mathf.SmoothStep(0, 1, rolled)) + Vector3.up * (0.45f * Mathf.Sin(Mathf.PI * rolled));
+            var large = Mathf.Lerp(Carried, 0.75f, rolled) * Mathf.Clamp01(1 - since / 0.4f);
+            if (large <= 0) return;
+            PutBall(place, large, Angle(3, 0), -side * Angle(9, 0));
+            ShowStrand(place + Vector3.down * (0.7f * full * large), new Vector3(-side * 0.25f, -0.05f, -0.7f), 1);
+        }
+
+        void PutBall(Vector3 at, float size, float turn, float lean)
+        {
+            Ball = new Vector4(at.x, at.y, at.z, size);
+            Put(draws[Yarn], at, size, turn, lean);
         }
 
         /// <summary>Five fireflies behind the glass. They are drawn just in front of it, on the side the camera sees.</summary>
@@ -288,7 +393,7 @@ namespace OttieRun
                     if (basket.Pickups.Powerups[pick.Index].Kind == Power.Fireflies) called = ago;
                     if (passed < 0.4f) Sparks++;
                     // Small and faint, because the next small log can be right behind it.
-                    if (passed < 0.4f) glints.Dot(chest + Vector3.up * 0.1f, 0.4f + 0.4f * passed, Amber, 0.4f * (1 - passed / 0.4f), 0, 2);
+                    if (passed < 0.4f) glints.Dot(chest + Vector3.up * 0.1f, 0.4f + 0.4f * passed, Glow(basket.Pickups.Powerups[pick.Index].Kind), 0.4f * (1 - passed / 0.4f), 0, 2);
                     break;
                 }
                 if (passed < 0.3f && pick.Kind is (PickKind.Berry or PickKind.Fetched)) ShowGot(pick, berries[pick.Index], passed);

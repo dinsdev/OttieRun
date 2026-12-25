@@ -14,6 +14,12 @@ namespace OttieRun
         const float Far = -10, Close = -2.38f;          // Meters behind Ottie while running
         const float CatchUp = 0.6f, DropBack = 1.3f;    // Seconds to cover that
         const float BoundFrom = 14;                     // She is already coiled, so the leap starts close to the push
+        // Seconds from the hit that a ball of yarn takes for him until she has had enough of the ball. She is there for
+        // most of it, also when she was far behind.
+        public const float Plays = 1.5f;
+        // While she plays she comes forward and beside him, or the picture would only show her ears. This many meters, and
+        // seconds to get there. She still has room behind him when he crosses to her side, and beside the next lane.
+        const float Forward = 0.6f, Off = 0.6f, Joins = 0.4f;
         const float Leaving = 1.25f;                    // From the tap until she is out of sight
         const float Fps = 60;
         const float Stride = 8;                         // Meters a second that her run was made for
@@ -29,6 +35,7 @@ namespace OttieRun
         float x, yaw, roll, lift;   // As last drawn
         float aside, sideways;      // Meters she has stepped out of a boulder's way, and how fast
         float near;                 // 0 far behind and 1 on his heels
+        float plays;                // 0 behind him and 1 beside him with the yarn
         double covers;              // Meters a second over the ground
         System.Func<double, double> ground;
         // The ground under her, and how fast she drops when there is none.
@@ -38,6 +45,10 @@ namespace OttieRun
         float startYaw;
         float level;                // The ground under her during the tag
 
+        /// <summary>The side she plays on. Toward the middle of the trail, where the camera sees her.</summary>
+        public int Side { get; private set; } = -1;
+        /// <summary>Where she stands on the ground, as last drawn. Ottie is at 0.</summary>
+        public Vector3 At => new Vector3(x, floor, z);
         /// <summary>How far behind Ottie she is drawn, in meters.</summary>
         public float Behind => -z;
         public bool Shown => gameObject.activeSelf;
@@ -58,7 +69,7 @@ namespace OttieRun
             z = waiting ? Waiting : Far;
             left = waiting ? 0 : -1;
             (step, waited, tagging, near) = (0, 0, false, 0);
-            (aside, sideways) = (0, 0);
+            (aside, sideways, plays) = (0, 0, 0);
             (floor, dropping) = (0, 0);
             body.Coat = ActorBody.Coats;
             body.Cut();
@@ -80,11 +91,16 @@ namespace OttieRun
                 Spring((float)game.Sim.Distance(ahead), seconds);
                 return;
             }
-            var close = game.Chase != null && game.Chase.Close;
+            // A ball of yarn brings her close for a moment too, but it means no harm. The rules know nothing of it.
+            var yarn = game.Chase is { Close: false, Fooled: >= 0 } && game.Sim.PlayTime(ahead) - game.Chase.Fooled / (double)RunSim.Rate < Plays;
+            var close = yarn || game.Chase is { Close: true };
+            if (yarn && plays == 0) Side = game.Sim.X < -0.5 ? 1 : -1;
+            plays = Mathf.MoveTowards(plays, yarn ? 1 : 0, seconds / Joins);
+            var beside = Mathf.SmoothStep(0, 1, plays);
             var before = z;
             // She rushes up out of sight, then takes the last meter slowly. She loses ground the same way.
             near = Mathf.MoveTowards(near, close ? 1 : 0, seconds / (close ? CatchUp : DropBack));
-            z = Mathf.Lerp(Far, Close, 1 - (1 - near) * (1 - near) * (1 - near));
+            z = Mathf.Lerp(Far, Close, 1 - (1 - near) * (1 - near) * (1 - near)) + Forward * beside;
             var shown = close || near > 0;
             var appears = gameObject.activeSelf != shown;
             if (appears)
@@ -105,7 +121,7 @@ namespace OttieRun
             // She turns into a lane change over a tenth of a second instead of snapping.
             var side = (Past(game.Sim, ahead, -6).x - Past(game.Sim, ahead, 6).x) / 0.1f;
             if (seconds > 0) aside = Mathf.SmoothDamp(aside, Clear(game.Sim, ahead, at) - at, ref sideways, Quick, Mathf.Infinity, seconds);
-            (at, side) = (at + aside, side + sideways);
+            (at, side) = (at + aside + Side * Off * beside, side + sideways);
             if (game.Sim.Course.LogCount > 0)
             {
                 Tread(game.Sim, ahead, at, appears ? 0 : seconds);
