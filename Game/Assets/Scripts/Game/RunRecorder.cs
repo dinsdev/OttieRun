@@ -6,7 +6,7 @@ namespace OttieRun
 {
     /// <summary>
     /// Writes the latest run to run-log.csv: the trail's seed, every touch, the swipe it
-    /// became, what Ottie did and what he hit. The seed and swipes are enough to replay it.
+    /// became, what Ottie did, what he hit and what he picked up. The seed and swipes are enough to replay it.
     /// The run before it is kept beside it.
     /// </summary>
     public sealed class RunRecorder : IDisposable
@@ -15,7 +15,7 @@ namespace OttieRun
         readonly RunSession session;
         readonly StreamWriter file;
         readonly Trail trail;
-        int written, sections;
+        int written, picked, sections;
         float flushed;
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, "run-log.csv");
@@ -30,7 +30,8 @@ namespace OttieRun
             file.WriteLine("# touch,seconds,kind,finger,x,y (screen widths)");
             file.WriteLine("# swipe,tick,direction");
             file.WriteLine("# event,tick,kind,lane,row,hazard (120 ticks per second)");
-            file.WriteLine("# challenge,speed,climbs to (m/s),by (m),row time,row time after the climb (s),rules,boulder speed (m/s),first boulder after (m),clear time before it (s),first big log after (m),clear time before it (s),least length of one (s),leaves the climb at (m),easy until (m),row time (s),first step ends at (m),speed,row time,last step ends at (m),speed,row time,meters ahead,a swipe waits from (s before the end)");
+            file.WriteLine("# pick,tick,kind,number of the berry or powerup");
+            file.WriteLine("# challenge,speed,climbs to (m/s),by (m),row time,row time after the climb (s),rules,boulder speed (m/s),first boulder after (m),clear time before it (s),first big log after (m),clear time before it (s),least length of one (s),leaves the climb at (m),easy until (m),row time (s),first step ends at (m),speed,row time,last step ends at (m),speed,row time,meters ahead,a swipe waits from (s before the end),first powerup after (s),every (s),sooner or later by (s),fireflies stay (s)");
             file.WriteLine("# section,number,start in meters,first row,pattern");
             if (trail != null) file.WriteLine(Trace.Write(trail));
             session.Used += Note;
@@ -48,6 +49,7 @@ namespace OttieRun
             for (; trail != null && sections < trail.Sections.Count; sections++) file.WriteLine(trail.Sections[sections]);
             var events = session.Sim.Events;
             for (; written < events.Count; written++) file.WriteLine($"event,{events[written]}");
+            for (; picked < session.Basket?.Events.Count; picked++) file.WriteLine($"pick,{session.Basket.Events[picked]}");
             if (Time.unscaledTime - flushed > FlushEvery) Flush();
         }
 

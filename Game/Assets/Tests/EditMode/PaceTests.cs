@@ -134,6 +134,8 @@ namespace OttieRun.Tests
         [TestCase(10, 6555744017367248375UL)]
         [TestCase(11, 7839734432629497302UL)]
         [TestCase(12, 5410958675214640775UL)]
+        // Rules 13 only add something to pick up.
+        [TestCase(13, 5410958675214640775UL)]
         public void Saved_seeds_keep_their_trails(int rules, ulong print)
         {
             var challenge = rules == 8 ? Challenge.Steady

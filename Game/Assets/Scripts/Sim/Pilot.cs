@@ -8,7 +8,7 @@ namespace OttieRun
     /// Plays a run by itself for long checks and recordings. It never acts sooner than a person
     /// could, one second before a row, and it can be told to get some rows wrong.
     /// </summary>
-    public sealed class Pilot
+    public class Pilot
     {
         const double DodgeAt = 1.0, BetweenSwipes = 0.15, MoveAt = 0.36, Ahead = 4, PastRow = 1;
 
@@ -24,6 +24,9 @@ namespace OttieRun
             dice = new Dice(seed);
             this.mistakes = new HashSet<int>(mistakes);
         }
+
+        /// <summary>One of the lanes that are open at a row, coming from another one.</summary>
+        protected virtual int Choose(int row, int from, int[] lanes) => lanes[dice.Roll(lanes.Length)];
 
         /// <summary>Queue the swipes for every row that is coming up. Call before each Advance.</summary>
         public void Drive(RunSession session)
@@ -47,7 +50,7 @@ namespace OttieRun
                     Hazard.Trunk or Hazard.Boulder or Hazard.Wall => wrong && Open(l),
                     _ => Open(l),
                 }).ToArray();
-                var to = lanes[dice.Roll(lanes.Length)];
+                var to = Choose(row, lane, lanes);
                 var was = lane;
                 // Rows can be less than a second apart. He stays where he is until the last one is behind him.
                 var clear = row == 0 ? 0 : Contact(row - 1) + PastRow / course.Pace.Speed(Contact(row - 1));

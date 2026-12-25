@@ -22,7 +22,8 @@ namespace OttieRun
                 + FormattableString.Invariant($"{ChallengeTag},{c.Speed},{c.ClimbSpeed},{c.ClimbAt},{c.RowTime},{c.ClimbRowTime},{c.Rules}")
                 + (c.Rules < 10 ? "" : FormattableString.Invariant($",{c.BoulderSpeed},{c.FirstBoulder},{c.FirstBoulderTime}"))
                 + (c.Rules < 11 ? "" : FormattableString.Invariant($",{c.FirstLog},{c.FirstLogTime},{c.LogTime}"))
-                + (c.Rules < 12 ? "" : FormattableString.Invariant($",{c.StepsFrom},{c.EasyUntil},{c.EasyRowTime},{c.SteepAt},{c.SteepSpeed},{c.SteepRowTime},{c.LastAt},{c.LastSpeed},{c.LastRowTime},{c.Ahead},{c.SwipeAhead}"));
+                + (c.Rules < 12 ? "" : FormattableString.Invariant($",{c.StepsFrom},{c.EasyUntil},{c.EasyRowTime},{c.SteepAt},{c.SteepSpeed},{c.SteepRowTime},{c.LastAt},{c.LastSpeed},{c.LastRowTime},{c.Ahead},{c.SwipeAhead}"))
+                + (c.Rules < 13 ? "" : FormattableString.Invariant($",{c.FirstPowerup},{c.PowerupEvery},{c.PowerupSpread},{c.SwarmTime}"));
         }
 
         public static string Write(TouchSample s) => FormattableString.Invariant(
@@ -77,6 +78,9 @@ namespace OttieRun
                         (challenge.LastAt, challenge.LastSpeed, challenge.LastRowTime) = (Number(p[19]), Number(p[20]), Number(p[21]));
                         (challenge.Ahead, challenge.SwipeAhead) = (Number(p[22]), Number(p[23]));
                     }
+                    // And before Phase 12 there was nothing to pick up.
+                    if (p.Length > 24)
+                        (challenge.FirstPowerup, challenge.PowerupEvery, challenge.PowerupSpread, challenge.SwarmTime) = (Number(p[24]), Number(p[25]), Number(p[26]), Number(p[27]));
                 }
                 if (p[0] == SwipeTag)
                     swipes.Add((int.Parse(p[1], CultureInfo.InvariantCulture), (Swipe)Enum.Parse(typeof(Swipe), p[2])));

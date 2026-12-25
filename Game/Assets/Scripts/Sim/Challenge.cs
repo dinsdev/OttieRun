@@ -56,11 +56,16 @@ namespace OttieRun
         /// </summary>
         public double LogTime = 1.8;
         /// <summary>
+        /// Seconds into a run until the first powerup, seconds from one to the next and how much sooner or later
+        /// that may be. Then how long the fireflies stay. Two are never there at once.
+        /// </summary>
+        public double FirstPowerup = 25, PowerupEvery = 30, PowerupSpread = 4, SwarmTime = 8;
+        /// <summary>
         /// Which patterns and spacing it uses. Up to 11 this is also the phase, and later ones are not. Raise it with any change that would give a
         /// seed another trail, and keep the old way for lower numbers. Then saved runs stay the same.
         /// It belongs to the code, so the settings do not hold it.
         /// </summary>
-        [NonSerialized] public int Rules = 12;
+        [NonSerialized] public int Rules = 13;
 
         /// <summary>
         /// The first build. It never gets harder. Runs saved back then name only a seed and still

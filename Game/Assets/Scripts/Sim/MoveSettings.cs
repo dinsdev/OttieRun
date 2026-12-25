@@ -55,6 +55,8 @@ namespace OttieRun
 
         public BigLogSize BigLog = new BigLogSize();
 
+        public PickupSize Pickup = new PickupSize();
+
         /// <summary>The box of an obstacle that stands in one place. A big log has none. See BigLogSize.</summary>
         public HazardSize Size(Hazard kind) => kind switch
         {
@@ -103,6 +105,20 @@ namespace OttieRun
             var left = Ramp - along;
             return Height - slope * left * left / (2 * Curve);
         }
+    }
+
+    /// <summary>Everything that floats to be picked up. Proposals from the powerup pictures, for Din to settle.</summary>
+    [Serializable]
+    public class PickupSize
+    {
+        /// <summary>How tall a strawberry and a powerup are.</summary>
+        public double Berry = 0.35, Jar = 0.65;
+        /// <summary>From his feet to the middle of a berry while he runs, and while he is down in a slide.</summary>
+        public double Middle = 0.65, LowMiddle = 0.45;
+        /// <summary>He gets whatever comes this close to his body. More forgives more.</summary>
+        public double Reach = 0.15;
+        /// <summary>Seconds a firefly takes to bring a berry.</summary>
+        public double Flight = 0.45;
     }
 
     /// <summary>The size a player sees, and the simpler solid used for collisions.</summary>
