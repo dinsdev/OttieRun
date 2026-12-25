@@ -326,12 +326,9 @@ namespace OttieRun
                     break;
                 }
                 var size = Mathf.Lerp(1, Carried, hung);
-                var at = Vector3.Lerp(from, back, hung) + new Vector3(swing * Around, 0.1f, 0) * Mathf.Sin(Mathf.PI * hung);
-                // He leans back as he ducks, and the ball must not go into the ground.
-                at.y = Mathf.Max(at.y, (float)course.Ground(settings.Move, at.x, distance + at.z) + BallRadius * size);
-                // Beside his hip it keeps to his height, also beside a big log and in front of a blunt end.
-                var drawn = ottie.transform.localPosition;
-                at = Vector3.Lerp(at, new Vector3(drawn.x + Beside, his.y + BallRadius * size + 0.03f * Wave(1.3, 0), drawn.z + Beyond), hip);
+                // His hip is on that side already, so the way there is shorter.
+                var bow = new Vector3(Mathf.Lerp(swing * Around, 0.6f * Beside, hip), 0.1f * (1 - hip), 0);
+                var at = Vector3.Lerp(from, Carries(his, size), hung) + bow * Mathf.Sin(Mathf.PI * hung);
                 Ball = new Vector4(at.x, at.y, at.z, size);
                 var swings = Turned(0.4f * Wave(2.2, 0), 0.25f * Wave(9, 0));
                 Put(draws[Yarn], at - swings * Vector3.up * (BallOver * size), size, swings);
@@ -347,7 +344,7 @@ namespace OttieRun
             // At first it is still on its way to her, and she can come from far behind.
             if (over > 0 && paws.z < -Behind) return;
             var rolled = Mathf.Clamp01(ago / Rolls);
-            var place = Vector3.Lerp(back, paws, Mathf.SmoothStep(0, 1, rolled)) + Vector3.up * (0.45f * Mathf.Sin(Mathf.PI * rolled));
+            var place = Vector3.Lerp(Carries(his, Carried), paws, Mathf.SmoothStep(0, 1, rolled)) + Vector3.up * (0.45f * Mathf.Sin(Mathf.PI * rolled));
             var large = Mathf.Lerp(Carried, LunaView.BallSize / BallRadius, rolled) * Mathf.Clamp01(1 - since / 0.4f);
             if (large <= 0) return;
             Ball = new Vector4(place.x, place.y, place.z, large);
@@ -355,6 +352,16 @@ namespace OttieRun
             Put(draws[Alone], place, large, Quaternion.Euler(0, 0, side * 14) * Quaternion.Euler(Angle(11, 0) * Mathf.Rad2Deg, 0, 0));
             var low = place + Vector3.down * (0.9f * BallRadius * large);
             ShowStrand(low, new Vector3(-side * 0.25f, luna.At.y + 0.03f - low.y, -0.75f), 1);
+        }
+
+        /// <summary>Where a ball of this size is while he has it: on his back, beside his hip or on its way between them.</summary>
+        Vector3 Carries(Vector3 his, float size)
+        {
+            var (at, drawn) = (ottie.Back, ottie.transform.localPosition);
+            // He leans back as he ducks, and the ball must not go into the ground.
+            at.y = Mathf.Max(at.y, (float)course.Ground(settings.Move, at.x, distance + at.z) + BallRadius * size);
+            // Beside his hip it keeps to his height, also beside a big log and in front of a blunt end.
+            return Vector3.Lerp(at, new Vector3(drawn.x + Beside, his.y + BallRadius * size + 0.03f * Wave(1.3, 0), drawn.z + Beyond), hip);
         }
 
         /// <summary>From 0 to 1, how far the ball has come from his back to the water beside him. Only once he is down.</summary>

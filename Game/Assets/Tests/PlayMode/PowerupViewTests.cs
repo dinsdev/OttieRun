@@ -306,6 +306,60 @@ namespace OttieRun.Tests
         }
 
         /// <summary>
+        /// A player ducks in front of anything. The ball comes to his hip from where it lay, and it leaves from his hip
+        /// when a hit sends it to Luna.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_ball_does_not_jump_when_he_ducks([Values(3, 4, 10)] int seed)
+        {
+            // The seconds at which he ducks before the ball and before the hit, the row he does not get past and what is there.
+            var (first, second, row, what) = seed switch
+            {
+                3 => (55.97, 59.38, 29, Hazard.Log),
+                4 => (56.02, 58.43, 28, Hazard.Boulder),
+                _ => (55.63, 59.30, 29, Hazard.Trunk),
+            };
+            yield return Launch();
+            game.RunOn(new Trail((uint)seed));
+            game.Autopilot(false, row);
+            Time.captureDeltaTime = 1 / 20f;
+            while (game.Session.Time < first - 1) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            var (basket, sim, chase) = (game.Session.Basket, game.Session.Sim, game.Session.Chase);
+            while (game.Session.Time < first) yield return null;
+            game.Session.Add(Swipe.Down, game.Session.Time);
+            while (!basket.Yarn) yield return null;
+            Assert.That(sim.Low(), Is.EqualTo(1), "He is down as he takes it");
+            var was = basket.Pickups.Powerups[basket.Events.Last(e => e.Kind == PickKind.Powerup).Index];
+            var (lane, middle) = ((float)(was.Lane * game.Settings.Move.LaneWidth), (float)was.Height + 0.059f);
+            Vector3 last = game.Pickups.Ball;
+            // It moves with the trail as well, so only up and to the side count here.
+            var start = new Vector2(last.x - lane, last.y - middle).magnitude;
+            var (caught, thrown, ducked) = (0f, 0f, false);
+            while (chase.Fooled < 0 || Since(chase.Fooled) < LunaView.Plays)
+            {
+                if (!ducked && game.Session.Time >= second)
+                {
+                    ducked = true;
+                    game.Session.Add(Swipe.Down, game.Session.Time);
+                }
+                yield return null;
+                Assert.That(game.Pickups.Ball.w, Is.GreaterThan(0));
+                Vector3 ball = game.Pickups.Ball;
+                var step = (ball - last).magnitude;
+                if (chase.Fooled < 0) caught = Mathf.Max(caught, step);
+                else thrown = Mathf.Max(thrown, step);
+                if (chase.Fooled >= 0 && Since(chase.Fooled) < 1 / 60.0) Assert.That(sim.Low(), Is.EqualTo(1), "He is down as it saves him");
+                last = ball;
+            }
+            Assert.That(sim.Events.Last(e => e.Kind == EventKind.Hit).Hazard, Is.EqualTo(what));
+            TestContext.WriteLine($"{start * 1000:F0} mm from where it lay in the first frame, then at most {caught * 1000:F0} mm a frame, and {thrown * 1000:F0} mm on its way to Luna");
+            Assert.That(start, Is.LessThan(0.2f));
+            Assert.That(caught, Is.LessThan(0.35f));
+            Assert.That(thrown, Is.LessThan(0.35f));
+        }
+
+        /// <summary>
         /// He lies on the ground for as long as nothing can hurt him, with water under him. What is drawn agrees with
         /// what the rules count, and all of it is over before the next row can hurt him.
         /// </summary>
