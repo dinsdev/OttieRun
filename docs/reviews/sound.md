@@ -6,7 +6,7 @@
 
 **Still for Din to judge:** what a film cannot show. That is the vibration, the sound on the iPhone, a real call and the light drums above 11 m/s, which are not in the film. The [settings sign](#the-settings-sign-now) also changed a little after the film.
 
-Din had said the game is "just running and boring" without music. They asked for music that follows the chase, vibration for the tap to run and for hits, and small sounds for jumps and slides. All of it is in the game on the branch `sound-and-settings`, with the [settings sign](phase-8.md#settings).
+Din had said the game is "just running and boring" without music. They asked for music that follows the chase, vibration for the tap to run and for hits, and small sounds for jumps and slides. All of it is in the game, with the [settings sign](phase-8.md#settings).
 
 **[Watch the film with sound](../../Art/Review/Sound/Sound-and-settings.mp4)** (99 seconds). It has the sound that Unity plays. A small label names each vibration, because a film cannot shake. It shows the settings sign as it was before a small change, see [below](#the-settings-sign-now).
 
@@ -145,7 +145,7 @@ Ten sounds can play at once. When all ten are busy, the oldest small one makes r
 
 [SoundTests](../../Game/Assets/Tests/PlayMode/SoundTests.cs) covers every event, all 25 ways on and off a big log at three speeds, landing on moss, the switches, a pause, a retry, leaving the app before and in the middle of a growl, a pretend call, a full set of voices, the balance of the preview and the player's own music. One run gives the same events and distance with everything on and everything off. [ScreenTests](../../Game/Assets/Tests/PlayMode/ScreenTests.cs) checks the gear and the sign on six iPhone sizes. Everything to tap is at least 44 real points, also on the smallest iPhones.
 
-On 25 December 2026, with the harder runs in the branch, all 150 sound, screen, touch and loop tests pass. His steps on a big log come 0.20 seconds apart at 8 m/s, 0.18 at 11 and 0.17 at 13, and none is missed. A swipe that comes too early makes no sound and no vibration. Both checks fail when that is broken on purpose. The coordinating session runs every test before this goes into `main`. At `a11c404` the app also built, opened and started a run in the iPhone 17 Pro simulator.
+On 25 December 2026, with the harder runs in the branch, all 150 sound, screen, touch and loop tests pass. His steps on a big log come 0.20 seconds apart at 8 m/s, 0.18 at 11 and 0.17 at 13, and none is missed. A swipe that comes too early makes no sound and no vibration. Both checks fail when that is broken on purpose. On `9342c71`, with everything in it, all 300 scene tests pass in Unity and 19 more only save films and replays. That went into `main` as `38640ff`. At `a11c404` the app also built, opened and started a run in the iPhone 17 Pro simulator.
 
 The sound of the film never clips. Its highest peak is 0.77 of 1. Codex listened to the boulder and big log clips without their names and heard a heavy rolling rumble, a thump with rubble, hollow wood and soft pops.
 

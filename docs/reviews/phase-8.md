@@ -89,6 +89,6 @@ These are still pictures. Whether the moss is enough to show it rolling at speed
 2. [Phase 10](../PHASES.md#phase-10): boulders.
 3. [Phase 11](../PHASES.md#phase-11): big logs. They change movement, landing, the fairness check, the camera and Luna. The grove was [trimmed](../../Art/Tools/see_grove_game.swift) to what the camera sees from its present height, so that has to be redone for the view from on top.
 
-The [music, sounds, vibration and settings](sound.md) are built on the branch `sound-and-settings`.
+The [music, sounds, vibration and settings](sound.md) are in the game.
 
 The [boulder](../../Art/Concept/Boulder/prompts.md) and [log](../../Art/Concept/BigLog/prompts.md) prompts are saved.

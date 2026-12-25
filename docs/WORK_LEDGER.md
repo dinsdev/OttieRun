@@ -1606,3 +1606,12 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Not done.** Nothing ran on the iPhone.
 
 **Resume** on the iPhone, when the coordinating session gives the word. The [steps](reviews/harder-runs.md#on-the-iphone) take about 30 minutes. Then Din plays and answers the [questions](reviews/harder-runs.md#for-din-to-judge). `Build Phase 12` comes after that.
+
+## 2026-12-25 | Sound joins the game
+
+- **Merged.** `sound-and-settings` went into `main` as `38640ff`, with the music, sounds, vibration and settings sign. Before going to bed Din asked to keep going through Phase 13.
+- **Tests.** All 300 scene tests pass in Unity on `9342c71` in 35 minutes, and 19 more only save films and replays. `main` differs from it only in rule tests and notes. All 267 rule tests pass in Unity on `82a8456`, whose rules are the same files. The 277 of `951aa64` are still running in Unity.
+- **Independent reviews** of the harder runs, the sound, the swipe fix and the faster checker are done, and what they found is fixed.
+- **Not done.** Neither the harder runs nor the sound has been on the iPhone, and Din has accepted neither.
+
+**Resume** with `Build Phase 12`. On the iPhone, the [harder runs](reviews/harder-runs.md#on-the-iphone) and the [sound](reviews/sound.md#only-the-iphone-can-show) wait for Din.
