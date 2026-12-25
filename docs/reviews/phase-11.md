@@ -52,12 +52,12 @@ Most numbers are in `Assets/Settings/RunSettings`, under **Move**, **Big Log** a
 
 | Check | Result |
 | --- | --- |
-| Every route on both heights is fair | Yes. All 4,913 joins of two patterns were tried from every lane, on the logs and beside them. 100 long runs passed as well, and the pilot played them without a hit. A separate search over 4,000 trails up to 1,100 m found no trap |
-| Feet stay on the ramp and the top | Yes, as closely as on the trail, within 5 cm |
+| Every route on both heights is fair | **Not quite.** All 4,913 joins of two patterns were tried from every lane, on the logs and beside them. 100 long runs passed as well, and the pilot played them without a hit. One case is [still open](#one-unfair-case): an early swipe while he drops off the side of a log |
+| Feet stay on the ramp and the top | Yes, as closely as on the trail, within 6 cm |
 | No holes in the grove from up there | None in 1,932 pictures, half from the trail and half from a log |
 | The two ends look different at speed | Measured, not yet judged by Din. At 11 to 44 m, at least 55% of the near end differs in every part of the forest |
 | Every log stands out | Yes. At worst 84% of a ramp and 76% of a blunt end is clearly different from what is behind it, against a limit of 75%. The blunt end only just passes, in the tile before the first arch |
-| Nobody stands in the wood | Yes, on all 22 ways at two speeds, within 16 cm, which is fur and toes |
+| Nobody stands in the wood | Yes, on all 22 ways at two speeds, never deeper than 10 cm |
 | Older saved runs end the same | Yes, all of them. A reviewer also compared 420,445 rows of older trails and found no difference |
 | Three new saved runs | Yes, seeds 4, 17 and 23, with a scramble, a bump and tags |
 | [Unity checks](../PHASES.md#unity-checks) | **Being finished.** On the final code 167 of 168 rule tests pass in Unity. The join check ran out of its 20 minutes while other work used the Mac, without finding a fault. In .NET all 170 pass, that one included. The scene tests are running |
@@ -84,8 +84,9 @@ Counted the Phase 10 way, without lanes that a boulder needs, full speed goes fr
 
 - **Boulders and what they touch.** The drawing check needs more than 30 boulders. Its six runs now meet only 28, because big logs took the place of some, so it plays eight.
 - **Joins.** The exact count goes from 3,097 to 4,913 with the new patterns.
-- **The checker tries more.** It used to try a jump or slide on a log at every sixth moment. It now also tries the last three before he leaves the log, which are the worst ones. With the old spacing that finds exactly the 49 trails that trying every moment finds.
-- **More time for the join check.** It may take 20 minutes instead of 10. The final code first ran out of time in it, without finding a fault. The checker now tries fewer moments that do not matter.
+- **The checker tries more.** It used to try a jump or slide on a log at every sixth moment. It now also tries the last six before he leaves the log and three more as he starts to fall.
+- **More time for the join check.** It may take 20 minutes in Unity instead of 10. With other work on the Mac it once needed 22 and failed on time alone. In .NET it takes 3.
+- **Gaps inside a pattern** are tried side by side now, because one after another they also ran out of time once. The cases are the same.
 
 No limit on what counts as fair or visible was changed.
 
@@ -93,11 +94,20 @@ No limit on what counts as fair or visible was changed.
 
 Four reviewers read the work and four others tried to prove them wrong. These were real and are fixed:
 
-- **A trap.** Swiping up or down while he fell off the end of a log could leave no time for the next row. It was there in 49 of 300 trails up to 1,500 m. The checker caught only a few of them, so all the tests passed. There are now 1.5 seconds after a log.
+- **A trap.** Swiping up or down while he fell off the end of a log could leave no time for the next row. It was there in at least 105 of 300 trails up to 1,500 m, and the tests did not see it. There are now 1.5 seconds after a log. With that, none is left in 3,000 trails up to 1,100 m.
 - **Two hits for one row.** A trunk and the log beside it could end the run together.
 - **A tag between two logs** left both of them standing inside the wood.
 - **Luna sank through a log** on her way down to him.
 - **The wrong dodge** played after a bump into a log on his left.
+
+## One unfair case
+
+He steps off the side of a log and swipes up or down before he lands. That swipe waits for the ground. If the lane beside the log has a small log or a branch, the late jump or slide can end too late for it, and he takes a hit that nothing could prevent.
+
+- **How often it can happen.** Beside 137 of 144 logs in 30 trails, the very first log included. It needs a side step inside a window of 0.17 seconds at most, and then a swipe that comes too early.
+- **On the trail** a side step and one early swipe left a way past in all 142 rows tried. Two early jumps or slides in a row often do not, and that was already so in Phase 10.
+- **Why it is still there.** Longer gaps do not help, because he can step off at any moment. Nothing to jump or slide beside a log would bring it from 137 to 7 of 144 logs, and the first log would be safe. But that gives 4 to 9 points more rows with an empty lane, 36% instead of 32% at full speed, and Din wants a harder run.
+- **The checker does not see it.** It tries swipes for the row he can already read, and these come before that.
 
 ## For Din to judge
 
@@ -108,7 +118,7 @@ These are starting values. None of them is settled.
 3. **The first one** at about 350 m.
 4. **How long.** At least 1.8 seconds on top. The plan said about 2.
 5. **The blunt end** counts as a hit but still gets him up. A harder rule would throw him back.
-6. **Leaving is free.** He can step off anywhere without a hit.
+6. **Leaving is free.** He can step off anywhere without a hit. An early swipe on the way down can still cost him one, as [above](#one-unfair-case).
 7. **The view** rises 20 cm for a 1 m log. More would mean moving the sunbeams.
 8. **The height** of 1 m. He can not jump up onto the top from the trail.
 
@@ -116,9 +126,9 @@ These are starting values. None of them is settled.
 
 All of these need the iPhone, and this phase did not use it.
 
-- **The shader list.** The one in the repository still lacks the boulder, and now also `Grove Big Log`. Until it is recorded again a new player can meet the freeze. In the simulator one frame took 549 ms at the first boulder.
+- **The shader list.** The one in the repository still lacks the boulder, and now also `Grove Big Log`. Until it is recorded again a new player can meet the freeze. The first simulator run had one frame of 549 ms about 27 seconds in. The cause was not looked into, and a second run had none over 21 ms.
 - **A fresh install**, measured cold with the new list.
-- **Ten minutes of frame times.** Phase 10 left the graphics chip about 1.4 ms of room in each frame. A log is drawn in 4 m pieces, up to seven of them. A near piece has 5,700 to 7,800 triangles, a little less than a trunk, and there can be three or four of those at once. From 14 m on a piece has 2,000 to 3,300, and from 45 m on 300 to 900. Whether the phone keeps up has to be measured.
+- **Ten minutes of frame times.** Phase 10 left the graphics chip about 1.4 ms of room in each frame. A log is drawn in 4 m pieces, up to seven of them. A near piece has 5,700 to 7,800 triangles, where a trunk has 10,200, and there can be three or four of those at once. From 14 m on a piece has 2,000 to 3,300, and from 45 m on 300 to 900. Whether the phone keeps up has to be measured.
 
 ## Reproduce
 

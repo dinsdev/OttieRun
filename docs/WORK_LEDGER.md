@@ -1517,13 +1517,14 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 
 ## 2026-12-24 | Phase 11, reviewed and filmed
 
-- **Both rules are fixed.** There are now 1.5 seconds after a big log, so a jump swiped while he falls off it still leaves time for the next row. The checker now tries the last three moments on a log, the ones that matter most. A row and the logs that start in it count once. 4,000 trails to 1,100 m have no trap left.
+- **Both rules are fixed.** There are now 1.5 seconds after a big log, so a jump swiped while he falls off it still leaves time for the next row. The checker now also tries the last moments on a log and the first ones of the fall. A row and the logs that start in it count once. 3,000 trails to 1,100 m have none of these left. The old spacing had them in at least 105 of 300.
 - **Rules stay at 11**, because no build with them has left this Mac. The fingerprint and the saved runs 4, 17 and 23 were made again, and now include a scramble and a bump.
 - **More open than Phase 9, fuller than Phase 10.** At full speed 32% of rows have an empty lane. Phase 9 had 25% and Phase 10 had 34%.
+- **One unfair case is open.** A swipe while he drops off the side of a log can leave no time for a small log or a branch beside it. The [review page](reviews/phase-11.md#one-unfair-case) has the numbers and the choice.
 - **Review page.** [Phase 11](reviews/phase-11.md) has the film of all 22 ways, the finish checks and eight questions for Din.
 - **Tests.** On the final code 167 of 168 rule tests pass in Unity and all 170 in .NET. The join check ran out of time in Unity while other work used the Mac, without finding a fault. It has to run again alone. The scene tests are running.
 - **Simulator.** 1,030 m without a hit, and a run with a hit on a blunt end that ended in a tag at 1,099 m.
 - **Not done.** Nothing ran on the iPhone. The shader list, a cold fresh install and ten minutes of frame times are open.
 - **A slip.** One of the session's own scripts emptied its scratch folder, `.work/p11`. Films, logs and helper scripts from the day are gone. Git, the other `.work` folders and the committed film were not touched.
 
-**Resume** on the iPhone, when the coordinating session gives the word. Follow the steps in the shared notes, `phase-10-first-launch`, with the run named in `phase-11-handoff.md` there. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
+**Resume** on the iPhone, when the coordinating session gives the word. Follow the steps in the shared notes, `phase-10-first-launch`, with the run named in `phase-11-handoff.md` there. Before that, settle the unfair case, because its fix changes the trails and the saved runs. Then Din plays it and answers the [questions](reviews/phase-11.md#for-din-to-judge). The harder pace up to 5,000 m comes next, before `Build Phase 12`.
