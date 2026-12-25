@@ -55,7 +55,7 @@ namespace OttieRun
 
         readonly ActorMotion motion;
         readonly MoveSettings set;
-        readonly Pace pace;
+        RunSim sim;                 // The run that Follow has seen last
         readonly Func<double, double> ground;
         readonly Clip idle, run, dodgeLeft, dodgeRight, jump, landing, slide, trip, tag;
         readonly List<Layer> layers = new List<Layer>();
@@ -78,11 +78,10 @@ namespace OttieRun
         float rise;                 // How high he is over the ground he left, as the simulation has it
         double left;                // Seconds until he lands, at the second hit
 
-        public OttieMoves(ActorMotion motion, MoveSettings settings, Pace pace)
+        public OttieMoves(ActorMotion motion, MoveSettings settings)
         {
             this.motion = motion;
             set = settings;
-            this.pace = pace;
             ground = Ground;
             var info = motion.Info;
             idle = info.Clip("Idle");
@@ -140,6 +139,7 @@ namespace OttieRun
         /// <summary>Take in everything that has happened up to this moment.</summary>
         public void Follow(RunSim sim, double time)
         {
+            this.sim = sim;
             for (; read < sim.Events.Count; read++)
             {
                 var e = sim.Events[read];
@@ -189,6 +189,10 @@ namespace OttieRun
                 case EventKind.Slide:
                     busy = true;
                     Push(Kind.Slide, slide, Nearer(at, SlideFrom), at, SlideFrom, 0.08f, 0);
+                    break;
+                case EventKind.Belly:
+                    // A slide under a branch goes over into this one and has no end of its own. A jump still has.
+                    if (flying == null) busy = false;
                     break;
                 case EventKind.Land:
                     busy = false;
@@ -476,12 +480,15 @@ namespace OttieRun
             return (float)before + (sinceHit <= TagDelay ? 0 : motion.Travel(tag, (float)(sinceHit - TagDelay) * Fps));
         }
 
-        double AtHit => pace.Speed(double.IsPositiveInfinity(caughtAt) ? 0 : caughtAt);
+        double AtHit => Speed(double.IsPositiveInfinity(caughtAt) ? 0 : caughtAt);
+
+        /// <summary>How fast he runs at a moment of RunSim.PlayTime. In a slide on his belly the trail goes by faster than its pace.</summary>
+        double Speed(double time) => sim.Speed(time - sim.PlayTime());
 
         /// <summary>Meters a second that the trail passes under him at this moment, up to the pat.</summary>
         double Ground(double time)
         {
-            if (time <= caughtAt) return pace.Speed(time);
+            if (time <= caughtAt) return Speed(time);
             var part = Math.Min(1, (time - caughtAt) / TagDelay);
             return AtHit + (TagSpeed - AtHit) * part * part * (3 - 2 * part);
         }

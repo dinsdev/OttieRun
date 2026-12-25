@@ -399,7 +399,7 @@ namespace OttieRun.Tests
         public void A_hundred_long_seeded_runs_have_a_safe_route(string kind, int first, int last)
         {
             var sections = kind == "steady" ? 100 : 120;
-            int rows = 0, states = 0, played = 0;
+            int rows = 0, states = 0, played = 0, slid = 0;
             var problems = new List<string>();
             Parallel.For(first, last + 1, seed =>
             {
@@ -418,15 +418,23 @@ namespace OttieRun.Tests
                     pilot.Drive(session);
                     session.Advance(1.0 / 60);
                 }
-                if (session.Sim.Hits > 0 || session.Sim.Count(EventKind.Clear) < count)
+                // Every row went by without a hit. In a slide on his belly he knocks things aside instead, and only there.
+                var events = session.Sim.Events;
+                var past = events.Where(e => e.Kind is EventKind.Clear or EventKind.Knock).Select(e => e.Row).ToHashSet();
+                if (session.Sim.Hits > 0 || !Enumerable.Range(0, count).All(past.Contains))
                     lock (problems) problems.Add($"The pilot hit something on seed {seed}");
+                var slides = events.Where(e => e.Kind == EventKind.Belly)
+                    .Zip(events.Where(e => e.Kind == EventKind.BellyOver).Select(e => e.Tick).Append(int.MaxValue), (belly, over) => (from: belly.Tick, to: over)).ToArray();
+                if (events.Any(e => e.Kind == EventKind.Knock && !slides.Any(s => e.Tick > s.from && e.Tick <= s.to)) || (kind == "steady") != (slides.Length == 0))
+                    lock (problems) problems.Add($"Something was knocked aside outside a slide on seed {seed}, or there was none");
+                Interlocked.Add(ref slid, slides.Length);
                 Interlocked.Increment(ref played);
                 Interlocked.Add(ref rows, count);
                 Interlocked.Add(ref states, reach.Checked);
             });
             Assert.That(problems, Is.Empty);
             Assert.That(played, Is.EqualTo(last - first + 1));
-            TestContext.WriteLine($"{played} seeds, {played * sections:N0} sections, {rows} rows, {states} lanes and moves, all played with no hits");
+            TestContext.WriteLine($"{played} seeds, {played * sections:N0} sections, {rows} rows, {states} lanes and moves, all played with no hits and {slid} slides on his belly");
         }
 
         static int RowsIn(Trail trail, int sections)

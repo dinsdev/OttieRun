@@ -161,6 +161,27 @@ namespace OttieRun.Tests
         }
 
         [Test]
+        public void The_chase_is_not_heard_after_the_yarn_has_saved_him()
+        {
+            // On this saved run she is close when a hit costs him the yarn.
+            var (trail, swipes) = Trace.ReadRun(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Tests/PlayMode/Replays/Seed-204-log.csv")));
+            var session = new RunSession(new MoveSettings(), trail, 0.1, true);
+            foreach (var (tick, swipe) in swipes) session.Add(swipe, tick / (double)RunSim.Rate);
+            var cues = new RunCues();
+            cues.Begin();
+            var (all, saved) = (new List<Cue>(), 0);
+            while (!session.Over && session.Sim.Distance() < 1200)
+            {
+                session.Advance(1 / 60.0);
+                cues.Follow(session.Sim, session.Ahead, -1, all);
+                Assert.That(cues.Chased, Is.EqualTo(session.Chase.Close), "Heard for exactly as long as she is close");
+                if (cues.Relieved && session.Chase.Fooled >= 0) saved++;
+            }
+            Assert.That(session.Sim.Events.Count(e => e.Kind == EventKind.Fooled), Is.EqualTo(1));
+            Assert.That(saved, Is.EqualTo(1));
+        }
+
+        [Test]
         public void His_feet_are_heard_on_moss_and_not_on_the_trail()
         {
             var way = LogWays.Get("ramp-and-end", 8);

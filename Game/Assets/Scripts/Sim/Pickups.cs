@@ -14,7 +14,7 @@ namespace OttieRun
     }
 
     /// <summary>What a powerup does. A saved run counts on this order, so new ones go at the end.</summary>
-    public enum Power { Fireflies, Yarn }
+    public enum Power { Fireflies, Yarn, Dewdrop }
 
     /// <summary>One powerup that floats over the trail.</summary>
     public readonly struct Powerup
@@ -68,7 +68,6 @@ namespace OttieRun
         // Ticks between which berries lie in more than one lane, for the fireflies.
         int from = int.MaxValue, until = int.MinValue;
         double known;
-        Power last;
 
         public Pickups(MoveSettings settings, Trail trail)
         {
@@ -217,7 +216,7 @@ namespace OttieRun
                 if (tick < due * RunSim.Rate || !Open(main, tick)) continue;
                 var step = main[tick];
                 if (step.Moves || step.Floor > 0 || tick - start < Clear && Asks(row - 1, step.Lane) || end - tick < Ready && Asks(row, step.Lane)) continue;
-                var kind = Kind();
+                var kind = Kind(tick);
                 powerups.Add(new Powerup(kind, step.Lane, trail.Pace.Meters(tick / (double)RunSim.Rate), step.Height));
                 // Counted from when it was due, so one that had to wait does not push back all the others.
                 var c = trail.Challenge;
@@ -229,31 +228,48 @@ namespace OttieRun
         }
 
         /// <summary>
-        /// What the next powerup is. Up to rules 13 there are only fireflies. From then on each kind comes alone once, in
-        /// the order of Power, and after that in rounds of one of each, shuffled. The dice for it are its own, so the
+        /// What the next powerup is. Up to rules 13 there are only fireflies. From then on they come in
+        /// rounds of one of each. The first round has the order of Power, and the others are shuffled. The next one that fits here is taken, so
+        /// never the same twice in a row, and no dewdrop where a slide would not do. The dice for it are its own, so the
         /// powerups lie where they would without the other kinds.
         /// </summary>
-        Power Kind()
+        Power Kind(int tick)
         {
             if (trail.Challenge.Rules < 14) return Power.Fireflies;
-            if (bag.Count == 0) Fill();
-            var next = bag[0];
-            bag.RemoveAt(0);
-            return last = next;
+            var slides = Slides(tick);
+            for (; ; Fill())
+            {
+                var at = bag.FindIndex(p => (powerups.Count == 0 || p != powerups[powerups.Count - 1].Kind) && (slides || p != Power.Dewdrop));
+                if (at < 0) continue;
+                var kind = bag[at];
+                bag.RemoveAt(at);
+                return kind;
+            }
+        }
+
+        /// <summary>
+        /// Whether a dewdrop may lie here. The slide has to find its end in good time, and he may not miss his first
+        /// boulder or his first big log on it.
+        /// </summary>
+        bool Slides(int tick)
+        {
+            var c = trail.Challenge;
+            // He may touch it a little sooner or later than the hidden run was there. Later is what can lead one row further.
+            const int Touch = 12;
+            var belly = Belly.Plan(trail, set, tick + Touch, row, c.BellyTime, c.BellyFaster);
+            if (belly.Ticks + 2 * Touch > c.BellyMost * RunSim.Rate) return false;
+            for (var i = section; i < trail.Sections.Count && trail.Sections[i].FirstRow <= belly.Last; i++)
+                if (trail.Sections[i].Pattern == Pattern.First || trail.Sections[i].Pattern == Pattern.FirstLog) return false;
+            return true;
         }
 
         void Fill()
         {
             var fresh = new List<Power>((Power[])Enum.GetValues(typeof(Power)));
-            if (powerups.Count > 0)
+            for (var i = fresh.Count - 1; i > 0 && powerups.Count > 0; i--)
             {
-                for (var i = fresh.Count - 1; i > 0; i--)
-                {
-                    var other = kinds.Roll(i + 1);
-                    (fresh[i], fresh[other]) = (fresh[other], fresh[i]);
-                }
-                // Never the same twice in a row.
-                if (fresh[0] == last) (fresh[0], fresh[1]) = (fresh[1], fresh[0]);
+                var other = kinds.Roll(i + 1);
+                (fresh[i], fresh[other]) = (fresh[other], fresh[i]);
             }
             bag.AddRange(fresh);
         }

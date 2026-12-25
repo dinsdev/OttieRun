@@ -25,6 +25,8 @@ namespace OttieRun.Tests
         // The one on seed 110 hits everything there is, both ends and the side of a big log too. The last three
         // go up the steps, to 1,100, 3,500 and 5,500 m, and the last of them meets everything that is new there.
         // From rules 13 on there are strawberries and fireflies, and the files also hold everything he picked up.
+        // From rules 14 on there are yarn and slides on his belly too. The yarn saves him on seed 204 while Luna is close,
+        // and some of the rows he gets wrong are in a slide.
         static readonly (int rules, int seed, int[] wrong)[] Chases =
         {
             (8, 7, new[] { 1, 6, 7 }), (8, 1, new[] { 2, 3 }), (8, 3, new[] { 5, 6 }), (8, 12, new[] { 0, 5, 9, 10 }), (8, 29, new[] { 4, 9, 14, 15 }),
@@ -33,6 +35,8 @@ namespace OttieRun.Tests
             (11, 4, new[] { 37, 60, 61 }), (11, 17, new[] { 20, 50, 96, 97 }), (11, 110, new[] { 4, 12, 22, 31, 39, 47, 59, 60 }),
             (12, 53, new[] { 34, 61, 62 }), (12, 2603, new[] { 25, 90, 150, 196, 197 }), (12, 105, new[] { 48, 130, 210, 260, 300, 301 }),
             (13, 61, new[] { 27, 28 }), (13, 77, new[] { 33, 80, 133, 134 }), (13, 209, new[] { 40, 95, 160, 230, 268, 269 }),
+            (14, 46, new[] { 29, 46, 47, 54, 55 }), (14, 204, new[] { 26, 28, 45, 46, 47, 83, 140, 141, 170, 171 }),
+            (14, 405, new[] { 30, 46, 47, 102, 141, 142, 224, 300, 301, 302, 303 }),
         };
         RunGame game;
         string realBest;
@@ -104,7 +108,7 @@ namespace OttieRun.Tests
         /// must go on giving the same result, whatever later phases add, so it is never written again.
         /// </summary>
         [UnityTest, Explicit]
-        public IEnumerator Save_the_replays([Values(8, 9, 10, 11, 12, 13)] int rules)
+        public IEnumerator Save_the_replays([Values(8, 9, 10, 11, 12, 13, 14)] int rules)
         {
             Directory.CreateDirectory(Folder);
             bool Missing(string name) => !File.Exists(Path.Combine(Folder, name + "-result.csv"));

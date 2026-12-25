@@ -23,7 +23,8 @@ namespace OttieRun
                 + (c.Rules < 10 ? "" : FormattableString.Invariant($",{c.BoulderSpeed},{c.FirstBoulder},{c.FirstBoulderTime}"))
                 + (c.Rules < 11 ? "" : FormattableString.Invariant($",{c.FirstLog},{c.FirstLogTime},{c.LogTime}"))
                 + (c.Rules < 12 ? "" : FormattableString.Invariant($",{c.StepsFrom},{c.EasyUntil},{c.EasyRowTime},{c.SteepAt},{c.SteepSpeed},{c.SteepRowTime},{c.LastAt},{c.LastSpeed},{c.LastRowTime},{c.Ahead},{c.SwipeAhead}"))
-                + (c.Rules < 13 ? "" : FormattableString.Invariant($",{c.FirstPowerup},{c.PowerupEvery},{c.PowerupSpread},{c.SwarmTime}"));
+                + (c.Rules < 13 ? "" : FormattableString.Invariant($",{c.FirstPowerup},{c.PowerupEvery},{c.PowerupSpread},{c.SwarmTime}"))
+                + (c.Rules < 14 ? "" : FormattableString.Invariant($",{c.BellyTime},{c.BellyFaster},{c.BellyMost}"));
         }
 
         public static string Write(TouchSample s) => FormattableString.Invariant(
@@ -81,6 +82,8 @@ namespace OttieRun
                     // And before Phase 12 there was nothing to pick up.
                     if (p.Length > 24)
                         (challenge.FirstPowerup, challenge.PowerupEvery, challenge.PowerupSpread, challenge.SwarmTime) = (Number(p[24]), Number(p[25]), Number(p[26]), Number(p[27]));
+                    // And before Phase 13 no slide on his belly.
+                    if (p.Length > 28) (challenge.BellyTime, challenge.BellyFaster, challenge.BellyMost) = (Number(p[28]), Number(p[29]), Number(p[30]));
                 }
                 if (p[0] == SwipeTag)
                     swipes.Add((int.Parse(p[1], CultureInfo.InvariantCulture), (Swipe)Enum.Parse(typeof(Swipe), p[2])));

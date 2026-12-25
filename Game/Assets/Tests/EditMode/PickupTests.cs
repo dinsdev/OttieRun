@@ -256,7 +256,7 @@ namespace OttieRun.Tests
         {
             for (uint seed = 1; seed <= 10; seed++)
             {
-                var trail = new Trail(seed, new Challenge { FirstPowerup = 21.5, PowerupEvery = 27.25, PowerupSpread = 3.5, SwarmTime = 7.75 });
+                var trail = new Trail(seed, new Challenge { FirstPowerup = 21.5, PowerupEvery = 27.25, PowerupSpread = 3.5, SwarmTime = 7.75, BellyTime = 4.5, BellyFaster = 1.2, BellyMost = 6.5 });
                 var log = new List<string> { Trace.Write(trail) };
                 var first = new RunSession(Set, trail, 0.07, true);
                 first.Used += (_, swipe) => log.Add(Trace.Write(first.Sim.Tick, swipe.Value));
@@ -270,6 +270,7 @@ namespace OttieRun.Tests
                 foreach (var rate in new[] { 30, 60, 120, 0 })
                 {
                     var (saved, swipes) = Trace.ReadRun(string.Join("\n", log));
+                    Assert.That((saved.Challenge.BellyTime, saved.Challenge.BellyFaster, saved.Challenge.BellyMost), Is.EqualTo((4.5, 1.2, 6.5)));
                     var again = new RunSession(Set, saved, 0.07, true);
                     foreach (var (tick, swipe) in swipes) again.Add(swipe, tick / (double)RunSim.Rate);
                     while (again.Sim.Tick < first.Sim.Tick && !again.Over)

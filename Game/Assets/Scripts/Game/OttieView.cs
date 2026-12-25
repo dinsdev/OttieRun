@@ -30,10 +30,10 @@ namespace OttieRun
         /// <summary>Height of the ground under him, as last drawn.</summary>
         public float Floor { get; private set; }
 
-        public void Begin(MoveSettings settings, Pace pace)
+        public void Begin(MoveSettings settings)
         {
             body.Load();
-            moves = new OttieMoves(body.Motion, settings, pace);
+            moves = new OttieMoves(body.Motion, settings);
             pose ??= new ActorPose(body.Info);
             ready ??= new ActorPose(body.Info);
             other ??= new ActorPose(body.Info);

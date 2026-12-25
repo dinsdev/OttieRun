@@ -61,6 +61,11 @@ namespace OttieRun
         /// </summary>
         public double FirstPowerup = 25, PowerupEvery = 30, PowerupSpread = 4, SwarmTime = 8;
         /// <summary>
+        /// A slide on his belly takes at least this many seconds, and the trail clock runs this many times faster in it. No
+        /// dewdrop lies where the slide would find no end within BellyMost seconds.
+        /// </summary>
+        public double BellyTime = 4, BellyFaster = 1.25, BellyMost = 6;
+        /// <summary>
         /// Which patterns and spacing it uses. Up to 11 this is also the phase, and later ones are not. Raise it with any change that would give a
         /// seed another trail, and keep the old way for lower numbers. Then saved runs stay the same.
         /// It belongs to the code, so the settings do not hold it.

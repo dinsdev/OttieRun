@@ -6,7 +6,7 @@ namespace OttieRun
     public enum Swipe { Left, Right, Up, Down }
     /// <summary>In a jump or a fall he is in Jump. Climb is the scramble up the blunt end of a big log.</summary>
     public enum Pose { Run, Jump, Slide, Climb }
-    public enum EventKind { Dodge, Edge, Jump, Slide, Held, Dropped, Land, Hit, Clear, Chased, Safe, Tagged, Fall, Climb, Bump, Fooled }
+    public enum EventKind { Dodge, Edge, Jump, Slide, Held, Dropped, Land, Hit, Clear, Chased, Safe, Tagged, Fall, Climb, Bump, Fooled, Belly, Knock, BellyOver }
 
     /// <summary>Something the simulation decided, stamped with the tick it happened on.</summary>
     public readonly struct RunEvent : IEquatable<RunEvent>
@@ -54,6 +54,8 @@ namespace OttieRun
         double step;
         int poseTick, nextRow;
         bool spent;
+        // The lanes of the next row that he has knocked something out of, a bit each.
+        int knocked;
         Swipe? held;
         // His lowest point, the height of what is under him, and the height his jump is measured from.
         double height, ground, from;
@@ -72,6 +74,10 @@ namespace OttieRun
         // had their hit, a bit each, and whether the last hit was on one.
         int nextLog, on = -1, spentLogs;
         bool hitLog;
+        // Ticks that the trail clock is ahead of the play time after all slides on his belly before the last one, the last
+        // one, and the tick it began on.
+        int lead, bellyFrom;
+        Belly belly;
         // Where Ottie has just been, one entry a tick.
         (double x, double lift, double floor)[] path = new (double x, double lift, double floor)[128];
 
@@ -150,15 +156,26 @@ namespace OttieRun
         /// Seconds of trail behind him, at the pace of the course. Ottie's distance and every boulder come from
         /// this one clock, so they always meet where the trail says.
         /// </summary>
-        public double TrailClock(double ahead = 0) => Tick * Dt + ahead;
+        public double TrailClock(double ahead = 0) => belly == null ? Tick * Dt + ahead
+            : Tick - bellyFrom >= belly.Fast ? (Tick + lead + belly.Gain) * Dt + ahead
+            : (Tick + lead + belly.Gained(Tick - bellyFrom + ahead * Rate)) * Dt + ahead;
         /// <summary>Seconds he has been running. For everything that lasts a set time.</summary>
         public double PlayTime(double ahead = 0) => Tick * Dt + ahead;
         /// <summary>The play time at which the trail clock shows this.</summary>
-        public double PlayTimeAt(double trailClock) => trailClock;
+        public double PlayTimeAt(double trailClock) => belly == null ? trailClock
+            : (bellyFrom + belly.After(trailClock * Rate - bellyFrom - lead)) * Dt;
 
         public double Distance(double ahead = 0) => Course.Pace.Meters(TrailClock(ahead));
         /// <summary>Meters a second along the trail.</summary>
-        public double Speed(double ahead = 0) => Course.Pace.Speed(TrailClock(ahead));
+        public double Speed(double ahead = 0) => Course.Pace.Speed(TrailClock(ahead)) * (belly == null ? 1 : belly.Rate(Tick - bellyFrom + ahead * Rate));
+
+        /// <summary>Whether he slides on his belly. Nothing can hurt him.</summary>
+        public bool OnBelly => belly != null && Tick - bellyFrom < belly.Ticks;
+        /// <summary>Seconds until that is over, or 0.</summary>
+        public double BellyLeft(double ahead = 0) => OnBelly ? Math.Max(0, (bellyFrom + belly.Ticks - Tick) * Dt - ahead) : 0;
+        /// <summary>The last slide on his belly, or null, and the tick it began on.</summary>
+        public Belly Belly => belly;
+        public int BellySince => bellyFrom;
         public double DrawnX(double ahead) => X + step * ahead * Rate;
         public double SideSpeed => step * Rate;
         public double TargetX => TargetLane * set.LaneWidth;
@@ -259,6 +276,8 @@ namespace OttieRun
         /// <summary>0 when upright and 1 when fully down in the slide.</summary>
         public double Low(double ahead = 0)
         {
+            // For the rules he is up again at once when the slide ends, long before the next row.
+            if (OnBelly) return Math.Min(1, ((Tick - bellyFrom) * Dt + ahead) / set.SlideDrop);
             if (Pose != Pose.Slide) return 0;
             var t = poseTick * Dt + ahead;
             var end = slideTicks * Dt;
@@ -278,6 +297,12 @@ namespace OttieRun
                 }
                 TargetLane = lane;
                 Note(EventKind.Dodge);
+            }
+            else if (OnBelly)
+            {
+                // There is nothing to jump or duck. It does not wait for the end either. The next row is so far off then
+                // that a jump right away would come too early, and he would land in front of it.
+                Note(EventKind.Dropped);
             }
             else if (Pose == Pose.Run || falling && Pose == Pose.Jump && swipe == Swipe.Up)
             {
@@ -312,6 +337,21 @@ namespace OttieRun
             MoveUp();
             if (path != null) path[Tick % path.Length] = (X, height, Floor());
             Touch();
+            if (belly != null && Tick - bellyFrom == belly.Ticks) Note(EventKind.BellyOver);
+        }
+
+        /// <summary>He got a dewdrop. A jump or fall goes on to the ground, and everything else gives way to the slide.</summary>
+        public void Dive(double least, double faster)
+        {
+            if (OnBelly) return;
+            if (belly != null) lead += belly.Gain;
+            // Counted from here on the clock shows whole ticks again.
+            belly = Belly.Plan(Course, set, Tick + lead, nextRow, least, faster);
+            bellyFrom = Tick;
+            if (held != null) Note(EventKind.Dropped);
+            held = null;
+            if (Pose == Pose.Slide) (Pose, poseTick) = (Pose.Run, 0);
+            Note(EventKind.Belly);
         }
 
         void Begin(Swipe swipe)
@@ -467,6 +507,8 @@ namespace OttieRun
         /// <summary>One log is one mistake, however often he touches it, and so is everything else in its row.</summary>
         void Hit(int log)
         {
+            // On his belly the water carries him up the blunt end, and off the side it only turns him back.
+            if (OnBelly) return;
             var bit = 1 << log - nextLog;
             if ((spentLogs & bit) != 0) return;
             spentLogs |= bit;
@@ -522,16 +564,24 @@ namespace OttieRun
                 var offset = distance - Course.Place(row, lane, clock);
                 var reach = (size.SolidDepth + set.BodyDepth) / 2;
                 if (offset < reach) passed = false;
-                if (spent || Math.Abs(offset) >= reach) continue;
+                if (spent && !OnBelly || Math.Abs(offset) >= reach) continue;
                 if (!Overlaps(size, lane)) continue;
                 spent = true;
+                if (OnBelly)
+                {
+                    // Each one flies off once. A hit counts only once for the whole row.
+                    if ((knocked & 1 << lane + 1) != 0) continue;
+                    knocked |= 1 << lane + 1;
+                    Events.Add(new RunEvent(Tick, EventKind.Knock, lane, nextRow, row[lane]));
+                    continue;
+                }
                 if (hitLog && Recent) continue;
                 hitLog = false;
                 Count(lane, nextRow, row[lane]);
             }
             if (!passed) return;
             if (!spent) Events.Add(new RunEvent(Tick, EventKind.Clear, TargetLane, nextRow));
-            spent = false;
+            (spent, knocked) = (false, 0);
             nextRow++;
         }
 
@@ -540,7 +590,8 @@ namespace OttieRun
             var bottom = Lift();
             var top = bottom + set.StandHeight + (set.SlideHeight - set.StandHeight) * Low();
             return Math.Abs(X - lane * set.LaneWidth) < (size.SolidWidth + set.BodyWidth) / 2
-                && bottom < size.SolidTop && top > size.SolidBottom;
+                // He would fit under a branch. But on his belly he knocks whatever is in his way aside.
+                && bottom < size.SolidTop && (top > size.SolidBottom || OnBelly);
         }
 
         internal void Note(EventKind kind) => Events.Add(new RunEvent(Tick, kind, TargetLane));

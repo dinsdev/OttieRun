@@ -250,7 +250,7 @@ namespace OttieRun
             pickups.Begin(settings, Session, chase.transform);
             trail.Begin(new SceneryPlan(Trail?.Seed ?? 0));
             chase.Begin(settings);
-            ottie.Begin(settings.Move, course.Pace);
+            ottie.Begin(settings.Move);
             luna.Begin(false);
             luna.Settings = settings.Move;
             sign.Begin(false, 0);

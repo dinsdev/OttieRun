@@ -61,9 +61,10 @@ namespace OttieRun
             return had;
         }
 
-        /// <summary>Call once after each tick.</summary>
-        public void Step(RunSim sim)
+        /// <summary>Call once after each tick. Says which powerup he got on it, or null.</summary>
+        public Power? Step(RunSim sim)
         {
+            Power? got = null;
             var distance = sim.Distance();
             var called = distance;
             if (ends >= 0)
@@ -90,7 +91,7 @@ namespace OttieRun
             for (var i = first; i < berries.Count && berries[i].Distance < Math.Max(called, distance + reach); i++)
             {
                 if (taken.Contains(i)) continue;
-                if (berries[i].Distance < distance + reach && Touches(sim, berries[i].Lane, berries[i].Height, set.Pickup.Berry))
+                if (berries[i].Distance < distance + reach && Gets(sim, berries[i]))
                 {
                     taken.Add(i);
                     Get(sim.Tick, PickKind.Berry, i);
@@ -112,9 +113,11 @@ namespace OttieRun
                 if (powerups[i].Kind == Power.Yarn && Yarn) continue;
                 taken.Add(~i);
                 Events.Add(new PickEvent(sim.Tick, PickKind.Powerup, i));
-                if (powerups[i].Kind == Power.Yarn) Yarn = true;
-                else ends = sim.Tick + swarm;
+                got = powerups[i].Kind;
+                if (got == Power.Yarn) Yarn = true;
+                else if (got == Power.Fireflies) ends = sim.Tick + swarm;
             }
+            return got;
         }
 
         void Get(int tick, PickKind kind, int index)
@@ -130,6 +133,13 @@ namespace OttieRun
             var bottom = sim.Lift();
             var top = bottom + set.StandHeight + (set.SlideHeight - set.StandHeight) * sim.Low();
             return Math.Abs(sim.X - lane * set.LaneWidth) < set.BodyWidth / 2 + more && bottom - more < height && height < top + more;
+        }
+
+        /// <summary>On his belly every berry of his lane comes to him, also from the arcs over the logs that he knocks aside.</summary>
+        bool Gets(RunSim sim, Berry berry)
+        {
+            var more = set.Pickup.Berry / 2 + set.Pickup.Reach;
+            return sim.OnBelly ? Math.Abs(sim.X - berry.Lane * set.LaneWidth) < set.BodyWidth / 2 + more : Touches(sim, berry.Lane, berry.Height, set.Pickup.Berry);
         }
     }
 }

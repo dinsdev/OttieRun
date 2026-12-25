@@ -214,7 +214,7 @@ namespace OttieRun.Tests
         static readonly MoveSettings Set = new MoveSettings();
 
         [Test]
-        public void Powerups_lie_where_the_jars_lay_and_every_kind_comes_alone_first()
+        public void Powerups_lie_where_the_jars_lay_and_all_kinds_come_equally_often()
         {
             var kinds = Enum.GetValues(typeof(Power)).Length;
             var counts = new int[kinds];
@@ -415,6 +415,129 @@ namespace OttieRun.Tests
             var trail = new Trail(seed);
             Assert.That(new Guided(trail, 900).To(900).Session.Basket.Yarn, Is.True);
             Assert.That(new RunSession(Set, trail, 0.07, true).Basket.Yarn, Is.False);
+        }
+
+        [Test]
+        public void A_dewdrop_starts_a_slide_that_ends_in_good_time_wherever_it_lies()
+        {
+            var (slides, shortest, longest, next) = (0, int.MaxValue, 0, double.MaxValue);
+            for (uint seed = 1; seed <= 40; seed++)
+            {
+                var run = new Guided(new Trail(seed), 5500);
+                var began = -1;
+                var known = new Pickups(Set, new Trail(seed));
+                known.Reveal(6000);
+                run.To(5500, () =>
+                {
+                    var sim = run.Session.Sim;
+                    if (sim.OnBelly && began < 0)
+                    {
+                        began = sim.Tick;
+                        Assert.That(run.Got.Last(), Is.EqualTo((sim.Tick, Power.Dewdrop)), "On the tick he touches it");
+                        // With today's numbers this can not fail: both come before the first dewdrop. It is here for whoever changes them.
+                        foreach (var section in run.Trail.Sections.Where(s => s.Pattern == Pattern.First || s.Pattern == Pattern.FirstLog))
+                            Assert.That(section.FirstRow, Is.LessThan(sim.NextRow).Or.GreaterThan(sim.Belly.Last), "He does not miss his first boulder or big log");
+                    }
+                    if (sim.OnBelly || began < 0) return;
+                    (slides, shortest, longest) = (slides + 1, Math.Min(shortest, sim.Tick - began), Math.Max(longest, sim.Tick - began));
+                    var pace = run.Trail.Pace;
+                    var after = known.Powerups.Where(p => p.Distance > sim.Distance()).Select(p => pace.Seconds(p.Distance) - sim.TrailClock()).DefaultIfEmpty(99).First();
+                    next = Math.Min(next, after);
+                    began = -1;
+                });
+                Assert.That(run.Session.Sim.Hits, Is.Zero, $"Seed {seed}. The way of the berries is as safe after a slide");
+                var fireflies = run.Got.Where(g => g.kind == Power.Fireflies).Select(g => g.tick).ToArray();
+                foreach (var (tick, kind) in run.Got.Where(g => g.kind != Power.Fireflies))
+                    Assert.That(fireflies.Any(f => f < tick && tick < f + new Challenge().SwarmTime * RunSim.Rate), Is.False, "Two powerups never work at once, apart from the yarn he carries");
+            }
+            TestContext.WriteLine($"{slides} slides of {shortest / 120.0:F2} to {longest / 120.0:F2} s. The next powerup is at least {next:F1} s off after one");
+            Assert.That(slides, Is.GreaterThan(80));
+            Assert.That(shortest, Is.GreaterThanOrEqualTo(4 * RunSim.Rate));
+            Assert.That(longest, Is.LessThanOrEqualTo(6 * RunSim.Rate));
+            Assert.That(next, Is.GreaterThan(15));
+        }
+
+        /// <summary>The fireflies stay eight seconds, and bring every berry they pass, however many slides came before them.</summary>
+        [Test]
+        public void Fireflies_do_as_much_after_a_slide()
+        {
+            var (after, berries) = (0, 0);
+            for (uint seed = 1; seed <= 30; seed++)
+            {
+                var run = new Guided(new Trail(seed), 5500).To(5500);
+                var (basket, slides, pace) = (run.Session.Basket, run.Ticks(EventKind.BellyOver), run.Trail.Pace);
+                var got = basket.Events.Where(e => e.Kind is PickKind.Berry or PickKind.Fetched).Select(e => e.Index).ToHashSet();
+                foreach (var (tick, _) in run.Got.Where(g => g.kind == Power.Fireflies && g.tick < run.Session.Sim.Tick - 9 * RunSim.Rate))
+                {
+                    Assert.That(basket.Events.First(e => e.Kind == PickKind.SwarmGone && e.Tick > tick).Tick, Is.EqualTo(tick + 8 * RunSim.Rate), $"Seed {seed}");
+                    if (slides.Length == 0 || slides[0] > tick) continue;
+                    after++;
+                    var from = basket.Pickups.Powerups[basket.Events.First(e => e.Kind == PickKind.Powerup && e.Tick == tick).Index].Distance;
+                    for (var i = 0; i < basket.Pickups.Berries.Count; i++)
+                    {
+                        var berry = basket.Pickups.Berries[i];
+                        if (berry.Distance < from + 1 || berry.Distance > pace.Meters(pace.Seconds(from) + 7.8)) continue;
+                        berries++;
+                        Assert.That(got, Does.Contain(i), $"Seed {seed}, berry {i}");
+                    }
+                }
+            }
+            TestContext.WriteLine($"{after} jars after a slide, {berries} berries");
+            Assert.That(after, Is.GreaterThan(50));
+        }
+
+        [Test]
+        public void Luna_keeps_her_time_in_a_slide()
+        {
+            var tried = 0;
+            for (uint seed = 1; seed <= 150; seed++)
+            {
+                // The rows that ask for a jump or slide before the first dewdrop.
+                var plain = new Guided(new Trail(seed), 2500);
+                var (drop, asks, row) = (-1, new List<int>(), 0);
+                plain.To(2500, () =>
+                {
+                    var sim = plain.Session.Sim;
+                    if (drop < 0 && sim.OnBelly) drop = sim.Tick;
+                    for (; row < sim.NextRow; row++)
+                        if (drop < 0 && plain.Trail[row][sim.TargetLane] is Hazard.Log or Hazard.Branch) asks.Add(row);
+                });
+                if (drop < 0 || asks.Count < 3) continue;
+                // Two mistakes shortly before it. The first costs him the yarn, the second brings Luna close.
+                var two = asks.Skip(asks.Count - 2).ToArray();
+                var run = new Guided(new Trail(seed), 2500, two.Contains).To(2500);
+                var (chased, belly) = (run.Ticks(EventKind.Chased), run.Ticks(EventKind.Belly));
+                if (belly.Length == 0 || chased.Length == 0 || chased[0] > belly[0] || belly[0] - chased[0] > 600) continue;
+                tried++;
+                Assert.That(run.Session.Over, Is.False);
+                // Six seconds of the player's time, though the trail goes by faster.
+                Assert.That(run.Ticks(EventKind.Safe).First() - chased[0], Is.EqualTo(720), $"Seed {seed}");
+            }
+            TestContext.WriteLine($"{tried} slides with Luna close");
+            Assert.That(tried, Is.GreaterThan(5));
+        }
+
+        [Test]
+        public void A_run_with_every_powerup_can_be_rebuilt_at_any_frame_rate()
+        {
+            for (uint seed = 1; seed <= 6; seed++)
+            {
+                var asks = new HashSet<int> { 40, 71, 72, 120, 121, 170 };
+                var run = new Guided(new Trail(seed), 3000, asks.Contains, false);
+                var swipes = new List<(double time, Swipe swipe)>();
+                run.Session.Used += (_, swipe) => swipes.Add((run.Session.Sim.PlayTime(), swipe.Value));
+                run.To(3000);
+                Assert.That(run.Got.Select(g => g.kind).Distinct().Count(), Is.EqualTo(3));
+                foreach (var frame in new[] { 1 / 30.0, 1 / 60.0, 1 / 144.0, 0.1 })
+                {
+                    var again = new RunSession(Set, new Trail(seed), 0.07);
+                    foreach (var (time, swipe) in swipes) again.Add(swipe, time);
+                    while (again.Sim.Tick < run.Session.Sim.Tick) again.Advance(Math.Min(frame, (run.Session.Sim.Tick - again.Sim.Tick) / (double)RunSim.Rate));
+                    Assert.That(again.Sim.Events.Select(e => (e.Tick, e.Kind, e.Lane, e.Row)), Is.EqualTo(run.Session.Sim.Events.Select(e => (e.Tick, e.Kind, e.Lane, e.Row))));
+                    Assert.That(again.Basket.Events, Is.EqualTo(run.Session.Basket.Events));
+                    Assert.That(again.Sim.Distance(), Is.EqualTo(run.Session.Sim.Distance()));
+                }
+            }
         }
     }
 }

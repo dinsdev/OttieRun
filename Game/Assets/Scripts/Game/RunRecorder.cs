@@ -31,7 +31,7 @@ namespace OttieRun
             file.WriteLine("# swipe,tick,direction");
             file.WriteLine("# event,tick,kind,lane,row,hazard (120 ticks per second)");
             file.WriteLine("# pick,tick,kind,number of the berry or powerup");
-            file.WriteLine("# challenge,speed,climbs to (m/s),by (m),row time,row time after the climb (s),rules,boulder speed (m/s),first boulder after (m),clear time before it (s),first big log after (m),clear time before it (s),least length of one (s),leaves the climb at (m),easy until (m),row time (s),first step ends at (m),speed,row time,last step ends at (m),speed,row time,meters ahead,a swipe waits from (s before the end),first powerup after (s),every (s),sooner or later by (s),fireflies stay (s)");
+            file.WriteLine("# challenge,speed,climbs to (m/s),by (m),row time,row time after the climb (s),rules,boulder speed (m/s),first boulder after (m),clear time before it (s),first big log after (m),clear time before it (s),least length of one (s),leaves the climb at (m),easy until (m),row time (s),first step ends at (m),speed,row time,last step ends at (m),speed,row time,meters ahead,a swipe waits from (s before the end),first powerup after (s),every (s),sooner or later by (s),fireflies stay (s),a slide on his belly takes at least (s),the trail goes by faster in it (times),none lies where it would take longer than (s)");
             file.WriteLine("# section,number,start in meters,first row,pattern");
             if (trail != null) file.WriteLine(Trace.Write(trail));
             session.Used += Note;
