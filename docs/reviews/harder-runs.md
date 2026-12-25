@@ -79,7 +79,7 @@ The first three columns try every pair on 60 trails. The last two are simulated 
 | The last moment beside a big log | 0.025 seconds to spare in the tightest of 216 places. A new test tries every tick there |
 | Older saved runs end the same | Yes, under rules 8 to 11 |
 | Three new saved runs | Seeds 53, 2603 and 105, to 1,132, 3,538 and 5,558 m |
-| [Unity checks](../PHASES.md#unity-checks) | The scene tests pass in Unity: 182 pass and 17 more only save films and replays. Three of them changed after that run and pass again on their own. **The rule tests have not finished in Unity on this version.** Outside Unity, in .NET, all 246 pass. The run in Unity comes next |
+| [Unity checks](../PHASES.md#unity-checks) | The scene tests pass in Unity: 182 pass and 17 more only save films and replays. Three of them changed after that run and pass again on their own. **The rule tests have not finished in Unity on this version.** Outside Unity, in .NET, all 267 pass, with a faster checker that tries the same cases. The run in Unity comes next |
 | Shaders | None changed. The list from the iPhone still fits |
 | Simulator | The pilot ran seed 105 from start to tag on a simulated iPhone 17 Pro, 5,558 m in 477 seconds with six hits. The rows, the sign and the speed look right in seven pictures from 531 to 5,462 m. It says nothing about the speed of a real iPhone |
 | iPhone | Not done yet. See [below](#on-the-iphone) |

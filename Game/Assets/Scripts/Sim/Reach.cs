@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+// The tick, the swipe he makes on it, whether the row has had its hit, and RunSim.State.
+using Key = System.ValueTuple<int, OttieRun.Swipe?, bool, (double, double, int, OttieRun.Pose, int, OttieRun.Swipe?, (double, double, double, int, int, int, int, double, double))>;
 
 namespace OttieRun
 {
@@ -46,17 +48,45 @@ namespace OttieRun
 
         readonly bool drops;
 
-        public Reach(MoveSettings settings, Course course, int rows, params int[] startLanes) : this(settings, course, rows, true, startLanes) { }
+        // How many rows it has looked at, and every way he can be after the last of them.
+        readonly int rows;
+        readonly List<Path> paths;
+        // Whether another one goes on from here. If not, one safe answer to the last row is enough.
+        readonly bool more;
 
-        /// <summary>The third says whether to try every way to leave a big log by its side as well.</summary>
-        public Reach(MoveSettings settings, Course course, int rows, bool drops, params int[] startLanes)
+        public Reach(MoveSettings settings, Course course, int rows, params int[] startLanes) : this(settings, course, rows, false, startLanes) { }
+
+        /// <summary>The fourth says whether another check will go on after these rows.</summary>
+        public Reach(MoveSettings settings, Course course, int rows, bool more, params int[] startLanes)
         {
-            set = settings;
-            this.course = course;
-            this.drops = drops;
+            (set, this.course, this.rows, this.more, drops) = (settings, course, rows, more, true);
             if (startLanes.Length == 0) startLanes = new[] { 0 };
-            var paths = startLanes.Select(Start).ToList();
+            paths = startLanes.Select(Start).ToList();
             for (var row = 0; row < rows && Problem == null; row++) paths = Cross(paths, row);
+        }
+
+        /// <summary>
+        /// Goes on after another check, on a course that has the same rows up to there and big logs only if that
+        /// one has some. What stands on the course is looked at from the first row again. The last says whether
+        /// to try every way to leave a big log by its side as well.
+        /// </summary>
+        public Reach(Reach before, Course course, int rows, bool more = false, bool drops = true)
+        {
+            if (before.Problem != null || !before.more || rows < before.rows || before.course.LogCount == 0 != (course.LogCount == 0))
+                throw new ArgumentException("There is nothing to go on from");
+            for (var row = 0; row < before.rows; row++)
+            {
+                Row now = course[row], then = before.course[row];
+                // A big log that starts in the last of them may end sooner or later.
+                if (now.Distance != then.Distance || (now.Left, now.Center, now.Right) != (then.Left, then.Center, then.Right)
+                    || row < before.rows - 1 && now.Length != then.Length) throw new ArgumentException($"Row {row} is not the same");
+            }
+            (set, this.course, this.rows, this.more, this.drops) = (before.set, course, rows, more, drops);
+            Checked = before.Checked;
+            paths = before.paths.Select(p => new Path { Sim = p.Sim.Fork(course), From = p }).ToList();
+            for (var row = 0; row < before.rows && Problem == null; row++)
+                if (Wrong(row) is string wrong) Fail(paths[0], wrong);
+            for (var row = before.rows; row < rows && Problem == null; row++) paths = Cross(paths, row);
         }
 
         Path Start(int lane)
@@ -79,25 +109,25 @@ namespace OttieRun
         int At(double meters) => Ticks(course.Pace.Seconds(meters));
         static int Ticks(double seconds) => (int)Math.Round(seconds * RunSim.Rate);
 
+        /// <summary>What is wrong with a row whatever he does: something runs into it, or he sees it too late. Or null.</summary>
+        string Wrong(int row)
+        {
+            if ((course.RollsInto(row, set) ?? course.LogRunsInto(row, set) ?? Behind(row)) is string touch) return touch;
+            if (row == 0 || !(Hides(course[row - 1]) is double hides)) return null;
+            var readable = course.Pace.Seconds(course[row].Distance) - Sight;
+            var clear = course.Pace.Seconds(course[row - 1].Distance + hides);
+            return clear > readable + 1e-6 ? $"Row {row} can only be read {readable + Sight - clear:F2} s ahead" : null;
+        }
+
         List<Path> Cross(List<Path> paths, int row)
         {
             var contact = At(course[row].Distance);
-            var readable = course.Pace.Seconds(course[row].Distance) - Sight;
-            if ((course.RollsInto(row, set) ?? course.LogRunsInto(row, set) ?? Behind(row)) is string touch)
+            if (Wrong(row) is string wrong)
             {
-                Fail(paths[0], touch);
+                Fail(paths[0], wrong);
                 return paths;
             }
-            if (row > 0 && Hides(course[row - 1]) is double hides)
-            {
-                var clear = course.Pace.Seconds(course[row - 1].Distance + hides);
-                if (clear > readable + 1e-6)
-                {
-                    Fail(paths[0], $"Row {row} can only be read {readable + Sight - clear:F2} s ahead");
-                    return paths;
-                }
-            }
-            var ready = Ticks(readable + Reaction);
+            var ready = Ticks(course.Pace.Seconds(course[row].Distance) - Sight + Reaction);
             // Most moves are over by the time he can react, so many paths have become the same.
             var starts = new Dictionary<object, Path>();
             var dropped = new Dictionary<object, Path>();
@@ -108,25 +138,33 @@ namespace OttieRun
                 while (path.Sim.Tick < ready) path.Sim.Step();
                 starts.TryAdd(path.Sim.State, path);
             }
+            // Many of them soon run the same way, so what is known from one is used for the others.
+            var known = new Known();
             foreach (var path in dropped.Values)
             {
                 if (starts.ContainsKey(path.Sim.State)) continue;
                 Checked++;
-                if (Answers(path, row, contact).Any(end => !end.Sim.Events.Any(e => e.Kind == EventKind.Hit))) continue;
+                if (Answers(path, row, contact, known).Any(answer => answer.safe)) continue;
                 Fail(path, $"Row {row} has no safe answer from lane {path.Sim.TargetLane} after he left a big log by its side");
                 return paths;
             }
+            // Those ways were not kept, so they have to be played again.
+            known.Clear();
             var ends = new Dictionary<object, Path>();
             foreach (var path in starts.Values)
             {
                 Checked++;
-                var safe = false;
-                foreach (var end in Answers(path, row, contact))
+                var any = false;
+                foreach (var (safe, end) in Answers(path, row, contact, known))
                 {
-                    safe |= !end.Sim.Events.Any(e => e.Kind == EventKind.Hit);
-                    ends.TryAdd(end.Sim.State, end);
+                    any |= safe;
+                    if (row == rows - 1 && !more)
+                    {
+                        if (any) break;
+                    }
+                    else if (end != null) ends.TryAdd(end.Sim.State, end);
                 }
-                if (safe) continue;
+                if (any) continue;
                 Fail(path, $"Row {row} has no safe answer from lane {path.Sim.TargetLane} while in {path.Sim.Pose}");
                 return paths;
             }
@@ -203,35 +241,45 @@ namespace OttieRun
 
         /// <summary>
         /// Every lane, with every jump or slide timing where that lane asks for one. On a big log he may also
-        /// jump and slide for fun, right up to its end and as he falls off it.
+        /// jump and slide for fun, right up to its end and as he falls off it. The timings share the way to them.
+        /// Each one comes with whether it is safe and how it ends, or null when another one has ended that way.
         /// </summary>
-        IEnumerable<Path> Answers(Path from, int row, int contact)
+        IEnumerable<(bool safe, Path end)> Answers(Path from, int row, int contact, Known known)
         {
+            var end = End(row);
             for (var lane = -1; lane <= 1; lane++)
             {
-                yield return Answer(from, row, contact, lane, null, 0);
+                yield return new Answer(from, lane).Finish(end, known);
                 if (course.LogCount > 0)
                 {
                     // A big log beside him may be in the way for a moment longer.
                     for (var i = course.LogNear(from.Sim.Distance()); i < course.LogCount && course.Log(i).Start < course[row].Distance; i++)
                     {
                         var clear = At(course.Log(i).End + set.BodyDepth / 2) + 1;
-                        if (clear > from.Sim.Tick && clear < contact) yield return Answer(from, row, contact, lane, null, 0, clear);
+                        if (clear > from.Sim.Tick && clear < contact) yield return new Answer(from, lane, clear).Finish(end, known);
                     }
                     if (course[row][lane] == Hazard.Along)
+                    {
+                        var along = new Answer(from, lane);
                         // What he swipes as he runs off the end takes the longest, so none of the last moments
                         // is left out.
-                        for (var tick = from.Sim.Tick; tick < End(row); tick += Math.Max(1, Math.Min(Try, End(row) - Last - tick)))
+                        for (var tick = from.Sim.Tick; tick < end; tick += Math.Max(1, Math.Min(Try, end - Last - tick)))
                         {
-                            yield return Answer(from, row, contact, lane, Swipe.Up, tick);
-                            yield return Answer(from, row, contact, lane, Swipe.Down, tick);
+                            along.To(tick);
+                            yield return along.Finish(end, known, Swipe.Up);
+                            yield return along.Finish(end, known, Swipe.Down);
                         }
+                    }
                 }
                 var hazard = course[row][lane];
                 if (hazard != Hazard.Log && hazard != Hazard.Branch) continue;
                 var move = hazard == Hazard.Log ? Swipe.Up : Swipe.Down;
+                var way = new Answer(from, lane);
                 for (var tick = from.Sim.Tick; tick < contact; tick += Try)
-                    yield return Answer(from, row, contact, lane, move, tick);
+                {
+                    way.To(tick);
+                    yield return way.Finish(end, known, move);
+                }
             }
         }
 
@@ -240,27 +288,91 @@ namespace OttieRun
             ? Math.Max(Trail.Tail, (Deepest() + set.BodyDepth) / 2) : (Deepest() + set.BodyDepth) / 2)) + 1
             + (course[row].Has(Hazard.Along) ? Falling : 0);
 
-        Path Answer(Path from, int row, int contact, int lane, Swipe? move, int moveTick, int wait = 0)
+        /// <summary>
+        /// Whether he is hit from a tick on, by how he is on that tick and what he swipes then. It is only for
+        /// one row, and for someone who has made all his other swipes.
+        /// </summary>
+        sealed class Known : Dictionary<Key, bool> { }
+
+        /// <summary>He goes to a lane, one swipe after another, and may be asked to jump or slide on the way.</summary>
+        sealed class Answer
         {
-            var path = new Path { Sim = from.Sim.Fork(), From = from };
-            var next = Math.Max(wait, path.Sim.Tick);
-            var end = End(row);
-            var seen = 0;
-            while (path.Sim.Tick < end)
+            // Ticks between two looks at whether another one has gone on the same way.
+            const int Look = 12;
+
+            readonly Path path;
+            readonly int hits;
+            int lane, next, seen;
+
+            public Answer(Path from, int lane, int wait = 0)
+            {
+                path = new Path { Sim = from.Sim.Fork(), From = from };
+                (this.lane, next, hits) = (lane, Math.Max(wait, path.Sim.Tick), path.Sim.Hits);
+            }
+
+            Answer(Answer other)
+            {
+                path = new Path { Sim = other.path.Sim.Fork(), From = other.path.From };
+                path.Swipes.AddRange(other.path.Swipes);
+                (lane, next, hits) = (other.lane, other.next, other.hits);
+            }
+
+            public void To(int end)
+            {
+                while (path.Sim.Tick < end)
+                {
+                    Turn();
+                    path.Sim.Step();
+                    // Once he has bumped into the side of a big log he stays where he is.
+                    for (; seen < path.Sim.Events.Count; seen++)
+                        if (path.Sim.Events[seen].Kind == EventKind.Bump) lane = path.Sim.TargetLane;
+                }
+            }
+
+            /// <summary>
+            /// Goes on to the end, with this swipe now if there is one. The answer itself stays where it is. A swipe
+            /// to the side on the same tick comes first.
+            /// </summary>
+            public (bool safe, Path end) Finish(int end, Known known, Swipe? move = null)
+            {
+                // What to write down once it is clear how this one ends.
+                var looks = new List<(int hits, Key key)>();
+                var other = this;
+                while (true)
+                {
+                    var sim = other.path.Sim;
+                    // How long a scramble takes is not part of how he is.
+                    if (sim.TargetLane == other.lane && sim.Pose != Pose.Climb && sim.Tick < end)
+                    {
+                        var key = (sim.Tick, move, sim.Spent, sim.State);
+                        if (known.TryGetValue(key, out var hit)) return Done(sim.Hits, hit, null);
+                        looks.Add((sim.Hits, key));
+                    }
+                    if (other == this) other = new Answer(this);
+                    if (move is Swipe swipe)
+                    {
+                        other.Turn();
+                        Press(other.path, other.path.Sim.Tick, swipe);
+                        move = null;
+                    }
+                    if (other.path.Sim.Tick >= end) return Done(other.path.Sim.Hits, false, other.path);
+                    other.To(Math.Min(end, (other.path.Sim.Tick / Look + 1) * Look));
+                }
+
+                (bool, Path) Done(int now, bool later, Path last)
+                {
+                    foreach (var look in looks) known[look.key] = later || now > look.hits;
+                    return (!later && now == hits, last);
+                }
+            }
+
+            void Turn()
             {
                 var tick = path.Sim.Tick;
-                if (path.Sim.TargetLane != lane && tick >= next)
-                {
-                    Press(path, tick, path.Sim.TargetLane < lane ? Swipe.Right : Swipe.Left);
-                    next = tick + BetweenSwipes;
-                }
-                if (move is Swipe s && tick == moveTick) Press(path, tick, s);
-                path.Sim.Step();
-                // Once he has bumped into the side of a big log he stays where he is.
-                for (; seen < path.Sim.Events.Count; seen++)
-                    if (path.Sim.Events[seen].Kind == EventKind.Bump) lane = path.Sim.TargetLane;
+                if (path.Sim.TargetLane == lane || tick < next) return;
+                Press(path, tick, path.Sim.TargetLane < lane ? Swipe.Right : Swipe.Left);
+                next = tick + BetweenSwipes;
             }
-            return path;
         }
 
         double Deepest() => Math.Max(Math.Max(set.Trunk.SolidDepth, set.Boulder.SolidDepth), Math.Max(set.Log.SolidDepth, set.Branch.SolidDepth));
