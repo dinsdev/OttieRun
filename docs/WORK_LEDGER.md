@@ -1559,7 +1559,11 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Tests.** On 24 December 2026, all 133 sound, screen, touch and loop tests pass. The rule tests were not run again, because the simulation is unchanged since they last passed. One clean run of everything comes when `main` is in this branch.
 - **Not done.** Nothing ran on the iPhone, so no vibration has been felt. The terms for audio made by Codex are not checked.
 
-**Resume** when the coordinating session says so: bring `main` into the branch, build the run scene and the sound book again, run every test, then merge. After that come the [phone checks](reviews/sound.md#only-the-iphone-can-show) and Din's [two questions](reviews/sound.md#for-din-to-judge).
+- **With the harder runs, on 25 December 2026.** `main` with rules 12 is in the branch as `eba632b`. The light drums start at about 900 m and are all there at 5,000 m, and stay a proposal. An early swipe that does nothing is silent. His steps keep time at 13 m/s. All 150 sound, screen, touch and loop tests pass.
+- **The film still fits.** Its run, seed 32, has the same rows and events under rules 12, because it ends at 428 m. It was not made again.
+- **The iPhone's shader list still fits.** No shader, material, mesh or prefab changed on either side. The scene was built again and has the same content, so it was not committed. The settings sign has not been opened on the phone.
+
+**Resume** when the coordinating session has run every test and brought the branch into `main`. After that come the [phone checks](reviews/sound.md#only-the-iphone-can-show) and Din's [two questions](reviews/sound.md#for-din-to-judge).
 
 ## 2026-12-25 | Phase 11, the shader list from the iPhone
 

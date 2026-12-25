@@ -46,7 +46,18 @@ Three loops of the same length always run side by side: the calm tune, the chase
 | Pause, or leaving the app | None | Muffled |
 | Retry | None | The tune starts eight bars further on, so the start does not wear out |
 
-**The pace.** The tempo stays at 150 beats a minute, because speeding up a recording would raise its pitch. The light drums were not in the preview, so nobody hears them at today's speeds. They come in above 11 m/s and are all there at the top speed of the run, whatever that will be. The harder runs plan 13 m/s, which is not final. `DrumsFrom` in [RunSound](../../Game/Assets/Scripts/Game/Sound/RunSound.cs) is where they start, and 0 for `DrumsLoud` leaves them out.
+**The pace.** The tempo stays at 150 beats a minute, because speeding up a recording would raise its pitch. The light drums were not in the preview, so they are a proposal. They come in above 11 m/s and are all there at the top speed of the run, which the [harder runs](harder-runs.md) set to 13 m/s:
+
+| Meters | Speed | Light drums |
+| --- | --- | --- |
+| Up to about 900 | Up to 11 m/s | None |
+| 1,000 | 11.3 m/s | 15%, hardly heard |
+| 2,000 | 11.7 m/s | 36% |
+| 3,000 | 12.2 m/s | 58% |
+| 4,000 | 12.6 m/s | 79% |
+| 5,000 and on | 13 m/s | All of them |
+
+`DrumsFrom` in [RunSound](../../Game/Assets/Scripts/Game/Sound/RunSound.cs) is where they start, and 0 for `DrumsLoud` leaves them out.
 
 **The balance.** Everything is as loud against the rest as in the preview. All of it together is 2 dB softer than the files, so that a hit, a growl, the chase and a boulder at once stay clean. Unity plays a clip with one channel 3 dB softer than one with two, so the sound book gives every small sound a second one. A test records what Unity puts out and measured this:
 
@@ -76,6 +87,7 @@ Two things differ from the preview:
 | Jump | `Jump` | Small whoosh | None |
 | Landing | `Land` after a jump or a drop | Soft thump, or a mossy one on a big log | None |
 | Slide | `Slide` | Leafy swish | None |
+| A swipe that comes too early during a jump or slide | `Dropped` | None, because nothing happens | None |
 | Lane change | `Dodge` | Very faint swish | None |
 | Hit a trunk or small log | `Hit` | Wood | Strong thud |
 | Hit a branch | `Hit` | Leaves | Strong thud |
@@ -127,11 +139,13 @@ Ten sounds can play at once. When all ten are busy, the oldest small one makes r
 
 [SoundTests](../../Game/Assets/Tests/PlayMode/SoundTests.cs) covers every event, all 22 ways on and off a big log at three speeds, landing on moss, the switches, a pause, a retry, leaving the app before and in the middle of a growl, a pretend call, a full set of voices, the balance of the preview and the player's own music. One run gives the same events and distance with everything on and everything off. [ScreenTests](../../Game/Assets/Tests/PlayMode/ScreenTests.cs) checks the gear and the sign on six iPhone sizes. Everything to tap is at least 44 real points, also on the smallest iPhones.
 
-On 24 December 2026, all 133 sound, screen, touch and loop tests pass. The rule tests were not run again, because the simulation is unchanged since they last passed. One clean run of everything comes when `main` is in this branch. At `a11c404` the app also built, opened and started a run in the iPhone 17 Pro simulator.
+On 25 December 2026, with the harder runs in the branch, all 150 sound, screen, touch and loop tests pass. His steps on a big log come 0.20 seconds apart at 8 m/s, 0.18 at 11 and 0.17 at 13, and none is missed. A swipe that comes too early makes no sound and no vibration. Both checks fail when that is broken on purpose. The coordinating session runs every test before this goes into `main`. At `a11c404` the app also built, opened and started a run in the iPhone 17 Pro simulator.
 
 The sound of the film never clips. Its highest peak is 0.77 of 1. Codex listened to the boulder and big log clips without their names and heard a heavy rolling rumble, a thump with rubble, hollow wood and soft pops.
 
-Make the film again. When the trails change, seed 32 no longer has the same rows. Run the test `OttieRun.Tests.Recording.Find_a_run_for_the_sound` first and put one of the lines it prints in `OTTIE_RUN`.
+The run in the approved film still fits the game. Seed 32 with its three mistakes gives the same rows, the same moves and hits and the same end at 428 m under the harder runs, because the whole film lies in the first 500 m, which did not change. So the film was not made again. It has no light drums, because they only start at about 900 m.
+
+To make the film again, use the commands below. If the first 500 m ever change, run the test `OttieRun.Tests.Recording.Find_a_run_for_the_sound` first and put one of the lines it prints in `OTTIE_RUN`. Today 32:6,22,23 is still one of them.
 
 ```sh
 editor="/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity"

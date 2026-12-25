@@ -85,6 +85,24 @@ namespace OttieRun.Tests
             Assert.That(Names(Listen(One(None), 2, (0.2, Swipe.Left), (0.8, Swipe.Left))), Is.EqualTo("Dodge"), "Nothing at the edge");
         }
 
+        /// <summary>
+        /// From rules 12 on, a jump or slide that is swiped too early during another one does nothing. The player
+        /// must not hear or feel a move that never comes.
+        /// </summary>
+        [Test]
+        public void A_swipe_that_does_nothing_is_silent([Values(Swipe.Up, Swipe.Down)] Swipe first, [Values(Swipe.Up, Swipe.Down)] Swipe second)
+        {
+            var move = new MoveSettings();
+            var ahead = new Challenge().SwipeAhead;
+            var lasts = first == Swipe.Up ? move.JumpTime : move.SlideTime;
+            string With(params (double, Swipe)[] swipes) => Names(Listen(new Course(100000, new Row(200, None, None, None)) { SwipeAhead = ahead }, 4, swipes));
+            var once = With((0.5, first));
+            for (var after = 0.05; after < lasts - ahead - 0.02; after += 0.05)
+                Assert.That(With((0.5, first), (0.5 + after, second)), Is.EqualTo(once), $"{after:F2} s into it");
+            var next = second == Swipe.Up ? "Jump Land" : "Slide";
+            Assert.That(With((0.5, first), (0.5 + lasts - ahead / 2, second)), Is.EqualTo($"{once} {next}"), "One that waits is heard once, when it starts");
+        }
+
         [TestCase(Trunk, "HitWood [Thud]")]
         [TestCase(Log, "HitWood [Thud]")]
         [TestCase(Branch, "HitLeaves [Thud]")]
@@ -300,6 +318,41 @@ namespace OttieRun.Tests
                 yield return Seconds(0.2f);
                 Assert.That(Sound.Drums, Is.EqualTo(drums).Within(0.01f), $"{speed} m/s in a run that reaches {top}");
             }
+        }
+
+        /// <summary>The pace of a real run. Nothing joins in before 900 m, and they are all there at the last step.</summary>
+        [UnityTest]
+        public IEnumerator The_drums_swell_over_a_whole_run()
+        {
+            yield return Launch();
+            var last = 0f;
+            foreach (var meters in new[] { 0, 500, 900, 1000, 2000, 3000, 4000, 5000, 6000 })
+            {
+                var pace = new Challenge { Ahead = meters }.Pace();
+                game.RunOn(new Course(100000, new Row(5000, None, None, None)) { Pace = pace });
+                yield return Seconds(0.2f);
+                TestContext.WriteLine($"{meters} m, {pace.Speed(0):F2} m/s, drums {Sound.Drums:F2}");
+                if (meters <= 900) Assert.That(Sound.Drums, Is.Zero, $"{meters} m");
+                else if (meters < 5000) Assert.That(Sound.Drums, Is.GreaterThan(last + 0.1f), $"{meters} m");
+                else Assert.That(Sound.Drums, Is.EqualTo(1).Within(1e-4f), $"{meters} m");
+                last = Sound.Drums;
+            }
+        }
+
+        /// <summary>His real stride gets faster with the run. Each foot is still heard once, evenly, on top of a log.</summary>
+        [UnityTest]
+        public IEnumerator His_feet_keep_time_on_moss([Values(8, 11, 13)] double speed)
+        {
+            yield return Launch();
+            var steps = new List<double>();
+            Sound.Heard += noise => { if (noise == Noise.MossStep) steps.Add(game.Session.Time); };
+            var course = LogWays.Get("ramp-and-end", speed).Course;
+            game.RunOn(course);
+            yield return Until(() => game.Session.Time > course.Pace.Seconds(LogWays.Start + LogWays.Long(speed)) + 1);
+            var gaps = steps.Zip(steps.Skip(1), (a, b) => b - a).ToArray();
+            TestContext.WriteLine($"{speed} m/s: {steps.Count} steps, {string.Join(" ", gaps.Select(gap => $"{gap:F3}"))} s apart");
+            Assert.That(steps.Count, Is.GreaterThanOrEqualTo(5));
+            Assert.That(gaps.Max() - gaps.Min(), Is.LessThan(0.05), "None is missed and none is heard twice");
         }
 
         [UnityTest]

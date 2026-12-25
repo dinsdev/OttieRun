@@ -30,7 +30,8 @@ namespace OttieRun
         const float ToChase = 0.08f, ToCalm = 0.25f, Stop = 0.05f, FadeIn = 1, ToRun = 0.3f;
         const float Flourish = 1.2f, AfterFlourish = 0.6f;
         // The light drums join above this speed, in meters a second, and are all there at the run's top speed.
-        // They were not in the preview, so today's runs have none. 0 for DrumsLoud leaves them out for good.
+        // In a real run that is from about 900 m to 5,000 m. They were not in the preview, so they are a proposal,
+        // and 0 for DrumsLoud leaves them out for good.
         const float DrumsFrom = 11, DrumsLoud = 1;
         const float RollOut = 1.2f;             // A boulder rolls on this long after the tag
         const float PieceFade = 0.3f;           // A short tune makes room for the next thing
@@ -145,7 +146,7 @@ namespace OttieRun
             if (cues.Chased) (back, ease) = (-1, 0);
             var (row, lane, seconds) = cues.Boulder(sim, ahead);
             rumble = row < 0 ? 0 : RunCues.Loud(seconds);
-            var top = (float)sim.Course.Pace.Speed(double.MaxValue);
+            var top = (float)sim.Course.Pace.Top;
             drums = top > DrumsFrom ? DrumsLoud * Mathf.InverseLerp(DrumsFrom, top, (float)sim.Speed(ahead)) : 0;
             if (row < 0) return;
             side = Mathf.Clamp((float)(lane * sim.LaneWidth - sim.DrawnX(ahead)) / 8, -0.5f, 0.5f);
