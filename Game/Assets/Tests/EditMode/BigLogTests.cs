@@ -351,7 +351,7 @@ namespace OttieRun.Tests
         }
 
         [Test]
-        public void Any_swipes_at_all_keep_him_out_of_the_wood_and_off_a_second_hit()
+        public void Any_swipes_at_all_keep_him_out_of_the_wood_and_off_a_second_hit([Values] bool today)
         {
             var hits = 0;
             Parallel.For(0, 3000, seed =>
@@ -363,6 +363,7 @@ namespace OttieRun.Tests
                 do first = new Row(Start, kinds[random.Next(3)], kinds[random.Next(3)], kinds[random.Next(3)]);
                 while (!first.Has(Ramp) && !first.Has(Wall));
                 var course = At(speed, first);
+                if (today) course.SwipeAhead = new Challenge().SwipeAhead;
                 var sim = new RunSim(Set, course);
                 var last = 0.0;
                 var under = 0;
@@ -385,6 +386,39 @@ namespace OttieRun.Tests
                 Assert.That(sim.Lift(), Is.GreaterThanOrEqualTo(0));
             });
             TestContext.WriteLine($"{hits} hits in 3,000 runs");
+        }
+
+        /// <summary>
+        /// He is about to land on a big log and a swipe waits. Then he bumps into its side instead, and has further
+        /// to fall. A newer swipe is early again, but it still takes the place of the one that waits.
+        /// </summary>
+        [Test]
+        public void The_newest_swipe_wins_after_a_bump([ValueSource(nameof(Speeds))] double speed,
+            [Values(Swipe.Up, Swipe.Down)] Swipe waits, [Values(Swipe.Up, Swipe.Down)] Swipe newest)
+        {
+            var early = 0;
+            var ahead = new Challenge().SwipeAhead;
+            for (var dodge = 0; dodge < 80; dodge++)
+                for (var wait = dodge; wait < 86; wait++)
+                {
+                    var course = One(speed, Wall, None, None);
+                    course.SwipeAhead = ahead;
+                    var sim = Run(course, Start + 3);
+                    sim.Apply(Swipe.Up);
+                    sim.Go(dodge);
+                    sim.Apply(Swipe.Left);
+                    sim.Go(wait - dodge);
+                    sim.Apply(waits);
+                    while (sim.Pose == Pose.Jump && sim.Count(EventKind.Bump) == 0) sim.Step();
+                    // If he lands on the same tick, the one that waited has already begun.
+                    if (sim.Pose != Pose.Jump || sim.Count(EventKind.Held) == 0 || sim.Count(EventKind.Land) > 0 || sim.AirLeft <= ahead + 0.01) continue;
+                    early++;
+                    sim.Apply(newest);
+                    while (sim.Count(EventKind.Land) == 0) sim.Step();
+                    Assert.That(sim.Pose, Is.EqualTo(newest == Swipe.Up ? Pose.Jump : Pose.Slide), $"Dodge after {dodge} ticks, the first after {wait}");
+                }
+            TestContext.WriteLine($"{early} times");
+            Assert.That(early, Is.GreaterThan(0));
         }
 
         /// <summary>However high he is when he meets the blunt end, he goes up once and comes down once.</summary>

@@ -263,8 +263,9 @@ namespace OttieRun
             }
             else
             {
-                // Too early to be meant for what comes after this move. Off a big log it works at once, below.
-                if (!(falling && Pose == Pose.Jump) && Remains > Course.SwipeAhead * Rate + Tiny)
+                // Too early to be meant for what comes after this move. Off a big log it works at once, below. When one
+                // waits already and he bumps into a log, there is more time left again, and the newer one still counts.
+                if (held == null && !(falling && Pose == Pose.Jump) && Remains > Course.SwipeAhead * Rate + Tiny)
                 {
                     Note(EventKind.Dropped);
                     return;
