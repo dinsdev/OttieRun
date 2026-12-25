@@ -307,6 +307,8 @@ namespace OttieRun.Tests
             var middle = name == "tag-off-center" ? -2 : 0;
             TestContext.WriteLine($"{name}: Ottie at {his:F2} on ground {game.Ottie.Floor:F2}, Luna at {hers:F2}");
             Assert.That(game.Ottie.Floor, Is.EqualTo(high).Within(0.01f));
+            Assert.That(Drawn.Points(game.Luna.Body, 5).Min(p => game.Chase.Lens.WorldToViewportPoint(p).x), Is.GreaterThan(0), "She is on the screen");
+            Assert.That(Drawn.Points(game.Luna.Body, 5).Max(p => game.Chase.Lens.WorldToViewportPoint(p).x), Is.LessThan(1), "She is on the screen");
             foreach (var (who, body) in new[] { ("Ottie", game.Ottie.Body), ("Luna", game.Luna.Body) })
             {
                 var low = Drawn.Points(body).Min(p => p.y);

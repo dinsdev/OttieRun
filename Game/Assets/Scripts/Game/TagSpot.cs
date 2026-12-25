@@ -23,6 +23,13 @@ namespace OttieRun
         /// <summary>1 to his right or -1 to his left. Always the side with more trail.</summary>
         public static int Roomy(double x) => x > 0.5 ? -1 : 1;
 
+        /// <summary>
+        /// Her side of a log. In a side lane that is toward the middle of the trail, or she would be off the
+        /// screen. In the middle lane he keeps the side he is on.
+        /// </summary>
+        static int Inward(BigLog log, double x, double middle) =>
+            log.Lane != 0 || Math.Abs(x - middle) < 0.05 ? Roomy(middle) : x < middle ? 1 : -1;
+
         /// <summary>Look at where he is at the second hit and at the way he still slides.</summary>
         public static TagSpot Find(RunSim sim, MoveSettings set, double braking)
         {
@@ -37,7 +44,7 @@ namespace OttieRun
                 if (log.End < distance || Math.Abs(x - middle) > set.BigLog.TopWidth / 2 || !climbs && !log.Ramp && sim.Lift() < set.BigLog.Height / 2) continue;
                 // He stops on it, a little to one side so that she fits next to him. Near the end he slides off it.
                 if (log.End < distance + braking + 1) return new TagSpot(side, x, 0, climbs);
-                side = Math.Abs(x - middle) < 0.05 ? Roomy(middle) : x < middle ? 1 : -1;
+                side = Inward(log, x, middle);
                 return new TagSpot(side, middle - side * OnTop, log.Top(set.BigLog, distance + braking), climbs);
             }
             // Beside one. Each keeps his distance from the bark.
@@ -56,7 +63,7 @@ namespace OttieRun
             {
                 // Two logs side by side leave no room between them. He was on his way up the nearer one.
                 var middle = nearest.Lane * set.LaneWidth;
-                side = x < middle ? 1 : -1;
+                side = Inward(nearest, x, middle);
                 return new TagSpot(side, middle - side * OnTop, nearest.Top(set.BigLog, distance + braking), climbs);
             }
             var rest = Math.Min(Math.Max(x, low + His), high - His);
