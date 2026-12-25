@@ -149,20 +149,27 @@ namespace OttieRun
                 {
                     if (Math.Abs(from.Sim.TargetLane + (side == Swipe.Left ? -1 : 1)) > 1) continue;
                     foreach (var move in new[] { Swipe.Up, Swipe.Down })
+                    {
+                        Path stepped = Then(from, side), moved = Then(from, move);
                         for (var second = first; second <= last; second = Next(second))
                         {
-                            yield return Pair(side, move, second);
-                            if (second > first) yield return Pair(move, side, second);
+                            yield return Both(stepped, move, second);
+                            if (second > first) yield return Both(moved, side, second);
                         }
+                    }
                 }
             }
             int Next(int tick) => tick < last ? Math.Min(last, tick + Try) : last + 1;
-            Path Pair(Swipe a, Swipe b, int second)
+            Path Then(Path before, Swipe swipe)
             {
-                var path = new Path { Sim = from.Sim.Fork(), From = from };
-                Press(path, path.Sim.Tick, a);
-                while (path.Sim.Tick < second) path.Sim.Step();
-                Press(path, second, b);
+                var path = new Path { Sim = before.Sim.Fork(), From = before };
+                Press(path, path.Sim.Tick, swipe);
+                return path;
+            }
+            Path Both(Path one, Swipe swipe, int second)
+            {
+                while (one.Sim.Tick < second) one.Sim.Step();
+                var path = Then(one, swipe);
                 while (path.Sim.Tick < ready) path.Sim.Step();
                 return path;
             }

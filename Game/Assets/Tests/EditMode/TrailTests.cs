@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -69,10 +70,14 @@ namespace OttieRun.Tests
             return $"{reach.Problem}. Saved to Game/{path}";
         }
 
+        // Those with big logs and the longest ones take most of the time, so each part gets its share of them.
+        static Pattern[] Part(int part, int parts) => Every.OrderByDescending(p => Rows(p).Count(r => r.Has(Hazard.Along)))
+            .ThenByDescending(p => p.Count).Where((_, i) => i % parts == part).ToArray();
+
         // How many joins begin with each part of the patterns. Together that is every allowed one.
-        static readonly int[] Joins = { 624, 635, 609, 609, 619, 619, 599, 599 };
+        static readonly int[] Joins = { 673, 671, 614, 575, 597, 595, 578, 610 };
         // And how many of them are from before the boulders.
-        static readonly int[] Old = { 215, 215, 180, 180, 188, 188, 182, 182 };
+        static readonly int[] Old = { 187, 184, 152, 187, 214, 215, 212, 179 };
 
         // In parts, because the rising ones are long in Unity.
         [Timeout(600000)]
@@ -87,48 +92,48 @@ namespace OttieRun.Tests
         [TestCase("rising", 7)]
         public void Every_allowed_join_has_a_safe_route_from_all_three_lanes(string kind, int part)
         {
-            var firsts = kind == "steady" ? Every : Every.Where((_, i) => i % Joins.Length == part).ToArray();
+            var firsts = kind == "steady" ? Every : Part(part, Joins.Length);
             var challenge = Pick(kind);
             var least = 9.0;
             int joins = 0, old = 0, courses = 0, states = 0;
             var problems = new List<string>();
             var tried = new HashSet<string>();
-            Parallel.ForEach(firsts, before =>
+            // One by one, because a few of them take most of the time.
+            var pairs = firsts.SelectMany(b => Every.Where(p => Pattern.MayFollow(b, p)).Select(n => (b, n))).ToArray();
+            Parallel.ForEach(Partitioner.Create(pairs, true), pair =>
             {
-                foreach (var next in Every.Where(p => Pattern.MayFollow(before, p)))
+                var (before, next) = pair;
+                var met = false;
+                var rows = Rows(before).Concat(Rows(next)).ToArray();
+                foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches)
                 {
-                    var met = false;
-                    var rows = Rows(before).Concat(Rows(next)).ToArray();
-                    foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches)
+                    // The first was chosen up to a gap earlier, and the next one on its last row.
+                    var last = Join(challenge, from, rows, (_, times) => times.Min())[before.Count - 1];
+                    last.Distance += from;
+                    if (!May(challenge, before, from) && !May(challenge, before, from + Trail.ClearStart)
+                        || !May(challenge, next, last.Distance)) continue;
+                    met = true;
+                    // Every time the trail may leave at the join, with the shortest inside each pattern.
+                    for (var i = 0; i < challenge.TimesAfter(last, challenge.Pace(), next[0]).Count; i++)
                     {
-                        // The first was chosen up to a gap earlier, and the next one on its last row.
-                        var last = Join(challenge, from, rows, (_, times) => times.Min())[before.Count - 1];
-                        last.Distance += from;
-                        if (!May(challenge, before, from) && !May(challenge, before, from + Trail.ClearStart)
-                            || !May(challenge, next, last.Distance)) continue;
-                        met = true;
-                        // Every time the trail may leave at the join, with the shortest inside each pattern.
-                        for (var i = 0; i < challenge.TimesAfter(last, challenge.Pace(), next[0]).Count; i++)
+                        var course = Join(challenge, from, rows, (row, times) => row != before.Count - 1 ? times.Min()
+                            : next == Pattern.First ? challenge.FirstBoulderTime : next == Pattern.FirstLog ? challenge.FirstLogTime : times[i]);
+                        // Steps off a log are the same whatever the time between the patterns, so once is enough.
+                        var reach = new Reach(Set, course, rows.Length, i == 0, -1, 0, 1);
+                        lock (problems)
                         {
-                            var course = Join(challenge, from, rows, (row, times) => row != before.Count - 1 ? times.Min()
-                                : next == Pattern.First ? challenge.FirstBoulderTime : next == Pattern.FirstLog ? challenge.FirstLogTime : times[i]);
-                            // Steps off a log are the same whatever the time between the patterns, so once is enough.
-                            var reach = new Reach(Set, course, rows.Length, i == 0, -1, 0, 1);
-                            lock (problems)
-                            {
-                                if (reach.Problem != null) problems.Add($"{before} then {next} from {from} m, time {i}: {reach.Report()}");
-                                for (var row = 1; row < rows.Length; row++)
-                                    least = Math.Min(least, course.Pace.Seconds(course[row].Distance) - course.Pace.Seconds(course[row - 1].Distance));
-                            }
-                            Interlocked.Increment(ref courses);
-                            Interlocked.Add(ref states, reach.Checked);
+                            if (reach.Problem != null) problems.Add($"{before} then {next} from {from} m, time {i}: {reach.Report()}");
+                            for (var row = 1; row < rows.Length; row++)
+                                least = Math.Min(least, course.Pace.Seconds(course[row].Distance) - course.Pace.Seconds(course[row - 1].Distance));
                         }
+                        Interlocked.Increment(ref courses);
+                        Interlocked.Add(ref states, reach.Checked);
                     }
-                    if (!met) continue;
-                    Interlocked.Increment(ref joins);
-                    if (before.Since < 10 && next.Since < 10) Interlocked.Increment(ref old);
-                    lock (tried) tried.Add($"{before} then {next}");
                 }
+                if (!met) return;
+                Interlocked.Increment(ref joins);
+                if (before.Since < 10 && next.Since < 10) Interlocked.Increment(ref old);
+                lock (tried) tried.Add($"{before} then {next}");
             });
             Assert.That(problems, Is.Empty);
             TestContext.WriteLine($"{firsts.Length} of {Every.Length} patterns, {joins} joins, {old} of them from before the boulders, {courses} joins with gaps, {states} lanes and moves, rows at least {least:F2} s apart");
@@ -151,35 +156,49 @@ namespace OttieRun.Tests
             if (kind == "steady") Assert.That(courses, Is.EqualTo(1440), "Nothing changed for old runs");
         }
 
+        // Every pattern with every gap inside it, in six parts, and how many courses each part tries.
+        static readonly int[] Gaps = { 1347, 1167, 753, 1338, 1167, 780 };
+
         [Test]
-        public void Every_pattern_works_with_every_gap_inside_it()
+        public void Every_pattern_works_with_every_gap_inside_it([Range(0, 5)] int part)
         {
             var problems = new List<string>();
-            Parallel.ForEach(Every, pattern =>
+            var courses = 0;
+            var some = Part(part, Gaps.Length);
+            var all = new List<(Pattern pattern, string kind, double from, int[] picks)>();
+            foreach (var pattern in some)
             {
-                var rows = Rows(pattern);
-                IEnumerable<int[]> all = new[] { new int[0] };
-                foreach (var _ in rows.Skip(1)) all = all.SelectMany(g => new[] { 0, 1, 2 }.Select(n => g.Append(n).ToArray())).ToArray();
+                IEnumerable<int[]> gaps = new[] { new int[0] };
+                for (var i = 1; i < pattern.Count; i++) gaps = gaps.SelectMany(g => new[] { 0, 1, 2 }.Select(n => g.Append(n).ToArray())).ToArray();
                 foreach (var kind in new[] { "steady", "rising" })
                     foreach (var from in kind == "steady" ? new[] { 0.0 } : Stretches.Where(s => May(Pick(kind), pattern, s)))
-                        foreach (var picks in all)
-                        {
-                            var reach = new Reach(Set, Join(Pick(kind), from, rows, (i, times) => times[Math.Min(picks[i], times.Count - 1)]),
-                                rows.Length, -1, 0, 1);
-                            if (reach.Problem == null) continue;
-                            lock (problems) problems.Add($"{pattern}, {kind}, from {from} m: {reach.Problem}");
-                        }
+                        all.AddRange(gaps.Select(picks => (pattern, kind, from, picks)));
+            }
+            Parallel.ForEach(Partitioner.Create(all, true), one =>
+            {
+                var (pattern, kind, from, picks) = one;
+                var course = Join(Pick(kind), from, Rows(pattern), (i, times) => times[Math.Min(picks[i], times.Count - 1)]);
+                var reach = new Reach(Set, course, pattern.Count, -1, 0, 1);
+                Interlocked.Increment(ref courses);
+                if (reach.Problem == null) return;
+                lock (problems) problems.Add($"{pattern}, {kind}, from {from} m: {reach.Problem}");
             });
             Assert.That(problems, Is.Empty);
+            TestContext.WriteLine($"{some.Length} of {Every.Length} patterns, {courses} courses");
+            Assert.That(courses, Is.EqualTo(Gaps[part]));
         }
 
-        [TestCase("steady")]
-        [TestCase("rising")]
-        public void A_hundred_seeded_runs_of_a_hundred_sections_have_a_safe_route(string kind)
+        // The rising ones take longer, so they come in four parts of 25.
+        [TestCase("steady", 1, 100)]
+        [TestCase("rising", 1, 25)]
+        [TestCase("rising", 26, 50)]
+        [TestCase("rising", 51, 75)]
+        [TestCase("rising", 76, 100)]
+        public void A_hundred_seeded_runs_of_a_hundred_sections_have_a_safe_route(string kind, int first, int last)
         {
             int rows = 0, states = 0, played = 0;
             var problems = new List<string>();
-            Parallel.For(1, 101, seed =>
+            Parallel.For(first, last + 1, seed =>
             {
                 var trail = new Trail((uint)seed, Pick(kind));
                 var count = RowsIn(trail, 100);
@@ -202,8 +221,8 @@ namespace OttieRun.Tests
                 Interlocked.Add(ref states, reach.Checked);
             });
             Assert.That(problems, Is.Empty);
-            Assert.That(played, Is.EqualTo(100));
-            TestContext.WriteLine($"100 seeds, 10,000 sections, {rows} rows, {states} lanes and moves, all played with no hits");
+            Assert.That(played, Is.EqualTo(last - first + 1));
+            TestContext.WriteLine($"{played} seeds, {played * 100:N0} sections, {rows} rows, {states} lanes and moves, all played with no hits");
         }
 
         static int RowsIn(Trail trail, int sections)
