@@ -4,7 +4,7 @@
 
 **Din then watched the film with sound**, as it is in commit `a11c404`, and wrote on 24 December 2026: "I watched the sound film and everything seems good". That covers the balance in the game and the new boulder and big log sounds, as heard in the film.
 
-**Din approved the sound, the vibration and the settings sign on 25 December 2026**, after playing on the iPhone: "I played the build on my phone! Game works amazing. No complaints". The sounds of [Phase 13](phase-13.md) came later and are not part of that.
+**Din approved the sound, the vibration and the settings sign on 25 December 2026**, after playing on the iPhone: "I played the build on my phone! Game works amazing. No complaints". The sounds of [Phase 13](phase-13.md) came later, and Din approved them with that phase on the same day.
 
 **Still open:** a real call, headphones and the other [checks on the iPhone](#only-the-iphone-can-show) that nobody has reported on.
 

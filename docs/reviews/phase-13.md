@@ -1,6 +1,6 @@
 # Phase 13 | Yarn ball and belly slide
 
-**Ready for Din to look at. Phase 13 is not accepted yet.** Two more things lie on the trail now. A ball of yarn takes the next hit for Ottie and gives Luna something to play with. A dewdrop sends him sliding on his belly, faster than he runs, and nothing can hurt him until he is up again. It was measured on the iPhone by itself, but Din has not played it there yet.
+**Approved by Din on 25 December 2026**, with the finished game on the iPhone: "Accept Phase 13! All looks good". Din did not answer the [questions](#for-din-to-judge) one by one, so everything stays as it is. Two more things lie on the trail now. A ball of yarn takes the next hit for Ottie and gives Luna something to play with. A dewdrop sends him sliding on his belly, faster than he runs, and nothing can hurt him until he is up again. It was also [measured on the iPhone](#on-the-iphone).
 
 [**Watch the film, with sound**](../../Art/Review/Powerups/Yarn-and-slide.mp4). It takes 45 seconds and has seven parts:
 
@@ -18,7 +18,7 @@ The mistakes are made on purpose by the pilot, and the best distance on the sign
 
 ![The approved slide beside the game, in the open and under roots, straight and in a lane change](../../Art/Review/Powerups/Slide-and-picture.jpg)
 
-The [approved slide](../../Art/Concept/Powerups/08-game-slide.png) and four moments of the game. Four things still differ, and all four are open for Din:
+The [approved slide](../../Art/Concept/Powerups/08-game-slide.png) and four moments of the game. Four things still differ. Din approved the slide with them:
 
 - His arms go out to the sides instead of up beside his head.
 - The white glitter on the water is wavier.
@@ -84,7 +84,7 @@ How long and how fast he slides is in `Assets/Settings/RunSettings` as **Belly T
 | [Unity checks](../PHASES.md#unity-checks) | The coordinating session ran both full sets. PlayMode on `37236e6`, the last change to the game: 354 of 354 pass, and the 8 that only run when asked for pass too. The 14 recordings were left out, because they save pictures and test nothing. Before that all 346 passed on `ce28f52` and all 351 on `ef36e69`. EditMode on `ce28f52`: 326 of 327 pass, and the one that failed was `ShaderListTests`. With the new shader list, on `78585b8`, all 327 pass |
 | Shaders | `Ottie Run/Grove Water` is new and `Ottie Run/Grove Pickup` has changed. Both are in the [list from the iPhone](#the-shader-list), recorded again after this phase (78585b8), and so is `Ottie Run/Grove Glint` from Phase 12. `ShaderListTests` passes with it |
 | iPhone timings within Phase 12 | **Not quite.** Phase 12 was not measured on its own, so this is against Phase 11. In ten minutes 7 of 35,987 frames were late, and the longest took 33 ms. Phase 11 had none. Nothing froze, and the graphics chip is about as busy as then. See [below](#ten-minutes-with-slides) |
-| Din can say what each pickup does after seeing it once | **Only Din can say** |
+| Din can say what each pickup does after seeing it once | Din approved the phase, but did not say what each pickup does in their own words |
 
 ### What pickups cover
 
@@ -147,8 +147,8 @@ Each has a value in the game now, which is what I recommend.
 | [Shader list](#the-shader-list), one recording for both phases | Done. Every shader of the game is in it |
 | [Fresh installs](#fresh-installs) with the whole first run | Done. No freeze at a first jar, yarn or slide, and one slow frame that is not explained |
 | [Ten minutes](#ten-minutes-with-slides) with seven slides | Done. No freeze, but 7 late frames where Phase 11 had none |
-| Install the game over the last build | Installed over the Phase 12 build at 14:23, and its saved file is still there. Whether the best distance and the best berry count still show is for Din to see |
-| Din plays until each powerup came at least twice, with sound and vibration on. 10 to 15 minutes | Open. The finished game is on the phone |
+| Install the game over the last build | Installed over the Phase 12 build at 14:23, and its saved file is still there. Nobody has reported whether the best distance and the best berry count still show |
+| Din plays until each powerup came at least twice, with sound and vibration on. 10 to 15 minutes | Din approved the phase with the finished game on the phone. How often each powerup came was not written down |
 
 The runs below were worked out with the game's own rules on the Mac, and on the phone they came out the same.
 

@@ -1668,3 +1668,12 @@ Only [sound](reviews/sound.md) is still open in Phase 8, in its own conversation
 - **Not done.** What a slide costs the graphics chip at full speed was not measured. Din has not played this phase on the iPhone. A real call and headphones are still to check.
 
 **Resume** with Din: play the build on the iPhone and answer the [questions](reviews/phase-13.md#for-din-to-judge). Phase 13 is pending until Din accepts it.
+
+## 2026-12-25 | Din approves Phase 13
+
+- With the finished game on the iPhone, Din wrote: "Accept Phase 13! All looks good". That covers the [yarn ball and the belly slide](reviews/phase-13.md) with their look and sounds. The questions in the review were not answered one by one, so every value stays.
+- **A second phone.** At Din's request the same game was signed for an iPhone 18 Pro Max on iOS 27.3 and installed fresh. It opens and plays there, and Din finds that it looks better than on the 17 Pro. The game has one quality level for all iPhones and draws at the full size of the screen, which has about 20% more pixels. Nothing was measured there.
+- **Corrected.** The tracker showed Phase 9, the harder runs and Phase 12 as in progress. They are finished.
+- **Still to check.** A real call and headphones, the frame times on the Pro Max, and what a slide costs the graphics chip at full speed. The one 65 ms frame is still [not explained](reviews/phase-13.md#fresh-installs).
+
+**Phase 13 is the last phase of the build guide.** Nothing has been pushed. New work starts from a request by Din, for example the open questions in the reviews.
