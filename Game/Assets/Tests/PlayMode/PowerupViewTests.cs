@@ -218,6 +218,94 @@ namespace OttieRun.Tests
         }
 
         /// <summary>
+        /// He takes the hit in one lane at the side and then goes to the other. Her place with the ball is in the middle
+        /// lane by then, and there is a trunk. She has to stay behind him.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Luna_plays_around_a_trunk([Values(9, 1)] int seed)
+        {
+            yield return Launch();
+            var trail = new Trail((uint)seed);
+            game.RunOn(trail);
+            var row = seed == 9 ? 155 : 68;
+            Assert.That(trail[row + 1][0], Is.EqualTo(Hazard.Trunk));
+            game.Autopilot(false, row);
+            var (sim, set, chase) = (game.Session.Sim, game.Settings.Move, game.Session.Chase);
+            Time.captureDeltaTime = 1 / 20f;
+            while (sim.Course[sim.NextRow].Distance < trail[row].Distance) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            while (chase.Fooled < 0) yield return null;
+            Assert.That(sim.Events.Last(e => e.Kind == EventKind.Hit).Row, Is.EqualTo(row));
+            var (luna, ball, frames, beside) = (9f, 9f, 0, 0f);
+            while (Since(chase.Fooled) < LunaView.Plays + 0.3)
+            {
+                yield return null;
+                var (at, yarn) = (game.Luna.At, game.Pickups.Ball);
+                if (!game.Luna.Shown || at.z < -5) continue;
+                beside = Mathf.Max(beside, Mathf.Abs(yarn.x - at.x));
+                var trunk = trail[row + 1].Distance - sim.Distance(game.Session.Ahead);
+                // From her nose to her hips.
+                if (Math.Abs(trunk - at.z) < 0.9) (luna, frames) = (Mathf.Min(luna, Mathf.Abs(at.x)), frames + 1);
+                if (yarn.w > 0 && Math.Abs(trunk - yarn.z) < 0.5) ball = Mathf.Min(ball, Mathf.Abs(yarn.x));
+            }
+            TestContext.WriteLine($"Row {row + 1} at {trail[row + 1].Distance:F0} m. Luna passes the middle of the trunk at {luna:F2} m for {frames} frames, and the ball at {ball:F2} m");
+            Assert.That(frames, Is.GreaterThan(3), "She was there");
+            Assert.That(beside, Is.GreaterThan(0.4f), "With the ball");
+            Assert.That(luna, Is.GreaterThan(0.95f));
+            Assert.That(ball, Is.GreaterThan(0.8f));
+        }
+
+        /// <summary>
+        /// On its way to his back the ball goes around his head and not through it. When he ducks it is beside his hip, where
+        /// his tail does not come through it, and it stays there as he dives.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_ball_keeps_clear_of_his_head_and_his_tail()
+        {
+            yield return Launch();
+            // Without a mistake he still has the ball when he comes to the dewdrop.
+            game.RunOn(new Trail(204));
+            game.Autopilot(false, -1);
+            Time.captureDeltaTime = 1 / 20f;
+            while (game.Session.Time < 54) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            var (basket, sim, body) = (game.Session.Basket, game.Session.Sim, game.Ottie.Body);
+            var bone = body.Info.Bone("DEF-Head");
+            while (!basket.Yarn) yield return null;
+            var (got, clear) = (Now, 9f);
+            while (Now - got < 0.4)
+            {
+                yield return null;
+                Vector4 ball = game.Pickups.Ball;
+                // The middle of his head is above its joint. Only a ball in front of it for the camera can hide it. On his back it hangs below.
+                var head = body.Place.MultiplyPoint3x4(body.Carry(bone, body.Motion.Head(bone))) + Vector3.up * 0.25f;
+                if (ball.z < head.z) clear = Mathf.Min(clear, ((Vector2)((Vector3)ball - head)).magnitude);
+            }
+            // Later he ducks under a branch with it, right before the dewdrop.
+            Time.captureDeltaTime = 1 / 20f;
+            while (game.Session.Time < 81) yield return null;
+            Time.captureDeltaTime = 1 / 60f;
+            Assert.That(basket.Yarn);
+            var (off, ducked, step) = (0f, 0, 0f);
+            Vector3 last = game.Pickups.Ball;
+            while (!sim.OnBelly || Since(sim.BellySince) < 0.5)
+            {
+                yield return null;
+                Vector3 ball = game.Pickups.Ball;
+                step = Mathf.Max(step, (ball - last).magnitude);
+                last = ball;
+                if (sim.OnBelly || sim.Pose != Pose.Slide || sim.Low() < 1 || Now - sim.Events.Last(e => e.Kind == EventKind.Slide).Tick / (double)RunSim.Rate < 0.25) continue;
+                ducked++;
+                off = Mathf.Max(off, Mathf.Abs(ball.x - game.Ottie.transform.localPosition.x - 0.5f));
+            }
+            TestContext.WriteLine($"{clear:F2} m between the middle of the ball and that of his head. {ducked} frames down, at most {off * 1000:F0} mm from its place. At most {step * 1000:F0} mm a frame");
+            Assert.That(clear, Is.GreaterThan(0.25f));
+            Assert.That(ducked, Is.GreaterThan(10));
+            Assert.That(off, Is.LessThan(0.02f));
+            Assert.That(step, Is.LessThan(0.35f));
+        }
+
+        /// <summary>
         /// He lies on the ground for as long as nothing can hurt him, with water under him. What is drawn agrees with
         /// what the rules count, and all of it is over before the next row can hurt him.
         /// </summary>
@@ -371,7 +459,7 @@ namespace OttieRun.Tests
             var (sim, set, basket) = (game.Session.Sim, game.Settings.Move, game.Session.Basket);
             while (!sim.OnBelly) yield return null;
             Assert.That(basket.Yarn);
-            float jump = 0, off = 0, sunk = 9, ahead = -9, top = 0, late = 0;
+            float jump = 0, off = 0, sunk = 9, ahead = -9, top = 0, late = 0, waits = 0;
             Vector3 last = game.Pickups.Ball;
             while (sim.OnBelly || Since(sim.BellySince + sim.Belly.Ticks) < 0.5)
             {
@@ -384,6 +472,8 @@ namespace OttieRun.Tests
                 Assert.That(InView(ball), $"The ball at {game.Session.Time:F2} s");
                 var (distance, lift) = (sim.Distance(game.Session.Ahead), (float)sim.Lift(game.Session.Ahead));
                 (top, late) = (Mathf.Max(top, lift), Mathf.Max(late, game.Ottie.Held));
+                // Held up at the face of the log, he has the ball with him and not a meter further on.
+                if (game.Ottie.Held > 0.1f) waits = Mathf.Max(waits, Mathf.Abs(ball.z - him.z));
                 if (!sim.OnBelly || Since(sim.BellySince) < 0.35 || sim.BellyLeft(game.Session.Ahead) < 0.1) continue;
                 var steady = lift - (float)sim.Floor(game.Session.Ahead) < 0.05f && game.Ottie.Held < 0.01f;
                 if (steady)
@@ -401,7 +491,8 @@ namespace OttieRun.Tests
                         Assert.That(Mathf.Abs(strip[i].at.y - strip[i + 2].at.y), Is.LessThan(0.41f), "No water hangs down the face of a log");
                 }
             }
-            TestContext.WriteLine($"Up to {top:F2} m and held back {late:F2} m. The ball at most {jump * 1000:F0} mm a frame, {off * 1000:F0} mm from its place and {sunk * 1000:F0} mm over the ground. The water starts at most {ahead:F2} m ahead of him");
+            TestContext.WriteLine($"Up to {top:F2} m and held back {late:F2} m. The ball at most {jump * 1000:F0} mm a frame, {off * 1000:F0} mm from its place and {sunk * 1000:F0} mm over the ground. The water starts at most {ahead:F2} m ahead of him, and the ball is at most {waits:F2} m along the trail from him while he is held up");
+            Assert.That(waits, Is.LessThan(0.45f));
             Assert.That(top, Is.GreaterThan(0.9f), "He was up there");
             Assert.That(late, seed == 49 ? Is.GreaterThan(0.75f) : Is.LessThan(0.01f));
             Assert.That(jump, Is.LessThan(0.3f));

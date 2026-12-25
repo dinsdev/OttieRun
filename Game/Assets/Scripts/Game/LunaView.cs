@@ -21,8 +21,6 @@ namespace OttieRun
         // the ball, or it and her paw would be hidden behind her head. Meters, degrees and the seconds to get there. She
         // still has room behind him when he crosses to her side, and beside the next lane.
         const float Forward = 1.0f, Off = 0.7f, Facing = 28, Joins = 0.4f;
-        // How far to her side the ball gets, and how far it stays from the middle of a trunk.
-        const float Reaches = 0.65f, Trunk = 0.95f;
         // No further out than this from the middle of the trail, or the ball would be out of the picture.
         const float Edge = 0.35f;
         const float Leaving = 1.25f;                    // From the tap until she is out of sight
@@ -158,24 +156,23 @@ namespace OttieRun
 
         /// <summary>
         /// Whether she can be beside his track. Around a big log she runs where he did, up onto it or past it, because
-        /// a step to the side would take her off the top or into the bark.
+        /// a step to the side would take her off the top or into the bark. The same goes for a trunk. If he has crossed
+        /// to the other side of the trail since the hit, her place is a lane away from his track.
         /// </summary>
         bool Room(RunSim sim, double ahead, float at, float next)
         {
             var (course, distance, soon) = (sim.Course, sim.Distance(ahead) + z, (float)sim.Speed(ahead) * 0.35f);
+            // Everything between his track and her place, and room for her and the ball.
+            bool Blocks(int lane) => lane * (float)sim.LaneWidth is var middle && middle > Mathf.Min(at, next) - Berth && middle < Mathf.Max(at, next) + Berth;
             for (var i = course.LogNear(distance - 1); i < course.LogCount && course.Log(i).Start < distance + soon; i++)
             {
-                if (course.Log(i).End < distance - 1) continue;
-                var middle = course.Log(i).Lane * (float)sim.LaneWidth;
-                if (middle > Mathf.Min(at, next) - Berth && middle < Mathf.Max(at, next) + Berth) return false;
+                if (course.Log(i).End >= distance - 1 && Blocks(course.Log(i).Lane)) return false;
             }
-            // And no trunk where she would bat the ball.
-            var ball = next + Side * Reaches;
             for (var row = Mathf.Max(0, sim.NextRow - 3); course[row].Distance < distance + 1.5 + soon; row++)
             {
-                if (course[row].Distance < distance - 0.8) continue;
+                if (course[row].Distance < distance - 1) continue;
                 for (var lane = -1; lane <= 1; lane++)
-                    if (course[row][lane] == Hazard.Trunk && Mathf.Abs(ball - lane * (float)sim.LaneWidth) < Trunk) return false;
+                    if (course[row][lane] == Hazard.Trunk && Blocks(lane)) return false;
             }
             return true;
         }

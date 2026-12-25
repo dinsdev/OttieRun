@@ -725,7 +725,7 @@ namespace OttieRun.Tests
                     var during = all.Where(a => a.tick > from && a.tick < to).ToArray();
                     // None of these slides goes over a big log, where he could fall into the water once more.
                     Assert.That(all.Where(a => a.tick >= from && a.tick < to).Count(a => a.cue.Noise == Noise.Splash), Is.EqualTo(1), $"Seed {seed}");
-                    Assert.That(during.Select(a => a.cue.Noise), Has.None.EqualTo(Noise.Land).And.None.EqualTo(Noise.Scramble).And.None.EqualTo(Noise.MossLand).And.None.EqualTo(Noise.HitWood));
+                    Assert.That(during.Select(a => a.cue.Noise), Has.None.EqualTo(Noise.Land).And.None.EqualTo(Noise.MossLand).And.None.EqualTo(Noise.HitWood));
                     Assert.That(during.Select(a => a.cue.Shake), Has.None.EqualTo(Shake.Thud).And.None.EqualTo(Shake.Crash));
                     Assert.That(wet.Count(tick => tick > from && tick < to), Is.GreaterThan((to - from) / 2 * 0.8f));
                     Assert.That(wet.Any(tick => tick > to && tick < to + 60), Is.False);
@@ -737,6 +737,58 @@ namespace OttieRun.Tests
             }
             TestContext.WriteLine($"{landed} slides out of a jump");
             Assert.That(landed, Is.GreaterThan(0));
+        }
+
+        /// <summary>
+        /// On seed 49 he slides into a blunt end. The water lifts him, so his paws are not heard on the bark, and he comes
+        /// down with a splash on the other side.
+        /// </summary>
+        [Test]
+        public void He_does_not_scramble_up_a_log_on_his_belly()
+        {
+            var (session, pilot, cues, fresh) = (new RunSession(new MoveSettings(), new Trail(49), 0.07, true), new Pilot(49, 48, 49), new RunCues(), new List<Cue>());
+            cues.Begin();
+            var heard = new List<(bool belly, Noise? noise)>();
+            while (session.Time < 97)
+            {
+                pilot.Drive(session);
+                session.Advance(1 / 60.0);
+                fresh.Clear();
+                cues.Follow(session.Sim, session.Ahead, -1, fresh);
+                heard.AddRange(fresh.Select(cue => (session.Sim.OnBelly, cue.Noise)));
+            }
+            var events = session.Sim.Events;
+            int from = events.Last(e => e.Kind == EventKind.Belly).Tick, to = events.Last(e => e.Kind == EventKind.BellyOver).Tick;
+            Assert.That(events.Count(e => e.Kind == EventKind.Climb && e.Tick > from && e.Tick < to), Is.EqualTo(1), "He goes up a blunt end");
+            Assert.That(events.Count(e => e.Kind == EventKind.Fall && e.Tick > from && e.Tick < to), Is.EqualTo(1), "And off the log");
+            Assert.That(heard.Where(h => h.belly).Select(h => h.noise), Has.None.EqualTo(Noise.Scramble));
+            Assert.That(heard.Count(h => h.belly && h.noise == Noise.Splash), Is.EqualTo(2), "As he dives and as he comes down");
+        }
+
+        /// <summary>After the growl has passed the tune makes room for a flourish. After the yarn there is none, so it goes on as loud.</summary>
+        [UnityTest]
+        public IEnumerator The_yarn_brings_the_calm_tune_back_without_a_dip()
+        {
+            yield return Launch();
+            game.ReplayLog(Saved(204));
+            Time.captureDeltaTime = 1 / 20f;
+            yield return Until(() => game.Session.Time > 55, 240);
+            Time.captureDeltaTime = 1 / 60f;
+            yield return Until(() => game.Session.Chase.Close);
+            yield return Seconds(1);
+            var before = Sound.Tune;
+            Assert.That(before, Is.GreaterThan(0));
+            Assert.That(Sound.Near, Is.EqualTo(1), "The tune of the chase");
+            yield return Until(() => game.Session.Chase.Fooled >= 0);
+            var least = before;
+            for (var i = 0; i < 180; i++)
+            {
+                yield return null;
+                least = Mathf.Min(least, Sound.Tune);
+            }
+            Assert.That(heard, Has.Member(Noise.Saved).And.No.Member(Noise.GivesUp));
+            Assert.That(Sound.Near, Is.Zero, "The calm one again");
+            Assert.That(least, Is.EqualTo(before).Within(0.001f));
         }
 
         /// <summary>

@@ -39,6 +39,10 @@ namespace OttieRun
         const float Carried = 0.52f, Hangs = 0.3f, Rolls = 0.4f;
         // On his belly the ball would hide his head, so it floats along beside his hip. Meters from him and seconds to get there.
         const float Beside = 0.50f, Beyond = -0.12f, Floats = 0.2f;
+        // When he ducks it slips to the same place, or his tail would come through it. The least seconds for all of the way.
+        const float Slips = 0.1f;
+        // How far around him it swings on its way to his back. Straight there it would go through his head.
+        const float Around = 0.62f;
         static readonly Vector2[] InJar = { new Vector2(0, 0), new Vector2(-0.12f, -0.06f), new Vector2(0.12f, -0.07f), new Vector2(-0.12f, -0.18f), new Vector2(0.05f, -0.2f) };
 
         static readonly int At = Shader.PropertyToID("_At"), Turn = Shader.PropertyToID("_Turn");
@@ -74,6 +78,8 @@ namespace OttieRun
         // His chest, and seconds since the tag or 0.
         Vector3 chest;
         float since;
+        float hip;              // 0 with the ball on his back and 1 beside his hip
+        double hipTime;
 
         /// <summary>What is drawn right now, for the checks.</summary>
         public int Berries => draws[0].Count + draws[1].Count + draws[2].Count;
@@ -121,7 +127,7 @@ namespace OttieRun
             for (var i = 0; i < draws.Length; i++) draws[i] ??= new Copies { Mesh = shapes[i], Block = new MaterialPropertyBlock() };
             (this.settings, this.view, course, basket) = (settings, view, session.Sim.Course, session.Basket);
             (this.ottie, this.luna, chase) = (ottie, luna, session.Chase);
-            (first, firstPowerup) = (0, 0);
+            (first, firstPowerup, hip, hipTime) = (0, 0, 0, 0);
             Clear();
         }
 
@@ -299,9 +305,14 @@ namespace OttieRun
         void ShowBall(RunSim sim, Vector3 his)
         {
             var back = ottie.Back;
+            // A dewdrop can end a duck from one moment to the next, so it takes its time.
+            var aside = Mathf.Max(sim.OnBelly ? 0 : Mathf.SmoothStep(0, 1, (float)sim.Low()), Afloat(sim, his.y));
+            hip = Mathf.MoveTowards(hip, aside, Mathf.Max(0, (float)(playTime - hipTime)) / Slips);
+            hipTime = playTime;
             if (basket.Yarn)
             {
                 var hung = 1f;
+                var swing = 1;
                 var from = back;
                 for (var i = basket.Events.Count - 1; i >= 0; i--)
                 {
@@ -310,15 +321,17 @@ namespace OttieRun
                     if (was.Kind != Power.Yarn) continue;
                     hung = Mathf.SmoothStep(0, 1, (float)(playTime - basket.Events[i].Tick / (double)RunSim.Rate) / Hangs);
                     from = new Vector3(Lane(was.Lane), (float)was.Height + BallOver, back.z + 0.4f);
+                    // Around the side that the camera sees.
+                    if (was.Lane > 0) swing = -1;
                     break;
                 }
                 var size = Mathf.Lerp(1, Carried, hung);
-                var at = Vector3.Lerp(from, back, hung) + Vector3.up * (0.5f * Mathf.Sin(Mathf.PI * hung));
-                // He leans far back in a slide under a branch, and the ball must not go into the ground.
+                var at = Vector3.Lerp(from, back, hung) + new Vector3(swing * Around, 0.1f, 0) * Mathf.Sin(Mathf.PI * hung);
+                // He leans back as he ducks, and the ball must not go into the ground.
                 at.y = Mathf.Max(at.y, (float)course.Ground(settings.Move, at.x, distance + at.z) + BallRadius * size);
-                // In the water it keeps to his height, also beside a big log and in front of a blunt end.
+                // Beside his hip it keeps to his height, also beside a big log and in front of a blunt end.
                 var drawn = ottie.transform.localPosition;
-                at = Vector3.Lerp(at, new Vector3(drawn.x + Beside, his.y + BallRadius * size + 0.03f * Wave(1.3, 0), drawn.z + Beyond), Afloat(sim, his.y));
+                at = Vector3.Lerp(at, new Vector3(drawn.x + Beside, his.y + BallRadius * size + 0.03f * Wave(1.3, 0), drawn.z + Beyond), hip);
                 Ball = new Vector4(at.x, at.y, at.z, size);
                 var swings = Turned(0.4f * Wave(2.2, 0), 0.25f * Wave(9, 0));
                 Put(draws[Yarn], at - swings * Vector3.up * (BallOver * size), size, swings);

@@ -108,7 +108,7 @@ In a first blind check Codex heard the rolling boulder as footsteps, the scrambl
 
 ## Berries, fireflies, yarn and slide
 
-Codex made none of these either. [build_pickup_sounds.py](../Tools/build_pickup_sounds.py) makes them from the clips above and from plain tones in the key of the tune. Din has not heard them yet.
+Codex made none of these either. [build_pickup_sounds.py](../Tools/build_pickup_sounds.py) makes them. The fireflies, the dewdrop and the running water use no clip, only notes and noise from the script. The others mix those with pieces of the clips above. Din has not heard them yet.
 
 | Sound | Made from |
 | --- | --- |
@@ -117,11 +117,11 @@ Codex made none of these either. [build_pickup_sounds.py](../Tools/build_pickup_
 | Fireflies | Many faint glass notes, laid over each other into a loop of 6 seconds |
 | Yarn | A soft thump on his back, and three plucked notes going up while the strand winds tight |
 | Yarn saves him | A big soft thump, a springy note that falls and the strand that runs off |
-| Dewdrop | One round note that jumps up like a drop, and a glass ring that belongs with the jar |
-| Splash | He comes down flat in the water, and drops fall back |
-| Running water | Water that rushes along with a gurgle here and there, as a loop |
-| Flung aside | A round wooden bonk with some splash. Three that take turns |
-| Shaken off | He shakes off the water, in quick flicks that die away |
+| Dewdrop | One round note that jumps up like a drop, and a glass ring that belongs with the jar. No clip |
+| Splash | A burst of noise and five small drops from the script, over a slowed landing |
+| Running water | Noise with slow waves and a gurgle here and there, as a loop of 4 seconds. No clip |
+| Flung aside | A round note and some wet noise from the script, with a hit on wood. Three that take turns |
+| Shaken off | Five quick flicks of noise from the script, over a hit in the leaves |
 
 ## Make them again
 

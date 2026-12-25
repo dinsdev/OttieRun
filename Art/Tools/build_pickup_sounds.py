@@ -4,8 +4,9 @@
 # ///
 """uv run Art/Tools/build_pickup_sounds.py: make the sounds of the strawberries and the three powerups.
 
-Codex made none of these. The berry, the yarn and everything that knocks or splashes are cut from the finished
-clips in Art/Sound/Effects. The bells, plucks and drops are drawn note by note in D major, the key of the tune.
+Codex made none of these. The fireflies, the dewdrop and the running water use no clip at all, only notes and
+noise made here. The others mix such notes and noise with pieces cut from the finished clips in Art/Sound/Effects.
+The bells and plucks are in D major, the key of the tune.
 Give names to make only those, for example `... build_pickup_sounds.py yarn flung-1`."""
 import sys
 
