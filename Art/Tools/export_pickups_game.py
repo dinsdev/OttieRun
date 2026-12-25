@@ -1,9 +1,10 @@
-"""Pack the strawberry and the firefly jar for Unity.
+"""Pack the strawberry, the firefly jar, the ball of yarn, the dewdrop and a splash for Unity.
 
 /Applications/Blender.app/Contents/MacOS/Blender --factory-startup -b --python-exit-code 1 \
-    -P Art/Tools/export_pickups_game.py
+    -P Art/Tools/export_pickups_game.py [-- NAMES]
 
-Writes Game/Assets/Grove/Berry.grove and Jar.grove from the recipe in pickup_assets.py. They
+Writes Berry, Jar, Yarn, Dewdrop and Splash into Game/Assets/Grove from the recipe in pickup_assets.py, or only
+the ones that are named. They
 float and turn, so like the boulder they store their paint, their normals and the shade in their
 own folds, and the game lights them. The jar also stores the light it gives.
 """
@@ -17,7 +18,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pack_grove_game import OUT, Pack, code
-from pickup_assets import jar, strawberry, unit
+from pickup_assets import dewdrop, jar, splash, strawberry, unit, yarn
 
 RAYS, REACH, BOUNCE = 256, 0.12, 0.45
 
@@ -61,5 +62,16 @@ def pack(name, levels):
     print(f"{name}: {said} faces, {size // 1024} KB, {np.round(low, 3)} to {np.round(high, 3)} m")
 
 
-pack("Berry", [strawberry(i) for i in range(3)])
-pack("Jar", [jar(i) for i in range(2)])
+MODELS = {
+    "Berry": lambda: [strawberry(i) for i in range(3)],
+    "Jar": lambda: [jar(i) for i in range(2)],
+    # The last one is the ball alone.
+    "Yarn": lambda: [yarn(0), yarn(1), yarn(0, loose=False)],
+    "Dewdrop": lambda: [dewdrop(i) for i in range(2)],
+    "Splash": lambda: [splash()],
+}
+
+if __name__ == "__main__":
+    given = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    for name in given or MODELS:
+        pack(name, MODELS[name]())

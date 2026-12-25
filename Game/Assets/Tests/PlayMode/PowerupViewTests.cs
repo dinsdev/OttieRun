@@ -61,19 +61,19 @@ namespace OttieRun.Tests
 
         /// <summary>As tall as the rules say, and facing the camera from every side.</summary>
         [UnityTest]
-        public IEnumerator The_stand_ins_fit_the_rules()
+        public IEnumerator The_models_fit_the_rules()
         {
             yield return Launch();
-            foreach (var name in new[] { "plainYarn", "plainDrop" })
+            Mesh[] Levels(string name) => (Mesh[])typeof(PickupField).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(game.Pickups);
+            foreach (var (name, mesh, most) in new[] { ("yarn", 0, 3500), ("yarn", 1, 1300), ("dewdrop", 0, 2000), ("dewdrop", 1, 400) }.Select(m => (m.Item1, Levels(m.Item1)[m.Item2], m.Item3)))
             {
-                var mesh = (Mesh)typeof(PickupField).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(game.Pickups);
                 var (points, faces, space, box) = (mesh.vertices, mesh.triangles, 0f, mesh.bounds.size);
                 Assert.That(points.All(p => !float.IsNaN(p.x + p.y + p.z)), name);
                 Assert.That((float)game.Settings.Move.Pickup.Jar, Is.InRange(0.94f * box.x, box.y + 0.001f), $"{name} is {box}");
                 for (var k = 0; k < faces.Length; k += 3)
                     space += Vector3.Dot(points[faces[k]], Vector3.Cross(points[faces[k + 1]], points[faces[k + 2]])) / 6;
                 Assert.That(space, Is.GreaterThan(0.2f * box.x * box.x * box.x), name);
-                Assert.That(faces.Length / 3, Is.LessThan(1200), name);
+                Assert.That(faces.Length / 3, Is.LessThan(most), name);
             }
         }
 
@@ -218,9 +218,11 @@ namespace OttieRun.Tests
             var from = Now;
             float sunk = 9, floats = -9, top = 0;
             var (dry, most) = (0, 0);
+            var (water, drops) = (0f, 0f);
             while (sim.OnBelly)
             {
                 yield return null;
+                (water, drops) = (Mathf.Max(water, WaterShare()), Mathf.Max(drops, DropShare()));
                 most = Mathf.Max(most, game.Pickups.Glints.Count);
                 if (Now - from < 0.25 || !sim.OnBelly) continue;
                 Assert.That(game.Ottie.Moves.Lies);
@@ -239,12 +241,68 @@ namespace OttieRun.Tests
             foreach (var (_, z, view) in game.Hazards.Active.Where(a => a.view.gameObject.activeSelf))
                 Assert.That((view.transform.localRotation == Quaternion.identity, view.transform.localPosition.y, z > 0 ? view.Alpha : 1), Is.EqualTo((true, 0f, 1f)), $"{view.Kind} stands");
             TestContext.WriteLine($"{over - from:F2} s. His lowest point is {sunk * 1000:F0} to {floats * 1000:F0} mm over the ground and his highest {top:F2} m. "
-                + $"{dry} frames without water or drops, {most} soft shapes at most");
+                + $"{dry} frames without water or drops, {most} soft shapes at most. The water covers up to {water:P1} of the screen and the drops {drops:P1}");
+            // The phone has little time left for more of it.
+            Assert.That(water, Is.InRange(0.01f, 0.04f));
+            Assert.That(drops, Is.InRange(0.002f, 0.02f));
             Assert.That(sunk, Is.GreaterThan(-0.04f));
             Assert.That(floats, Is.LessThan(0.06f));
             Assert.That(top, Is.LessThan((float)game.Settings.Move.SlideHeight));
             Assert.That(dry, Is.Zero);
             Assert.That(most, Is.LessThan(game.Pickups.Glints.Room), "There is room for more");
+        }
+
+        /// <summary>Part of the screen that the strip of water covers.</summary>
+        float WaterShare()
+        {
+            var (mesh, sum) = (game.Pickups.WaterMesh, 0f);
+            if (game.Pickups.Water == 0) return 0;
+            using var data = Mesh.AcquireReadOnlyMeshData(mesh);
+            var corners = data[0].GetVertexData<(Vector3 at, Vector4 water)>();
+            for (var i = 0; i < 2 * game.Pickups.Water; i += 2)
+                sum += Covers(corners[i].at, corners[i + 1].at, corners[i + 2].at) + Covers(corners[i + 2].at, corners[i + 1].at, corners[i + 3].at);
+            return sum;
+        }
+
+        /// <summary>The same for all drops. A place behind two of them counts twice, and each has a front and a back.</summary>
+        float DropShare()
+        {
+            var ((mesh, all), sum) = (game.Pickups.DropPlaces, 0f);
+            var (points, faces) = (mesh.vertices, mesh.triangles);
+            foreach (var (place, turn) in all)
+            {
+                var at = points.Select(p => (Vector3)place + new Quaternion(turn.x, turn.y, turn.z, turn.w) * p * place.w).ToArray();
+                for (var i = 0; i < faces.Length; i += 3) sum += Covers(at[faces[i]], at[faces[i + 1]], at[faces[i + 2]]) / 2;
+            }
+            return sum;
+        }
+
+        /// <summary>Part of the screen under one face, cut off at its edges.</summary>
+        float Covers(params Vector3[] face)
+        {
+            var lens = game.Chase.Lens;
+            var see = lens.projectionMatrix * lens.worldToCameraMatrix;
+            var shape = face.Select(p => see * new Vector4(p.x, p.y, p.z, 1)).ToList();
+            foreach (var edge in new[] { new Vector4(0, 0, 1, 1), new Vector4(1, 0, 0, 1), new Vector4(-1, 0, 0, 1), new Vector4(0, 1, 0, 1), new Vector4(0, -1, 0, 1) })
+            {
+                var cut = new List<Vector4>();
+                for (var i = 0; i < shape.Count; i++)
+                {
+                    var (a, b) = (shape[i], shape[(i + 1) % shape.Count]);
+                    var (x, y) = (Vector4.Dot(edge, a), Vector4.Dot(edge, b));
+                    if (x >= 0) cut.Add(a);
+                    if (x >= 0 != y >= 0) cut.Add(Vector4.LerpUnclamped(a, b, x / (x - y)));
+                }
+                shape = cut;
+            }
+            var twice = 0f;
+            for (var i = 0; i < shape.Count; i++)
+            {
+                var (a, b) = (shape[i] / shape[i].w, shape[(i + 1) % shape.Count] / shape[(i + 1) % shape.Count].w);
+                twice += a.x * b.y - a.y * b.x;
+            }
+            // The screen is two wide and two high.
+            return Mathf.Abs(twice) / 2 / 4;
         }
 
         /// <summary>Everything that the rules knock aside flies, and nothing stands in his way while it can not hurt him.</summary>

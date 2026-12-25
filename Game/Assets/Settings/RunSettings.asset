@@ -105,6 +105,9 @@ MonoBehaviour:
     PowerupEvery: 30
     PowerupSpread: 4
     SwarmTime: 8
+    BellyTime: 4
+    BellyFaster: 1.25
+    BellyMost: 6
   SwipeReach: 0.07
   CameraHeight: 2.89
   CameraBack: 5.3

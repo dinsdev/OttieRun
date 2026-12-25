@@ -1,4 +1,7 @@
+using System;
+using Unity.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace OttieRun
 {
@@ -10,33 +13,100 @@ namespace OttieRun
     /// The last of it is out of view or has fallen half a second after the slide. The first row that can hurt him comes
     /// later than that, so none of it can be left over at a tag.
     /// </summary>
-    public static class SlideWater
+    public sealed class SlideWater : IDisposable
     {
         /// <summary>Seconds before the end from which the water runs thin, and what is left of it then.</summary>
         public const float Thins = 1.2f, Thin = 0.3f;
         /// <summary>Seconds a drop is in the air at most.</summary>
         public const float Falls = 0.45f;
-        const float Half = 0.62f, Front = 0.8f, Behind = -2.8f;
+        /// <summary>Meters after which the pattern of the water repeats. GroveWater.shader has the same number.</summary>
+        const double Repeats = 60;
+        const float Half = 0.56f, Front = 0.85f, Behind = -3.4f;
         const float High = 0.013f;
-        const int Step = 4, Born = 4, Many = 14;        // Ticks along the trail, ticks from drop to drop, drops in a burst
+        // How far behind him it is still blue.
+        const float Blue = 1.5f;
+        const int Step = 4, Born = 4, Many = 12;        // Ticks along the trail, ticks from drop to drop, drops in a burst
+        const int Most = 64;                            // Cuts across the water
         // Drops go along with him for most of the way, or they would be behind the camera at once.
         const float Along = 0.6f;
 
-        static readonly Color Deep = new Color(0.10f, 0.50f, 0.95f), Light = new Color(0.62f, 0.90f, 1), Foam = new Color(0.92f, 0.98f, 1);
-
-        /// <summary>Drops in the picture right now, and stretches of water, for the checks.</summary>
-        public static int Drops { get; private set; }
-        public static int Stretches { get; private set; }
-
-        public static void Show(Glints glints, RunSim sim, MoveSettings set, double ahead)
+        struct Corner
         {
-            Drops = Stretches = 0;
+            public Vector3 At;
+            public Vector4 Water;   // Across, meters along the trail, how much there is, how near him
+        }
+
+        static readonly VertexAttributeDescriptor[] Layout =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4),
+        };
+        const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
+        static readonly Bounds Everywhere = new Bounds(new Vector3(0, 0, 40), Vector3.one * 200);
+
+        /// <summary>Draws one drop: where, how long it is in meters and how it is turned. Its head is up.</summary>
+        public delegate void Splashes(Vector3 at, float size, Quaternion turn);
+
+        readonly NativeArray<Corner> corners = new NativeArray<Corner>(2 * Most, Allocator.Persistent);
+        NativeArray<Corner> open;
+        readonly Splashes splashes;
+        int cuts;
+
+        public Mesh Mesh { get; }
+        /// <summary>Drops in the picture right now, and stretches of water, for the checks.</summary>
+        public int Drops { get; private set; }
+        public int Stretches => Mathf.Max(0, cuts - 1);
+
+        public SlideWater(Splashes splashes)
+        {
+            this.splashes = splashes;
+            open = corners;
+            Mesh = new Mesh { name = "Slide water" };
+            Mesh.MarkDynamic();
+            Mesh.SetVertexBufferParams(2 * Most, Layout);
+            Mesh.SetIndexBufferParams(6 * (Most - 1), IndexFormat.UInt16);
+            var faces = new NativeArray<ushort>(6 * (Most - 1), Allocator.Temp);
+            for (var i = 0; i < Most - 1; i++)
+                for (var k = 0; k < 6; k++) faces[6 * i + k] = (ushort)(2 * i + (k < 3 ? k : k == 3 ? 2 : k == 4 ? 1 : 3));
+            Mesh.SetIndexBufferData(faces, 0, 0, faces.Length, Quiet);
+            Mesh.bounds = Everywhere;
+            faces.Dispose();
+        }
+
+        public void Dispose()
+        {
+            corners.Dispose();
+            if (Application.isPlaying) UnityEngine.Object.Destroy(Mesh);
+            else UnityEngine.Object.DestroyImmediate(Mesh);
+        }
+
+        public void Clear() => (Drops, cuts) = (0, 0);
+
+        /// <summary>A strip too small to see, so that its shader is ready before the first slide.</summary>
+        public void Warm(Vector3 at)
+        {
+            Clear();
+            Cut(at, 0.001f, 0, 0, 0);
+            Cut(at + Vector3.forward * 0.001f, 0.001f, 0, 0, 0);
+            Send();
+        }
+
+        public void Show(RunSim sim, MoveSettings set, double ahead)
+        {
+            Clear();
             if (sim.Belly == null) return;
             var begun = sim.Tick - sim.BellySince + ahead * RunSim.Rate;
             if (begun < 0 || begun > sim.Belly.Ticks + Falls * RunSim.Rate) return;
             var now = new Moment(sim, set, ahead, begun);
-            Flow(glints, now);
-            Splash(glints, now);
+            Flow(now);
+            Send();
+            Splash(now);
+        }
+
+        void Send()
+        {
+            Mesh.SetVertexBufferData(corners, 0, 0, 2 * cuts, 0, Quiet);
+            Mesh.SetSubMesh(0, new SubMeshDescriptor(0, 6 * Stretches) { bounds = Everywhere, vertexCount = 2 * cuts }, Quiet);
         }
 
         /// <summary>One moment of a slide, and where things were some ticks before it.</summary>
@@ -79,45 +149,53 @@ namespace OttieRun
             }
         }
 
-        static void Flow(Glints glints, Moment now)
+        void Flow(Moment now)
         {
-            // From his paws back to where the camera sees no more of it.
+            var start = Math.Floor(now.Distance / Repeats) * Repeats;
+            // From his paws back to where the camera sees no more of it. The front runs out in a tip.
             var (at, wet) = now.Place(0);
             var full = wet ? now.Water(0) : 0;
-            for (var k = 0; k < 2 && full > 0; k++)
+            for (var k = 0; k < 3; k++)
             {
-                Vector3 On(float z) => new Vector3(at.x, (float)now.Sim.Course.Ground(now.Set, at.x, now.Distance + z), z);
-                Stretch(glints, now, On(Front * (2 - k) / 2), On(Front * (1 - k) / 2), k == 0 ? 0 : full, full);
+                var z = Front * (3 - k) / 3;
+                At(new Vector3(at.x, (float)now.Sim.Course.Ground(now.Set, at.x, now.Distance + z), z), k == 0 ? 0 : full, 0.45f + 0.18f * k);
             }
-            for (var ticks = 0; at.z > Behind; ticks += Step)
+            At(at, full, 1);
+            var last = full > 0;
+            for (var ticks = 0; at.z > Behind && now.Begun - ticks >= 0; ticks += Step)
             {
                 var (next, down) = now.Place(ticks + Step);
                 var less = down ? now.Water(ticks + Step) : 0;
-                if (now.Begun - ticks < 0) return;
                 // Not down the face of a blunt end.
-                if ((full > 0 || less > 0) && Mathf.Abs(next.y - at.y) < 0.4f) Stretch(glints, now, at, next, full, less);
-                (at, full) = (next, less);
+                if (Mathf.Abs(next.y - at.y) >= 0.4f)
+                {
+                    At(at, 0, 1);
+                    At(next, 0, 1);
+                }
+                At(next, less, 1);
+                last |= less > 0;
+                at = next;
             }
+            // All of it is behind the camera.
+            if (!last) cuts = 0;
+
+            void At(Vector3 place, float much, float wide) =>
+                Cut(place + Vector3.up * High, Half * wide * (0.6f + 0.4f * much), (float)(now.Distance + place.z - start), much, Mathf.Clamp01(1 + place.z / Blue));
         }
 
-        static void Stretch(Glints glints, Moment now, Vector3 from, Vector3 to, float full, float less)
+        /// <summary>One line across the water. The strip goes from each to the next.</summary>
+        void Cut(Vector3 at, float half, float along, float much, float near)
         {
-            Stretches++;
-            (from.y, to.y) = (from.y + High, to.y + High);
-            glints.Flow(from, to, Half * (0.6f + 0.4f * full), Half * (0.6f + 0.4f * less), Deep, 0.80f * full, 0.80f * less, 0.95f, 0.5f);
-            glints.Flow(from, to, 0.34f, 0.34f, Light, 0.45f * full, 0.45f * less, 0.6f, 1);
+            if (cuts == Most) return;
             for (var side = -1; side <= 1; side += 2)
-                glints.Flow(from + Vector3.right * Edge(side, from.z, full), to + Vector3.right * Edge(side, to.z, less), 0.07f, 0.07f, Foam, 0.8f * full, 0.8f * less, 0.9f, 0.6f);
-
-            // The foam belongs to the ground and not to him, so it slides past with the trail.
-            float Edge(int side, float z, float strong) =>
-                side * Half * (0.6f + 0.4f * strong) * (0.86f + 0.08f * Mathf.Sin((float)((now.Distance + z) * 5 % (2 * Mathf.PI)) + side));
+                open[2 * cuts + (side + 1) / 2] = new Corner { At = at + Vector3.right * (side * half), Water = new Vector4(side, along, much, near) };
+            cuts++;
         }
 
-        static void Splash(Glints glints, Moment now)
+        void Splash(Moment now)
         {
             var lasts = Falls * RunSim.Rate;
-            var first = (int)System.Math.Max(0, System.Math.Ceiling((now.Begun - lasts) / Born));
+            var first = (int)Math.Max(0, Math.Ceiling((now.Begun - lasts) / Born));
             for (var k = first; k * Born <= now.Begun && k * Born < now.Sim.Belly.Ticks; k++)
             {
                 var ticks = now.Begun - k * Born;
@@ -125,41 +203,71 @@ namespace OttieRun
                 if (!wet) continue;
                 var strong = now.Water(ticks);
                 for (var side = -1; side <= 1; side += 2)
-                    Drop(glints, at + new Vector3(side * 0.40f, 0, 0.3f), at.y, ticks, 7 * k + side, side, strong);
+                    Drop(at + new Vector3(side * 0.40f, 0, 0.3f), at.y, ticks, 7 * k + side, side, strong);
             }
-            Burst(glints, now, now.Begun, now.Sim.BellySince, Many);
+            Wings(now);
+            Burst(now, now.Begun, now.Sim.BellySince, Many);
             // What he knocks away sends up some more.
             for (var i = now.Sim.Events.Count - 1; i >= 0; i--)
             {
                 var ago = now.Begun - (now.Sim.Events[i].Tick - now.Sim.BellySince);
                 if (ago > lasts || ago > now.Begun) break;
-                if (now.Sim.Events[i].Kind == EventKind.Knock) Burst(glints, now, ago, now.Sim.Events[i].Tick, Many / 2);
+                if (now.Sim.Events[i].Kind == EventKind.Knock) Burst(now, ago, now.Sim.Events[i].Tick, Many / 2);
             }
         }
 
-        static void Burst(Glints glints, Moment now, double ticks, int number, int many)
+        /// <summary>The water he pushes up at both sides. It stays with him and never stands still.</summary>
+        void Wings(Moment now)
+        {
+            var (at, wet) = now.Place(0);
+            var strong = now.Water(0);
+            if (!wet || strong <= 0) return;
+            var time = (float)(now.Begun / RunSim.Rate);
+            for (var side = -1; side <= 1; side += 2)
+                for (var k = 0; k < Wing.Length; k++)
+                {
+                    var (angle, size, z) = Wing[k];
+                    var beat = Mathf.Sin(time * (17 + 5 * k) + 2.1f * k + side);
+                    var turn = (angle + 7 * beat) * Mathf.Deg2Rad;
+                    var way = new Vector3(side * Mathf.Cos(turn), Mathf.Sin(turn), -0.3f).normalized;
+                    size *= strong * (1 + 0.16f * Mathf.Sin(time * (23 - 4 * k) + k - side));
+                    Drops++;
+                    // Its tail stays in the water at his side.
+                    splashes(at + new Vector3(side * 0.24f, 0.02f, z) + way * (0.55f * size), size, Turned(way, side));
+                }
+        }
+
+        // How steep, how long and how far ahead of his middle each bit of a wing is.
+        static readonly (float angle, float size, float z)[] Wing = { (22, 0.62f, 0.02f), (47, 0.74f, 0.16f), (68, 0.50f, 0.32f) };
+
+        static Quaternion Turned(Vector3 way, int side) => Quaternion.FromToRotation(Vector3.up, way) * Quaternion.Euler(0, side > 0 ? 180 : 0, 0);
+
+        void Burst(Moment now, double ticks, int number, int many)
         {
             if (ticks < 0 || ticks > Falls * RunSim.Rate) return;
             var (at, _) = now.Place(ticks);
             for (var k = 0; k < many; k++)
             {
                 var way = k % 2 * 2 - 1;
-                Drop(glints, at + new Vector3(way * 0.35f, 0, 0.5f), at.y, ticks, number + 13 * k, way, 1.25f);
+                Drop(at + new Vector3(way * 0.35f, 0, 0.5f), at.y, ticks, number + 13 * k, way, 1.25f);
             }
         }
 
-        /// <summary>One drop, so many ticks after it left the ground. The number decides how big it is and how it flies.</summary>
-        static void Drop(Glints glints, Vector3 from, float ground, double ticks, int number, int side, float strong)
+        /// <summary>
+        /// One drop, so many ticks after it left the ground. The number decides how big it is and how it flies. It
+        /// points where it flies, so a big one rises out of the water with its tail still in it.
+        /// </summary>
+        void Drop(Vector3 from, float ground, double ticks, int number, int side, float strong)
         {
             var t = (float)(ticks / RunSim.Rate);
             from.z *= 1 - Along;
-            var at = new Vector3(from.x + side * (0.5f + 1.7f * Chance(number)) * t, ground + 0.05f + (2.1f + 1.5f * Chance(number + 101)) * strong * t - 6 * t * t,
-                from.z);
+            var fly = new Vector2(side * (0.6f + 1.9f * Chance(number)), (2.0f + 1.5f * Chance(number + 101)) * strong);
+            var at = new Vector3(from.x + fly.x * t, ground + 0.03f + fly.y * t - 6 * t * t, from.z);
             if (t >= Falls || at.y < ground) return;
             Drops++;
-            var size = (0.05f + 0.06f * Chance(number + 211)) * Mathf.Min(1, strong) * (1 - 0.5f * t / Falls);
-            glints.Dot(at, size, Deep, 0.95f, 0.95f, 0.35f);
-            glints.Dot(at + new Vector3(-0.25f, 0.3f, -0.3f) * size, 0.45f * size, Foam, 0.9f, 0.9f, 0.7f);
+            var big = Chance(number + 211);
+            var size = (0.12f + 0.32f * big * big) * Mathf.Min(1, strong) * (1 - 0.55f * t / Falls);
+            splashes(at, size, Turned(new Vector3(fly.x, fly.y - 12 * t, -0.25f), side));
         }
 
         /// <summary>Always the same number from 0 to 1 for the same drop.</summary>

@@ -71,7 +71,9 @@ namespace OttieRun
             Set(hazards, ("trunk", trunk), ("log", log), ("branch", branch), ("boulder", boulder), ("bigLog", BigLog()));
             var pickups = new GameObject("Pickups").AddComponent<PickupField>();
             Set(pickups, ("berry", Piece("Berry").levels), ("jar", Piece("Jar").levels[..2]),
-                ("solid", Surface("Grove pickup", "Grove Pickup")), ("glint", Surface("Grove glint", "Grove Glint")));
+                ("yarn", Piece("Yarn").levels), ("dewdrop", Piece("Dewdrop").levels[..2]), ("splash", Piece("Splash").levels[0]),
+                ("solid", Surface("Grove pickup", "Grove Pickup")), ("glint", Surface("Grove glint", "Grove Glint")),
+                ("water", Surface("Grove water", "Grove Water")));
             var actor = (GameObject)PrefabUtility.InstantiatePrefab(ottie);
 
             var chaser = (GameObject)PrefabUtility.InstantiatePrefab(luna);
@@ -178,7 +180,7 @@ namespace OttieRun
         static GrovePiece Piece(string name)
         {
             var piece = AssetDatabase.LoadAssetAtPath<GrovePiece>($"{Grove}/{name}.grove");
-            return piece != null ? piece : throw new FileNotFoundException($"{Grove}/{name}.grove is missing. Run Art/Tools/pack_grove_game.py, export_boulder_game.py for the boulder or export_pickups_game.py for the berry and the jar");
+            return piece != null ? piece : throw new FileNotFoundException($"{Grove}/{name}.grove is missing. Run Art/Tools/pack_grove_game.py, export_boulder_game.py for the boulder or export_pickups_game.py for what he picks up");
         }
 
         static Texture2D Painting(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{Grove}/Paint/{name}.png");

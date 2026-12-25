@@ -339,7 +339,8 @@ namespace OttieRun.Tests
             yield return null;
             Assert.That(game.Overlay.Loading, Is.True);
             Assert.That((game.Pickups.Berries, game.Pickups.Jars, game.Pickups.Glints.Count), Is.EqualTo((3, 2, 1)));
-            Assert.That((game.Pickups.Yarns, game.Pickups.Dewdrops), Is.EqualTo((1, 1)));
+            // The ball near, far and alone, the dewdrop near and far, the strip of water and a drop of it.
+            Assert.That((game.Pickups.Yarns, game.Pickups.Dewdrops, game.Pickups.Water, game.Pickups.DropPlaces.all.Count()), Is.EqualTo((3, 2, 1, 1)));
             var lens = game.Chase.Lens;
             foreach (var at in game.Pickups.Places)
             {
@@ -589,14 +590,15 @@ namespace OttieRun.Tests
             Assert.That(views.Count(v => v.share < 1), Is.GreaterThan(50), "Some do have berries in front");
             Assert.That(views.Select(v => v.kind).Distinct(), Is.SupersetOf(new[] { "Trunk", "Log", "Branch", "Boulder", "Ramp", "Blunt end" }));
             Assert.That(views.Count(v => v.part == 2), Is.GreaterThan(1000), "At top speed");
-            // A berry may pass in front for a moment, so the better view of each counts most. The measured numbers, in
-            // the same order, were 56%, 6, 99, 3 and 33%.
+            // A berry may pass in front for a moment, so the better view of each counts most. Measured on rules 14 with
+            // the slides, their water and the ball of yarn, in the same order: 73%, 2, 61, 1 and 49%. Rules 13 had more
+            // fireflies, and there it was 56%, 6, 99, 3 and 33%.
             var least = better.OrderBy(b => b.Value).First();
-            Assert.That(least.Value, Is.GreaterThan(0.5f), $"The better view of {least.Key}");
-            Assert.That(better.Values.Count(b => b < 0.75f), Is.LessThanOrEqualTo(12), "Obstacles that never show three quarters");
-            Assert.That(views.Count(v => v.share < 0.75f), Is.LessThanOrEqualTo(130), "Views with less than three quarters");
-            Assert.That(views.Count(v => v.share < 0.5f), Is.LessThanOrEqualTo(5), "Views with less than half");
-            Assert.That(views[0].share, Is.GreaterThanOrEqualTo(0.25f), views[0].where);
+            Assert.That(least.Value, Is.GreaterThan(0.65f), $"The better view of {least.Key}");
+            Assert.That(better.Values.Count(b => b < 0.75f), Is.LessThanOrEqualTo(5), "Obstacles that never show three quarters");
+            Assert.That(views.Count(v => v.share < 0.75f), Is.LessThanOrEqualTo(80), "Views with less than three quarters");
+            Assert.That(views.Count(v => v.share < 0.5f), Is.LessThanOrEqualTo(3), "Views with less than half");
+            Assert.That(views[0].share, Is.GreaterThanOrEqualTo(0.4f), views[0].where);
 
             static void Tell(string what, List<(float share, string kind, int part, string where)> some) =>
                 TestContext.WriteLine($"{what}: {some.Count} views, {some.Count(v => v.share > 0.9f) / (float)some.Count:P0} show nine tenths, "

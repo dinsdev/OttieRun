@@ -1,4 +1,4 @@
-// Strawberries and jars. All of one kind are one draw, and every copy has its own place, turn and size.
+// Strawberries, jars, yarn and drops of water. All of one kind are one draw, and every copy has its own place, turn and size.
 // They turn, so the light on them is worked out here like that on the boulder. They have to be found at a
 // glance, so they never get as dark as the shade they float in.
 Shader "Ottie Run/Grove Pickup"
@@ -20,11 +20,11 @@ Shader "Ottie Run/Grove Pickup"
             // PickupField.Most has the same number.
             #define MOST 160
             float4 _At[MOST];       // The middle, and the size in w
-            float4 _Turn[MOST];     // Around itself and to the side, as sine and cosine
+            float4 _Turn[MOST];     // How it is turned, as a quaternion
             // A soft lamp up on the left behind the camera, as in the approved pictures. The sun is ahead.
             #define LAMP float3(-0.46, 0.68, -0.57)
 
-            struct Point { float3 place : POSITION; float4 dye : COLOR; float4 faces : TEXCOORD0; /* How much it is glass in w */ float4 own : TEXCOORD2; };
+            struct Point { float3 place : POSITION; float4 dye : COLOR; float4 faces : TEXCOORD0; /* What its edge looks like in w */ float4 own : TEXCOORD2; };
             struct Seen
             {
                 float4 position : SV_POSITION;
@@ -32,14 +32,12 @@ Shader "Ottie Run/Grove Pickup"
                 float4 way : TEXCOORD1;     // How open the point is in w
                 float4 faces : TEXCOORD2;   // The share of the sun that gets here in w
                 float3 around : TEXCOORD3;
-                float4 glow : TEXCOORD4;    // How much it is glass in w
+                float4 glow : TEXCOORD4;    // Its edge: 1 for the jar's glass, a half for a pale edge in its own color, 0 for none
             };
 
             float3 Turned(float3 p, float4 turn)
             {
-                p.xz = float2(p.x * turn.y + p.z * turn.x, p.z * turn.y - p.x * turn.x);
-                p.xy = float2(p.x * turn.w - p.y * turn.z, p.y * turn.w + p.x * turn.z);
-                return p;
+                return p + 2 * cross(turn.xyz, cross(turn.xyz, p) + turn.w * p);
             }
 
             Seen Place(Point v, uint copy : SV_InstanceID)
@@ -68,8 +66,9 @@ Shader "Ottie Run/Grove Pickup"
                 float3 sun = GROVE_OPEN * f.faces.w * saturate((dot(n, GROVE_SUN) + 0.25) / 1.25) * 0.8;
                 float3 color = f.dye.rgb * (f.around + sun) + f.glow.rgb;
                 float edge = 1 - saturate(dot(n, v));
-                // Seen from the side, glass is thick and pale.
-                color += f.glow.w * smoothstep(0.45, 0.95, edge) * float3(0.62, 0.50, 0.20);
+                // Seen from the side, glass is thick and pale. So is water, and wool has light in its fuzz.
+                float glass = saturate(f.glow.w * 4 - 3);
+                color += saturate(f.glow.w * 2) * smoothstep(0.45, 0.95, edge) * lerp(f.dye.rgb * 0.45 + 0.10, float3(0.62, 0.50, 0.20), glass);
                 float shine = pow(saturate(dot(n, normalize(LAMP + v))), 50) + 0.2 * pow(edge, 4);
                 color += f.dye.w * shine * (0.55 + 0.35 * f.faces.w) * f.way.w;
                 return Finish(Hazed(color, f.way.xyz), f.way.xyz);

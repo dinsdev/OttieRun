@@ -1,4 +1,4 @@
-"""The strawberry and the firefly jar, drawn from their pictures in Art/Concept/Powerups.
+"""The strawberry, the firefly jar, the ball of yarn and the dewdrop, drawn from their pictures in Art/Concept/Powerups.
 
 Heights and widths are read off the front view of each picture in pixels and turned into
 meters here. X is right, Y is up and Z is away from the camera, as in Unity. So the front
@@ -459,4 +459,176 @@ def jar(detail):
     glass(shape, detail)
     lid(shape, detail)
     handle(shape, detail)
+    return shape.whole()
+
+
+# The ball of yarn
+
+# How far the loose end hangs below the ball in the picture sets the size. All of it is as tall as the jar.
+YARN = 0.72 / 712
+BALL, STRAND = 298, 80
+PINK, ROSE, WINE = linear((246, 52, 122)), linear((255, 112, 162)), linear((160, 14, 66))
+# Every band goes once around the ball: the way it looks out at, how many strands, how far from the middle it runs and
+# how high it lies on the others. The last ones lie on top.
+BANDS = [
+    ((0.10, 0.99, 0.10), 5, 0.0, 0.845),
+    ((0.96, 0.10, 0.26), 5, 0.0, 0.860),
+    ((0.15, -0.35, 0.92), 4, 0.1, 0.875),
+    ((-0.70, 0.35, 0.62), 3, -0.3, 0.900),
+    ((0.62, 0.30, 0.72), 3, 0.5, 0.910),
+    ((0.90, -0.42, 0.10), 4, 0.2, 0.925),
+    ((0.50, 0.84, -0.20), 3, 0.1, 1.0),
+]
+# `rim` is 1 for the warm edge of the jar's glass. Half of that is a pale edge in the shape's own color.
+FUZZ = 0.5
+
+
+def wound(shape, detail, middle):
+    """Strands around a ball. Only the outer half of each is there."""
+    around, across = ((34, 5), (20, 3))[detail]
+    solid, faces = spun([(BALL * 0.80 * np.sin(a), -BALL * 0.80 * np.cos(a)) for a in np.linspace(0.02, pi - 0.02, 7)], 12)
+    shape.add(solid + middle, faces, WINE * 0.8, 0.0, toward=middle, least=0.25)
+    for number, (look, count, off, high) in enumerate(BANDS):
+        axis = unit(np.array(look, float))
+        side = unit(np.cross(axis, [0.3, 0.2, 0.93]))
+        up = np.cross(axis, side)
+        for k in range(count):
+            # The strands lie side by side on the ball.
+            lean = (k - (count - 1) / 2 + off) * STRAND * 0.97 / (BALL * high)
+            turn = tau * (np.arange(around)) / around
+            # A little uneven, as if by hand.
+            tilt = lean + 0.030 * np.sin(2 * turn + number)
+            out = np.cos(tilt)[:, None] * (np.cos(turn)[:, None] * side + np.sin(turn)[:, None] * up) + np.sin(tilt)[:, None] * axis
+            way = unit(np.cross(np.roll(out, -1, 0) - np.roll(out, 1, 0), out))
+            a = np.linspace(-1.25, 1.25, across)
+            thick = STRAND / 2
+            points = out[:, None] * (BALL * high - thick + thick * np.cos(a)[:, None]) + way[:, None] * (thick * 1.04 * np.sin(a)[:, None])
+            normal = out[:, None] * np.cos(a)[:, None] + way[:, None] * np.sin(a)[:, None]
+            # Three thin strands twisted into one show as slanted stripes.
+            ply = 0.5 + 0.5 * np.cos(tau * (np.arange(around)[:, None] / 2 + np.arange(across) / (across - 1)))
+            tone = PINK + (ROSE - PINK) * (0.30 * ply + 0.25 * np.cos(a)[None] ** 2)[..., None]
+            tone = tone + (WINE - tone) * (0.62 * np.abs(np.sin(a))[None] ** 5)[..., None]
+            shape.add(
+                points.reshape(-1, 3) + middle, grid(around + 1, across) % (around * across), tone.reshape(-1, 3), 0.04,
+                toward=middle, normals=normal.reshape(-1, 3), least=0.30, rim=FUZZ,
+            )  # fmt: skip
+
+
+def seen(d, middle, far):
+    """Leave out what lies under other strands. Nobody ever sees it."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    tree = BVHTree.FromPolygons(d["xyz"].tolist(), d["tris"].tolist())
+    k = (np.arange(48) + 0.5) / 48
+    a = np.arange(48) * pi * (3 - 5**0.5)
+    dome = np.stack((np.sqrt(1 - (1 - 2 * k) ** 2) * np.cos(a), np.sqrt(1 - (1 - 2 * k) ** 2) * np.sin(a), 1 - 2 * k), -1)
+    p = d["xyz"][d["tris"]]
+    spots = np.concatenate((p.mean(axis=1, keepdims=True), p * 0.8 + p.mean(axis=1, keepdims=True) * 0.2), 1)
+    keep = np.zeros(len(p), bool)
+    for i, four in enumerate(spots):
+        for spot in four:
+            out = unit(spot - middle)
+            if any(tree.ray_cast(Vector(spot + 0.0015 * w), Vector(w), far)[0] is None for w in dome[dome @ out > 0.25]):
+                keep[i] = True
+                break
+    tris = d["tris"][keep]
+    used, new = np.unique(tris, return_inverse=True)
+    return {k: v[used] for k, v in d.items() if k != "tris"} | {"tris": new.reshape(-1, 3)}
+
+
+def yarn(detail, loose=True):
+    """The ball with its loose end, or the ball alone with its middle at 0 for his back and for Luna."""
+    shape = Shape(YARN)
+    middle = np.array([0, 58.0 if loose else 0, 0])
+    wound(shape, detail, middle)
+    if loose:
+        rows, sides = ((11, 7), (5, 4))[detail]
+        line = through([(12, -200), (24, -262), (66, -308), (128, -318), (176, -290), (190, -252), (172, -226)], np.linspace(0, 1, rows))
+        path = np.column_stack((line, np.zeros(rows)))
+        points, faces, inside = tube(path, 23, sides)
+        ply = 0.5 + 0.5 * np.cos(pi * (np.arange(len(points)) // sides + np.arange(len(points)) % sides))
+        shape.add(points, faces, PINK + (ROSE - PINK) * 0.4 * ply[:, None], 0.04, toward=inside, least=0.5, rim=FUZZ)
+    return seen(shape.whole(), middle * YARN, 0.12)
+
+
+# The dewdrop
+
+# Height in the picture, then where the outline is on the left and on the right.
+DROP = np.array(
+    [(191, 408, 412), (197, 387, 430), (212, 367, 439), (238, 336, 435), (262, 310, 420), (290, 283, 415), (325, 252, 425),
+     (365, 219, 447), (405, 187, 478), (445, 159, 512), (485, 138, 536), (525, 127, 548), (560, 126, 549), (595, 135, 541),
+     (630, 153, 523), (662, 180, 497), (690, 220, 459), (712, 275, 403), (724, 325, 351)], float
+)  # fmt: skip
+DEW = (0.72 / 534, 338, 458)
+SKY_BLUE, DEEP_BLUE, CYAN, ICE = linear((14, 158, 250)), linear((0, 92, 246)), linear((40, 205, 255)), linear((190, 240, 255))
+
+
+def dewdrop(detail):
+    shape = Shape(DEW[0])
+    rows, sides = ((26, 26), (12, 12))[detail]
+    t = 0.5 - 0.5 * np.cos(np.linspace(0, pi, rows)) * (1 - 0.25 * np.sin(np.linspace(0, pi, rows)))
+    line = through(DROP, np.clip(t, 0, 1))
+    y, middle, wide = line[:, 0], (line[:, 1] + line[:, 2]) / 2 - DEW[1], (line[:, 2] - line[:, 1]) / 2
+    around = tau * np.arange(sides) / sides
+    points = np.stack(
+        (middle[:, None] + wide[:, None] * np.sin(around), np.repeat(DEW[2] - y[:, None], sides, 1), -wide[:, None] * np.cos(around)), -1
+    ).reshape(-1, 3)
+    ends = np.array([(middle[0], DEW[2] - y[0] + 1, 0), (middle[-1], DEW[2] - y[-1] - 1, 0)])
+    n = len(points)
+    caps = [(n, i, (i + 1) % sides) for i in range(sides)] + [(n + 1, n - sides + i, n - sides + (i + 1) % sides) for i in range(sides)]
+    points = np.concatenate((points, ends))
+    faces = np.concatenate((grid(rows, sides, True), caps))
+    centers = np.column_stack((np.interp(points[:, 1], (DEW[2] - y)[::-1], middle[::-1]), points[:, 1], np.zeros(n + 2)))
+    down = np.clip((DEW[2] - points[:, 1] - 191) / 533, 0, 1)[:, None]
+    # Dark blue pools low on the left, and light that came through gathers low on the right.
+    right = ((points[:, 0] - centers[:, 0]) / 212)[:, None]
+    pool = np.exp(-(((down - 0.80) / 0.13) ** 2) - ((right + 0.25) / 0.55) ** 2)
+    light = np.exp(-(((down - 0.80 + 0.22 * (right - 0.6)) / 0.11) ** 2) - ((right - 0.70) / 0.26) ** 2)
+    tone = SKY_BLUE + (CYAN - SKY_BLUE) * (0.35 * np.exp(-(((down - 0.42) / 0.2) ** 2)))
+    tone = tone + (DEEP_BLUE - tone) * pool
+    tone = tone + (CYAN - tone) * light
+    glow = np.array([0.0, 0.12, 0.34]) + np.array([0.26, 0.40, 0.62]) * light
+    shape.add(points, faces, tone, 0.6, glow, 0.8, toward=centers[faces].mean(axis=1), rim=FUZZ)
+    # A window with four panes shines on it, up on the left. The other side has one too.
+    for back in (1, -1):
+        for a, b, c, d in (((262, 333), (287, 329), (272, 381), (241, 384)), ((293, 329), (321, 328), (308, 381), (278, 381)),
+                           ((236, 390), (266, 387), (247, 446), (199, 452)), ((272, 387), (300, 387), (283, 443), (240, 447))):  # fmt: skip
+            m = (4, 2)[detail]
+            u, v = np.meshgrid(np.linspace(0, 1, m), np.linspace(0, 1, m))
+            u, v = u.reshape(-1, 1), v.reshape(-1, 1)
+            spots = (np.array(a) * (1 - u) + np.array(b) * u) * (1 - v) + (np.array(d) * (1 - u) + np.array(c) * u) * v
+            mid, r = (np.interp(spots[:, 1], y, k) for k in (middle, wide))
+            r = r + 3.5
+            x = np.clip(spots[:, 0] - DEW[1] - mid, -r * 0.985, r * 0.985)
+            xyz = np.column_stack((mid + back * x, DEW[2] - spots[:, 1], -back * np.sqrt(r**2 - x**2)))
+            shape.add(xyz, grid(m, m), ICE, 0.0, np.array([0.62, 0.72, 0.74]) * (1 - 0.30 * v), 1, toward=(0, DEW[2] - 500, 0))
+    if detail == 0:
+        for at, r in (((220, 276), 27), ((527, 391), 26), ((131, 636), 24)):
+            here = np.array([at[0] - DEW[1], DEW[2] - at[1], -20.0])
+            a = np.linspace(0.05, pi - 0.05, 6)
+            ball, faces = spun(np.column_stack((r * np.sin(a), r * np.cos(a))), 9)
+            low = (0.5 - ball[:, 1:2] / r / 2)
+            shape.add(ball + here, faces, SKY_BLUE + (CYAN - SKY_BLUE) * low, 1.0, np.array([0.0, 0.12, 0.30]) + 0.25 * low, 0.9, toward=here, rim=FUZZ)
+    return shape.whole()
+
+
+def splash():
+    """A flying drop with a bent tail, one meter long. Its round head flies toward +Y."""
+    shape = Shape(1.0)
+    t = np.array([0, 0.18, 0.36, 0.52, 0.65, 0.76, 0.85, 0.92, 0.97])
+    line = through([(0.20, -0.62), (0.05, -0.36), (-0.03, -0.08), (-0.02, 0.17), (0.02, 0.38)], np.linspace(0, 1, 9))
+    # A thin neck and a round head.
+    line = np.column_stack([np.interp(t, np.linspace(0, 1, 9), line[:, k]) for k in range(2)])
+    wide = np.array([0.030, 0.034, 0.042, 0.058, 0.092, 0.128, 0.138, 0.112, 0.062])
+    points, faces, inside = tube(np.column_stack((line, np.zeros(9))), wide, 10)
+    along = np.concatenate((np.repeat(t, 10), [1]))[:, None]
+    tone = CYAN + (SKY_BLUE - CYAN) * along
+    tone = tone + (DEEP_BLUE - tone) * 0.35 * np.exp(-(((along - 0.62) / 0.12) ** 2))
+    shape.add(points, faces, tone, 1.0, np.array([0.02, 0.16, 0.34]), 0.9, toward=inside, rim=FUZZ)
+    # The light on its head.
+    a = tau * np.arange(7) / 7
+    for back in (1, -1):
+        spot = np.column_stack((-0.050 + 0.024 * np.cos(a), 0.27 + 0.046 * np.sin(a), np.full(7, -0.128 * back)))
+        shape.add(np.concatenate((spot, [(-0.050, 0.27, -0.138 * back)])), [(i, (i + 1) % 7, 7) for i in range(7)], ICE, 0, (0.7, 0.8, 0.8), 1, toward=(0, 0.1, 0))
     return shape.whole()

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -13,9 +14,10 @@ namespace OttieRun
     [DefaultExecutionOrder(100)]
     public sealed class PickupField : MonoBehaviour
     {
-        [Tooltip("The berry near, further off and far away. The jar near and further off.")]
-        [SerializeField] Mesh[] berry, jar;
-        [SerializeField] Material solid, glint;
+        [Tooltip("The berry near, further off and far away. The jar and the dewdrop near and further off. The yarn too, and then the ball alone.")]
+        [SerializeField] Mesh[] berry, jar, yarn, dewdrop;
+        [SerializeField] Mesh splash;
+        [SerializeField] Material solid, glint, water;
 
         /// <summary>One more than there can ever be in view. GrovePickup.shader has the same number.</summary>
         public const int Most = 160;
@@ -31,8 +33,12 @@ namespace OttieRun
         /// <summary>The fireflies leave one by one over the last seconds, so he can see that it is about to end.</summary>
         public const float Warning = 3;
         const float Between = Warning / Swarm;
+        // The ball alone is this big, and in the one with a loose end its middle sits this far up.
+        const float BallRadius = 0.30f, BallOver = 0.059f;
         // The ball on his back against one on the trail, the seconds until it hangs there and the seconds from his back to Luna.
-        const float Carried = 0.42f, Hangs = 0.3f, Rolls = 0.4f;
+        const float Carried = 0.52f, Hangs = 0.3f, Rolls = 0.4f;
+        // On his belly the ball would hide his head, so it floats along beside his hip. Meters from him and seconds to get there.
+        const float Beside = 0.50f, Beyond = -0.12f, Floats = 0.25f;
         static readonly Vector2[] InJar = { new Vector2(0, 0), new Vector2(-0.12f, -0.06f), new Vector2(0.12f, -0.07f), new Vector2(-0.12f, -0.18f), new Vector2(0.05f, -0.2f) };
 
         static readonly int At = Shader.PropertyToID("_At"), Turn = Shader.PropertyToID("_Turn");
@@ -49,9 +55,9 @@ namespace OttieRun
             public int Count;
         }
 
-        // Three for the berry, two for the jar, the yarn and the dewdrop.
-        const int Jar = 3, Yarn = 5, Drop = 6;
-        readonly Copies[] draws = { new Copies(), new Copies(), new Copies(), new Copies(), new Copies(), new Copies(), new Copies() };
+        // Where the shapes of each kind begin.
+        const int Jar = 3, Yarn = 5, Alone = 7, Drop = 8, Splash = 10;
+        readonly Copies[] draws = new Copies[Splash + 1];
         readonly Vector3[] line = new Vector3[Tail + 1];
         Glints glints;
         RunSettings settings;
@@ -61,7 +67,7 @@ namespace OttieRun
         OttieView ottie;
         LunaView luna;
         Chase chase;
-        Mesh plainYarn, plainDrop;
+        SlideWater slide;
         int first, firstPowerup;
         // Seconds by RunSim.PlayTime, and meters.
         double playTime, distance;
@@ -73,11 +79,15 @@ namespace OttieRun
         public int Berries => draws[0].Count + draws[1].Count + draws[2].Count;
         public int Jars => draws[3].Count + draws[4].Count;
         /// <summary>Balls of yarn, with the one he carries or has thrown.</summary>
-        public int Yarns => draws[Yarn].Count;
-        public int Dewdrops => draws[Drop].Count;
+        public int Yarns => draws[Yarn].Count + draws[Yarn + 1].Count + draws[Alone].Count;
+        public int Dewdrops => draws[Drop].Count + draws[Drop + 1].Count;
         /// <summary>Stretches of water under and behind him, and drops in the air.</summary>
-        public int Water => SlideWater.Stretches;
-        public int Drops => SlideWater.Drops;
+        public int Water => slide.Stretches;
+        public int Drops => slide.Drops;
+        public Mesh WaterMesh => slide.Mesh;
+        /// <summary>The drop, and each one in the air: its place with its size in w, and how it is turned.</summary>
+        public (Mesh mesh, IEnumerable<(Vector4 place, Vector4 turn)> all) DropPlaces =>
+            (splash, Enumerable.Range(0, draws[Splash].Count).Select(i => (draws[Splash].Place[i], draws[Splash].Turned[i])));
         /// <summary>Where his own ball is, on his back or with Luna, with its size in w. No size when he has none.</summary>
         public Vector4 Ball { get; private set; }
         public int Flies { get; private set; }
@@ -106,10 +116,9 @@ namespace OttieRun
         public void Begin(RunSettings settings, RunSession session, Transform view, OttieView ottie, LunaView luna)
         {
             glints ??= new Glints(512);
-            if (plainYarn == null)
-                (plainYarn, plainDrop) = (PlainShapes.Yarn((float)settings.Move.Pickup.Jar), PlainShapes.Dewdrop((float)settings.Move.Pickup.Jar));
-            for (var i = 0; i < draws.Length; i++)
-                (draws[i].Mesh, draws[i].Block) = (i < Jar ? berry[i] : i < Yarn ? jar[i - Jar] : i == Yarn ? plainYarn : plainDrop, draws[i].Block ?? new MaterialPropertyBlock());
+            slide ??= new SlideWater((at, size, turn) => Put(draws[Splash], at, size, turn));
+            var shapes = new[] { berry, jar, yarn, dewdrop, new[] { splash } }.SelectMany(levels => levels).ToArray();
+            for (var i = 0; i < draws.Length; i++) draws[i] ??= new Copies { Mesh = shapes[i], Block = new MaterialPropertyBlock() };
             (this.settings, this.view, course, basket) = (settings, view, session.Sim.Course, session.Basket);
             (this.ottie, this.luna, chase) = (ottie, luna, session.Chase);
             (first, firstPowerup) = (0, 0);
@@ -119,8 +128,7 @@ namespace OttieRun
         void OnDestroy()
         {
             glints?.Dispose();
-            Destroy(plainYarn);
-            Destroy(plainDrop);
+            slide?.Dispose();
         }
 
         void Clear()
@@ -129,6 +137,7 @@ namespace OttieRun
             Flies = Sparks = 0;
             Ball = Vector4.zero;
             glints.Begin(view);
+            slide.Clear();
         }
 
         /// <summary>
@@ -139,7 +148,8 @@ namespace OttieRun
         {
             Clear();
             var at = view.position + view.forward * 3;
-            foreach (var each in draws) Put(each, at, 0.001f, 0, 0);
+            foreach (var each in draws) Put(each, at, 0.001f, Quaternion.identity);
+            slide.Warm(at);
             glints.Dot(at, 0.001f, Amber, 0.01f, 0, 1);
             Send();
         }
@@ -156,11 +166,11 @@ namespace OttieRun
                 basket.Pickups.Reveal(distance + Ahead);
                 basket.Pickups.Prepare();
                 // What lies on the ground comes first.
-                SlideWater.Show(glints, sim, settings.Move, ahead + since);
+                slide.Show(sim, settings.Move, ahead + since);
                 ShowPowerups();
                 ShowBerries(ottie);
                 ShowPicked(ottie);
-                ShowBall(sim);
+                ShowBall(sim, ottie);
             }
             Send();
         }
@@ -178,6 +188,7 @@ namespace OttieRun
                 each.Block.SetVectorArray(Turn, each.Turned);
                 Graphics.RenderMeshPrimitives(Look(solid, each.Block), each.Mesh, 0, each.Count);
             }
+            if (slide.Stretches > 0) Graphics.RenderMesh(Look(water, null), slide.Mesh, 0, Matrix4x4.identity);
             if (glints.Count > 0) Graphics.RenderMesh(Look(glint, null), glints.Mesh, 0, Matrix4x4.identity);
         }
 
@@ -187,17 +198,20 @@ namespace OttieRun
             worldBounds = new Bounds(new Vector3(0, 0, 40), Vector3.one * 200),
         };
 
-        static void Put(Copies into, Vector3 at, float size, float turn, float lean)
+        /// <summary>First around itself, then to the side.</summary>
+        static Quaternion Turned(float turn, float lean) => Quaternion.AngleAxis(lean * Mathf.Rad2Deg, Vector3.forward) * Quaternion.AngleAxis(turn * Mathf.Rad2Deg, Vector3.up);
+
+        static void Put(Copies into, Vector3 at, float size, Quaternion turn)
         {
             if (into.Count == Most) return;
             into.Place[into.Count] = new Vector4(at.x, at.y, at.z, size);
-            into.Turned[into.Count++] = new Vector4(Mathf.Sin(turn), Mathf.Cos(turn), Mathf.Sin(lean), Mathf.Cos(lean));
+            into.Turned[into.Count++] = new Vector4(turn.x, turn.y, turn.z, turn.w);
         }
 
         void PutBerry(Vector3 at, float size, float turn, float lean)
         {
             var away = at.z - view.position.z;
-            Put(draws[away < Middle ? 0 : away < Far ? 1 : 2], at, size, turn, lean);
+            Put(draws[away < Middle ? 0 : away < Far ? 1 : 2], at, size, Turned(turn, lean));
         }
 
         float Lane(int lane) => (float)(lane * settings.Move.LaneWidth);
@@ -254,10 +268,10 @@ namespace OttieRun
                 Shade(lane, jars[i].Distance, at.y, 0.42f * size, 0.45f);
                 // Behind it, so its outline stays dark against the glow.
                 glints.Dot(at + Vector3.forward * 0.4f, 0.85f * size, Glow(kind), (0.5f + 0.08f * Wave(4, 1)) * calls, 0, 2.2f);
-                var turn = kind == Power.Yarn ? Angle(1.2, 0) : 0.35f * Wave(1.1, 0);
-                var into = kind == Power.Yarn ? Yarn : kind == Power.Dewdrop ? Drop : z - view.position.z < Middle ? Jar : Jar + 1;
-                Put(draws[into], at, size, turn, 0.07f * Wave(1.6, 1));
-                if (kind == Power.Yarn) ShowStrand(at + Vector3.down * 0.27f * size, Vector3.down * 0.3f * size, size);
+                // The curl of the yarn and the point of the drop say what they are, so neither turns away for long.
+                var turn = (kind == Power.Yarn ? 0.8f : 0.35f) * Wave(1.1, 0);
+                var into = (kind == Power.Yarn ? Yarn : kind == Power.Dewdrop ? Drop : Jar) + (z - view.position.z < Middle ? 0 : 1);
+                Put(draws[into], at, size, Turned(turn, 0.07f * Wave(1.6, 1)));
                 if (kind == Power.Fireflies && z < 30) ShowInside(at, size);
             }
         }
@@ -282,9 +296,8 @@ namespace OttieRun
         /// The ball he carries hangs small on his back, so one look says whether he has one. The hit that it takes for
         /// him sends it to Luna. She bats it along beside him for a moment, and then it stays behind.
         /// </summary>
-        void ShowBall(RunSim sim)
+        void ShowBall(RunSim sim, Vector3 his)
         {
-            var full = (float)settings.Move.Pickup.Jar / 2;
             var back = ottie.Back;
             if (basket.Yarn)
             {
@@ -296,15 +309,17 @@ namespace OttieRun
                     var was = basket.Pickups.Powerups[basket.Events[i].Index];
                     if (was.Kind != Power.Yarn) continue;
                     hung = Mathf.SmoothStep(0, 1, (float)(playTime - basket.Events[i].Tick / (double)RunSim.Rate) / Hangs);
-                    from = new Vector3(Lane(was.Lane), (float)was.Height, back.z + 0.4f);
+                    from = new Vector3(Lane(was.Lane), (float)was.Height + BallOver, back.z + 0.4f);
                     break;
                 }
                 var size = Mathf.Lerp(1, Carried, hung);
                 var at = Vector3.Lerp(from, back, hung) + Vector3.up * (0.5f * Mathf.Sin(Mathf.PI * hung));
+                at = Vector3.Lerp(at, new Vector3(his.x + Beside, his.y + BallRadius * size + 0.03f * Wave(1.3, 0), Beyond), Afloat(sim, his.y));
                 // He leans far back in a slide under a branch, and the ball must not go into the ground.
-                at.y = Mathf.Max(at.y, (float)course.Ground(settings.Move, at.x, distance + at.z) + full * size);
-                PutBall(at, size, 0.4f * Wave(2.2, 0), 0.25f * Wave(9, 0));
-                ShowStrand(at + Vector3.down * (0.8f * full * size), new Vector3(0, -0.24f, -0.05f), 0.8f);
+                at.y = Mathf.Max(at.y, (float)course.Ground(settings.Move, at.x, distance + at.z) + BallRadius * size);
+                Ball = new Vector4(at.x, at.y, at.z, size);
+                var swings = Turned(0.4f * Wave(2.2, 0), 0.25f * Wave(9, 0));
+                Put(draws[Yarn], at - swings * Vector3.up * (BallOver * size), size, swings);
                 return;
             }
             if (chase == null || chase.Fooled < 0) return;
@@ -317,16 +332,22 @@ namespace OttieRun
             if (paws.z < -Behind) return;
             var rolled = Mathf.Clamp01(ago / Rolls);
             var place = Vector3.Lerp(back, paws, Mathf.SmoothStep(0, 1, rolled)) + Vector3.up * (0.45f * Mathf.Sin(Mathf.PI * rolled));
-            var large = Mathf.Lerp(Carried, LunaView.BallSize / full, rolled) * Mathf.Clamp01(1 - since / 0.4f);
+            var large = Mathf.Lerp(Carried, LunaView.BallSize / BallRadius, rolled) * Mathf.Clamp01(1 - since / 0.4f);
             if (large <= 0) return;
-            PutBall(place, large, Angle(3, 0), -side * Angle(9, 0));
-            ShowStrand(place + Vector3.down * (0.7f * full * large), new Vector3(-side * 0.25f, -0.05f, -0.7f), 1);
+            Ball = new Vector4(place.x, place.y, place.z, large);
+            // It rolls forward, slower than the trail goes by, or its strands would only flicker.
+            Put(draws[Alone], place, large, Quaternion.Euler(0, 0, side * 14) * Quaternion.Euler(Angle(11, 0) * Mathf.Rad2Deg, 0, 0));
+            var low = place + Vector3.down * (0.9f * BallRadius * large);
+            ShowStrand(low, new Vector3(-side * 0.25f, luna.At.y + 0.03f - low.y, -0.75f), 1);
         }
 
-        void PutBall(Vector3 at, float size, float turn, float lean)
+        /// <summary>From 0 to 1, how far the ball has come from his back to the water beside him. Only once he is down.</summary>
+        float Afloat(RunSim sim, float lift)
         {
-            Ball = new Vector4(at.x, at.y, at.z, size);
-            Put(draws[Yarn], at, size, turn, lean);
+            if (sim.Belly == null) return 0;
+            var (going, left) = ((float)playTime - sim.BellySince / (float)RunSim.Rate, (float)sim.Belly.Ticks / RunSim.Rate);
+            var part = Mathf.Min(going - 0.1f, left + 0.1f - going) / Floats;
+            return Mathf.SmoothStep(0, 1, part) * Mathf.Clamp01(1 - 2 * (lift - ottie.Floor));
         }
 
         /// <summary>Five fireflies behind the glass. They are drawn just in front of it, on the side the camera sees.</summary>
@@ -388,10 +409,13 @@ namespace OttieRun
                 var passed = (float)(ago + since);
                 if (pick.Kind == PickKind.Powerup)
                 {
-                    if (basket.Pickups.Powerups[pick.Index].Kind == Power.Fireflies) called = ago;
-                    if (passed < 0.4f) Sparks++;
+                    var kind = basket.Pickups.Powerups[pick.Index].Kind;
+                    if (kind == Power.Fireflies) called = ago;
+                    // The dewdrop splashes. A light on his chest would only hide his head as he dives through it.
+                    if (passed >= 0.4f || kind == Power.Dewdrop) break;
+                    Sparks++;
                     // Small and faint, because the next small log can be right behind it.
-                    if (passed < 0.4f) glints.Dot(chest + Vector3.up * 0.1f, 0.4f + 0.4f * passed, Glow(basket.Pickups.Powerups[pick.Index].Kind), 0.4f * (1 - passed / 0.4f), 0, 2);
+                    glints.Dot(chest + Vector3.up * 0.1f, 0.4f + 0.4f * passed, Glow(kind), 0.4f * (1 - passed / 0.4f), 0, 2);
                     break;
                 }
                 if (passed < 0.3f && pick.Kind is (PickKind.Berry or PickKind.Fetched)) ShowGot(pick, berries[pick.Index], passed);
