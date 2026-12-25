@@ -18,6 +18,7 @@ MonoBehaviour:
   forest: {fileID: 8300000, guid: f313c8a8667114dda94cae475a2a8378, type: 3}
   boulder: {fileID: 8300000, guid: ddcaf09c8a0f94e7a8c21504c443c9aa, type: 3}
   fireflies: {fileID: 8300000, guid: 1523561b737b347a6b404ef8f61c7daa, type: 3}
+  water: {fileID: 8300000, guid: 24def36663e624276926ccd010725d7c, type: 3}
   pages:
   - noise: Tap
     clips:
@@ -100,6 +101,26 @@ MonoBehaviour:
   - noise: Jar
     clips:
     - {fileID: 8300000, guid: 783793c6fbc804020afc31e782163886, type: 3}
+  - noise: Yarn
+    clips:
+    - {fileID: 8300000, guid: 6a7401bec809043409dd0c525c6b7b9e, type: 3}
+  - noise: Saved
+    clips:
+    - {fileID: 8300000, guid: bdb0f7cc049bf4850b87c16bb6a33778, type: 3}
+  - noise: Dewdrop
+    clips:
+    - {fileID: 8300000, guid: a5f4b727ec2db40b7b242e65dcf45525, type: 3}
+  - noise: Splash
+    clips:
+    - {fileID: 8300000, guid: 42c53e5d8c0114d3da58fbf1816448f2, type: 3}
+  - noise: Flung
+    clips:
+    - {fileID: 8300000, guid: f084db25b77134bdabac8868ac054c82, type: 3}
+    - {fileID: 8300000, guid: 79067b180772a43a598378610d9861f2, type: 3}
+    - {fileID: 8300000, guid: 673a7ba675af748dda87b9fecbfc314f, type: 3}
+  - noise: Shaken
+    clips:
+    - {fileID: 8300000, guid: 2d2610f5485514b4caf926b2cf18f69d, type: 3}
   - noise: GivesUp
     clips:
     - {fileID: 8300000, guid: 74fdcda15e20d4e388b225ff86c9c637, type: 3}

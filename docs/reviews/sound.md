@@ -106,6 +106,13 @@ Two things differ from the preview:
 | Gets a strawberry | `Berry`, `Fetched` | A soft pop. In a row each is a little higher. A proposal of [Phase 12](phase-12.md) | None |
 | Gets the jar | `Powerup` | Five glass notes. A proposal | Light tap |
 | Fireflies are with him | None | A quiet glitter that fades as they leave. A proposal | None |
+| Gets the yarn | `Powerup` | A soft pat of wool. A proposal of [Phase 13](phase-13.md) | Light tap |
+| The yarn saves him | `Fooled` | The hit, then a bounce and a bright flick. A proposal | The hit's own thud |
+| Gets the dewdrop | `Powerup` | A clear drop. A proposal | Light tap |
+| Starts to slide on his belly | `Belly` | A splash. A proposal | None |
+| Slides on his belly | None | Running water that thins with the strip under him. A proposal | None |
+| Something flies aside | `Knock` | A light wooden toss, one of three. A proposal | None |
+| Up again | `BellyOver` | He shakes off the water. A proposal | None |
 | Off a big log | `Fall` | A soft swoop | None |
 | Luna closes in | `Chased` | Growl | A purr that fades in about 1.5 seconds |
 | Tag | `Tagged` | Paw pat | Two soft pats |

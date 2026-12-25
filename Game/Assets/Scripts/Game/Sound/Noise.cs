@@ -12,7 +12,7 @@ namespace OttieRun
         HitWood, HitLeaves, HitBoulder, HitLog,
         Scramble, Drop, MossLand, MossStep,
         Luna, Pat,
-        Berry, Jar,
+        Berry, Jar, Yarn, Saved, Dewdrop, Splash, Flung, Shaken,
         // Short pieces of music. They follow the Music switch.
         GivesUp, Tag, NewBest,
     }

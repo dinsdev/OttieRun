@@ -54,6 +54,8 @@ namespace OttieRun.Tests
 
         // The rules
 
+        static readonly Noise[] Powerups = { Noise.Yarn, Noise.Saved, Noise.Dewdrop, Noise.Splash, Noise.Flung, Noise.Shaken };
+
         /// <summary>Every cue of a run with these rows and swipes, with the second it was asked for.</summary>
         static List<(double at, Cue cue)> Listen(Course course, double until, params (double at, Swipe swipe)[] swipes)
         {
@@ -164,7 +166,7 @@ namespace OttieRun.Tests
         public void The_chase_is_not_heard_after_the_yarn_has_saved_him()
         {
             // On this saved run she is close when a hit costs him the yarn.
-            var (trail, swipes) = Trace.ReadRun(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Tests/PlayMode/Replays/Seed-204-log.csv")));
+            var (trail, swipes) = Trace.ReadRun(Saved(204));
             var session = new RunSession(new MoveSettings(), trail, 0.1, true);
             foreach (var (tick, swipe) in swipes) session.Add(swipe, tick / (double)RunSim.Rate);
             var cues = new RunCues();
@@ -593,8 +595,46 @@ namespace OttieRun.Tests
             Assert.That(loop.isPlaying, Is.False);
         }
 
+        /// <summary>The water runs for as long as he slides, thinner at the end, and not behind a pause, a switch or a new run.</summary>
+        [UnityTest]
+        public IEnumerator The_water_of_a_slide_is_heard()
+        {
+            yield return Launch();
+            game.ReplayLog(Saved(204));
+            var water = Voice("Water");
+            Time.captureDeltaTime = 1 / 20f;
+            yield return Until(() => game.Session.Sim.OnBelly, 240);
+            Time.captureDeltaTime = 1 / 60f;
+            yield return Seconds(0.5f);
+            Assert.That(heard, Has.Member(Noise.Dewdrop).And.Member(Noise.Splash));
+            Assert.That((water.isPlaying, water.volume), Is.EqualTo((true, 1f)));
+            Switches.Set(Switch.Sounds, false);
+            yield return null;
+            yield return null;
+            Assert.That(water.isPlaying, Is.False);
+            Switches.Set(Switch.Sounds, true);
+            yield return Seconds(0.1f);
+            Assert.That(water.isPlaying);
+            yield return Until(() => game.Session.Sim.BellyLeft() < 0.1);
+            Assert.That(water.volume, Is.InRange(0.8f * SlideWater.Thin, 1.5f * SlideWater.Thin));
+            yield return Seconds(0.3f);
+            Assert.That(water.isPlaying, Is.False, "He is up again");
+
+            // Leaving in the middle of a slide, and the next run.
+            game.ReplayLog(Saved(204));
+            Time.captureDeltaTime = 1 / 20f;
+            yield return Until(() => game.Session.Sim.OnBelly, 240);
+            yield return Seconds(0.5f);
+            Assert.That(water.isPlaying);
+            game.SendMessage("OnApplicationFocus", false);
+            Assert.That(water.volume, Is.Zero);
+            game.Retry();
+            yield return Seconds(0.5f);
+            Assert.That(water.isPlaying, Is.False);
+        }
+
         // The balance that Din approved on 24 December 2026, in dB against each clip's own file: first the preview,
-        // and in the last lines the boulder and big log sounds as they are in the film, and the berry and the jar,
+        // and in the last lines the boulder and big log sounds as they are in the film, and the berry and the powerups,
         // which are a proposal.
         static readonly (Noise noise, float level)[] Approved =
         {
@@ -602,6 +642,7 @@ namespace OttieRun.Tests
             (Noise.HitLeaves, 0), (Noise.Luna, 0), (Noise.Pat, 0), (Noise.GivesUp, -4), (Noise.Tag, 0), (Noise.NewBest, 0),
             (Noise.Switch, 0), (Noise.HitBoulder, 0), (Noise.HitLog, 0), (Noise.Scramble, 0), (Noise.Drop, 0), (Noise.MossLand, 0), (Noise.MossStep, 0),
             (Noise.Berry, 0), (Noise.Jar, 0),
+            (Noise.Yarn, 0), (Noise.Saved, 0), (Noise.Dewdrop, 0), (Noise.Splash, 0), (Noise.Flung, 0), (Noise.Shaken, 0),
         };
         const float ApprovedForest = 0, ApprovedTune = -4.4f, ApprovedOpening = -12.2f;
 
@@ -626,10 +667,64 @@ namespace OttieRun.Tests
                 (LogWays.Start / 8 + 0.4, Swipe.Right), (LogWays.Start / 8 + 1.1, Swipe.Right)).Select(e => e.cue));
             foreach (var cue in all.Where(cue => cue.Noise != null))
                 Assert.That(cue.Volume, cue.Noise == Noise.HitLog ? Is.EqualTo(1).Or.EqualTo(0.5f) : Is.EqualTo(1), $"{cue}");
-            // Two are not from a run. The steps need his stride and the berries a trail, which other checks have.
-            var others = new[] { Noise.Tap, Noise.Switch, Noise.NewBest, Noise.MossStep, Noise.Berry, Noise.Jar };
+            // Two are not from a run. The steps need his stride and what he picks up a trail, which other checks have.
+            var others = new[] { Noise.Tap, Noise.Switch, Noise.NewBest, Noise.MossStep, Noise.Berry, Noise.Jar }.Concat(Powerups).ToArray();
             Assert.That(all.Select(cue => cue.Noise).OfType<Noise>().Distinct(), Is.EquivalentTo(Enum.GetValues(typeof(Noise)).Cast<Noise>().Except(others)));
             Assert.That(all.Any(cue => cue.Noise == Noise.HitLog && cue.Volume == 0.5f));
+        }
+
+        static string Saved(int seed) =>
+            System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, $"Tests/PlayMode/Replays/Seed-{seed}-log.csv"));
+
+        /// <summary>
+        /// The yarn and the dewdrop on three saved runs, in a run and out of a jump. Each thing that happens is heard once,
+        /// what he knocks aside does not feel like a hit, and nothing of the slide goes on after it.
+        /// </summary>
+        [Test]
+        public void The_yarn_and_the_slide_are_heard_when_they_happen()
+        {
+            var landed = 0;
+            foreach (var seed in new[] { 204, 405, 46 })
+            {
+                var (trail, swipes) = Trace.ReadRun(Saved(seed));
+                var (session, cues, fresh) = (new RunSession(new MoveSettings(), trail, 0.07, true), new RunCues(), new List<Cue>());
+                foreach (var (tick, swipe) in swipes) session.Add(swipe, (double)tick / RunSim.Rate);
+                cues.Begin();
+                var (all, wet) = (new List<(int tick, Cue cue)>(), new List<int>());
+                while (!session.Over && session.Time < 300)
+                {
+                    session.Advance(1 / 60.0);
+                    fresh.Clear();
+                    cues.Follow(session.Sim, session.Ahead, -1, fresh);
+                    cues.Pick(session.Basket, fresh);
+                    all.AddRange(fresh.Select(cue => (session.Sim.Tick, cue)));
+                    if (cues.Wet) wet.Add(session.Sim.Tick);
+                }
+                var events = session.Sim.Events;
+                var got = session.Basket.Events.Where(e => e.Kind == PickKind.Powerup).ToLookup(e => session.Basket.Pickups.Powerups[e.Index].Kind, e => e.Tick);
+                void Same(Noise noise, IEnumerable<int> ticks) =>
+                    Assert.That(all.Where(a => a.cue.Noise == noise).Select(a => a.tick), Is.EqualTo(ticks).Within(1), $"Seed {seed}, {noise}");
+                IEnumerable<int> Ticks(EventKind kind) => events.Where(e => e.Kind == kind).Select(e => e.Tick);
+                Same(Noise.Jar, got[OttieRun.Power.Fireflies]);
+                Same(Noise.Yarn, got[OttieRun.Power.Yarn]);
+                Same(Noise.Dewdrop, got[OttieRun.Power.Dewdrop]);
+                Same(Noise.Saved, Ticks(EventKind.Fooled));
+                Same(Noise.Flung, Ticks(EventKind.Knock));
+                Same(Noise.Shaken, Ticks(EventKind.BellyOver));
+                Assert.That(got[OttieRun.Power.Dewdrop].Any(), $"Seed {seed}");
+                foreach (var from in Ticks(EventKind.Belly))
+                {
+                    var to = Ticks(EventKind.BellyOver).First(tick => tick > from);
+                    var during = all.Where(a => a.tick > from && a.tick < to).ToArray();
+                    Assert.That(all.Where(a => a.tick >= from && a.tick < to).Any(a => a.cue.Noise == Noise.Splash), $"Seed {seed}");
+                    Assert.That(during.Select(a => a.cue.Noise), Has.None.EqualTo(Noise.Land).And.None.EqualTo(Noise.MossLand).And.None.EqualTo(Noise.HitWood));
+                    Assert.That(during.Select(a => a.cue.Shake), Has.None.EqualTo(Shake.Thud).And.None.EqualTo(Shake.Crash));
+                    Assert.That(wet.Count(tick => tick > from && tick < to), Is.GreaterThan((to - from) / 2 * 0.8f));
+                    Assert.That(wet.Any(tick => tick > to && tick < to + 60), Is.False);
+                    if (!wet.Any(tick => Math.Abs(tick - from) <= 2)) landed++;
+                }
+            }
+            TestContext.WriteLine($"{landed} slides out of a jump");
         }
 
         /// <summary>

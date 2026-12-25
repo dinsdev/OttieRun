@@ -11,6 +11,8 @@ namespace OttieRun
     {
         /// <summary>How long after the thud her growl and the purr come.</summary>
         const float Growl = 0.15f;
+        // After the thud of a hit that the ball takes, and from the dewdrop until he is down in the water.
+        const float Spring = 0.08f, Dives = 0.1f;
         // The run frames on which a foot comes down.
         const float Stride = 24;
         static readonly float[] Down = { 1, 13 };
@@ -24,16 +26,19 @@ namespace OttieRun
         int read, picked, boulder, felt;
         EventKind? up;          // What took him off his feet
         float stepped;
+        bool belly;             // On his belly, or on his way down to it
 
         /// <summary>Whether Luna is close enough for the chase music.</summary>
         public bool Chased { get; private set; }
         /// <summary>Whether she gave up since the last look. The calm tune comes back on the next beat.</summary>
         public bool Relieved { get; private set; }
+        /// <summary>Whether he slides through the water, and not still falls toward it.</summary>
+        public bool Wet => belly && up is not (EventKind.Jump or EventKind.Fall);
 
         public void Begin()
         {
             (read, picked, boulder, felt, up, stepped) = (0, 0, 0, -1, null, -1);
-            Chased = Relieved = false;
+            Chased = Relieved = belly = false;
         }
 
         /// <summary>Everything new since the last call.</summary>
@@ -64,7 +69,12 @@ namespace OttieRun
                         into.Add(new Cue(Noise.Berry));
                         break;
                     case PickKind.Powerup:
-                        into.Add(new Cue(Noise.Jar));
+                        into.Add(new Cue(basket.Pickups.Powerups[basket.Events[picked].Index].Kind switch
+                        {
+                            Power.Yarn => Noise.Yarn,
+                            Power.Dewdrop => Noise.Dewdrop,
+                            _ => Noise.Jar,
+                        }));
                         into.Add(new Cue(Shake.Tap));
                         break;
                 }
@@ -101,7 +111,7 @@ namespace OttieRun
                 case EventKind.Land:
                     // A slide or a scramble ends with his feet already down.
                     if (up is EventKind.Jump or EventKind.Fall)
-                        into.Add(new Cue(sim.Floor() > OnTop ? Noise.MossLand : Noise.Land));
+                        into.Add(new Cue(belly ? Noise.Splash : sim.Floor() > OnTop ? Noise.MossLand : Noise.Land));
                     up = null;
                     break;
                 case EventKind.Hit:
@@ -125,9 +135,23 @@ namespace OttieRun
                     into.Add(new Cue(Noise.GivesUp));
                     break;
                 case EventKind.Fooled:
+                    into.Add(new Cue(Noise.Saved, Spring));
                     // She plays with the ball. Whether she was close or not, she is not after him now.
                     if (Chased) Relieved = true;
                     Chased = false;
+                    break;
+                case EventKind.Belly:
+                    belly = true;
+                    // Out of a jump he splashes when he lands.
+                    if (Wet) into.Add(new Cue(Noise.Splash, Dives));
+                    break;
+                case EventKind.Knock:
+                    // It is felt no more than a jump is. A thud would say that he was hurt.
+                    into.Add(new Cue(Noise.Flung));
+                    break;
+                case EventKind.BellyOver:
+                    belly = false;
+                    into.Add(new Cue(Noise.Shaken));
                     break;
                 case EventKind.Tagged:
                     into.Add(new Cue(Noise.Tag, (float)OttieMoves.TagDelay));

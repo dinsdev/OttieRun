@@ -15,7 +15,7 @@ namespace OttieRun
         }
 
         [Header("Loops")]
-        public AudioClip calm, chase, pace, forest, boulder, fireflies;
+        public AudioClip calm, chase, pace, forest, boulder, fireflies, water;
         [Header("Heard once")]
         public Page[] pages;
 
@@ -39,7 +39,7 @@ namespace OttieRun
         {
             get
             {
-                foreach (var loop in new[] { calm, chase, pace, forest, boulder, fireflies })
+                foreach (var loop in new[] { calm, chase, pace, forest, boulder, fireflies, water })
                     if (Waits(loop)) return false;
                 foreach (var page in pages)
                     foreach (var clip in page.clips)
